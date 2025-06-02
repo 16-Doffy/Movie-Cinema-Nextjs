@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,65 +30,184 @@ import {
   Check,
   MapPin,
   CreditCard,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  Send,
 } from "lucide-react";
+import { authApi, ApiError } from "@/lib/api";
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [formData, setFormData] = useState({
-    USERNAME: "",
-    FULL_NAME: "",
-    EMAIL: "",
-    PHONE_NUMBER: "",
-    DATE_OF_BIRTH: "",
-    PASSWORD: "",
-    CONFIRM_PASSWORD: "",
-    GENDER: 0,
-    ADDRESS: "",
-    IDENTITY_CARD: "",
-    IMAGE: "", // Will remain empty
-    ROLE_ID: 1, // Hidden field, default to Customer
+    username: "",
+    full_name: "",
+    email: "",
+    phone_number: "",
+    date_of_birth: "",
+    password: "",
+    confirm_password: "",
+    gender: false, // boolean instead of number
+    address: "",
+    identity_card: "",
+    image: null as string | null, // Null by default, can be set to string if image provided
+    role_id: 1, // Default to 1 for regular user account
   });
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptMarketing, setAcceptMarketing] = useState(false);
+  
+  // Email verification states
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [verificationToken, setVerificationToken] = useState("");
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [otpTimer, setOtpTimer] = useState(0);
 
   const handleInputChange =
     (field: string) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const value =
-        field === "GENDER" ? parseInt(e.target.value) : e.target.value;
+      const value = e.target.value;
       setFormData((prev) => ({ ...prev, [field]: value }));
+      
+      // Reset email verification if email changes
+      if (field === "email") {
+        setEmailVerified(false);
+        setOtpSent(false);
+        setOtp("");
+        setVerificationToken("");
+      }
     };
+
+  const handleGenderChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setFormData((prev) => ({ ...prev, gender: e.target.value === "true" }));
+  };
+
+  // Email verification functions
+  const sendEmailOtp = async () => {
+    if (!formData.email) {
+      setError("Please enter an email address first");
+      return;
+    }
+
+    setSendingOtp(true);
+    setError(null);
+
+    try {
+      const response = await authApi.sendEmailVerification({ 
+        email: formData.email 
+      });
+      setOtpSent(true);
+      setSuccess(response.msg);
+      
+      // Start 60-second timer
+      setOtpTimer(60);
+      const timer = setInterval(() => {
+        setOtpTimer((prev) => {
+          if (prev <= 1) {
+            clearInterval(timer);
+            return 0;
+          }
+          return prev - 1;
+        });
+      }, 1000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Failed to send OTP. Please try again.");
+      }
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const verifyEmailOtp = async () => {
+    if (!otp || otp.length < 4) {
+      setError("Please enter a valid OTP");
+      return;
+    }
+
+    setVerifyingOtp(true);
+    setError(null);
+
+    try {
+      const response = await authApi.verifyOtp({
+        email: formData.email,
+        otp: otp,
+      });
+      
+      setEmailVerified(true);
+      setVerificationToken(response.token);
+      setSuccess(response.msg);
+      setOtp("");
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Failed to verify OTP. Please try again.");
+      }
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+    setSuccess(null);
+
+    // Validation checks
     if (!acceptTerms) {
-      alert("Please accept the terms and conditions");
+      setError("Please accept the terms and conditions");
       return;
     }
     
-    if (formData.PASSWORD !== formData.CONFIRM_PASSWORD) {
-      alert("Passwords do not match");
+    if (formData.password !== formData.confirm_password) {
+      setError("Passwords do not match");
+      return;
+    }
+
+    if (!emailVerified) {
+      setError("Please verify your email address before registering");
       return;
     }
 
     setIsLoading(true);
 
-    // Format data for API (exclude CONFIRM_PASSWORD)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { CONFIRM_PASSWORD: _confirmPassword, ...apiData } = formData;
-    const finalApiData = {
-      ...apiData,
-      DATE_OF_BIRTH: new Date(formData.DATE_OF_BIRTH).toISOString(),
-    };
+    try {
+      // Format data for API (exclude confirm_password)
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { confirm_password: _confirmPassword, ...apiData } = formData;
+      const finalApiData = {
+        ...apiData,
+        date_of_birth: new Date(formData.date_of_birth).toISOString(),
+        image: formData.image || null, // Send null if no image provided
+        role_id: 1, // Always set to 1 for regular user registration
+      };
 
-    // Simulate registration process
-    setTimeout(() => {
+      const response = await authApi.register(finalApiData);
+      setSuccess(response.msg);
+      
+      // Redirect to login page after successful registration
+      setTimeout(() => {
+        router.push("/login");
+      }, 2000);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("Registration failed. Please try again.");
+      }
+    } finally {
       setIsLoading(false);
-      // Handle registration logic here
-      console.log("Registration attempt:", finalApiData);
-    }, 2000);
+    }
   };
 
   return (
@@ -182,6 +302,22 @@ export default function RegisterPage() {
                   </div>
                 </div>
 
+                {/* Error Message */}
+                {error && (
+                  <div className="flex items-center gap-2 p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-sm">{error}</span>
+                  </div>
+                )}
+
+                {/* Success Message */}
+                {success && (
+                  <div className="flex items-center gap-2 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-600">
+                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-sm">{success}</span>
+                  </div>
+                )}
+
                 {/* Register Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Username and Full Name */}
@@ -199,8 +335,8 @@ export default function RegisterPage() {
                           id="username"
                           type="text"
                           placeholder="johndoe123"
-                          value={formData.USERNAME}
-                          onChange={handleInputChange("USERNAME")}
+                          value={formData.username}
+                          onChange={handleInputChange("username")}
                           className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                           required
                         />
@@ -208,7 +344,7 @@ export default function RegisterPage() {
                     </div>
                     <div className="space-y-2">
                       <label
-                        htmlFor="fullName"
+                        htmlFor="full_name"
                         className="text-sm font-medium text-foreground"
                       >
                         Full Name
@@ -216,11 +352,11 @@ export default function RegisterPage() {
                       <div className="relative">
                         <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                          id="fullName"
+                          id="full_name"
                           type="text"
                           placeholder="John Doe"
-                          value={formData.FULL_NAME}
-                          onChange={handleInputChange("FULL_NAME")}
+                          value={formData.full_name}
+                          onChange={handleInputChange("full_name")}
                           className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                           required
                         />
@@ -228,25 +364,106 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
-                  {/* Email Field */}
+                  {/* Email Field with Verification */}
                   <div className="space-y-2">
                     <label
                       htmlFor="email"
-                      className="text-sm font-medium text-foreground"
+                      className="text-sm font-medium text-foreground flex items-center gap-2"
                     >
                       Email
+                      {emailVerified && (
+                        <span className="flex items-center gap-1 text-green-600 text-xs">
+                          <CheckCircle className="h-3 w-3" />
+                          Verified
+                        </span>
+                      )}
                     </label>
-                    <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="email"
-                        type="email"
-                        placeholder="john.doe@example.com"
-                        value={formData.EMAIL}
-                        onChange={handleInputChange("EMAIL")}
-                        className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
-                        required
-                      />
+                    <div className="space-y-3">
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="john.doe@example.com"
+                          value={formData.email}
+                          onChange={handleInputChange("email")}
+                          className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
+                          required
+                          disabled={emailVerified}
+                        />
+                      </div>
+                      
+                      {/* Email Verification Section */}
+                      {!emailVerified && (
+                        <div className="space-y-3">
+                          {!otpSent ? (
+                            <Button
+                              type="button"
+                              onClick={sendEmailOtp}
+                              disabled={!formData.email || sendingOtp}
+                              className="w-full h-10 rounded-xl bg-primary/20 hover:bg-primary/30 text-primary border border-primary/30 hover:border-primary/50 transition-all duration-300"
+                              variant="outline"
+                            >
+                              {sendingOtp ? (
+                                <div className="flex items-center gap-2">
+                                  <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-primary"></div>
+                                  Sending...
+                                </div>
+                              ) : (
+                                <div className="flex items-center gap-2">
+                                  <Send className="h-4 w-4" />
+                                  Send Verification Code
+                                </div>
+                              )}
+                            </Button>
+                          ) : (
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between text-sm text-muted-foreground">
+                                <span>Enter the 6-digit code sent to your email</span>
+                                {otpTimer > 0 ? (
+                                  <span className="flex items-center gap-1">
+                                    <Clock className="h-3 w-3" />
+                                    {otpTimer}s
+                                  </span>
+                                ) : (
+                                  <Button
+                                    type="button"
+                                    onClick={sendEmailOtp}
+                                    disabled={sendingOtp}
+                                    variant="ghost"
+                                    className="h-auto p-0 text-primary hover:text-primary/80 text-sm"
+                                  >
+                                    Resend Code
+                                  </Button>
+                                )}
+                              </div>
+                              
+                              <div className="flex gap-2">
+                                <Input
+                                  type="text"
+                                  placeholder="Enter OTP"
+                                  value={otp}
+                                  onChange={(e) => setOtp(e.target.value)}
+                                  className="h-10 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
+                                  maxLength={6}
+                                />
+                                <Button
+                                  type="button"
+                                  onClick={verifyEmailOtp}
+                                  disabled={!otp || verifyingOtp}
+                                  className="h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground transition-all duration-300"
+                                >
+                                  {verifyingOtp ? (
+                                    <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-primary-foreground"></div>
+                                  ) : (
+                                    "Verify"
+                                  )}
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -254,7 +471,7 @@ export default function RegisterPage() {
                   <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
                       <label
-                        htmlFor="phone"
+                        htmlFor="phone_number"
                         className="text-sm font-medium text-foreground"
                       >
                         Phone
@@ -262,11 +479,11 @@ export default function RegisterPage() {
                       <div className="relative">
                         <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                          id="phone"
+                          id="phone_number"
                           type="tel"
                           placeholder="+1 (555) 123-4567"
-                          value={formData.PHONE_NUMBER}
-                          onChange={handleInputChange("PHONE_NUMBER")}
+                          value={formData.phone_number}
+                          onChange={handleInputChange("phone_number")}
                           className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                           required
                         />
@@ -274,7 +491,7 @@ export default function RegisterPage() {
                     </div>
                     <div className="space-y-2">
                       <label
-                        htmlFor="birthDate"
+                        htmlFor="date_of_birth"
                         className="text-sm font-medium text-foreground"
                       >
                         Birth Date
@@ -282,10 +499,10 @@ export default function RegisterPage() {
                       <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none z-10" />
                         <input
-                          id="birthDate"
+                          id="date_of_birth"
                           type="date"
-                          value={formData.DATE_OF_BIRTH}
-                          onChange={handleInputChange("DATE_OF_BIRTH")}
+                          value={formData.date_of_birth}
+                          onChange={handleInputChange("date_of_birth")}
                           onClick={(e) => {
                             e.currentTarget.showPicker?.();
                           }}
@@ -312,20 +529,19 @@ export default function RegisterPage() {
                         <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <select
                           id="gender"
-                          value={formData.GENDER}
-                          onChange={handleInputChange("GENDER")}
+                          value={formData.gender ? "true" : "false"}
+                          onChange={handleGenderChange}
                           className="w-full pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300 bg-card border border-input text-foreground"
                           required
                         >
-                          <option value={0}>Male</option>
-                          <option value={1}>Female</option>
-                          <option value={2}>Other</option>
+                          <option value="false">Male</option>
+                          <option value="true">Female</option>
                         </select>
                       </div>
                     </div>
                     <div className="space-y-2">
                       <label
-                        htmlFor="identityCard"
+                        htmlFor="identity_card"
                         className="text-sm font-medium text-foreground"
                       >
                         ID Number
@@ -333,11 +549,11 @@ export default function RegisterPage() {
                       <div className="relative">
                         <CreditCard className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                          id="identityCard"
+                          id="identity_card"
                           type="text"
                           placeholder="123456789"
-                          value={formData.IDENTITY_CARD}
-                          onChange={handleInputChange("IDENTITY_CARD")}
+                          value={formData.identity_card}
+                          onChange={handleInputChange("identity_card")}
                           className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                           required
                         />
@@ -359,8 +575,8 @@ export default function RegisterPage() {
                         id="address"
                         type="text"
                         placeholder="123 Main Street, City, State"
-                        value={formData.ADDRESS}
-                        onChange={handleInputChange("ADDRESS")}
+                        value={formData.address}
+                        onChange={handleInputChange("address")}
                         className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                         required
                       />
@@ -381,8 +597,8 @@ export default function RegisterPage() {
                         id="password"
                         type={showPassword ? "text" : "password"}
                         placeholder="Create a strong password"
-                        value={formData.PASSWORD}
-                        onChange={handleInputChange("PASSWORD")}
+                        value={formData.password}
+                        onChange={handleInputChange("password")}
                         className="pl-10 pr-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                         required
                       />
@@ -403,7 +619,7 @@ export default function RegisterPage() {
                   {/* Confirm Password Field */}
                   <div className="space-y-2">
                     <label
-                      htmlFor="confirmPassword"
+                      htmlFor="confirm_password"
                       className="text-sm font-medium text-foreground"
                     >
                       Confirm Password
@@ -411,11 +627,11 @@ export default function RegisterPage() {
                     <div className="relative">
                       <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
-                        id="confirmPassword"
+                        id="confirm_password"
                         type={showConfirmPassword ? "text" : "password"}
                         placeholder="Confirm your password"
-                        value={formData.CONFIRM_PASSWORD}
-                        onChange={handleInputChange("CONFIRM_PASSWORD")}
+                        value={formData.confirm_password}
+                        onChange={handleInputChange("confirm_password")}
                         className="pl-10 pr-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                         required
                       />
@@ -513,18 +729,27 @@ export default function RegisterPage() {
                   {/* Submit Button */}
                   <Button
                     type="submit"
-                    className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-lg"
-                    disabled={isLoading || !acceptTerms}
+                    className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                    disabled={isLoading || !acceptTerms || !emailVerified}
                   >
                     {isLoading ? (
                       <div className="flex items-center">
                         <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground mr-2"></div>
                         Creating Account...
                       </div>
+                    ) : !emailVerified ? (
+                      "Please Verify Email First"
                     ) : (
                       "Create Account"
                     )}
                   </Button>
+
+                  {/* Email Verification Reminder */}
+                  {!emailVerified && (
+                    <p className="text-xs text-center text-muted-foreground">
+                      You must verify your email address before creating an account
+                    </p>
+                  )}
                 </form>
 
                 {/* Sign In Link */}

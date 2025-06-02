@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +16,7 @@ import {
 import {
   Eye,
   EyeOff,
-  Mail,
+  User,
   Lock,
   Film,
   Sparkles,
@@ -23,24 +24,50 @@ import {
   ArrowLeft,
   Github,
   Chrome,
+  AlertCircle,
+  CheckCircle,
 } from "lucide-react";
+import { authApi, tokenManager, sessionManager, ApiError } from "@/lib/api";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    setError(null);
+    setSuccess(null);
 
-    // Simulate login process
-    setTimeout(() => {
+    try {
+      const response = await authApi.login({ username, password });
+      
+      // Store the tokens
+      tokenManager.setTokens(response.token.access_token, response.token.refresh_token);
+      
+      // Store basic user info (just username since that's what we have)
+      sessionManager.setUser({ username });
+      
+      setSuccess(response.msg);
+      
+      // Redirect to dashboard or home page after a short delay
+      setTimeout(() => {
+        router.push("/"); // You can change this to "/dashboard" if you have one
+      }, 1500);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError("An unexpected error occurred. Please try again.");
+      }
+    } finally {
       setIsLoading(false);
-      // Handle login logic here
-      console.log("Login attempt:", { email, password });
-    }, 2000);
+    }
   };
 
   return (
@@ -135,24 +162,40 @@ export default function LoginPage() {
                   </div>
                 </div>
 
+                {/* Error Message */}
+                {error && (
+                  <div className="flex items-center gap-2 p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive">
+                    <AlertCircle className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-sm">{error}</span>
+                  </div>
+                )}
+
+                {/* Success Message */}
+                {success && (
+                  <div className="flex items-center gap-2 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-600">
+                    <CheckCircle className="h-4 w-4 flex-shrink-0" />
+                    <span className="text-sm">{success}</span>
+                  </div>
+                )}
+
                 {/* Login Form */}
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  {/* Email Field */}
+                  {/* Username Field */}
                   <div className="space-y-2">
                     <label
-                      htmlFor="email"
+                      htmlFor="username"
                       className="text-sm font-medium text-foreground"
                     >
-                      Email
+                      Username
                     </label>
                     <div className="relative">
-                      <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
-                        id="email"
-                        type="email"
-                        placeholder="Enter your email"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
+                        id="username"
+                        type="text"
+                        placeholder="Enter your username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
                         className="pl-10 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra transition-all duration-300"
                         required
                       />
