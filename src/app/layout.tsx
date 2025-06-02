@@ -2,8 +2,7 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Inter as FontSans } from "next/font/google";
 import { cn } from "@/lib/utils";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { ConditionalLayout } from "@/components/layout/conditional-layout";
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -48,40 +47,8 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       {
-        url: "/favicon.ico",
-        sizes: "any",
-      },
-      {
         url: "/icon.svg",
         type: "image/svg+xml",
-      },
-    ],
-    shortcut: "/favicon-16x16.png",
-    apple: [
-      { url: "/apple-icon.png" },
-      { url: "/apple-icon-57x57.png", sizes: "57x57" },
-      { url: "/apple-icon-60x60.png", sizes: "60x60" },
-      { url: "/apple-icon-72x72.png", sizes: "72x72" },
-      { url: "/apple-icon-76x76.png", sizes: "76x76" },
-      { url: "/apple-icon-114x114.png", sizes: "114x114" },
-      { url: "/apple-icon-120x120.png", sizes: "120x120" },
-      { url: "/apple-icon-144x144.png", sizes: "144x144" },
-      { url: "/apple-icon-152x152.png", sizes: "152x152" },
-      { url: "/apple-icon-180x180.png", sizes: "180x180" },
-    ],
-    other: [
-      {
-        rel: "android-chrome-192x192",
-        url: "/android-chrome-192x192.png",
-      },
-      {
-        rel: "android-chrome-512x512",
-        url: "/android-chrome-512x512.png",
-      },
-      {
-        rel: "mask-icon",
-        url: "/safari-pinned-tab.svg",
-        color: "#000000",
       },
     ],
   },
@@ -95,15 +62,19 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+        <link rel="shortcut icon" href="/icon.svg" />
+      </head>
       <body
         className={cn(
-          "min-h-screen font-sans antialiased bg-background text-foreground flex flex-col",
+          "min-h-screen font-sans antialiased bg-background text-foreground relative overflow-x-hidden",
           fontSans.variable
         )}
       >
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        {/* Global subtle bubble pattern background */}
+        <div className="fixed inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
+        <ConditionalLayout>{children}</ConditionalLayout>
       </body>
     </html>
   );
