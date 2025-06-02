@@ -1,5 +1,5 @@
 // API configuration and utilities
-const API_BASE_URL = "http://localhost:3001";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 // API response types
 export interface LoginRequest {
@@ -227,7 +227,8 @@ export const authApi = {
         }
         if (status === 429) {
           throw new ApiError({
-            message: "Too many requests. Please wait before requesting another OTP.",
+            message:
+              "Too many requests. Please wait before requesting another OTP.",
             status: status,
           });
         }
@@ -256,7 +257,8 @@ export const authApi = {
         }
         if (status === 404) {
           throw new ApiError({
-            message: "OTP verification session not found. Please request a new OTP.",
+            message:
+              "OTP verification session not found. Please request a new OTP.",
             status: status,
           });
         }
@@ -267,7 +269,7 @@ export const authApi = {
 
   // Logout function (if needed)
   logout: async (): Promise<{ success: boolean; message: string }> => {
-    const token = localStorage.getItem("authToken");
+    const token = sessionStorage.getItem("authToken");
     return apiCall("/auth/logout", {
       method: "POST",
       headers: {
@@ -280,25 +282,25 @@ export const authApi = {
 // Token management utilities
 export const tokenManager = {
   setTokens: (accessToken: string, refreshToken: string) => {
-    localStorage.setItem("authToken", accessToken);
-    localStorage.setItem("refreshToken", refreshToken);
+    sessionStorage.setItem("authToken", accessToken);
+    sessionStorage.setItem("refreshToken", refreshToken);
   },
 
   getToken: (): string | null => {
-    return localStorage.getItem("authToken");
+    return sessionStorage.getItem("authToken");
   },
 
   getRefreshToken: (): string | null => {
-    return localStorage.getItem("refreshToken");
+    return sessionStorage.getItem("refreshToken");
   },
 
   removeTokens: () => {
-    localStorage.removeItem("authToken");
-    localStorage.removeItem("refreshToken");
+    sessionStorage.removeItem("authToken");
+    sessionStorage.removeItem("refreshToken");
   },
 
   isTokenValid: (): boolean => {
-    const token = localStorage.getItem("authToken");
+    const token = sessionStorage.getItem("authToken");
     return token !== null && token !== "";
   },
 };
@@ -306,16 +308,16 @@ export const tokenManager = {
 // User session management (simplified since we don't get user data from login)
 export const sessionManager = {
   setUser: (userData: { username: string }) => {
-    localStorage.setItem("currentUser", JSON.stringify(userData));
+    sessionStorage.setItem("currentUser", JSON.stringify(userData));
   },
 
   getUser: (): { username: string } | null => {
-    const userStr = localStorage.getItem("currentUser");
+    const userStr = sessionStorage.getItem("currentUser");
     return userStr ? JSON.parse(userStr) : null;
   },
 
   removeUser: () => {
-    localStorage.removeItem("currentUser");
+    sessionStorage.removeItem("currentUser");
   },
 
   clearSession: () => {
