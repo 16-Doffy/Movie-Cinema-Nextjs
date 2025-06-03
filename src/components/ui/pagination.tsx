@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  ChevronsLeft, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
   ChevronsRight,
   MoreHorizontal
 } from "lucide-react";
@@ -94,7 +94,7 @@ export function Pagination({
         <div className="text-sm text-muted-foreground">
           Showing {startItem} to {endItem} of {totalItems} items
         </div>
-        
+
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
             <span className="text-sm text-muted-foreground">Items per page:</span>
@@ -103,10 +103,10 @@ export function Pagination({
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
               className="px-3 py-1 bg-background border border-border rounded-md text-sm text-foreground"
             >
+              <option value={3}>3</option>
+              <option value={5}>5</option>
               <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
+              <option value={20}>20</option>
             </select>
           </div>
         )}
