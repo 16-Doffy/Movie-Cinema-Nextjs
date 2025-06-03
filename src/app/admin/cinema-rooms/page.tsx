@@ -60,7 +60,7 @@ export default function CinemaRoomListPage() {
                     <td className="px-3 py-2 border">{room.seats}</td>
                     <td className="px-3 py-2 border">
                       <Link
-                        href={`/cinema-rooms/${room.id}/seats`}
+                        href={`/admin/cinema-rooms/${room.id}`}
                         className="text-primary hover:underline"
                       >
                         Seat detail
