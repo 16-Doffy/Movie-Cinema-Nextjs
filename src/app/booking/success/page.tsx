@@ -1,0 +1,93 @@
+"use client";
+
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import {
+  CheckCircle2,
+  ArrowLeft,
+  Ticket,
+  Home,
+} from "lucide-react";
+
+export default function BookingSuccessPage() {
+  return (
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
+      {/* Background Patterns */}
+      <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
+      <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
+
+      <div className="container mx-auto px-4 py-8 relative">
+        {/* Back Button */}
+        <div className="mb-8">
+          <Link
+            href="/"
+            className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-4 py-2 rounded-full transition-all duration-300 hover:shadow-lg group"
+          >
+            <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />
+            Back to Home
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
+          <div className="w-full max-w-md animate-fade-in">
+            {/* Success Header */}
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-20 h-20 glass-effect-ultra rounded-full mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
+                <CheckCircle2 className="h-10 w-10 text-primary" />
+              </div>
+              <h1 className="text-3xl font-bold text-foreground mb-2">
+                Booking Confirmed!
+              </h1>
+              <p className="text-muted-foreground">
+                Your movie tickets have been successfully booked
+              </p>
+            </div>
+
+            {/* Success Card */}
+            <Card className="glass-effect-ultra border border-primary/20 shadow-2xl shadow-primary/10 animate-fade-in-up animation-delay-200">
+              <CardHeader className="space-y-1 pb-4">
+                <CardTitle className="text-2xl text-center text-foreground">
+                  Thank You!
+                </CardTitle>
+                <CardDescription className="text-center">
+                  Your booking details have been sent to your email
+                </CardDescription>
+              </CardHeader>
+
+              <CardContent className="space-y-6">
+                <div className="glass-effect p-6 rounded-xl text-center">
+                  <Ticket className="h-12 w-12 mx-auto mb-4 text-primary" />
+                  <p className="text-muted-foreground mb-4">
+                    Please show your booking confirmation at the cinema counter
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    A confirmation email has been sent to your registered email address
+                  </p>
+                </div>
+
+                <div className="flex flex-col space-y-3">
+                  <Button
+                    asChild
+                    className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-lg"
+                  >
+                    <Link href="/">
+                      <Home className="h-5 w-5 mr-2" />
+                      Return to Home
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+} 
