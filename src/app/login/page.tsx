@@ -259,10 +259,11 @@ export default function LoginPage() {
                   </div>
 
                   {/* Submit Button */}
-                  <Button
+                  <button
                     type="submit"
                     className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-lg"
                     disabled={isLoading}
+                    
                   >
                     {isLoading ? (
                       <div className="flex items-center">
@@ -272,7 +273,7 @@ export default function LoginPage() {
                     ) : (
                       "Sign In"
                     )}
-                  </Button>
+                  </button>
                 </form>
 
                 {/* Sign Up Link */}
@@ -302,7 +303,7 @@ export default function LoginPage() {
                 </Link>{" "}
                 and{" "}
                 <Link
-                  href="/privacy"
+                  href="../member"
                   className="text-primary hover:text-primary/80"
                 >
                   Privacy Policy
