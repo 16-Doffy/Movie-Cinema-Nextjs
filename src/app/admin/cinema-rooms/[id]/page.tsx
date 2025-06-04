@@ -20,14 +20,12 @@ const seatRows = [
   ["10A", "10B", "10C", "10D", "10E", "10F"],
 ];
 
-// Khởi tạo trạng thái ghế: { seatCode: "normal" | "vip" | "selected" }
+// Khởi tạo trạng thái ghế: { seatCode: "normal" | "vip"}
 function getInitialSeatStatus() {
   const status: Record<string, "normal" | "vip" | "selected"> = {};
   seatRows.flat().forEach((seat) => {
     if (["10A", "10B", "10C", "10D", "10E", "10F"].includes(seat)) {
       status[seat] = "vip";
-    } else if (["1A", "1B", "1C", "1D", "1E", "1F"].includes(seat)) {
-      status[seat] = "selected";
     } else {
       status[seat] = "normal";
     }
@@ -43,33 +41,16 @@ export default function CinemaRoomDetailPage() {
     getInitialSeatStatus()
   );
 
-  // Khi click vào ghế: nếu đang là selected => chuyển về normal, nếu là normal => selected, nếu là vip => selected
   const handleSeatClick = (seat: string) => {
     setSeatStatus((prev) => {
       const current = prev[seat];
-      if (current === "selected") {
-        // Nếu đang selected thì chuyển về normal
-        return { ...prev, [seat]: "normal" };
-      } else if (current === "normal") {
-        // Nếu đang normal thì chuyển sang selected
-        return { ...prev, [seat]: "selected" };
-      } else if (current === "vip") {
-        // Nếu đang vip thì chuyển sang selected
-        return { ...prev, [seat]: "selected" };
-      }
-      return prev;
+    if (current === "normal") return { ...prev, [seat]: "vip" };
+    if (current === "vip") return { ...prev, [seat]: "normal" };
+    return prev;
     });
   };
 
-  // Đổi trạng thái ghế (Normal <-> VIP)
-  const handleChangeStatus = (seat: string) => {
-    setSeatStatus((prev) => {
-      const current = prev[seat];
-      if (current === "normal") return { ...prev, [seat]: "vip" };
-      if (current === "vip") return { ...prev, [seat]: "normal" };
-      return prev;
-    });
-  };
+  
 
   return (
     <div className="container mx-auto py-8">
@@ -99,15 +80,6 @@ export default function CinemaRoomDetailPage() {
                         >
                           {seat}
                         </button>
-                        {/* Nút đổi trạng thái Normal/VIP */}
-                        <button
-                          type="button"
-                          className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs text-blue-500 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={() => handleChangeStatus(seat)}
-                          tabIndex={-1}
-                        >
-                          {status === "vip" ? "Set Normal" : "Set VIP"}
-                        </button>
                       </div>
                     );
                   })}
@@ -127,15 +99,11 @@ export default function CinemaRoomDetailPage() {
                 <span className="w-6 h-6 rounded bg-blue-400 border border-gray-300 inline-block"></span>
                 <span className="text-sm">Seat VIP</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded bg-green-400 border border-gray-300 inline-block"></span>
-                <span className="text-sm">Selected</span>
-              </div>
             </div>
             <div className="flex gap-4">
               <Button>Save</Button>
               <Button variant="outline" asChild>
-                <Link href="/cinema-rooms">Back</Link>
+                <Link href="/admin/cinema-rooms">Back</Link>
               </Button>
             </div>
           </div>
