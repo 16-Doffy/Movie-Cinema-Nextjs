@@ -19,6 +19,7 @@ import {
   CheckCircle2,
   CheckCircle,
 } from "lucide-react";
+import { useHoldTimer } from "../useHoldTimer";
 
 const paymentMethods = [
   {
@@ -43,6 +44,7 @@ export default function PaymentPage() {
   const [selected, setSelected] = useState<string | null>(null);
   const [isPaying, setIsPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { secondsLeft, expired } = useHoldTimer();
 
   const handlePay = async () => {
     if (!selected) {
@@ -136,7 +138,7 @@ export default function PaymentPage() {
                 <Button
                   onClick={handlePay}
                   className="w-full h-10 md:h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-base md:text-lg"
-                  disabled={isPaying}
+                  disabled={isPaying || expired}
                 >
                   {isPaying ? (
                     <div className="flex items-center">
@@ -150,6 +152,18 @@ export default function PaymentPage() {
                     </div>
                   )}
                 </Button>
+                <div className="mt-4 text-center">
+                  {expired ? (
+                    <>
+                      <span className="text-destructive font-semibold block mb-2">Hết thời gian giữ ghế. Vui lòng đặt lại!</span>
+                      <Button asChild variant="outline" className="mt-2">
+                        <Link href="/seat">Chọn lại ghế</Link>
+                      </Button>
+                    </>
+                  ) : (
+                    <span className="text-primary font-semibold">Thời gian giữ ghế: {Math.floor(secondsLeft/60).toString().padStart(2,'0')}:{(secondsLeft%60).toString().padStart(2,'0')}</span>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>

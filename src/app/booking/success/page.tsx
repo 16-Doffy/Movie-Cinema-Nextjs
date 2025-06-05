@@ -16,6 +16,7 @@ import {
   Home,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { useHoldTimer } from "../useHoldTimer";
 
 interface TicketInfo {
   ticketId: string;
@@ -28,13 +29,15 @@ interface TicketInfo {
 
 export default function BookingSuccessPage() {
   const [ticket, setTicket] = useState<TicketInfo | null>(null);
+  const { resetHold } = useHoldTimer();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const data = localStorage.getItem("latest_ticket");
       if (data) setTicket(JSON.parse(data));
+      resetHold();
     }
-  }, []);
+  }, [resetHold]);
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
