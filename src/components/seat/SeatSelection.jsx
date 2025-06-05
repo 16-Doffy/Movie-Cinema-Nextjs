@@ -48,16 +48,16 @@ const seatMap = [
   ],
   // E: Couple
   [
-    "couple",
-    "couple",
-    null,
     null,
     "couple",
     "couple",
     null,
+    "couple",
+    "couple",
     null,
     "couple",
     "couple",
+    null,
   ],
 ];
 
