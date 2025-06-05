@@ -1,10 +1,10 @@
 import { Button } from "@/components/ui/button";
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  ChevronsLeft, 
+import {
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
   ChevronsRight,
-  MoreHorizontal
+  MoreHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export function Pagination({
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
-  showItemsPerPage = true
+  showItemsPerPage = true,
 }: PaginationProps) {
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
@@ -66,11 +66,13 @@ export function Pagination({
     return (
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing {totalItems} {totalItems === 1 ? 'item' : 'items'}
+          Showing {totalItems} {totalItems === 1 ? "item" : "items"}
         </div>
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <span className="text-sm text-muted-foreground">Items per page:</span>
+            <span className="text-sm text-muted-foreground">
+              Items per page:
+            </span>
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
@@ -94,19 +96,21 @@ export function Pagination({
         <div className="text-sm text-muted-foreground">
           Showing {startItem} to {endItem} of {totalItems} items
         </div>
-        
+
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <span className="text-sm text-muted-foreground">Items per page:</span>
+            <span className="text-sm text-muted-foreground">
+              Items per page:
+            </span>
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
               className="px-3 py-1 bg-background border border-border rounded-md text-sm text-foreground"
             >
+              <option value={3}>3</option>
+              <option value={5}>5</option>
               <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-              <option value={100}>100</option>
+              <option value={20}>20</option>
             </select>
           </div>
         )}
@@ -183,4 +187,4 @@ export function Pagination({
       </div>
     </div>
   );
-} 
+}
