@@ -51,7 +51,16 @@ export default function PaymentPage() {
     }
     setIsPaying(true);
     setError(null);
-    // Giả lập thanh toán
+    // Giả lập thông tin vé
+    const ticketInfo = {
+      ticketId: "123456",
+      movieName: "The Dark Knight",
+      showTime: "March 20, 2024 at 19:30",
+      theater: "Theater 1 - IMAX",
+      seats: ["A1", "A2"],
+      price: 25.99,
+    };
+    localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
     setTimeout(() => {
       router.push("/booking/success");
     }, 2000);
