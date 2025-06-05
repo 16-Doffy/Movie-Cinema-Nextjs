@@ -15,8 +15,27 @@ import {
   Ticket,
   Home,
 } from "lucide-react";
+import { useEffect, useState } from "react";
+
+interface TicketInfo {
+  ticketId: string;
+  movieName: string;
+  showTime: string;
+  theater: string;
+  seats: string[];
+  price: number;
+}
 
 export default function BookingSuccessPage() {
+  const [ticket, setTicket] = useState<TicketInfo | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const data = localStorage.getItem("latest_ticket");
+      if (data) setTicket(JSON.parse(data));
+    }
+  }, []);
+
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Background Patterns */}
@@ -64,6 +83,14 @@ export default function BookingSuccessPage() {
               <CardContent className="space-y-6">
                 <div className="glass-effect p-4 md:p-6 rounded-xl text-center">
                   <Ticket className="h-8 w-8 md:h-12 md:w-12 mx-auto mb-4 text-primary" />
+                  {ticket ? (
+                    <div className="space-y-2 mb-4">
+                      <div className="font-bold text-lg md:text-xl text-foreground">{ticket.movieName}</div>
+                      <div className="text-sm md:text-base text-muted-foreground">{ticket.showTime} - {ticket.theater}</div>
+                      <div className="text-sm md:text-base text-muted-foreground">Seats: {ticket.seats.join(", ")}</div>
+                      <div className="text-sm md:text-base text-primary font-semibold">Price: ${ticket.price}</div>
+                    </div>
+                  ) : null}
                   <p className="text-sm md:text-base text-muted-foreground mb-4">
                     Please show your booking confirmation at the cinema counter
                   </p>
@@ -82,6 +109,17 @@ export default function BookingSuccessPage() {
                       Return to Home
                     </Link>
                   </Button>
+                  {ticket && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      className="w-full h-10 md:h-12 rounded-xl border-primary text-primary font-medium text-base md:text-lg"
+                    >
+                      <Link href={`/tickets/${ticket.ticketId}`}>
+                        Xem chi tiết vé
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               </CardContent>
             </Card>

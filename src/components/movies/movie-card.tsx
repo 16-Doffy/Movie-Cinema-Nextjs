@@ -68,6 +68,14 @@ export function MovieCard({
           <div className="absolute top-2 right-2 bg-primary/90 text-primary-foreground px-2 py-1 rounded-full text-xs font-bold backdrop-blur-sm">
             {movie.rating}
           </div>
+          <div className="absolute bottom-4 right-4 z-10">
+            <Button
+              asChild
+              className="rounded-full px-5 py-2 shadow-lg bg-primary hover:bg-primary/90 text-white text-sm font-semibold"
+            >
+              <Link href="/seat">Book a ticket</Link>
+            </Button>
+          </div>
         </div>
 
         <div className={cn("flex flex-col h-full", featured && "md:w-3/5")}>
@@ -114,19 +122,6 @@ export function MovieCard({
               </div>
             )}
           </CardContent>
-
-          <CardFooter className="p-5 pt-0">
-            <Button
-              asChild
-              className={cn(
-                "w-full transition-all duration-300 rounded-full font-medium",
-                isHovered ? "bg-primary shadow-lg shadow-primary/25" : "bg-primary/90"
-              )}
-              style={{ transform: isHovered ? "translateY(-4px)" : "none" }}
-            >
-              <Link href={`/movies/${movie.id}`}>Book Now</Link>
-            </Button>
-          </CardFooter>
         </div>
       </Card>
     </motion.div>
