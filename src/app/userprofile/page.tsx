@@ -11,7 +11,7 @@ interface UserProfile {
   birthDate: string;
   gender: string;
   address: string;
-  identityCard: string; // Added new field
+  identityCard: string;
 }
 
 export default function ProfilePage() {
@@ -24,7 +24,7 @@ export default function ProfilePage() {
     birthDate: '01-01-2003',
     gender: 'Male',
     address: '123 Nguyen Hue Street, Tien Giang, Vietnam',
-    identityCard: '123456789' // Added default value
+    identityCard: '123456789' 
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -57,7 +57,7 @@ export default function ProfilePage() {
         </div>
       </div>
 
-      {/* Main Content */}
+      
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-2xl mx-auto">
           <div className="flex items-center gap-4 mb-8">
