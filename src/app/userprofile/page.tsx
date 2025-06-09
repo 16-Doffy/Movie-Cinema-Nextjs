@@ -43,7 +43,7 @@ export default function ProfilePage() {
   return (
     <div className="flex min-h-screen" style={{ backgroundColor: '#170707' }}>
       {/* Sidebar */}
-      <div className={`text-white w-64 flex-shrink-0 ${isSidebarOpen ? '' : 'hidden'}`} style={{ backgroundColor: '#161618' }}>
+      {/* <div className={`text-white w-64 flex-shrink-0 ${isSidebarOpen ? '' : 'hidden'}`} style={{ backgroundColor: '#161618' }}>
         <div className="p-4">
           <h2 className="text-xl font-semibold mb-6">Menu</h2>
           <nav className="space-y-4">
@@ -55,12 +55,12 @@ export default function ProfilePage() {
             </Link>
           </nav>
         </div>
-      </div>
+      </div> */}
 
       
       <div className="flex-1 overflow-auto p-6">
         <div className="max-w-2xl mx-auto">
-          <div className="flex items-center gap-4 mb-8">
+          {/* <div className="flex items-center gap-4 mb-8">
             <button 
               onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
               className="text-2xl text-white"
@@ -68,7 +68,7 @@ export default function ProfilePage() {
               ☰
             </button>
             <h1 className="text-2xl font-semibold text-white">Update Profile</h1>
-          </div>
+          </div> */}
 
           <form onSubmit={handleSubmit} className="p-8 rounded-lg shadow-lg" style={{ backgroundColor: '#161618' }}>
             <div className="space-y-6">
