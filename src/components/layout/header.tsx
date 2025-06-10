@@ -6,10 +6,13 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Menu, X, Search, ChevronDown } from "lucide-react";
+import { useAuth } from "react-oidc-context";
+import UserMenu from "./usermenu";
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const auth = useAuth();
 
   // Handle scroll effect
   useEffect(() => {
@@ -90,25 +93,25 @@ export function Header() {
 
             {/* Enhanced Auth Buttons */}
             <div className="hidden sm:flex items-center space-x-3">
-              <Link href="/login">
+              {/* <Link href="/login">
                 <Button
                   variant="outline"
                   size="sm"
                   className="rounded-xl px-5 py-2 hover:bg-primary/15 text-foreground hover:text-primary transition-all duration-300 hover:shadow-lg hover:scale-105 relative overflow-hidden group"
                 >
-                  <span className="relative z-10">Sign In</span>
+                  <span className="relative z-10">trang profile ảo</span>
                   <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </Button>
               </Link>
-              <Link href="/register">
-                <Button
-                  size="sm"
-                  className="rounded-xl px-5 py-2 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 relative overflow-hidden group"
-                >
-                  <span className="relative z-10">Register</span>
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                </Button>
-              </Link>
+
+              <button
+                onClick={() => auth.signinRedirect()}
+                className="rounded-xl px-5 py-2 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 relative overflow-hidden group"
+              >
+                <span className="relative z-10">Sign in/Register</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </button> */}
+              <UserMenu />
             </div>
 
             {/* Enhanced Mobile Menu Button */}

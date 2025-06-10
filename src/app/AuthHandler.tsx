@@ -20,7 +20,7 @@ export default function AuthHandler() {
         // birthdate: profile.birthdate,
         // gender: profile.gender,
         picture: profile.picture,
-        id_token: auth.user?.id_token,
+        // id_token: auth.user?.id_token,
       };
 
       try {
