@@ -2,10 +2,12 @@ import React, { useState } from "react";
 import "./SeatSelection.css";
 import { useRouter } from "next/navigation";
 
-const seatPrice = 45000;
-const couplePrice = seatPrice * 2;
+const seatPrice: number = 45000;
+const couplePrice: number = seatPrice * 2;
 
-const seatMap = [
+type SeatType = "standard" | "vip" | "couple" | null;
+
+const seatMap: SeatType[][] = [
   Array(10).fill("standard"), // A
   Array(10).fill("standard"), // B
 
@@ -62,20 +64,20 @@ const seatMap = [
   ],
 ];
 
-const rowLabels = ["A", "B", "C", "D", "F", "E"];
-const colLabels = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const rowLabels: string[] = ["A", "B", "C", "D", "F", "E"];
+const colLabels: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
-const occupiedSeats = [];
+const occupiedSeats: string[] = [];
 
-function getSeatType(rowIdx, colIdx) {
+function getSeatType(rowIdx: number, colIdx: number): SeatType {
   return seatMap[rowIdx][colIdx];
 }
 
-function getSeatId(rowIdx, colIdx) {
+function getSeatId(rowIdx: number, colIdx: number): string {
   return rowLabels[rowIdx] + colLabels[colIdx];
 }
 
-const seatTypeToClass = {
+const seatTypeToClass: Record<string, string> = {
   standard: "seat-standard",
   vip: "seat-vip",
   couple: "seat-couple",
@@ -83,54 +85,62 @@ const seatTypeToClass = {
   occupied: "seat-occupied",
 };
 
-const seatTypeToLabel = {
+const seatTypeToLabel: Record<string, string> = {
   standard: "Standard",
   vip: "VIP",
   couple: "Couple",
 };
 
-const seatTypeToPrice = {
+const seatTypeToPrice: Record<string, number> = {
   standard: seatPrice,
   vip: seatPrice,
   couple: couplePrice,
 };
 
-const SeatSelection = () => {
-  const [selectedSeats, setSelectedSeats] = useState([]);
+const SeatSelection: React.FC = () => {
+  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
   const router = useRouter();
 
-  const handleSeatClick = (rowIdx, colIdx) => {
+  const handleSeatClick = (rowIdx: number, colIdx: number): void => {
     const seatType = getSeatType(rowIdx, colIdx);
     if (!seatType) return;
     const seatId = getSeatId(rowIdx, colIdx);
     if (occupiedSeats.includes(seatId)) return;
+    
     // Nếu là couple, chọn/bỏ chọn cả cặp
     if (seatType === "couple") {
       // Tìm cặp ghế (liền kề trái/phải)
-      let pairIdx = null;
-      if (colIdx % 2 === 0 && getSeatType(rowIdx, colIdx + 1) === "couple")
+      let pairIdx: number | null = null;
+      // Kiểm tra ghế bên phải
+      if (colIdx < 9 && getSeatType(rowIdx, colIdx + 1) === "couple") {
         pairIdx = colIdx + 1;
-      if (colIdx % 2 === 1 && getSeatType(rowIdx, colIdx - 1) === "couple")
+      }
+      // Kiểm tra ghế bên trái
+      if (colIdx > 0 && getSeatType(rowIdx, colIdx - 1) === "couple") {
         pairIdx = colIdx - 1;
+      }
       const pairId = pairIdx !== null ? getSeatId(rowIdx, pairIdx) : null;
+
+      if (!pairId) return; // Nếu không tìm thấy cặp ghế, không làm gì cả
+
       setSelectedSeats((prev) => {
-        const bothSelected =
-          prev.includes(seatId) && pairId && prev.includes(pairId);
-        if (bothSelected) {
-          // Bỏ chọn cả 2
-          return prev.filter((s) => s !== seatId && s !== pairId);
+        // Kiểm tra xem có ghế nào trong cặp đã được chọn chưa
+        const isAnySelected = prev.includes(seatId) || prev.includes(pairId);
+        
+        if (isAnySelected) {
+          // Nếu có ghế đã được chọn, huỷ chọn cả cặp
+          return prev.filter(s => s !== seatId && s !== pairId);
         } else {
-          // Chọn cả 2
-          let newSeats = prev.filter(
-            (s) => s !== seatId && (!pairId || s !== pairId)
-          );
+          // Nếu chưa có ghế nào được chọn, thêm cả cặp vào
+          let newSeats = prev.filter(s => s !== seatId && s !== pairId);
           newSeats.push(seatId);
-          if (pairId) newSeats.push(pairId);
+          newSeats.push(pairId);
           return newSeats;
         }
       });
       return;
     }
+    
     // Ghế thường
     setSelectedSeats((prev) =>
       prev.includes(seatId)
@@ -218,7 +228,7 @@ const SeatSelection = () => {
             }}
           >
             <div className="total-price">
-              Total amount:{" "}
+              Total:{" "}
               <span className="total-price-value">
                 {total.toLocaleString()} VNĐ
               </span>
@@ -238,7 +248,7 @@ const SeatSelection = () => {
               }}
               onClick={() => {
                 localStorage.removeItem("hold_start_time");
-                router.push("/booking/confirmation");
+                router.push("/booking/food");
               }}
             >
               Continue Booking
@@ -250,4 +260,4 @@ const SeatSelection = () => {
   );
 };
 
-export default SeatSelection;
+export default SeatSelection; 

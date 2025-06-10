@@ -1,4 +1,8 @@
-import { HeroSection, FeaturedMoviesSection, FeaturesSection } from "@/components/home";
+import {
+  HeroSection,
+  FeaturedMoviesSection,
+  FeaturesSection,
+} from "@/components/home";
 
 export default function Home() {
   return (
