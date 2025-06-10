@@ -20,7 +20,7 @@ export default function LoginPage() {
 
     window.location.href = "/";
   };
-  if (auth.isAuthenticated) {
+  if (auth.isAuthenticated && auth.user) {
     const profile = auth.user.profile;
 
     const userData = {
