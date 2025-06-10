@@ -1,128 +1,68 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
-import {
-  Eye,
-  EyeOff,
-  User,
-  Lock,
-  Film,
-  Sparkles,
-  Star,
-  ArrowLeft,
-  Github,
-  Chrome,
-  AlertCircle,
-  CheckCircle,
-} from "lucide-react";
-import { authApi, tokenManager, sessionManager, ApiError } from "@/lib/api";
+import { useAuth } from "react-oidc-context";
+import { useEffect } from "react";
 
 export default function LoginPage() {
-  const router = useRouter();
-  const [showPassword, setShowPassword] = useState(false);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
+  const auth = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    setSuccess(null);
+  if (auth.isLoading) {
+    return <div>Loading...</div>;
+  }
 
-    try {
-      const response = await authApi.login({ username, password });
+  if (auth.error) {
+    return <div>Error: {auth.error.message}</div>;
+  }
+  const logoutHandler = () => {
+    auth.removeUser();
 
-      // Store the tokens
-      tokenManager.setTokens(
-        response.token.access_token,
-        response.token.refresh_token
-      );
+    sessionStorage.clear();
 
-      // Store basic user info (just username since that's what we have)
-      sessionManager.setUser({ username });
-
-      setSuccess(response.msg);
-
-      // Redirect to dashboard or home page after a short delay
-      setTimeout(() => {
-        router.push("/"); // You can change this to "/dashboard" if you have one
-      }, 1500);
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setError(err.message);
-      } else {
-        setError("An unexpected error occurred. Please try again.");
-      }
-    } finally {
-      setIsLoading(false);
-    }
+    window.location.href = "/";
   };
+  if (auth.isAuthenticated) {
+    const profile = auth.user.profile;
 
-  return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
-      {/* Enhanced Background Patterns */}
-      <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
-      <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
+    const userData = {
+      sub: profile.sub,
+      email: profile.email,
+      phone_number: profile.phone_number,
+      name: profile.name || "Unknown",
+      birthdate: profile.birthdate,
+      gender: profile.gender,
+      picture: profile.picture,
+    };
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
+        <div className="max-w-xl w-full space-y-6">
+          <h2 className="text-2xl font-bold text-black text-center">
+            Welcome, {auth.user?.profile.name || auth.user?.profile.email || ""}
+          </h2>
 
-      {/* Floating Elements */}
-      <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
-        <Film className="h-16 w-16" />
-      </div>
-      <div className="absolute bottom-32 left-16 glass-effect rounded-full p-3 text-muted-foreground/30 animate-bubble-float animation-delay-300">
-        <Star className="h-12 w-12" />
-      </div>
-      <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
-        <Sparkles className="h-10 w-10" />
-      </div>
+          {/* Access Token */}
+          <div className="bg-yellow-100 shadow rounded-md p-4 text-black break-all">
+            <strong>Access Token:</strong>
+            <pre>{auth.user?.access_token}</pre>
+          </div>
 
-      <div className="container mx-auto px-4 py-8 relative">
-        {/* Back Button */}
-        <div className="mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-4 py-2 rounded-full transition-all duration-300 hover:shadow-lg group"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Home
-          </Link>
-        </div>
+          {/* ID Token */}
+          <div className="bg-green-100 shadow rounded-md p-4 text-black break-all">
+            <strong>ID Token:</strong>
+            <pre className="flex overflow-auto space-y-2">
+              {auth.user?.id_token}
+            </pre>
+          </div>
 
-        <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
-          <div className="w-full max-w-md animate-fade-in">
-            {/* Logo Section */}
-            <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-20 h-20 glass-effect-ultra rounded-full mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-                <Image
-                  src="/Logo.png"
-                  alt="TixCiné"
-                  width={60}
-                  height={18}
-                  className="object-contain"
-                />
-              </div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">
-                Welcome Back!
-              </h1>
-              <p className="text-muted-foreground">
-                Sign in to your TixCiné account
-              </p>
-            </div>
+          {/* Refresh Token */}
+          <div className="bg-blue-100 shadow rounded-md p-4 text-black break-all">
+            <strong>Refresh Token:</strong>
+            <pre>
+              {auth.user?.refresh_token ||
+                "No refresh token (might be omitted by server)"}
+            </pre>
+          </div>
 
+<<<<<<< HEAD
             {/* Login Card */}
             <Card className="glass-effect-ultra border border-primary/20 shadow-2xl shadow-primary/10 animate-fade-in-up animation-delay-200">
               <CardHeader className="space-y-1 pb-4">
@@ -305,10 +245,27 @@ export default function LoginPage() {
                   Privacy Policy
                 </Link>
               </p>
+=======
+          <div className="bg-white shadow rounded-md p-4 text-black space-y-2 overflow-auto max-h-[50vh]">
+            <div>
+              <strong>Full Profile:</strong>
+              <pre className="whitespace-pre-wrap break-all">
+                {JSON.stringify(auth.user?.profile, null, 2)}
+              </pre>
+>>>>>>> feature/login
             </div>
           </div>
+          <pre className="whitespace-pre-wrap text-black break-all">
+            {JSON.stringify(userData, null, 2)}
+          </pre>
         </div>
       </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      hi
     </div>
   );
 }
