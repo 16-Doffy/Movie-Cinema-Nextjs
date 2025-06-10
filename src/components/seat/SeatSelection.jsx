@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import "./SeatSelection.css";
+import { useRouter } from "next/navigation";
 
 const seatPrice = 45000;
 const couplePrice = seatPrice * 2;
@@ -96,6 +97,7 @@ const seatTypeToPrice = {
 
 const SeatSelection = () => {
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const router = useRouter();
 
   const handleSeatClick = (rowIdx, colIdx) => {
     const seatType = getSeatType(rowIdx, colIdx);
@@ -234,7 +236,10 @@ const SeatSelection = () => {
                 marginLeft: 12,
                 boxShadow: "0 2px 8px rgba(229,57,85,0.15)",
               }}
-              onClick={() => alert("Continue Booking")}
+              onClick={() => {
+                localStorage.removeItem("hold_start_time");
+                router.push("/booking/confirmation");
+              }}
             >
               Continue Booking
             </button>
