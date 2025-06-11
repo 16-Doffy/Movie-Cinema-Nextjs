@@ -19,7 +19,7 @@ export interface User {
   email: string;
   name: string;
   avatar?: string;
-  membershipType?: 'basic' | 'premium' | 'vip';
+  membershipType?: "basic" | "premium" | "vip";
   createdAt: Date;
 }
 
@@ -30,7 +30,7 @@ export interface Booking {
   showtime: Date;
   seats: string[];
   totalPrice: number;
-  status: 'confirmed' | 'cancelled' | 'pending';
+  status: "confirmed" | "cancelled" | "pending";
   createdAt: Date;
 }
 
@@ -71,31 +71,31 @@ export interface Ticket {
   price: number;
   barcode: string;
   qrCode: string;
-  status: 'valid' | 'used' | 'cancelled' | 'expired';
+  status: "valid" | "used" | "cancelled" | "expired";
   issuedAt: Date;
   validUntil: Date;
   memberName: string;
   memberEmail: string;
-  membershipType: 'basic' | 'premium' | 'vip';
+  membershipType: "basic" | "premium" | "vip";
 }
 
 export interface AdminUser {
   id: string;
   email: string;
   name: string;
-  role: 'admin' | 'staff' | 'manager';
+  role: "admin" | "staff" | "manager";
   permissions: string[];
   createdAt: Date;
   lastLogin?: Date;
 }
 
 export interface TicketFilter {
-  status?: Ticket['status'];
+  status?: Ticket["status"];
   movieId?: string | number;
   theaterId?: string;
   dateFrom?: Date;
   dateTo?: Date;
-  membershipType?: User['membershipType'];
+  membershipType?: User["membershipType"];
   searchTerm?: string;
 }
 
@@ -104,4 +104,13 @@ export interface PrintTicketData {
   movie: Movie;
   theater: Theater;
   user: User;
+}
+
+export interface Promotion {
+  title: string;
+  detail: string;
+  discount_level: number;
+  start_time: number | string;
+  end_time: number | string;
+  promotion_id: string;
 }

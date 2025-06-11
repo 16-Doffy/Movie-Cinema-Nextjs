@@ -24,6 +24,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { useHoldTimer } from "../useHoldTimer";
 
 interface BookingDetails {
   movieName: string;
@@ -43,6 +44,7 @@ export default function BookingConfirmationPage() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { secondsLeft, expired } = useHoldTimer();
 
   // Mock booking details - In real app, this would come from your state management or API
   const bookingDetails: BookingDetails = {
@@ -67,8 +69,8 @@ export default function BookingConfirmationPage() {
       // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 2000));
       
-      // Redirect to success page
-      router.push("/booking/success");
+      // Redirect to payment page
+      router.push("/booking/payment");
     } catch (err) {
       setError("Booking failed. Please try again later.");
     } finally {
@@ -86,7 +88,7 @@ export default function BookingConfirmationPage() {
         {/* Back Button */}
         <div className="mb-8">
           <Link
-            href="/booking"
+            href="/seat"
             className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-4 py-2 rounded-full transition-all duration-300 hover:shadow-lg group"
           >
             <ArrowLeft className="h-4 w-4 mr-2 group-hover:-translate-x-1 transition-transform" />
@@ -98,13 +100,13 @@ export default function BookingConfirmationPage() {
           <div className="w-full max-w-2xl animate-fade-in">
             {/* Header Section */}
             <div className="text-center mb-8">
-              <div className="inline-flex items-center justify-center w-20 h-20 glass-effect-ultra rounded-full mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-                <Ticket className="h-10 w-10 text-primary" />
+              <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
+                <Ticket className="h-8 w-8 md:h-10 md:w-10 text-primary" />
               </div>
-              <h1 className="text-3xl font-bold text-foreground mb-2">
+              <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2">
                 Confirm Your Booking
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-sm md:text-base text-muted-foreground">
                 Please review your booking details before confirming
               </p>
             </div>
@@ -112,21 +114,21 @@ export default function BookingConfirmationPage() {
             {/* Booking Details Card */}
             <Card className="glass-effect-ultra border border-primary/20 shadow-2xl shadow-primary/10 animate-fade-in-up animation-delay-200">
               <CardHeader className="space-y-1 pb-4">
-                <CardTitle className="text-2xl text-center text-foreground">
+                <CardTitle className="text-xl md:text-2xl text-center text-foreground">
                   Booking Details
                 </CardTitle>
-                <CardDescription className="text-center">
+                <CardDescription className="text-center text-sm md:text-base">
                   Review your booking information
                 </CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-6">
                 {/* Movie Details */}
-                <div className="grid grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                   <div className="space-y-4">
-                    <div className="glass-effect p-4 rounded-xl">
-                      <h3 className="font-semibold mb-2">Movie Information</h3>
-                      <div className="space-y-2">
+                    <div className="glass-effect p-3 md:p-4 rounded-xl">
+                      <h3 className="font-semibold text-sm md:text-base mb-2">Movie Information</h3>
+                      <div className="space-y-2 text-sm md:text-base">
                         <div className="flex items-center text-muted-foreground">
                           <Ticket className="h-4 w-4 mr-2" />
                           <span>{bookingDetails.movieName}</span>
@@ -145,9 +147,9 @@ export default function BookingConfirmationPage() {
                       </div>
                     </div>
 
-                    <div className="glass-effect p-4 rounded-xl">
-                      <h3 className="font-semibold mb-2">Seat Information</h3>
-                      <div className="space-y-2">
+                    <div className="glass-effect p-3 md:p-4 rounded-xl">
+                      <h3 className="font-semibold text-sm md:text-base mb-2">Seat Information</h3>
+                      <div className="space-y-2 text-sm md:text-base">
                         <div className="flex items-center text-muted-foreground">
                           <span>Selected Seats: {bookingDetails.seats.join(", ")}</span>
                         </div>
@@ -162,9 +164,9 @@ export default function BookingConfirmationPage() {
                   </div>
 
                   <div className="space-y-4">
-                    <div className="glass-effect p-4 rounded-xl">
-                      <h3 className="font-semibold mb-2">Personal Information</h3>
-                      <div className="space-y-2">
+                    <div className="glass-effect p-3 md:p-4 rounded-xl">
+                      <h3 className="font-semibold text-sm md:text-base mb-2">Personal Information</h3>
+                      <div className="space-y-2 text-sm md:text-base">
                         <div className="flex items-center text-muted-foreground">
                           <User className="h-4 w-4 mr-2" />
                           <span>{bookingDetails.fullName}</span>
@@ -188,8 +190,8 @@ export default function BookingConfirmationPage() {
 
                 {/* Error Message */}
                 {error && (
-                  <div className="flex items-center justify-center p-4 bg-destructive/10 text-destructive rounded-xl">
-                    <AlertCircle className="h-5 w-5 mr-2" />
+                  <div className="flex items-center justify-center p-3 md:p-4 bg-destructive/10 text-destructive rounded-xl text-sm md:text-base">
+                    <AlertCircle className="h-4 w-4 md:h-5 md:w-5 mr-2" />
                     {error}
                   </div>
                 )}
@@ -197,8 +199,8 @@ export default function BookingConfirmationPage() {
                 {/* Confirm Button */}
                 <Button
                   onClick={handleConfirmBooking}
-                  className="w-full h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-lg"
-                  disabled={isSubmitting}
+                  className="w-full h-10 md:h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-base md:text-lg"
+                  disabled={isSubmitting || expired}
                 >
                   {isSubmitting ? (
                     <div className="flex items-center">
@@ -207,11 +209,23 @@ export default function BookingConfirmationPage() {
                     </div>
                   ) : (
                     <div className="flex items-center">
-                      <CheckCircle2 className="h-5 w-5 mr-2" />
+                      <CheckCircle2 className="h-4 w-4 md:h-5 md:w-5 mr-2" />
                       Confirm Booking
                     </div>
                   )}
                 </Button>
+                <div className="mt-4 text-center">
+                  {expired ? (
+                    <>
+                      <span className="text-destructive font-semibold block mb-2">Hết thời gian giữ ghế. Vui lòng đặt lại!</span>
+                      <Button asChild variant="outline" className="mt-2">
+                        <Link href="/seat">Chọn lại ghế</Link>
+                      </Button>
+                    </>
+                  ) : (
+                    <span className="text-primary font-semibold">Thời gian giữ ghế: {Math.floor(secondsLeft/60).toString().padStart(2,'0')}:{(secondsLeft%60).toString().padStart(2,'0')}</span>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </div>

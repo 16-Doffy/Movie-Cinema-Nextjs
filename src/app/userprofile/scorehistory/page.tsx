@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Calendar, CheckCircle, ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
-export default function BookingHistoryPage() {
+export default function ScoreHistoryPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   
   return (

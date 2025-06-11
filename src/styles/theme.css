@@ -1,0 +1,42 @@
+/* src/styles/theme.css */
+.page-container {
+  max-width: 1920px;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.banner .swiper {
+  height: 100%;
+  width: 100%;
+}
+
+.movie-list .swiper-slide {
+  width: 550px;
+  height: auto;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  cursor: pointer;
+}
+
+/* Utility classes */
+.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-secondary {
+  background-color: var(--color-secondary);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-secondary);
+}

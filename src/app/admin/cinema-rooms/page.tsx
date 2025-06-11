@@ -3,6 +3,18 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { 
+  Film, 
+  Plus, 
+  Search, 
+  Building, 
+  Armchair, 
+  BarChart3, 
+  ChevronLeft, 
+  ChevronRight,
+  Eye,
+  Hash
+} from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -24,7 +36,6 @@ export default function CinemaRoomListPage() {
 
   return (
     <div className="min-h-screen bg-background bg-stars-pattern relative overflow-hidden">
-      {/* Floating background bubbles */}
       <div className="absolute inset-0 bg-bubble-pattern-subtle animate-bubble-shift opacity-30 pointer-events-none"></div>
       
       <div className="container mx-auto py-8 px-4 relative z-10">
@@ -32,12 +43,10 @@ export default function CinemaRoomListPage() {
           <Card className="glass-effect-ultra border-primary/30 shadow-2xl hover-lift">
             <CardHeader className="relative overflow-hidden">
               <div className="absolute inset-0 opacity-20"></div>
-              <CardTitle className="text-center text-3xl font-bold text-gradient relative z-10">
-                🎬 Cinema Room Management
+              <CardTitle className="text-center text-3xl font-bold text-gradient relative z-10 flex items-center justify-center gap-2">
+                <Film className="w-8 h-8" />
+                Cinema Room Management
               </CardTitle>
-              <p className="text-center text-muted-foreground mt-2 relative z-10">
-                Manage your cinema rooms and seating arrangements
-              </p>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Action Bar */}
@@ -47,14 +56,15 @@ export default function CinemaRoomListPage() {
                   className="bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-2 rounded-lg hover-scale transition-all duration-300 shadow-lg"
                 >
                   <Link href="/cinema-rooms/new" className="flex items-center gap-2">
-                    <span className="text-lg">+</span>
+                    <Plus className="w-4 h-4" />
                     Add New Room
                   </Link>
                 </Button>
                 <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
                   <Input
-                    placeholder="🔍 Search rooms..."
-                    className="w-64 bg-input/50 border-border/50 backdrop-blur-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                    placeholder="Search rooms..."
+                    className="w-64 pl-10 bg-input/50 border-border/50 backdrop-blur-sm focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                   />
@@ -87,8 +97,9 @@ export default function CinemaRoomListPage() {
                               {idx + 1}
                             </td>
                             <td className="px-4 py-3 border-r border-border/20">
-                              <span className="bg-primary/20 text-primary px-2 py-1 rounded-full text-xs font-semibold">
-                                #{room.id}
+                              <span className="bg-primary/20 text-primary px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 w-fit">
+                                <Hash className="w-3 h-3" />
+                                {room.id}
                               </span>
                             </td>
                             <td className="px-4 py-3 border-r border-border/20 font-medium text-foreground">
@@ -96,7 +107,7 @@ export default function CinemaRoomListPage() {
                             </td>
                             <td className="px-4 py-3 border-r border-border/20">
                               <div className="flex items-center gap-2">
-                                <span className="text-lg">🪑</span>
+                                <Armchair className="w-4 h-4 text-muted-foreground" />
                                 <span className="font-semibold text-foreground">{room.seats}</span>
                                 <span className="text-xs text-muted-foreground">seats</span>
                               </div>
@@ -106,7 +117,7 @@ export default function CinemaRoomListPage() {
                                 href={`/admin/cinema-rooms/${room.id}`}
                                 className="inline-flex items-center gap-2 text-primary hover:text-primary/80 font-medium transition-all duration-300 hover-scale px-3 py-1 rounded-md hover:bg-primary/10"
                               >
-                                <span>📋</span>
+                                <Eye className="w-4 h-4" />
                                 Seat Details
                               </Link>
                             </td>
@@ -130,7 +141,8 @@ export default function CinemaRoomListPage() {
                     disabled
                     className="glass-effect border-primary/30 hover:bg-primary/10 transition-all duration-300"
                   >
-                    ← Previous
+                    <ChevronLeft className="w-4 h-4" />
+                    Previous
                   </Button>
                   <Button 
                     size="sm" 
@@ -144,7 +156,8 @@ export default function CinemaRoomListPage() {
                     disabled
                     className="glass-effect border-primary/30 hover:bg-primary/10 transition-all duration-300"
                   >
-                    Next →
+                    Next
+                    <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
@@ -154,7 +167,7 @@ export default function CinemaRoomListPage() {
                 <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                      <span className="text-lg">🏢</span>
+                      <Building className="w-5 h-5 text-primary" />
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Total Rooms</p>
@@ -166,7 +179,7 @@ export default function CinemaRoomListPage() {
                 <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                      <span className="text-lg">🪑</span>
+                      <Armchair className="w-5 h-5 text-primary" />
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Total Seats</p>
@@ -180,7 +193,7 @@ export default function CinemaRoomListPage() {
                 <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                      <span className="text-lg">📊</span>
+                      <BarChart3 className="w-5 h-5 text-primary" />
                     </div>
                     <div>
                       <p className="text-sm text-muted-foreground">Avg Capacity</p>
