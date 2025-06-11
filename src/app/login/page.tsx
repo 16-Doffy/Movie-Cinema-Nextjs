@@ -46,15 +46,18 @@ export default function LoginPage() {
 
     try {
       const response = await authApi.login({ username, password });
-      
+
       // Store the tokens
-      tokenManager.setTokens(response.token.access_token, response.token.refresh_token);
-      
+      tokenManager.setTokens(
+        response.token.access_token,
+        response.token.refresh_token
+      );
+
       // Store basic user info (just username since that's what we have)
       sessionManager.setUser({ username });
-      
+
       setSuccess(response.msg);
-      
+
       // Redirect to dashboard or home page after a short delay
       setTimeout(() => {
         router.push("/"); // You can change this to "/dashboard" if you have one
@@ -75,7 +78,7 @@ export default function LoginPage() {
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
-      
+
       {/* Floating Elements */}
       <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
         <Film className="h-16 w-16" />
@@ -133,20 +136,13 @@ export default function LoginPage() {
 
               <CardContent className="space-y-6">
                 {/* Social Login Buttons */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-4">
                   <Button
                     variant="outline"
                     className="glass-effect hover:glass-effect-strong border-primary/30 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
                   >
                     <Chrome className="h-4 w-4 mr-2" />
                     Google
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="glass-effect hover:glass-effect-strong border-primary/30 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
-                  >
-                    <Github className="h-4 w-4 mr-2" />
-                    GitHub
                   </Button>
                 </div>
 
@@ -316,4 +312,3 @@ export default function LoginPage() {
     </div>
   );
 }
- 
