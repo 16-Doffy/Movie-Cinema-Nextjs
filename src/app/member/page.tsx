@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+// import { Menu, X } from 'lucide-react';
 import Image from 'next/image';
 import "../globals.css";
 import { useRouter } from 'next/navigation';
+import Dropdown from 'react-bootstrap/Dropdown';
+import DropdownButton from 'react-bootstrap/DropdownButton';
 
 type Ticket = {
   id: number;
@@ -14,51 +16,31 @@ type Ticket = {
   seats: string[];
   theater: string;
   version: string;
+  status: string;
   score: number;
 };
-interface UserProfile {
-  username: string;
-  fullName: string;
-  email: string;
-  phone: string;
-  birthDate: string;
-  gender: string;
-  address: string;
-  identityCard: string;
-}
+
 
 const TicketHistoryPage: React.FC = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  // const [sidebarOpen, setSidebarOpen] = useState(false);
   const [selectedTab, setSelectedTab] = useState<'profile' | 'ticket' | 'score'>('ticket');
-  const [profile, setProfile] = useState<UserProfile>({
-      username: 'pipikay123',
-      fullName: 'PiPiKay',
-      email: 'ppk0101@gmail.com',
-      phone: '+84 555-123-4567',
-      birthDate: '01-01-2003',
-      gender: 'Male',
-      address: '123 Nguyen Hue Street, Tien Giang, Vietnam',
-      identityCard: '123456789' 
-    });
+  const [selectedStatus, setSelectedStatus] = useState(null);
+  const statusOptions = ['All', 'Booked', 'Cancelled'];
+  const [selectedOption, setSelectedOption] = useState('Medium');
   
-    const handleSubmit = (e: React.FormEvent) => {
-      e.preventDefault();
-      console.log('Profile updated:', profile);
-    };
   
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const { name, value } = e.target;
-      setProfile(prev => ({
-        ...prev,
-        [name]: value
-      }));
-    };
+    
+  
+    
     const router = useRouter();
     
     
     const handleClick = (id:string ) => {
-    router.push(`/tickets/${id}`); // Replace with your target path
+    router.push(`/tickets/${id}`); //path to ticket/id 
   };
+  
+
+  
 
   const ticketHistory: Ticket[] = [
     {
@@ -69,6 +51,7 @@ const TicketHistoryPage: React.FC = () => {
       seats: ['A1', 'A2'],
       theater: 'TX Cine - London',
       version: '2D',
+      status: 'Booked',
       score: 4.5,
     },
     {
@@ -79,11 +62,13 @@ const TicketHistoryPage: React.FC = () => {
       seats: ['B5'],
       theater: 'TX Cine - Manchester',
       version: '3D',
+      status: 'Cancelled',
       score: 4.0,
     },
   ];
 
   const totalScore = ticketHistory.reduce((sum, ticket) => sum + ticket.score, 0);
+  const hadTicket = ticketHistory.length;
 
   return (
     <div className="flex-1 overflow-auto p-6 bg-background" >
@@ -120,12 +105,7 @@ const TicketHistoryPage: React.FC = () => {
 
             {/* Tabs */}
             <div className="flex flex-col items-center space-y-1">
-              <button
-                className={`text-sm font-semibold ${selectedTab === 'profile' ? 'text-red-600' : 'text-gray-400'}`}
-                onClick={() => setSelectedTab('profile')}
-              >
-                Profile
-              </button>
+              
               <button
                 className={`text-sm font-semibold ${selectedTab === 'ticket' ? 'text-red-600' : 'text-gray-400'}`}
                 onClick={() => setSelectedTab('ticket')}
@@ -142,21 +122,28 @@ const TicketHistoryPage: React.FC = () => {
           </div>
         </div>
 
-        {/* TAB CONTENT */}
-        {/* {selectedTab === 'profile' && (
-          <div className="bg-white p-6 rounded-lg shadow text-center">
-            <h2 className="text-lg font-semibold text-red-700 mb-2">User Profile</h2>
-            <p className="text-gray-500">This is the profile tab content. Add user info here later.</p>
-          </div>
-        )} */}
-
         {selectedTab === 'ticket' && (
           <div className=" rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
-            <h2 className="text-lg font-semibold mb-4 text-foreground">Ticket Purchase History</h2>
+            <h2 className="grid grid-cols-2 text-medium font-semibold mb-4 text-foreground">Ticket Purchase History
+              <DropdownButton id="dropdown-basic-button" title="Status">
+      <Dropdown.Item href="#/action-1">All</Dropdown.Item>
+      <Dropdown.Item href="#/action-2">Booked</Dropdown.Item>
+      <Dropdown.Item href="#/action-3">Canceled</Dropdown.Item>
+    </DropdownButton>
+            </h2>
+            
+            { hadTicket === 0 && (
+              <div className="text-center text-white-500">
+                You have not purchased any tickets yet.
+              </div>
+            )}
+
+            
             <div className="space-y-4">
+              
               {ticketHistory.map((ticket) => (
                 <div
-                  key={ticket.id} onClick={() => handleClick(ticket.id)}
+                  key={ticket.id} onClick={() => handleClick((ticket.id).toString())}
                   className="border p-3 rounded-md shadow-sm bg-background"
                 >
                   <div className="text-base font-medium ">{ticket.movieName}</div>
@@ -166,6 +153,7 @@ const TicketHistoryPage: React.FC = () => {
                     <p><strong>Seats:</strong> {ticket.seats.join(', ')}</p>
                     <p><strong>Theater:</strong> {ticket.theater}</p>
                     <p><strong>Version:</strong> {ticket.version}</p>
+                    <p><strong>Status:</strong> {ticket.status}</p>
                     <p><strong>Score:</strong> {ticket.score}</p>
                   </div>
                 </div>
@@ -176,141 +164,48 @@ const TicketHistoryPage: React.FC = () => {
 
         {selectedTab === 'score' && (
           <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
-            <h2 className="text-lg font-semibold mb-4 text-foreground">Score History</h2>
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold text-foreground">Score History</h2>
+              <div className="flex space-x-4">
+                <label className="flex items-center space-x-1">
+                  <input 
+                    type="radio"
+                    name="size"
+                    value="Regular"
+                    checked={selectedOption === 'Regular'}
+                    onChange={(e) => setSelectedOption(e.target.value)}
+                  />
+                  <span>Add</span>
+                </label>
+                <label className="flex items-center space-x-1">
+                  <input
+                    type="radio"
+                    name="size"
+                    value="Medium"
+                    checked={selectedOption === 'Medium'}
+                    onChange={(e) => setSelectedOption(e.target.value)}
+                  />
+                  <span>Use</span>
+                </label>
+              </div>
+            </div>
+
             <div className="space-y-4">
               {ticketHistory.map((ticket) => (
                 <div key={ticket.id} className="flex justify-between items-center p-3 border rounded-md bg-background">
                   <div>
-                    <div className="font-medium ">{ticket.movieName}</div>
-                    <div className="text-sm ">{ticket.date}</div>
+                    <div className="font-medium">{ticket.movieName}</div>
+                    <div className="text-sm">{ticket.date}</div>
                   </div>
                   <div className="text-blue-600 font-semibold text-lg">{ticket.score}</div>
                 </div>
               ))}
             </div>
           </div>
+
         )}
 
-        {selectedTab === 'profile' && (
-          <div className="flex-1 overflow-auto p-6">
-        <div className="max-w-2xl mx-auto">
-          {/* <div className="flex items-center gap-4 mb-8">
-            <button 
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-              className="text-2xl text-white"
-            >
-              ☰
-            </button>
-            <h1 className="text-2xl font-semibold text-white">Update Profile</h1>
-          </div> */}
-
-          <form onSubmit={handleSubmit} className=" rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border" >
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Username</label>
-                  <input
-                    type="text"
-                    name="username"
-                    value={profile.username}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Full Name</label>
-                  <input
-                    type="text"
-                    name="fullName"
-                    value={profile.fullName}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">Email</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={profile.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Phone</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={profile.phone}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Birth Date</label>
-                  <input
-                    type="date"
-                    name="birthDate"
-                    value={profile.birthDate}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Identity Card</label>
-                  <input
-                    type="text"
-                    name="identityCard"
-                    value={profile.identityCard}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-200 mb-2">Gender</label>
-                  <select
-                    name="gender"
-                    value={profile.gender}
-                    onChange={handleChange}
-                    className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                  >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-200 mb-2">Address</label>
-                <input
-                  type="text"
-                  name="address"
-                  value={profile.address}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 rounded bg-black border border-red-900 text-white focus:outline-none focus:border-red-700"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-red-900 text-white py-2 px-4 rounded hover:bg-red-800 transition duration-200"
-              >
-                Save Changes
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-        )}
+        
 
 
       </div>
