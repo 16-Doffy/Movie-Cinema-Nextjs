@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuth } from "react-oidc-context";
+// import { useAuth } from "@/lib/hook/useAuth";
 import Image from "next/image";
 import Link from "next/link";
 import { LogOut, User, Ticket } from "lucide-react";
@@ -16,9 +17,15 @@ export default function UserMenu() {
   const auth = useAuth();
   const profile = auth.user?.profile;
 
-  const logoutHandler = () => {
-    auth.removeUser();
-    window.location.href = "/";
+  const logOut = () => {
+    // auth.signOut();
+    const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
+    const logoutUri = "http://localhost:3000";
+    const cognitoDomain =
+      "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+    window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
+      logoutUri
+    )}`;
     sessionStorage.clear();
   };
 
@@ -78,7 +85,7 @@ export default function UserMenu() {
         </DropdownMenuItem>
         <DropdownMenuItem
           className="text-red-600 hover:text-red-700"
-          onClick={() => logoutHandler()}
+          onClick={() => logOut()}
         >
           <LogOut className="w-4 h-4 mr-2" />
           Logout
