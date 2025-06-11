@@ -6,10 +6,10 @@ export function useAuth() {
   const auth = useOIDCAuth();
 
   const signOut = () => {
-    const clientId = "esav8eju38mk78oaej09op9fk";
+    const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
     const logoutUri = "http://localhost:3000";
     const cognitoDomain =
-      "https://ap-southeast-2fbtbhjioj.auth.ap-southeast-2.amazoncognito.com";
+      "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
       logoutUri
     )}`;
