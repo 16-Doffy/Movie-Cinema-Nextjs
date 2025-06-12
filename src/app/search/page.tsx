@@ -1,89 +1,115 @@
-import React, { useEffect, useState } from "react";
+"use client";
+
+import MovieCard from "@/components/search/MovieCard";
+import { fetcher, useDebounce } from "@/lib/hook";
+import Link from "next/link";
+
+import { useEffect, useState } from "react";
 import useSWR from "swr";
 
-import Link from "next/link";
-import { fetcher, useDebounce } from "@/lib/hook";
-import MovieCard from "@/components/search/MovieCard";
-
-// ✅ Khai báo kiểu dữ liệu phim để TypeScript hiểu rõ
 interface Movie {
   id: number;
   title: string;
   overview?: string;
   poster_path?: string;
   release_date?: string;
-  [key: string]: any;
+  vote_average?: number;
+  [key: string]: unknown;
 }
 
 export default function MoviesPage() {
   const [url, setUrl] = useState(
-    "https://api.themoviedb.org/3/movie/upcoming?api_key=733d08f3b55d5c3b516692a4f30a1ff7&language=us"
+    "https://api.themoviedb.org/3/movie/upcoming?api_key=733d08f3b55d5c3b516692a4f30a1ff7&language=en-US&page=1"
   );
-  const [fillter, setFillter] = useState("");
-  const SearchDeboundce = useDebounce(fillter, 500);
+  const [filter, setFilter] = useState("");
+  const [showAdult, setShowAdult] = useState(false); // Thêm state cho lọc phim người lớn
+  const SearchDebounce = useDebounce(filter, 500);
+
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFillter(e.target.value);
+    setFilter(e.target.value);
   };
 
-  const { data } = useSWR(url, fetcher);
-
-  // ✅ Ép kiểu dữ liệu an toàn để tránh lỗi khi dùng map
-  const movies: Movie[] = data?.results || [];
+  const toggleAdultContent = () => {
+    setShowAdult(!showAdult);
+  };
 
   useEffect(() => {
-    if (SearchDeboundce) {
+    if (SearchDebounce) {
       setUrl(
-        `https://api.themoviedb.org/3/search/movie?api_key=733d08f3b55d5c3b516692a4f30a1ff7&query=${SearchDeboundce}`
+        `https://api.themoviedb.org/3/search/movie?api_key=733d08f3b55d5c3b516692a4f30a1ff7&query=${SearchDebounce}&include_adult=${showAdult}`
       );
     } else {
       setUrl(
-        "https://api.themoviedb.org/3/movie/upcoming?api_key=733d08f3b55d5c3b516692a4f30a1ff7"
+        `https://api.themoviedb.org/3/movie/upcoming?api_key=733d08f3b55d5c3b516692a4f30a1ff7&include_adult=${showAdult}`
       );
     }
-  }, [SearchDeboundce]);
+  }, [SearchDebounce, showAdult]);
+
+  const { data, error } = useSWR(url, fetcher);
+  const movies: Movie[] = data?.results || [];
+  console.log("data", data);
+  // Thêm bộ lọc phía client để tìm kiếm chính xác hơn
+  const filteredMovies = movies.filter(
+    (movie) =>
+      movie.title.toLowerCase().includes(SearchDebounce.toLowerCase()) ||
+      (movie.overview &&
+        movie.overview.toLowerCase().includes(SearchDebounce.toLowerCase()))
+  );
 
   return (
-    <div className="text-white page-container">
-      <div className="flex flex-col-2 justify-center gap-20 text-xl mt-auto m-10 pt-5">
-        <Link href="/MoviePage">Movie</Link>
-        <Link href="/SelectMovie">Select-Movie</Link>
+    <div className="page-container">
+      <div className="flex flex-col-2 justify-center gap-20 text-2xl  m-5">
+         <Link href="/search" className=" text-pink-500">Movie</Link>
+        <Link href="/search/select-movie">Select-Movie</Link>
       </div>
 
-      <div className="flex mb-10">
-        <div className="flex-1">
+      <div className="flex flex-col items-center gap-4 mb-8 mt-2 der-white">
+        <div className="flex w-full max-w-2xl">
           <input
             type="text"
-            className="w-full p-2 outline-none border text-white"
+            className="w-full flex rounded-sm p-2 outline-none border border-gray-700 font-sans text-white hover:bg-slate-500 "
             placeholder="Search Movies..."
             onChange={handleSearch}
+            value={filter}
           />
-        </div>
-        <button className="b-4 bg-slate-500 text-white ">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
-            stroke="currentColor"
-            className="w-10 h-10 "
+          <button
+            className="ml-2 p-2 bg-slate-500 text-white rounded"
+            onClick={() => document.querySelector("input")?.focus()}
           >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="m15.75 15.75-2.489-2.489m0 0a3.375 3.375 0 1 0-4.773-4.773 3.375 3.375 0 0 0 4.774 4.774ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-            />
-          </svg>
-        </button>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth="1.5"
+              stroke="currentColor"
+              className="w-6 h-6"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="m15.75 15.75-2.489-2.489m0 0a3.375 3.375 0 1 0-4.773-4.773 3.375 3.375 0 0 0 4.774 4.774ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <label className="flex items-center gap-2 text-red-500 font-sans text-lg select-none">
+          <input
+            type="checkbox"
+            checked={showAdult}
+            onChange={toggleAdultContent}
+            className="w-4 h-4"
+          />
+          Include Adult Content Movie
+        </label>
       </div>
 
-      <div className="grid grid-cols-4 gap-10">
-        {movies.length > 0 ? (
-          movies.map((item) => (
-            <MovieCard key={item.id} item={item} />
-          ))
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-5 py-10">
+        {filteredMovies.length > 0 ? (
+          filteredMovies.map((item,) => <MovieCard key={item.id} item={item} />)
         ) : (
-          <p className="col-span-4 text-center text-2xl text-white">
-            KHÔNG TÌM THẤY PHIM!!!!!!
+          <p className="col-span-full text-center text-2xl text-red-500 py-10">
+            {error ? "Error loading movies" : "No movies found"}
           </p>
         )}
       </div>

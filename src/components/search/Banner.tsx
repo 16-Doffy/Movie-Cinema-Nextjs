@@ -1,11 +1,11 @@
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/scss";
+'use client'
 
-import Link from 'next/link';
-import Image from "next/image";
-import { fetcher } from "@/lib/api/fetcher"; // Đã sửa đường dẫn
-import theme from '@/lib/theme';
+import { fetcher } from "@/lib/hook";
+import theme from "@/lib/theme";
 import useSWR from "swr";
+import { Swiper, SwiperSlide } from "swiper/react";
+import Image from "next/image";
+import Link from "next/link";
 
 interface Movie {
   id: number;
@@ -21,7 +21,7 @@ interface BannerItemProps {
 }
 
 export default function Banner() {
-  const { data, error } = useSWR<{ results: Movie[] }>(
+  const { data,  } = useSWR<{ results: Movie[] }>(
     `https://api.themoviedb.org/3/movie/upcoming?api_key=733d08f3b55d5c3b516692a4f30a1ff7`,
     fetcher
   );
@@ -57,27 +57,27 @@ function BannerItem({ item }: BannerItemProps) {
   const imageUrl = `https://image.tmdb.org/t/p/original${poster_path}`;
 
   return (
-    <div className="w-full h-full rounded-lg relative">
-      <div className="overlay absolute inset-0 bg-gradient-to-t from-[rgba(124,98,98,0.5)] to-[rgba(74,149,235,0.62)] rounded-lg"></div>
+    <div className="w-full h-full rounded-lg relative bg-linear-to-l from-black  to-red-900 ">
+      <div className="overlay absolute inset-0   rounded-lg"></div>
       <Image
         src={imageUrl}
         alt={title}
         fill
         priority
-        className="object-cover rounded-lg object-top"
-        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        className="object-cover  rounded-lg  w-full h-auto p-2"
+        //sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
       />
-      <div className="absolute left-5 bottom-5 w-full text-white">
+      <div className="absolute left-5 bottom-5 w-full text-white font-sans p-3">
         <h2 className="font-bold text-3xl mb-3">{title}</h2>
         <div className="flex items-center gap-x-3 mb-8">
           <span className="p-2 border border-white rounded-md">{original_title}</span>
           <span className="p-2 border border-white rounded-md">{release_date}</span>
           <span className="p-2 border border-white rounded-md">{vote_average} MDB</span>
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 text-white ">
           <Link 
-            href={`/movies/${item.id}`} 
-            className="bg-pink-500 border border-amber-200 rounded-sm font-sans flex justify-center items-center py-3 px-6 hover:bg-pink-600 transition-colors"
+            href={'/search/' +  item.id} key={item?.id} 
+            className="bg-gradient-to-r from-black to-red text-xl   rounded-sm font-sans !text-white flex justify-center items-center py-3 px-6 hover:bg-red-600 "
           >
             Watch Now
           </Link>
