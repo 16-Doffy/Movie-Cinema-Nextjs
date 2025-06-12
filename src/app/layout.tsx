@@ -3,12 +3,9 @@ import type { Metadata } from "next";
 import { Inter as FontSans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
-<<<<<<< HEAD
-import { Toaster } from 'react-hot-toast';
-=======
+import { Toaster } from "react-hot-toast";
 import { AuthProviderWrapper } from "./auth-provider";
 import AuthHandler from "./AuthHandler";
->>>>>>> 1797e8ad2218f70b2acc520eeb2c9be5bfb237f2
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -67,12 +64,6 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-<<<<<<< HEAD
-    <html lang="en">
-      <body>
-        {children}
-        <Toaster />
-=======
     <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -84,15 +75,14 @@ export default function RootLayout({
           fontSans.variable
         )}
       >
-        {/* Global subtle bubble pattern background */}
         <div className="fixed inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
-
         <AuthProviderWrapper>
           <AuthHandler />
           <ConditionalLayout>{children}</ConditionalLayout>
         </AuthProviderWrapper>
->>>>>>> 1797e8ad2218f70b2acc520eeb2c9be5bfb237f2
+        <Toaster />
       </body>
     </html>
   );
 }
+  
