@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Inter as FontSans } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
+import { AuthProviderWrapper } from "./auth-provider";
+import AuthHandler from "./AuthHandler";
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -74,7 +76,11 @@ export default function RootLayout({
       >
         {/* Global subtle bubble pattern background */}
         <div className="fixed inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
-        <ConditionalLayout>{children}</ConditionalLayout>
+
+        <AuthProviderWrapper>
+          <AuthHandler />
+          <ConditionalLayout>{children}</ConditionalLayout>
+        </AuthProviderWrapper>
       </body>
     </html>
   );

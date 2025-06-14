@@ -1,11 +1,12 @@
-"use client";
 
+"use client";
 import MovieCard from "@/components/search/MovieCard";
 import { fetcher, useDebounce } from "@/lib/hook";
 import Link from "next/link";
-
 import { useEffect, useState } from "react";
 import useSWR from "swr";
+
+
 
 interface Movie {
   id: number;
