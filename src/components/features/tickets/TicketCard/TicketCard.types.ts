@@ -9,12 +9,11 @@ export interface Ticket {
     number: number;
     type: 'standard' | 'vip' | 'couple';
   }>;
-  status: 'active' | 'cancelled' | 'refunded';
+  status: 'active' | 'cancelled';
 }
 
 export interface TicketCardProps {
   ticket: Ticket;
   onCancel?: (ticketId: string) => void;
-  onRefund?: (ticketId: string) => void;
   onPrint?: (ticketId: string) => void;
-} 
+}

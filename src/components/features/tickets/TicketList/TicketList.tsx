@@ -1,21 +1,21 @@
 import React from 'react';
 import { TicketListProps, Ticket } from './TicketList.types';
 import { ticketListStyles } from './TicketList.styles';
-import { Button } from '@/components/ui/Button';
-import { Spinner } from '@/components/ui/Spinner';
-import { Alert } from '@/components/ui/Alert';
+
+import Alert from '@/components/ui/Alert';
+import Spinner from '@/components/common/Spinner';
+import { Button } from '@/components/ui';
 
 const TicketList: React.FC<TicketListProps> = ({
   tickets,
   onCancel,
-  onRefund,
   isLoading,
   error
 }) => {
   if (isLoading) {
     return (
       <div className={ticketListStyles.loading}>
-        <Spinner size="lg" />
+        <Spinner />
       </div>
     );
   }
@@ -75,20 +75,11 @@ const TicketList: React.FC<TicketListProps> = ({
             <div className={ticketListStyles.actions}>
               {ticket.status === 'active' && (
                 <Button
-                  variant="danger"
+                  variant="destructive"
                   size="sm"
                   onClick={() => onCancel(ticket.id)}
                 >
                   Cancel
-                </Button>
-              )}
-              {ticket.status === 'active' && (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => onRefund(ticket.id)}
-                >
-                  Request Refund
                 </Button>
               )}
             </div>
@@ -99,4 +90,4 @@ const TicketList: React.FC<TicketListProps> = ({
   );
 };
 
-export default TicketList; 
+export default TicketList;

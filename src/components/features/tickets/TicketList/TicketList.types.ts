@@ -15,7 +15,6 @@ export interface Ticket {
 export interface TicketListProps {
   tickets: Ticket[];
   onCancel: (ticketId: string) => void;
-  onRefund: (ticketId: string) => void;
   isLoading?: boolean;
   error?: string;
-} 
+}
