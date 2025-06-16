@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Calendar, CheckCircle, ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+// import { toast } from 'react-hot-toast';
 
 interface UserProfile {
   username: string;
@@ -48,7 +48,6 @@ export default function ProfilePage() {
   };
 
   return (
-<<<<<<< HEAD
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
@@ -64,25 +63,9 @@ export default function ProfilePage() {
         </div>
         <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
           <Sparkles className="h-10 w-10" />
-=======
-    <div className="flex min-h-screen" style={{ backgroundColor: '#170707' }}>
-      {/* Sidebar */}
-      {/* <div className={`text-white w-64 flex-shrink-0 ${isSidebarOpen ? '' : 'hidden'}`} style={{ backgroundColor: '#161618' }}>
-        <div className="p-4">
-          <h2 className="text-xl font-semibold mb-6">Menu</h2>
-          <nav className="space-y-4">
-            <Link href="/userprofile" className="block py-2.5 px-4 rounded transition duration-200 hover:bg-red-900 bg-red-900">
-              Profile
-            </Link>
-            <Link href="/booking-history" className="block py-2.5 px-4 rounded transition duration-200 hover:bg-red-900">
-              Booking History
-            </Link>
-          </nav>
->>>>>>> 629446620af4fe9779a0ae722c296300d9446a62
         </div>
-      </div> */}
+      </div> 
 
-<<<<<<< HEAD
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
         {/* Back Button */}
         <div className="mb-4 md:mb-8">
@@ -149,20 +132,6 @@ export default function ProfilePage() {
               </nav>
             </div>
           </div>
-=======
-      
-      <div className="flex-1 overflow-auto p-6">
-        <div className="max-w-2xl mx-auto">
-          {/* <div className="flex items-center gap-4 mb-8">
-            <button 
-              onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-              className="text-2xl text-white"
-            >
-              ☰
-            </button>
-            <h1 className="text-2xl font-semibold text-white">Update Profile</h1>
-          </div> */}
->>>>>>> 629446620af4fe9779a0ae722c296300d9446a62
 
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">

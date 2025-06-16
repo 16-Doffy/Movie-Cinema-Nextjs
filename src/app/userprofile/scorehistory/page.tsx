@@ -4,10 +4,49 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Calendar, CheckCircle, ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
-import { toast } from 'react-hot-toast';
+// import { toast } from 'react-hot-toast';
+
+type Ticket = {
+  id: number;
+  movieName: string;
+  date: string;
+  time: string;
+  seats: string[];
+  theater: string;
+  version: string;
+  status: string;
+  score: number;
+};
 
 export default function ScoreHistoryPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+const [selectedOption, setSelectedOption] = useState('Medium');
+
+const ticketHistory: Ticket[] = [
+    {
+      id: 1,
+      movieName: 'Guardians of the Cosmos',
+      date: '2024-06-10',
+      time: '18:30',
+      seats: ['A1', 'A2'],
+      theater: 'TX Cine - London',
+      version: '2D',
+      status: 'Booked',
+      score: 4.5,
+    },
+    {
+      id: 2,
+      movieName: 'The Last Sorcerer',
+      date: '2023-09-15',
+      time: '20:00',
+      seats: ['B5'],
+      theater: 'TX Cine - Manchester',
+      version: '3D',
+      status: 'Cancelled',
+      score: 4.0,
+    },
+  ];
+
   
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
@@ -107,6 +146,45 @@ export default function ScoreHistoryPage() {
                 </button>
               </div>
               {/* Bắt đầu code ở đây */}
+              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-lg font-semibold text-foreground">Score History</h2>
+                  <div className="flex space-x-4">
+                    <label className="flex items-center space-x-1">
+                      <input 
+                        type="radio"
+                        name="size"
+                        value="Regular"
+                        checked={selectedOption === 'Regular'}
+                        onChange={(e) => setSelectedOption(e.target.value)}
+                      />
+                      <span>Add</span>
+                    </label>
+                    <label className="flex items-center space-x-1">
+                      <input
+                        type="radio"
+                        name="size"
+                        value="Medium"
+                        checked={selectedOption === 'Medium'}
+                        onChange={(e) => setSelectedOption(e.target.value)}
+                      />
+                      <span>Use</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  {ticketHistory.map((ticket) => (
+                    <div key={ticket.id} className="flex justify-between items-center p-3 border rounded-md bg-background">
+                      <div>
+                        <div className="font-medium">{ticket.movieName}</div>
+                        <div className="text-sm">{ticket.date}</div>
+                      </div>
+                      <div className="text-blue-600 font-semibold text-lg">{ticket.score}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </div>
