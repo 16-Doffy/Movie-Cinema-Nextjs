@@ -37,4 +37,4 @@ export function useMovies() {
     getRegularMovies,
     getComingSoonMovies,
   };
-} 
+}

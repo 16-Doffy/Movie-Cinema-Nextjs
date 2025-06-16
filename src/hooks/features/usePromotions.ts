@@ -1,6 +1,6 @@
 // hooks/usePromotions.ts
 import { useEffect, useState } from "react";
-import { Promotion } from "../../types/index";
+import { Promotion } from "../../types";
 
 const API_BASE = "https://68352d96cd78db2058c0793b.mockapi.io/Promotion";
 
