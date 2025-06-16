@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { UserFormProps } from './UserForm.types';
 import { userFormStyles } from './UserForm.styles';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
-import { Checkbox } from '@/components/ui/Checkbox';
-import { Alert } from '@/components/ui/Alert';
+import Alert from '@/components/common/Alert';
+import { Button, Input } from '@/components/ui';
+
+import Checkbox from '@/components/ui/Checkbox';
+import Select from '@/components/ui/Select';
+
 
 const UserForm: React.FC<UserFormProps> = ({
   user,
@@ -50,84 +51,82 @@ const UserForm: React.FC<UserFormProps> = ({
 
       <form onSubmit={handleSubmit} className={userFormStyles.form}>
         <div className={userFormStyles.formGroup}>
-          <div>
-            <label htmlFor="name" className={userFormStyles.label}>
-              Name
-            </label>
-            <Input
-              type="text"
-              id="name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className={userFormStyles.input}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="email" className={userFormStyles.label}>
-              Email
-            </label>
-            <Input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className={userFormStyles.input}
-            />
-          </div>
+          <label htmlFor="name" className={userFormStyles.label}>
+            Name
+          </label>
+          <Input
+            id="name"
+            name="name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+            className={userFormStyles.input}
+          />
         </div>
 
         <div className={userFormStyles.formGroup}>
-          <div>
-            <label htmlFor="role" className={userFormStyles.label}>
-              Role
-            </label>
-            <Select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className={userFormStyles.select}
-            >
-              <option value="user">User</option>
-              <option value="admin">Admin</option>
-            </Select>
-          </div>
-
-          <div className={userFormStyles.checkboxGroup}>
-            <Checkbox
-              id="isActive"
-              name="isActive"
-              checked={formData.isActive}
-              onChange={handleChange}
-              className={userFormStyles.checkbox}
-            />
-            <label htmlFor="isActive" className={userFormStyles.checkboxLabel}>
-              Active
-            </label>
-          </div>
+          <label htmlFor="email" className={userFormStyles.label}>
+            Email
+          </label>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+            className={userFormStyles.input}
+          />
         </div>
 
-        <div className={userFormStyles.actions}>
+        <div className={userFormStyles.formGroup}>
+          <label htmlFor="role" className={userFormStyles.label}>
+            Role
+          </label>
+          <Select
+            options={[
+              { value: 'user', label: 'User' },
+              { value: 'admin', label: 'Admin' }
+            ]}
+            id="role"
+            name="role"
+            value={formData.role}
+            onChange={handleChange}
+            className={userFormStyles.select}
+          >
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </Select>
+        </div>
+
+        <div className={userFormStyles.checkboxGroup}>
+          <Checkbox
+            id="isActive"
+            name="isActive"
+            checked={formData.isActive}
+            onChange={handleChange}
+            className={userFormStyles.checkbox}
+          />
+          <label htmlFor="isActive" className={userFormStyles.checkboxLabel}>
+            Active
+          </label>
+        </div>
+
+        <div className={userFormStyles.buttonGroup}>
           <Button
             type="button"
-            variant="secondary"
             onClick={onCancel}
+            disabled={isLoading}
             className={userFormStyles.cancelButton}
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            variant="primary"
-            isLoading={isLoading}
+            disabled={isLoading}
             className={userFormStyles.submitButton}
           >
-            {user ? 'Update' : 'Create'}
+            {isLoading ? 'Saving...' : user ? 'Update' : 'Create'}
           </Button>
         </div>
       </form>
@@ -135,4 +134,4 @@ const UserForm: React.FC<UserFormProps> = ({
   );
 };
 
-export default UserForm; 
+export default UserForm;
