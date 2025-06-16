@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+// src/lib/hooks/useDebounce.ts
+import { useEffect, useState } from "react";
 
-export function useDebounce<T>(value: T, delay: number): T {
+export default function useDebounce<T>(value: T, delay = 500): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
 
   useEffect(() => {
@@ -14,4 +15,4 @@ export function useDebounce<T>(value: T, delay: number): T {
   }, [value, delay]);
 
   return debouncedValue;
-} 
+}
