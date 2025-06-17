@@ -1,3 +1,6 @@
+"use client";
+
+import React from "react";
 import { TicketInformation } from "@/components/tickets/TicketInformation";
 
 interface TicketPageProps {

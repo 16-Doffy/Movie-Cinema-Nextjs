@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, MapPin, Ticket, DollarSign } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { QRCodeModal } from "@/components/tickets/QRCodeModal";
 
 interface TicketInformationProps {
   ticketId: string;
@@ -26,7 +26,8 @@ export function TicketInformation({
   seats,
   price
 }: TicketInformationProps) {
-  const ticketRef = useRef<HTMLDivElement>(null);
+  const ticketRef = useRef < HTMLDivElement > (null);
+  const buttonRef = useRef < HTMLDivElement > (null);
 
   const handleDownload = async () => {
     if (!ticketRef.current) return;
@@ -45,7 +46,6 @@ export function TicketInformation({
       }
     }
   };
-  const buttonRef = useRef<HTMLDivElement>(null);
   const [showQRModal, setShowQRModal] = useState(false);
 
   return (
@@ -154,43 +154,9 @@ export function TicketInformation({
         </div>
 
       </Card>
-      <AnimatePresence>
-  {showQRModal && (
-    <motion.div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-      onClick={() => setShowQRModal(false)}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      <motion.div
-        className="bg-white p-6 rounded-xl shadow-xl"
-        initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.5, opacity: 0 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        onClick={(e) => e.stopPropagation()} // ngăn chặn tắt khi click vào bên trong
-      >
-        <QRCodeSVG
-          value={ticketId}
-          size={256}
-          bgColor="#ffffff"
-          fgColor="#000000"
-          level="H"
-          includeMargin={true}
-          imageSettings={{
-            src: "/icon.svg",
-            height: 48,
-            width: 48,
-            excavate: true,
-          }}
-        />
-      </motion.div>
-    </motion.div>
-  )}
-</AnimatePresence>
-
-
+      {showQRModal && (
+        <QRCodeModal ticketId={ticketId} onClose={() => setShowQRModal(false)} />
+      )}
     </div>
   );
 } 
