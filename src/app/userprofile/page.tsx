@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Calendar, CheckCircle, ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
-// import { toast } from 'react-hot-toast';
+import { ArrowLeft, Film, Sparkles, Star, Pencil } from 'lucide-react';
+import { toast } from 'react-hot-toast';
 
 interface UserProfile {
   username: string;
@@ -19,6 +19,7 @@ interface UserProfile {
 
 export default function ProfilePage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isEditing, setIsEditing] = useState(false);
   const [profile, setProfile] = useState<UserProfile>({
     username: 'pipikay123',
     fullName: 'PiPiKay',
@@ -34,9 +35,10 @@ export default function ProfilePage() {
     e.preventDefault();
     console.log('Profile updated:', profile);
     toast.success('Change information successfully', {
-      duration: 3000,
+      duration: 1500,
       position: 'top-center',
     });
+    setIsEditing(false);
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -64,7 +66,7 @@ export default function ProfilePage() {
         <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
           <Sparkles className="h-10 w-10" />
         </div>
-      </div> 
+      </div>
 
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
         {/* Back Button */}
@@ -96,7 +98,14 @@ export default function ProfilePage() {
             Manage your TixCiné account information
           </p>
         </div>
+                 <button 
+                  onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
+                  className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
+                >
+                  ☰
 
+                </button>
+                
         <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
           {/* Sidebar */}
           <div 
@@ -110,12 +119,6 @@ export default function ProfilePage() {
                   className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 bg-primary/20 text-foreground"
                 >
                   Profile
-                </Link>
-                <Link 
-                  href="/userprofile/updateprofile" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Update Profile
                 </Link>
                 <Link 
                   href="/userprofile/bookinghistory" 
@@ -136,12 +139,14 @@ export default function ProfilePage() {
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
             <div className="max-w-2xl mx-auto">
-              <div className="flex items-center gap-4 mb-8">
-                <button 
-                  onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-                  className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
+              <div className="flex items-center justify-between gap-4 mb-8">
+                
+                <button
+                  onClick={() => setIsEditing(!isEditing)}
+                  className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
                 >
-                  ☰
+                  <Pencil className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2" />
+                  {isEditing ? 'Cancel' : 'Edit Profile'}
                 </button>
               </div>
 
@@ -156,7 +161,6 @@ export default function ProfilePage() {
                           name="username"
                           value={profile.username}
                           disabled
-                          // onChange={handleChange}
                           className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
                         />
                       </div>
@@ -168,8 +172,8 @@ export default function ProfilePage() {
                           type="text"
                           name="fullName"
                           value={profile.fullName}
-                          disabled
-                          // onChange={handleChange}
+                          disabled={!isEditing}
+                          onChange={handleChange}
                           className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
                         />
                       </div>
@@ -183,8 +187,8 @@ export default function ProfilePage() {
                         type="email"
                         name="email"
                         value={profile.email}
-                        disabled
-                          // onChange={handleChange}
+                        disabled={!isEditing}
+                        onChange={handleChange}
                         className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
                       />
                     </div>
@@ -198,8 +202,8 @@ export default function ProfilePage() {
                           type="tel"
                           name="phone"
                           value={profile.phone}
-                          disabled
-                          // onChange={handleChange}
+                          disabled={!isEditing}
+                          onChange={handleChange}
                           className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
                         />
                       </div>
@@ -211,8 +215,8 @@ export default function ProfilePage() {
                           type="date"
                           name="birthDate"
                           value={profile.birthDate}
-                          disabled
-                          // onChange={handleChange}
+                          disabled={!isEditing}
+                          onChange={handleChange}
                           className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300 [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:opacity-70 [&::-webkit-calendar-picker-indicator]:hover:opacity-100"
                         />
                       </div>
@@ -227,8 +231,8 @@ export default function ProfilePage() {
                           type="text"
                           name="identityCard"
                           value={profile.identityCard}
-                          disabled
-                          // onChange={handleChange}
+                          disabled={!isEditing}
+                          onChange={handleChange}
                           className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
                         />
                       </div>
@@ -236,14 +240,17 @@ export default function ProfilePage() {
                     <div>
                       <label className="block text-sm font-medium text-foreground mb-2">Gender</label>
                       <div className="relative">
-                        <input
-                          type="text"
-                          name="identityCard"
+                        <select
+                          name="gender"
                           value={profile.gender}
-                          disabled
-                          // onChange={handleChange}
+                          disabled={!isEditing}
+                          onChange={handleChange}
                           className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
-                        />
+                        >
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
                       </div>
                     </div>
                   </div>
@@ -255,12 +262,21 @@ export default function ProfilePage() {
                         type="text"
                         name="address"
                         value={profile.address}
-                        disabled
-                          // onChange={handleChange}
+                        disabled={!isEditing}
+                        onChange={handleChange}
                         className="w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300"
                       />
                     </div>
                   </div>
+
+                  {isEditing && (
+                    <button
+                      type="submit"
+                      className="w-full h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300 bg-primary/20"
+                    >
+                      Save Changes
+                    </button>
+                  )}
                 </div>
               </form>
             </div>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Calendar, CheckCircle, ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
+import { ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
 // import { toast } from 'react-hot-toast';
 
 type Ticket = {
@@ -111,12 +111,6 @@ const ticketHistory: Ticket[] = [
                   className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
                 >
                   Profile
-                </Link>
-                <Link 
-                  href="/userprofile/updateprofile" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Update Profile
                 </Link>
                 <Link 
                   href="/userprofile/bookinghistory" 
