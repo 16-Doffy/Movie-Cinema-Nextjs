@@ -1,8 +1,6 @@
 "use client";
 
 import { useAuth } from "react-oidc-context";
-// import { useAuth } from "@/lib/hook/useAuth";
-import Image from "next/image";
 import Link from "next/link";
 import { LogOut, User, Ticket } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,14 +10,14 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
-// import { cookies } from "next/headers";
+
+import { authApi } from "@/api";
 
 export default function UserMenu() {
   const auth = useAuth();
   const profile = auth.user?.profile;
 
   const logOut = () => {
-    // auth.signOut();
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
     const logoutUri = "http://localhost:3000";
     const cognitoDomain =
@@ -28,6 +26,8 @@ export default function UserMenu() {
       logoutUri
     )}`;
     sessionStorage.clear();
+
+    authApi.logout();
   };
 
   if (auth.isLoading) {

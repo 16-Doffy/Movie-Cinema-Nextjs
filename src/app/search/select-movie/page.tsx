@@ -30,7 +30,7 @@ export default function SelectMovie() {
       d.setDate(d.getDate() + i);
       return d.toISOString().split("T")[0];
     });
-    setAvailableDates(dates);
+    setAvailableDates(dates); //update statuss with today now
     setSelectedDate("");
     setSelectedTime("");
   }, [selectedMovieId]);
@@ -132,11 +132,11 @@ export default function SelectMovie() {
         </button>
 
         <Link
-          href="/MoviePage"
+          href="/search"
           className="bg-blue-600 m-auto font-semibold justify-center align-middle w-40 rounded-xl h-10 hover:bg-gray-700 cursor-pointer"
         >
           <span className="flex justify-center items-center text-md p-2">
-            Về trang chủ
+            Xem phim khác
           </span>
         </Link>
       </div>
