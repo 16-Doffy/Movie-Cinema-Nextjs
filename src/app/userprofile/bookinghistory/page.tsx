@@ -74,12 +74,6 @@ export default function BookingHistoryPage() {
                   Profile
                 </Link>
                 <Link 
-                  href="/userprofile/updateprofile" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Update Profile
-                </Link>
-                <Link 
                   href="/userprofile/bookinghistory" 
                   className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 bg-primary/20 text-foreground"
                 >
