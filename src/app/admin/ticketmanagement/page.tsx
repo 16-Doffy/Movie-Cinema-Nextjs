@@ -95,7 +95,7 @@ export default function TicketManagementPage() {
   const handleScanResult = async (scannedTicketId: string) => {
     try {
       logAdminAction('QR scan attempted', { scannedTicketId });
-      
+
       // Find the ticket by ID (search in all filtered tickets, not just current page)
       const ticket = filteredTickets.find(
         (t) =>
@@ -138,11 +138,11 @@ export default function TicketManagementPage() {
 
       // Update ticket status to used
       await updateTicketStatus(ticket.id, "used");
-      logAdminAction('QR scan successful - ticket marked as used', { 
-        scannedTicketId, 
+      logAdminAction('QR scan successful - ticket marked as used', {
+        scannedTicketId,
         ticketId: ticket.id,
         movieTitle: ticket.movieTitle,
-        memberName: ticket.memberName 
+        memberName: ticket.memberName
       });
 
       return {
@@ -343,11 +343,10 @@ export default function TicketManagementPage() {
                 variant={viewMode === "grid" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("grid")}
-                className={`transition-all duration-300 ${
-                  viewMode === "grid"
+                className={`transition-all duration-300 ${viewMode === "grid"
                     ? "bg-gradient-to-r from-primary to-primary/90 shadow-md"
                     : "hover:bg-muted"
-                }`}
+                  }`}
               >
                 <Grid className="h-4 w-4" />
               </Button>
@@ -355,11 +354,10 @@ export default function TicketManagementPage() {
                 variant={viewMode === "list" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("list")}
-                className={`transition-all duration-300 ${
-                  viewMode === "list"
+                className={`transition-all duration-300 ${viewMode === "list"
                     ? "bg-gradient-to-r from-primary to-primary/90 shadow-md"
                     : "hover:bg-muted"
-                }`}
+                  }`}
               >
                 <List className="h-4 w-4" />
               </Button>
