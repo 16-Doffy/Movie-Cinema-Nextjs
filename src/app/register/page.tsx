@@ -58,7 +58,7 @@ export default function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [acceptMarketing, setAcceptMarketing] = useState(false);
-  
+
   // Email verification states
   const [emailVerified, setEmailVerified] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
@@ -75,7 +75,7 @@ export default function RegisterPage() {
     (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
       const value = e.target.value;
       setFormData((prev) => ({ ...prev, [field]: value }));
-      
+
       // Reset email verification if email changes
       if (field === "email") {
         setEmailVerified(false);
@@ -100,12 +100,12 @@ export default function RegisterPage() {
     setError(null);
 
     try {
-      const response = await authApi.sendEmailVerification({ 
-        email: formData.email 
+      const response = await authApi.sendEmailVerification({
+        email: formData.email,
       });
       setOtpSent(true);
       setSuccess(response.msg);
-      
+
       // Start 60-second timer
       setOtpTimer(60);
       const timer = setInterval(() => {
@@ -142,7 +142,7 @@ export default function RegisterPage() {
         email: formData.email,
         otp: otp,
       });
-      
+
       setEmailVerified(true);
       setVerificationToken(response.token);
       setSuccess(response.msg);
@@ -168,7 +168,7 @@ export default function RegisterPage() {
       setError("Please accept the terms and conditions");
       return;
     }
-    
+
     if (formData.password !== formData.confirm_password) {
       setError("Passwords do not match");
       return;
@@ -194,7 +194,7 @@ export default function RegisterPage() {
 
       const response = await authApi.register(finalApiData);
       setSuccess(response.msg);
-      
+
       // Redirect to login page after successful registration
       setTimeout(() => {
         router.push("/login");
@@ -273,20 +273,13 @@ export default function RegisterPage() {
 
               <CardContent className="space-y-6">
                 {/* Social Register Buttons */}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-4">
                   <Button
                     variant="outline"
                     className="glass-effect hover:glass-effect-strong border-primary/30 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
                   >
                     <Chrome className="h-4 w-4 mr-2" />
                     Google
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="glass-effect hover:glass-effect-strong border-primary/30 hover:border-primary/50 hover:bg-primary/10 transition-all duration-300"
-                  >
-                    <Github className="h-4 w-4 mr-2" />
-                    GitHub
                   </Button>
                 </div>
 
@@ -392,7 +385,7 @@ export default function RegisterPage() {
                           disabled={emailVerified}
                         />
                       </div>
-                      
+
                       {/* Email Verification Section */}
                       {!emailVerified && (
                         <div className="space-y-3">
@@ -419,7 +412,9 @@ export default function RegisterPage() {
                           ) : (
                             <div className="space-y-3">
                               <div className="flex items-center justify-between text-sm text-muted-foreground">
-                                <span>Enter the 6-digit code sent to your email</span>
+                                <span>
+                                  Enter the 6-digit code sent to your email
+                                </span>
                                 {otpTimer > 0 ? (
                                   <span className="flex items-center gap-1">
                                     <Clock className="h-3 w-3" />
@@ -437,7 +432,7 @@ export default function RegisterPage() {
                                   </Button>
                                 )}
                               </div>
-                              
+
                               <div className="flex gap-2">
                                 <Input
                                   type="text"
@@ -637,7 +632,9 @@ export default function RegisterPage() {
                       />
                       <button
                         type="button"
-                        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                        onClick={() =>
+                          setShowConfirmPassword(!showConfirmPassword)
+                        }
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                       >
                         {showConfirmPassword ? (
@@ -747,7 +744,8 @@ export default function RegisterPage() {
                   {/* Email Verification Reminder */}
                   {!emailVerified && (
                     <p className="text-xs text-center text-muted-foreground">
-                      You must verify your email address before creating an account
+                      You must verify your email address before creating an
+                      account
                     </p>
                   )}
                 </form>
@@ -795,4 +793,3 @@ export default function RegisterPage() {
     </div>
   );
 }
- 

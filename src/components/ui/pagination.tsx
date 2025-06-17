@@ -4,7 +4,7 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  MoreHorizontal
+  MoreHorizontal,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,7 +25,7 @@ export function Pagination({
   itemsPerPage,
   onPageChange,
   onItemsPerPageChange,
-  showItemsPerPage = true
+  showItemsPerPage = true,
 }: PaginationProps) {
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
@@ -66,11 +66,13 @@ export function Pagination({
     return (
       <div className="flex items-center justify-between">
         <div className="text-sm text-muted-foreground">
-          Showing {totalItems} {totalItems === 1 ? 'item' : 'items'}
+          Showing {totalItems} {totalItems === 1 ? "item" : "items"}
         </div>
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <span className="text-sm text-muted-foreground">Items per page:</span>
+            <span className="text-sm text-muted-foreground">
+              Items per page:
+            </span>
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
@@ -97,7 +99,9 @@ export function Pagination({
 
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <span className="text-sm text-muted-foreground">Items per page:</span>
+            <span className="text-sm text-muted-foreground">
+              Items per page:
+            </span>
             <select
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
@@ -183,4 +187,4 @@ export function Pagination({
       </div>
     </div>
   );
-} 
+}
