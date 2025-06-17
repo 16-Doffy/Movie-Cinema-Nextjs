@@ -12,6 +12,7 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
+// import { cookies } from "next/headers";
 
 export default function UserMenu() {
   const auth = useAuth();
@@ -29,9 +30,12 @@ export default function UserMenu() {
     sessionStorage.clear();
   };
 
-  // Check if the user is loadin
   if (auth.isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <div className="flex items-center justify-center w-32 h-10">
+        <div className="animate-spin rounded-full h-6 w-6 border-2 border-red-500 border-t-transparent"></div>
+      </div>
+    );
   }
 
   if (!auth.isAuthenticated || !profile) {

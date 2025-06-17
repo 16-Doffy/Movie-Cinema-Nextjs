@@ -19,24 +19,29 @@ export default function AuthHandler() {
         name: profile.name || "",
         // birthdate: profile.birthdate,
         // gender: profile.gender,
-        picture: profile.picture || null,
+        picture: profile.picture || "",
         // id_token: auth.user?.id_token,
       };
 
       try {
-        const res = await fetch("/api/forward-api", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(userData),
-        });
+        const res = await fetch(
+          "https://benestjs-production.up.railway.app/auth/login",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(userData),
+          }
+        );
 
         if (!res.ok) throw new Error("Failed to send user data");
 
-        console.log("✅ User data sent to backend");
+        const data = await res.json();
+        console.log("Data send:", userData);
+        console.log("Data response:", data);
       } catch (err) {
-        console.error("❌ Error sending user data:", err);
+        console.error("Error sending user data:", err);
       }
     };
 
