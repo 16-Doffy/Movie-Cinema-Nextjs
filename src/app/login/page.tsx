@@ -30,7 +30,7 @@ export default function LoginPage() {
       name: profile.name || "Unknown",
       birthdate: profile.birthdate,
       gender: profile.gender,
-      picture: profile.picture,
+      picture: profile.picture || null,
     };
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6">
@@ -79,8 +79,8 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      hi
+    <div className="min-h-screen text-black flex items-center justify-center bg-gray-50">
+      Đăng nhập đi
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Calendar, CheckCircle, ArrowLeft, Film, Sparkles, Star, Pencil } from 'lucide-react';
+import { ArrowLeft, Film, Sparkles, Star, Pencil } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 interface UserProfile {
