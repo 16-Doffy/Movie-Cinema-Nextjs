@@ -47,6 +47,8 @@ export default function CinemaRoomListPage() {
                 <Film className="w-8 h-8" />
                 Cinema Room Management
               </CardTitle>
+              <p className="text-center text-muted-foreground mt-2">
+                Manage your cinema rooms and their seating arrangements </p>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Action Bar */}
