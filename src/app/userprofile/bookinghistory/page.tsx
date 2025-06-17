@@ -7,7 +7,7 @@ import { ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dropdown } from 'react-bootstrap';
-
+import { Sidebar } from '@/components/layout/Sidebar'; 
 type Ticket = {
   id: number;
   movieName: string;
@@ -49,6 +49,14 @@ export default function BookingHistoryPage() {
   const [filterStatus, setFilterStatus] = useState('All');
   const router = useRouter();
   
+  const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
+
+  const sidebarLinks = [
+  { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
+  { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
+  { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },
+];
+
   const filteredTickets = ticketHistory.filter(ticket =>
       filterStatus === 'All' ? true : ticket.status === filterStatus
   );
@@ -109,33 +117,7 @@ export default function BookingHistoryPage() {
 
         <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
           {/* Sidebar */}
-          <div 
-            className={`glass-effect-ultra border-b md:border-r border-primary/20 w-full md:w-64 flex-shrink-0 md:min-h-full ${isSidebarOpen ? '' : 'hidden'}`}
-          >
-            <div className="p-4 h-full">
-              <h2 className="text-xl font-semibold mb-6 text-foreground">Menu</h2>
-              <nav className="space-y-4">
-              <Link 
-                  href="/userprofile" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Profile
-                </Link>                
-                <Link 
-                  href="/userprofile/bookinghistory" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 bg-primary/20 text-foreground"
-                >
-                  Booking History
-                </Link>
-                <Link 
-                  href="/userprofile/scorehistory" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Score History
-                </Link>
-              </nav>
-            </div>
-          </div>
+          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} />
 
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">

@@ -1,20 +1,11 @@
 export const sidebarStyles = {
-  container: 'h-full bg-white border-r border-gray-200',
-  content: 'h-full flex flex-col',
-  header: 'flex items-center justify-between p-4 border-b border-gray-200',
-  title: 'text-lg font-semibold text-gray-900',
-  toggleButton: 'p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary',
-  nav: 'flex-1 overflow-y-auto',
-  items: 'space-y-1 p-2',
-  item: 'group flex items-center px-2 py-2 text-sm font-medium rounded-md',
-  activeItem: 'bg-primary text-white',
-  inactiveItem: 'text-gray-600 hover:bg-gray-50 hover:text-gray-900',
-  icon: 'mr-3 h-6 w-6',
-  activeIcon: 'text-white',
-  inactiveIcon: 'text-gray-400 group-hover:text-gray-500',
-  collapsed: 'w-16',
-  expanded: 'w-64',
-  mobile: 'fixed inset-y-0 left-0 z-50',
-  mobileOverlay: 'fixed inset-0 bg-gray-600 bg-opacity-75',
-  children: 'ml-4 space-y-1'
-}; 
+  container:
+    'glass-effect-ultra border-b md:border-r border-primary/20 w-full md:w-64 flex-shrink-0 md:min-h-full',
+  inner: 'p-4 h-full',
+  title: 'text-xl font-semibold mb-6 text-foreground',
+  nav: 'space-y-4',
+  link:
+    'block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground',
+  activeLink: 'bg-primary/20',
+  
+};
