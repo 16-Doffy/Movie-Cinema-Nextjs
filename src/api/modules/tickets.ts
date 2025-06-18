@@ -27,7 +27,7 @@ export const ticketsApi = {
    * Lấy danh sách tất cả vé
    * @returns Danh sách vé
    */
-  getAll: async (): Promise<Ticket[]> => {
+  getAll: async (): Promise<Ticket[] | undefined> => {
     try {
       return await fetcher(buildUrl('/tickets'));
     } catch (error) {
@@ -40,7 +40,7 @@ export const ticketsApi = {
    * @param id ID của vé
    * @returns Thông tin vé
    */
-  getById: async (id: string): Promise<Ticket> => {
+  getById: async (id: string): Promise<Ticket | undefined> => {
     try {
       return await fetcher(buildUrl(`/tickets/${id}`));
     } catch (error) {
@@ -53,7 +53,7 @@ export const ticketsApi = {
    * @param userId ID của người dùng
    * @returns Danh sách vé
    */
-  getUserTickets: async (userId: string): Promise<Ticket[]> => {
+  getUserTickets: async (userId: string): Promise<Ticket[] | undefined> => {
     try {
       return await fetcher(buildUrl(`/users/${userId}/tickets`));
     } catch (error) {
@@ -66,7 +66,7 @@ export const ticketsApi = {
    * @param data Thông tin đặt vé
    * @returns Thông tin vé đã đặt
    */
-  book: async (data: BookingRequest): Promise<BookingResponse> => {
+  book: async (data: BookingRequest): Promise<BookingResponse | undefined> => {
     try {
       return await fetcher(buildUrl('/tickets/book'), {
         method: 'POST',
@@ -83,7 +83,7 @@ export const ticketsApi = {
    * @param id ID của vé cần hủy
    * @returns Thông báo kết quả
    */
-  cancel: async (id: string): Promise<{ message: string }> => {
+  cancel: async (id: string): Promise<{ message: string } | undefined> => {
     try {
       return await fetcher(buildUrl(`/tickets/${id}/cancel`), {
         method: 'POST'
@@ -103,6 +103,13 @@ export const ticketsApi = {
     ticket?: Ticket;
     message: string;
   }> => {
+    if (!qrCode?.trim()) {
+      return {
+        valid: false,
+        message: 'Mã QR không hợp lệ'
+      };
+    }
+
     try {
       return await fetcher(buildUrl('/tickets/validate'), {
         method: 'POST',
@@ -111,6 +118,10 @@ export const ticketsApi = {
       });
     } catch (error) {
       handleApiError(error);
+      return {
+        valid: false,
+        message: 'Có lỗi xảy ra khi xác thực vé'
+      };
     }
   },
 
@@ -142,6 +153,12 @@ export const ticketsApi = {
       return await fetcher(buildUrl(`/users/${userId}/booking-history?${queryParams}`));
     } catch (error) {
       handleApiError(error);
+      return {
+        tickets: [],
+        total: 0,
+        page: 1,
+        totalPages: 0
+      };
     }
   }
 };
