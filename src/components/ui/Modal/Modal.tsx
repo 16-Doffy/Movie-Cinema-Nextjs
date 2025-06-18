@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { ModalProps } from './Modal.types';
 import { modalStyles } from './Modal.styles';
-import { XIcon } from '@heroicons/react/outline';
+import { XMarkIcon } from '@heroicons/react/24/outline';
 
 const Modal: React.FC<ModalProps> = ({
   isOpen,
@@ -54,7 +54,7 @@ const Modal: React.FC<ModalProps> = ({
                   onClick={onClose}
                   aria-label="Close"
                 >
-                  <XIcon className="h-6 w-6" />
+                  <XMarkIcon className="h-6 w-6" />
                 </button>
               )}
             </div>
