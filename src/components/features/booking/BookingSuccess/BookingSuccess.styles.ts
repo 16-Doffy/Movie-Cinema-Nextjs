@@ -1,0 +1,18 @@
+export const bookingSuccessStyles = {
+  container: "w-full max-w-md mx-auto min-h-[80vh] flex flex-col justify-center items-center animate-fade-in",
+  header: "text-center mb-8",
+  icon: "inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-6 border border-primary/30 animate-bubble-pulse shadow-xl",
+  title: "text-2xl md:text-3xl font-bold text-foreground mb-2",
+  subtitle: "text-sm md:text-base text-muted-foreground",
+  card: "glass-effect-ultra border border-primary/20 shadow-2xl shadow-primary/10 animate-fade-in-up animation-delay-200",
+  cardHeader: "space-y-1 pb-4",
+  cardTitle: "text-xl md:text-2xl text-center text-foreground",
+  cardDescription: "text-center text-sm md:text-base",
+  cardContent: "space-y-6",
+  infoBox: "glass-effect p-4 md:p-6 rounded-xl text-center",
+  movieName: "font-bold text-lg md:text-xl text-foreground",
+  infoText: "text-sm md:text-base text-muted-foreground",
+  price: "text-sm md:text-base text-primary font-semibold",
+  button: "w-full h-10 md:h-12 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/25 hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 hover:scale-[1.02] font-medium text-base md:text-lg",
+  outlineButton: "w-full h-10 md:h-12 rounded-xl border-primary text-primary font-medium text-base md:text-lg",
+}; 

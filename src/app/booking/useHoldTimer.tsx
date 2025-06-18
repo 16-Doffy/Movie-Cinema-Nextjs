@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 
 const HOLD_KEY = "hold_start_time";
-const HOLD_DURATION = 10 * 60; 
+const HOLD_DURATION = 100 * 60; 
 
 export function useHoldTimer() {
   const [secondsLeft, setSecondsLeft] = useState(HOLD_DURATION);
