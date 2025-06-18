@@ -163,49 +163,48 @@ export default function CinemaRoomListPage() {
                   </Button>
                 </div>
               </div>
-
-              {/* Stats Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 animate-fade-in animation-delay-700">
-                <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                      <Building className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Total Rooms</p>
-                      <p className="text-xl font-bold text-primary">{cinemaRooms.length}</p>
-                    </div>
-                  </div>
+          {/* Stats Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8 animate-fade-in animation-delay-700">
+            <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                  <Building className="w-5 h-5 text-primary" />
                 </div>
-                
-                <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                      <Armchair className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Total Seats</p>
-                      <p className="text-xl font-bold text-primary">
-                        {cinemaRooms.reduce((sum, room) => sum + room.seats, 0)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                
-                <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
-                      <BarChart3 className="w-5 h-5 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-muted-foreground">Avg Capacity</p>
-                      <p className="text-xl font-bold text-primary">
-                        {Math.round(cinemaRooms.reduce((sum, room) => sum + room.seats, 0) / cinemaRooms.length)}
-                      </p>
-                    </div>
-                  </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Active Rooms</p>
+                  <p className="text-xl font-bold text-primary">{cinemaRooms.length}</p>
                 </div>
               </div>
+            </div>
+            
+            <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                  <Armchair className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Available Seats</p>
+                  <p className="text-xl font-bold text-primary">
+                    {cinemaRooms.reduce((sum, room) => sum + room.seats, 0)}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="glass-effect p-4 rounded-lg border border-primary/20 hover-lift">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                  <Hash className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">Room Utilization</p>
+                  <p className="text-xl font-bold text-primary">
+                    {Math.round((cinemaRooms.length / 10) * 100)}%
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
             </CardContent>
           </Card>
         </div>

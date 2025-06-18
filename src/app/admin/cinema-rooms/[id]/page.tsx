@@ -2,36 +2,34 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Armchair, Monitor, Save, ArrowLeft } from "lucide-react";
+import { Armchair, Monitor, Save, ArrowLeft, Clock, Calendar, Timer } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 
-// Giả lập dữ liệu ghế
-const seatRows = [
-  ["1A", "1B", "1C", "1D", "1E", "1F"],
-  ["2A", "2B", "2C", "2D", "2E", "2F"],
-  ["3A", "3B", "3C", "3D", "3E", "3F"],
-  ["4A", "4B", "4C", "4D", "4E", "4F"],
-  ["5A", "5B", "5C", "5D", "5E", "5F"],
-  ["6A", "6B", "6C", "6D", "6E", "6F"],
-  ["7A", "7B", "7C", "7D", "7E", "7F"],
-  ["8A", "8B", "8C", "8D", "8E", "8F"],
-  ["9A", "9B", "9C", "9D", "9E", "9F"],
-  ["10A", "10B", "10C", "10D", "10E", "10F"],
-];
-
-function getInitialSeatStatus() {
-  const status: Record<string, "normal" | "vip" | "selected"> = {};
-  seatRows.flat().forEach((seat) => {
-    if (["10A", "10B", "10C", "10D", "10E", "10F"].includes(seat)) {
-      status[seat] = "vip";
-    } else {
-      status[seat] = "normal";
+// Generate seats from A-F and 1-10
+const generateSeats = () => {
+  const rows = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const seats: string[] = [];
+  
+  for (const row of rows) {
+    for (let i = 1; i <= 10; i++) {
+      seats.push(`${row}${i}`);
     }
+  }
+  return seats;
+};
+
+// Generate initial seat status
+const getInitialSeatStatus = () => {
+  const status: Record<string, "normal" | "vip" | "selected"> = {};
+  const seats = generateSeats();
+  seats.forEach(seat => {
+    // Make F row VIP by default
+    status[seat] = seat.startsWith('F') ? "vip" : "normal";
   });
   return status;
-}
+};
 
 export default function CinemaRoomDetailPage() {
   const params = useParams();
@@ -39,144 +37,224 @@ export default function CinemaRoomDetailPage() {
 
   const [movieInfo] = useState({
     name: "Avengers: Endgame",
-    totalSeats: seatRows.flat().length,
-    availableSeats: seatRows.flat().length - 10, // Giả sử 10 ghế đã được đặt
+    duration: "3h 2min",
+    showtime: "19:30",
+    date: new Date().toLocaleDateString(),
+    price: {
+      normal: 120000,
+      vip: 150000
+    },
+    totalSeats: 60,
+    availableSeats: 50
   });
 
-  const [seatStatus, setSeatStatus] = useState<Record<string, "normal" | "vip" | "selected">>(
-    getInitialSeatStatus()
-  );
-  
+  const [seatStatus, setSeatStatus] = useState(getInitialSeatStatus);
+
+  // Organize seats into rows for display
+  const seatRows = useMemo(() => {
+    const rows: string[][] = [];
+    const allSeats = generateSeats();
+    
+    for (let i = 0; i < 6; i++) {
+      rows.push(allSeats.slice(i * 10, (i + 1) * 10));
+    }
+    
+    return rows;
+  }, []);
+
   const handleSeatClick = (seat: string) => {
-    setSeatStatus((prev) => {
-      const current = prev[seat];
-      if (current === "normal") return { ...prev, [seat]: "vip" };
-      if (current === "vip") return { ...prev, [seat]: "normal" };
-      return prev;
-    });
+    setSeatStatus(prev => ({
+      ...prev,
+      [seat]: prev[seat] === "normal" ? "vip" : "normal"
+    }));
   };
-  
 
   return (
-  <div className="container mx-auto py-8 px-4 min-h-screen bg-cinema-pattern animate-fade-in">
-    <Card className="glass-effect-ultra border-primary/30 shadow-2xl hover-lift max-w-5xl mx-auto">
-      <CardHeader className="relative overflow-hidden py-8">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-secondary/10"></div>
-        <CardTitle className="text-center text-4xl font-bold text-gradient relative z-10 flex items-center justify-center gap-3">
-          <Armchair className="w-7 h-7" />
-          Cinema Room {roomId}
-        </CardTitle>
-        <p className="text-center text-muted-foreground mt-2 relative z-10">
-          Manage your cinema room and seat arrangements 
+    <div className="container mx-auto py-8 px-4 min-h-screen bg-cinema-pattern animate-fade-in">
+      <Card className="glass-effect-ultra border-primary/30 shadow-2xl hover-lift max-w-6xl mx-auto">
+        <CardHeader className="relative overflow-hidden py-8">
+          <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-secondary/10"></div>
+          <CardTitle className="text-center text-4xl font-bold text-gradient relative z-10 flex items-center justify-center gap-3">
+            <Armchair className="w-7 h-7" />
+            Cinema Room {roomId}
+          </CardTitle>
+          <p className="text-center text-muted-foreground mt-2 relative z-10">
+            Manage your cinema room and seat arrangements
           </p>
-      </CardHeader>
+        </CardHeader>
 
-      <div className="px-8 py-6 bg-muted/30 border-y border-primary/20">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div className="space-y-2">
-            <h3 className="text-xl font-semibold text-gradient">
-              {movieInfo.name}
-            </h3>
-            <div className="flex items-center gap-4">
-              <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                Available: {movieInfo.availableSeats}
-              </p>
-              <p className="text-sm text-muted-foreground flex items-center gap-2">
-                <span className="inline-block w-2 h-2 rounded-full bg-primary"></span>
-                Total: {movieInfo.totalSeats}
-              </p>
+        <div className="px-8 py-6 bg-muted/30 border-y border-primary/20">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-4">
+              <h3 className="text-2xl font-bold text-gradient">
+                {movieInfo.name}
+              </h3>
+              <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                <span className="flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  {movieInfo.duration}
+                </span>
+                <span className="flex items-center gap-2">
+                  <Timer className="w-4 h-4" />
+                  {movieInfo.showtime}
+                </span>
+                <span className="flex items-center gap-2">
+                  <Calendar className="w-4 h-4" />
+                  {movieInfo.date}
+                </span>
+              </div>
+              <div className="flex items-center gap-6">
+                <p className="text-sm flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                  Available: {movieInfo.availableSeats}
+                </p>
+                <p className="text-sm flex items-center gap-2">
+                  <span className="w-3 h-3 rounded-full bg-primary"></span>
+                  Total: {movieInfo.totalSeats}
+                </p>
+              </div>
             </div>
-          </div>
-          <div className="px-6 py-3 bg-primary/10 rounded-lg animate-pulse-slow">
-            <p className="text-sm font-medium">
-              Occupancy: {Math.round(((movieInfo.totalSeats - movieInfo.availableSeats) / movieInfo.totalSeats) * 100)}%
-            </p>
+
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-lg bg-primary/5 border border-primary/10">
+                  <p className="text-sm font-medium mb-1">Normal Seat</p>
+                  <p className="text-lg font-bold text-gradient">
+                    {movieInfo.price.normal.toLocaleString()}đ
+                  </p>
+                </div>
+                <div className="p-4 rounded-lg bg-yellow-400/5 border border-yellow-400/10">
+                  <p className="text-sm font-medium mb-1">VIP Seat</p>
+                  <p className="text-lg font-bold text-gradient">
+                    {movieInfo.price.vip.toLocaleString()}đ
+                  </p>
+                </div>
+              </div>
+              <div className="p-4 rounded-lg bg-primary/10 animate-pulse-slow">
+                <div className="flex justify-between items-center mb-2">
+                  <p className="text-sm font-medium">Room Occupancy</p>
+                  <p className="text-lg font-bold">
+                    {Math.round(((movieInfo.totalSeats - movieInfo.availableSeats) / movieInfo.totalSeats) * 100)}%
+                  </p>
+                </div>
+                <div className="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-primary transition-all duration-500"
+                    style={{ 
+                      width: `${Math.round(((movieInfo.totalSeats - movieInfo.availableSeats) / movieInfo.totalSeats) * 100)}%` 
+                    }}
+                  ></div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <CardContent className="p-8">
-        <div className="flex flex-col items-center">
-          <div className="mb-8 w-full max-w-3xl">
-            {seatRows.map((row, rowIdx) => (
-              <div 
-                key={rowIdx} 
-                className="flex justify-center mb-4 gap-3 animate-fade-in-up"
-                style={{ animationDelay: `${rowIdx * 0.1}s` }}
-              >
-                {row.map((seat) => {
-                  const status = seatStatus[seat];
-                  const isVip = status === "vip";
-                  
-                  return (
-                    <div key={seat} className="relative group">
-                      <button
-                        type="button"
-                        className={`
-                          w-12 h-12 rounded-lg font-semibold border transition-all
-                          flex items-center justify-center hover:scale-110
-                          ${isVip ? 
-                            'bg-yellow-400 text-white border-yellow-500 hover:bg-yellow-500' : 
-                            'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
-                          }
-                        `}
-                        onClick={() => handleSeatClick(seat)}
-                        title={`${isVip ? 'VIP' : 'Normal'} seat ${seat}`}
-                      >
-                        <Armchair className={`w-5 h-5 ${isVip ? 'drop-shadow' : ''}`} />
-                      </button>
-                      <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs font-medium opacity-70">
-                        {seat}
-                      </span>
-                    </div>
-                  );
-                })}
+        <CardContent className="p-8">
+          <div className="flex flex-col items-center">
+            <div className="mb-8 w-full max-w-4xl">
+              {seatRows.map((row, rowIdx) => (
+                <div 
+                  key={rowIdx} 
+                  className="flex justify-center items-center mb-8 gap-3 animate-fade-in-up"
+                  style={{ animationDelay: `${rowIdx * 0.1}s` }}
+                >
+                  <span className="w-8 text-center text-sm font-medium text-muted-foreground">
+                    {String.fromCharCode(65 + rowIdx)}
+                  </span>
+                  {row.map((seat) => {
+                    const isVip = seatStatus[seat] === "vip";
+                    return (
+                      <div key={seat} className="relative group">
+                        <button
+                          type="button"
+                          className={`
+                            w-10 h-10 rounded-lg font-semibold border transition-all
+                            flex items-center justify-center hover:scale-110
+                            ${isVip ? 
+                              'bg-yellow-400 text-white border-yellow-500 hover:bg-yellow-500' : 
+                              'bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200'
+                            }
+                          `}
+                          onClick={() => handleSeatClick(seat)}
+                          title={`${isVip ? 'VIP' : 'Normal'} seat ${seat}`}
+                        >
+                          <Armchair className={`w-4 h-4 ${isVip ? 'drop-shadow' : ''}`} />
+                        </button>
+                        <span className="absolute -bottom-5 left-1/2 -translate-x-1/2 text-xs font-medium text-muted-foreground">
+                          {seat}
+                        </span>
+                      </div>
+                    );
+                  })}
+                  <span className="w-8 text-center text-sm font-medium text-muted-foreground">
+                    {String.fromCharCode(65 + rowIdx)}
+                  </span>
+                </div>
+              ))}
+              
+              <div className="flex justify-center gap-3 mt-12">
+                <span className="w-8" />
+                {Array.from({ length: 10 }, (_, i) => (
+                  <span key={i} className="w-10 text-center text-sm font-medium text-muted-foreground">
+                    {i + 1}
+                  </span>
+                ))}
+                <span className="w-8" />
               </div>
-            ))}
-          </div>
+            </div>
 
-          <div className="w-full flex flex-col items-center mb-8 mt-10">
-            <div className="w-2/3 h-2 bg-gradient-to-r from-transparent via-primary/30 to-transparent rounded-full mb-4"></div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Monitor className="w-4 h-4" />
-              <span>Screen</span>
+            <div className="w-full flex flex-col items-center mb-12 mt-4">
+              <div className="w-2/3 h-2 bg-gradient-to-r from-transparent via-primary/30 to-transparent rounded-full mb-4"></div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Monitor className="w-4 h-4" />
+                <span>Screen</span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-6 mb-8">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-gray-100/5">
+                <div className="w-8 h-8 rounded-lg bg-gray-100 border border-gray-300 flex items-center justify-center">
+                  <Armchair className="w-4 h-4 text-gray-700" />
+                </div>
+                <div>
+                  <p className="text-sm">Normal Seat</p>
+                  <p className="text-xs text-muted-foreground">
+                    {movieInfo.price.normal.toLocaleString()}đ
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-yellow-400/5">
+                <div className="w-8 h-8 rounded-lg bg-yellow-400 border border-yellow-500 flex items-center justify-center">
+                  <Armchair className="w-4 h-4 text-white drop-shadow" />
+                </div>
+                <div>
+                  <p className="text-sm">VIP Seat</p>
+                  <p className="text-xs text-muted-foreground">
+                    {movieInfo.price.vip.toLocaleString()}đ
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <Button className="flex items-center gap-2 hover:scale-105 transition-transform">
+                <Save className="w-4 h-4" />
+                Save Changes
+              </Button>
+              <Button variant="outline" asChild>
+                <Link 
+                  href="/admin/cinema-rooms" 
+                  className="flex items-center gap-2 hover:scale-105 transition-transform"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  Back to Rooms
+                </Link>
+              </Button>
             </div>
           </div>
-
-          <div className="flex flex-wrap justify-center gap-6 mb-8">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-gray-100 border border-gray-300 flex items-center justify-center">
-                <Armchair className="w-4 h-4 text-gray-700" />
-              </div>
-              <span className="text-sm">Normal Seat</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-yellow-400 border border-yellow-500 flex items-center justify-center">
-                <Armchair className="w-4 h-4 text-white drop-shadow" />
-              </div>
-              <span className="text-sm">VIP Seat</span>
-            </div>
-          </div>
-
-          <div className="flex gap-4">
-            <Button className="flex items-center gap-2 hover:scale-105 transition-transform">
-              <Save className="w-4 h-4" />
-              Save Changes
-            </Button>
-            <Button variant="outline" asChild>
-              <Link 
-                href="/admin/cinema-rooms" 
-                className="flex items-center gap-2 hover:scale-105 transition-transform"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Rooms
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </CardContent>
-    </Card>
-  </div>
-);
+        </CardContent>
+      </Card>
+    </div>
+  );
 }
