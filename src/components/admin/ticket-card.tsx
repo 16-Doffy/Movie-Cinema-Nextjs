@@ -38,10 +38,10 @@ export function TicketCard({
   onDelete, 
   onStatusChange 
 }: TicketCardProps) {
-  const statusColor = TICKET_STATUS_COLORS[ticket.status];
-  const membershipColor = MEMBERSHIP_COLORS[ticket.membershipType];
+  const statusColor = TICKET_STATUS_COLORS[ticket.status] || TICKET_STATUS_COLORS['valid'];
+  const membershipColor = MEMBERSHIP_COLORS[ticket.membershipType] || MEMBERSHIP_COLORS['basic'];
 
-  const getMembershipIcon = (type: string) => {
+  const getMembershipIcon = (type: string | undefined) => {
     switch (type) {
       case 'vip': return <Star className="h-3 w-3" />;
       case 'premium': return <Star className="h-3 w-3" />;
@@ -69,12 +69,16 @@ export function TicketCard({
             <div className="flex items-center gap-2">
               <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
               <h3 className="font-bold text-xl text-foreground group-hover:text-primary transition-colors duration-300">
-                {ticket.movieTitle}
+                {typeof ticket.movieTitle === 'string' ? ticket.movieTitle : 
+                 typeof ticket.movieTitle === 'object' ? JSON.stringify(ticket.movieTitle) : 'Unknown Movie'}
               </h3>
             </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <TicketIcon className="h-4 w-4" />
-              <span className="font-mono">{ticket.id}</span>
+              <span className="font-mono">
+                {typeof ticket.id === 'string' ? ticket.id : 
+                 typeof ticket.id === 'object' ? JSON.stringify(ticket.id) : 'Unknown ID'}
+              </span>
             </div>
           </div>
           
@@ -87,13 +91,13 @@ export function TicketCard({
                   ticket.status === 'cancelled' ? 'bg-red-600' :
                   'bg-yellow-600'
                 }`} />
-                {ticket.status.toUpperCase()}
+                {ticket.status?.toUpperCase() || 'UNKNOWN'}
               </div>
             </Badge>
             <Badge className={`${membershipColor} shadow-sm transition-all duration-300 hover:scale-105`}>
               <div className="flex items-center gap-1">
                 {getMembershipIcon(ticket.membershipType)}
-                {ticket.membershipType.toUpperCase()}
+                {ticket.membershipType?.toUpperCase() || 'BASIC'}
               </div>
             </Badge>
           </div>
@@ -108,7 +112,10 @@ export function TicketCard({
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Theater</p>
-                <p className="text-sm font-semibold text-foreground">{ticket.theaterName}</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {typeof ticket.theaterName === 'string' ? ticket.theaterName : 
+                   typeof ticket.theaterName === 'object' ? JSON.stringify(ticket.theaterName) : 'Unknown Theater'}
+                </p>
               </div>
             </div>
             
@@ -131,7 +138,11 @@ export function TicketCard({
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Seat</p>
-                <p className="text-sm font-semibold text-foreground">{ticket.seatNumber}</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {typeof ticket.seatNumber === 'string' ? ticket.seatNumber : 
+                   typeof ticket.seatNumber === 'object' && ticket.seatNumber ? 
+                   `${(ticket.seatNumber as any).row || ''}${(ticket.seatNumber as any).column || ''}` : 'N/A'}
+                </p>
               </div>
             </div>
           </div>
@@ -143,7 +154,10 @@ export function TicketCard({
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Customer</p>
-                <p className="text-sm font-semibold text-foreground">{ticket.memberName}</p>
+                <p className="text-sm font-semibold text-foreground">
+                  {typeof ticket.memberName === 'string' ? ticket.memberName : 
+                   typeof ticket.memberName === 'object' ? JSON.stringify(ticket.memberName) : 'Unknown'}
+                </p>
               </div>
             </div>
             
@@ -153,7 +167,10 @@ export function TicketCard({
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">Email</p>
-                <p className="text-xs text-foreground truncate">{ticket.memberEmail}</p>
+                <p className="text-xs text-foreground truncate">
+                  {typeof ticket.memberEmail === 'string' ? ticket.memberEmail : 
+                   typeof ticket.memberEmail === 'object' ? JSON.stringify(ticket.memberEmail) : ''}
+                </p>
               </div>
             </div>
             
@@ -189,7 +206,7 @@ export function TicketCard({
               </div>
               <div className="bg-black/90 rounded p-2">
                 <div className="flex justify-center space-x-px mb-1">
-                  {ticket.barcode.split('').map((digit, index) => (
+                  {(ticket.barcode || '').split('').map((digit, index) => (
                     <div
                       key={index}
                       className="bg-white"
@@ -202,7 +219,7 @@ export function TicketCard({
                   ))}
                 </div>
                 <code className="text-xs text-white font-mono block text-center">
-                  {ticket.barcode}
+                  {ticket.barcode || 'N/A'}
                 </code>
               </div>
             </div>
@@ -217,7 +234,7 @@ export function TicketCard({
               <div className="bg-black/90 rounded p-2 flex flex-col items-center">
                 <QrCode className="h-12 w-12 text-white mb-1" />
                 <code className="text-xs text-white font-mono text-center break-all">
-                  {ticket.qrCode.slice(0, 20)}...
+                  {(ticket.qrCode || '').slice(0, 20)}...
                 </code>
               </div>
             </div>

@@ -1,17 +1,45 @@
 export interface Movie {
-  id: string | number;
-  title: string;
-  posterUrl: string;
-  rating?: string;
-  genre?: string;
-  duration?: string;
-  description?: string;
-  releaseDate?: string;
-  director?: string;
-  cast?: string[];
-  trailerUrl?: string;
-  isComingSoon?: boolean;
-  isFeatured?: boolean;
+  id: number;
+  name: string;
+  duration: number;
+  thumbnail: string;
+}
+
+export interface CinemaRoom {
+  id: number;
+  name: string;
+}
+
+export interface Schedule {
+  show_date: string;
+  movie: Movie;
+  cinemaRoom: CinemaRoom;
+}
+
+export interface Seat {
+  id: string;
+  row: string;
+  column: string;
+}
+
+export interface Ticket {
+  id: string;
+  bookingId: string;
+  userId: string;
+  movieId: string | number;
+  movieTitle: string;
+  theaterName: string;
+  showtime: Date;
+  seatNumber: string;
+  price: number;
+  barcode: string;
+  qrCode: string;
+  status: "valid" | "used" | "cancelled" | "expired";
+  issuedAt: Date;
+  validUntil: Date;
+  memberName: string;
+  memberEmail: string;
+  membershipType: "basic" | "premium" | "vip";
 }
 
 export interface User {
@@ -56,27 +84,6 @@ export interface Feature {
   icon: React.ReactNode;
   title: string;
   description: string;
-}
-
-// New types for admin functionality
-export interface Ticket {
-  id: string;
-  bookingId: string;
-  userId: string;
-  movieId: string | number;
-  movieTitle: string;
-  theaterName: string;
-  showtime: Date;
-  seatNumber: string;
-  price: number;
-  barcode: string;
-  qrCode: string;
-  status: "valid" | "used" | "cancelled" | "expired";
-  issuedAt: Date;
-  validUntil: Date;
-  memberName: string;
-  memberEmail: string;
-  membershipType: "basic" | "premium" | "vip";
 }
 
 export interface AdminUser {
