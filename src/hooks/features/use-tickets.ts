@@ -45,7 +45,7 @@ export function useTickets() {
         }
 
         const data = await response.json();
-        
+
         // Transform and validate the data to match our Ticket interface
         const transformedTickets = (Array.isArray(data) ? data : []).map((item: any) => {
           // Extract nested data
@@ -53,25 +53,25 @@ export function useTickets() {
           const movie = schedule.movie || {};
           const cinemaRoom = schedule.cinemaRoom || {};
           const seat = item.seat || {};
-          
+
           // Build seat number from seat object
-          const seatNumber = 
+          const seatNumber =
             typeof item.seatNumber === 'string' ? item.seatNumber :
-            typeof item.seat_number === 'string' ? item.seat_number :
-            typeof seat.id === 'string' ? seat.id :
-            (seat.row && seat.column) ? `${seat.row}${seat.column}` :
-            'N/A';
-          
+              typeof item.seat_number === 'string' ? item.seat_number :
+                typeof seat.id === 'string' ? seat.id :
+                  (seat.row && seat.column) ? `${seat.row}${seat.column}` :
+                    'N/A';
+
           // Get movie title
           const movieTitle = movie.name || item.movieTitle || item.movie_title || item.title || 'Unknown Movie';
-          
+
           // Get theater name  
           const theaterName = cinemaRoom.name || item.theaterName || item.theater_name || item.cinema_name || 'Unknown Theater';
-          
+
           // Get showtime
-          const showtime = schedule.show_date ? new Date(schedule.show_date) : 
-                          item.showtime ? new Date(item.showtime) : new Date();
-          
+          const showtime = schedule.show_date ? new Date(schedule.show_date) :
+            item.showtime ? new Date(item.showtime) : new Date();
+
           return {
             id: item.id || '',
             bookingId: item.bookingId || item.booking_id || '',
@@ -97,7 +97,7 @@ export function useTickets() {
             membershipType: item.membershipType || item.membership_type || 'basic'
           };
         });
-        
+
         setTickets(transformedTickets);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch tickets');
