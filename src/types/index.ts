@@ -24,22 +24,15 @@ export interface Seat {
 
 export interface Ticket {
   id: string;
-  bookingId: string;
-  userId: string;
-  movieId: string | number;
   movieTitle: string;
   theaterName: string;
   showtime: Date;
   seatNumber: string;
-  price: number;
   barcode: string;
   qrCode: string;
-  status: "valid" | "used" | "cancelled" | "expired";
-  issuedAt: Date;
+  status: "valid" | "used" | "cancelled";
+  issuedAt?: Date;
   validUntil: Date;
-  memberName: string;
-  memberEmail: string;
-  membershipType: "basic" | "premium" | "vip";
 }
 
 export interface User {
@@ -98,11 +91,10 @@ export interface AdminUser {
 
 export interface TicketFilter {
   status?: Ticket["status"];
-  movieId?: string | number;
-  theaterId?: string;
+  movieId?: string;
+  membershipType?: string;
   dateFrom?: Date;
   dateTo?: Date;
-  membershipType?: User["membershipType"];
   searchTerm?: string;
 }
 

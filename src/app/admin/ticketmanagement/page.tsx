@@ -24,7 +24,11 @@ import {
   Filter,
   QrCode,
 } from "lucide-react";
-import { exportTicketsToCSV, logAdminAction, AdminError } from "@/lib/admin-utils";
+import {
+  exportTicketsToCSV,
+  logAdminAction,
+  AdminError,
+} from "@/lib/admin-utils";
 
 export default function TicketManagementPage() {
   const {
@@ -49,30 +53,17 @@ export default function TicketManagementPage() {
   const handlePrintTicket = (ticket: Ticket) => {
     setSelectedTicket(ticket);
     setShowPrintModal(true);
-    logAdminAction('Print ticket requested', { ticketId: ticket.id, movieTitle: ticket.movieTitle });
+    logAdminAction("Print ticket requested", {
+      ticketId: ticket.id,
+      movieTitle: ticket.movieTitle,
+    });
   };
 
   const handlePrint = () => {
     if (selectedTicket) {
-      logAdminAction('Ticket printed', { ticketId: selectedTicket.id });
+      logAdminAction("Ticket printed", { ticketId: selectedTicket.id });
     }
     window.print();
-  };
-
-  const handleViewTicket = (ticket: Ticket) => {
-    setSelectedTicket(ticket);
-    logAdminAction('Ticket viewed', { ticketId: ticket.id, movieTitle: ticket.movieTitle });
-    // Could open a detailed view modal in the future
-  };
-
-  const handleEditTicket = (ticket: Ticket) => {
-    logAdminAction('Ticket edit requested', { ticketId: ticket.id, movieTitle: ticket.movieTitle });
-    // Could open an edit modal in the future
-  };
-
-  const handleDeleteTicket = (ticketId: string) => {
-    logAdminAction('Ticket deletion requested', { ticketId }, 'warn');
-    // Could show confirmation dialog in the future
   };
 
   const handleStatusChange = async (
@@ -81,20 +72,24 @@ export default function TicketManagementPage() {
   ) => {
     try {
       await updateTicketStatus(ticketId, status);
-      logAdminAction('Ticket status updated', { ticketId, newStatus: status });
+      logAdminAction("Ticket status updated", { ticketId, newStatus: status });
     } catch (error) {
-      logAdminAction('Ticket status update failed', { ticketId, status, error }, 'error');
+      logAdminAction(
+        "Ticket status update failed",
+        { ticketId, status, error },
+        "error"
+      );
     }
   };
 
   const handleClearFilters = () => {
     setFilters({});
-    logAdminAction('Filters cleared');
+    logAdminAction("Filters cleared");
   };
 
   const handleScanResult = async (scannedTicketId: string) => {
     try {
-      logAdminAction('QR scan attempted', { scannedTicketId });
+      logAdminAction("QR scan attempted", { scannedTicketId });
 
       // Find the ticket by ID (search in all filtered tickets, not just current page)
       const ticket = filteredTickets.find(
@@ -105,7 +100,11 @@ export default function TicketManagementPage() {
       );
 
       if (!ticket) {
-        logAdminAction('QR scan failed - ticket not found', { scannedTicketId }, 'warn');
+        logAdminAction(
+          "QR scan failed - ticket not found",
+          { scannedTicketId },
+          "warn"
+        );
         return {
           success: false,
           message: `Ticket not found: ${scannedTicketId}`,
@@ -113,36 +112,23 @@ export default function TicketManagementPage() {
       }
 
       if (ticket.status === "used") {
-        logAdminAction('QR scan failed - ticket already used', { scannedTicketId, usedDate: ticket.showtime }, 'warn');
+        logAdminAction(
+          "QR scan failed - ticket already used",
+          { scannedTicketId, usedDate: ticket.showtime },
+          "warn"
+        );
         return {
           success: false,
           message: `Ticket already used on ${ticket.showtime.toLocaleDateString()}`,
         };
       }
 
-      if (ticket.status === "cancelled") {
-        logAdminAction('QR scan failed - ticket cancelled', { scannedTicketId }, 'warn');
-        return {
-          success: false,
-          message: "Cannot use cancelled ticket",
-        };
-      }
-
-      if (ticket.status === "expired") {
-        logAdminAction('QR scan failed - ticket expired', { scannedTicketId }, 'warn');
-        return {
-          success: false,
-          message: "Ticket has expired",
-        };
-      }
-
       // Update ticket status to used
       await updateTicketStatus(ticket.id, "used");
-      logAdminAction('QR scan successful - ticket marked as used', {
+      logAdminAction("QR scan successful - ticket marked as used", {
         scannedTicketId,
         ticketId: ticket.id,
         movieTitle: ticket.movieTitle,
-        memberName: ticket.memberName
       });
 
       return {
@@ -151,7 +137,7 @@ export default function TicketManagementPage() {
         ticket: ticket,
       };
     } catch (error) {
-      logAdminAction('QR scan error', { scannedTicketId, error }, 'error');
+      logAdminAction("QR scan error", { scannedTicketId, error }, "error");
       return {
         success: false,
         message: "Error processing ticket. Please try again.",
@@ -161,17 +147,25 @@ export default function TicketManagementPage() {
 
   const handleExportData = () => {
     try {
-      logAdminAction('CSV export initiated', { totalTickets: filteredTickets.length });
+      logAdminAction("CSV export initiated", {
+        totalTickets: filteredTickets.length,
+      });
       exportTicketsToCSV(filteredTickets);
-      logAdminAction('CSV export successful', { exportedCount: filteredTickets.length });
+      logAdminAction("CSV export successful", {
+        exportedCount: filteredTickets.length,
+      });
     } catch (error) {
       if (error instanceof AdminError) {
-        logAdminAction('CSV export failed', { error: error.message }, 'error');
+        logAdminAction("CSV export failed", { error: error.message }, "error");
         // Could show error toast to user
         alert(error.message);
       } else {
-        logAdminAction('CSV export failed with unexpected error', { error }, 'error');
-        alert('Failed to export tickets. Please try again.');
+        logAdminAction(
+          "CSV export failed with unexpected error",
+          { error },
+          "error"
+        );
+        alert("Failed to export tickets. Please try again.");
       }
     }
   };
@@ -343,10 +337,11 @@ export default function TicketManagementPage() {
                 variant={viewMode === "grid" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("grid")}
-                className={`transition-all duration-300 ${viewMode === "grid"
+                className={`transition-all duration-300 ${
+                  viewMode === "grid"
                     ? "bg-gradient-to-r from-primary to-primary/90 shadow-md"
                     : "hover:bg-muted"
-                  }`}
+                }`}
               >
                 <Grid className="h-4 w-4" />
               </Button>
@@ -354,10 +349,11 @@ export default function TicketManagementPage() {
                 variant={viewMode === "list" ? "default" : "ghost"}
                 size="sm"
                 onClick={() => setViewMode("list")}
-                className={`transition-all duration-300 ${viewMode === "list"
+                className={`transition-all duration-300 ${
+                  viewMode === "list"
                     ? "bg-gradient-to-r from-primary to-primary/90 shadow-md"
                     : "hover:bg-muted"
-                  }`}
+                }`}
               >
                 <List className="h-4 w-4" />
               </Button>
@@ -380,9 +376,6 @@ export default function TicketManagementPage() {
                   key={ticket.id}
                   ticket={ticket}
                   onPrint={handlePrintTicket}
-                  onView={handleViewTicket}
-                  onEdit={handleEditTicket}
-                  onDelete={handleDeleteTicket}
                   onStatusChange={handleStatusChange}
                 />
               ))}
@@ -456,7 +449,7 @@ export default function TicketManagementPage() {
                     Print Ticket
                   </h3>
                   <p className="text-sm text-muted-foreground">
-                    Preview and print ticket for {selectedTicket.memberName}
+                    {/* Preview and print ticket for {selectedTicket.memberName} */}
                   </p>
                 </div>
               </div>

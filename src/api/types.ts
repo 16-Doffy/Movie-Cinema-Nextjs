@@ -10,7 +10,7 @@
 //   identityCard: string;
 //   image?: string;
 // //   roleId: number;
-// // }    
+// // }
 
 // export interface Movie {
 //   id: string;
@@ -33,7 +33,7 @@
 //   type: SeatType;
 //   status: 'available' | 'booked' | 'reserved';
 //   price: number;
-// } CHECK LAI XEM CO TRONG DB KHONG 
+// } CHECK LAI XEM CO TRONG DB KHONG
 export interface SeatType {
   id: string;
   name: string;
@@ -55,7 +55,7 @@ export interface Promotion {
   discountPercent: number;
   startDate: string;
   endDate: string;
-  status: 'active' | 'inactive' | 'expired';
+  status: "active" | "inactive" | "expired";
   minPurchaseAmount?: number;
   maxDiscountAmount?: number;
 }
@@ -64,10 +64,9 @@ export interface CinemaRoom {
   id: string;
   name: string;
   capacity: number;
-  status: 'active' | 'maintenance' | 'inactive';
+  status: "active" | "maintenance" | "inactive";
   seats: Seat[];
 }
-
 
 export interface Schedule {
   startTime: Date;
@@ -91,7 +90,7 @@ export interface LoginRequest {
   password: string;
 }
 
-export interface RegisterRequest extends Omit<User, 'id' | 'roleId'> {
+export interface RegisterRequest extends Omit<User, "id" | "roleId"> {
   password: string;
 }
 
@@ -136,7 +135,7 @@ export interface Ticket {
   price: number;
   barcode: string;
   qrCode: string;
-  status: "valid" | "used" | "cancelled" | "expired";
+  status: "valid" | "used";
   issuedAt: Date;
   validUntil: Date;
   memberName: string;
@@ -152,7 +151,6 @@ export interface User {
   membershipType?: "basic" | "premium" | "vip";
   createdAt: Date;
 }
-
 
 export interface Feature {
   icon: React.ReactNode;
