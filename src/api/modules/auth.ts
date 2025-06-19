@@ -1,8 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
-import { useAuth } from "react-oidc-context";
 import Cookies from "js-cookie";
+import { buildUrl, fetcher, handleApiError } from "../utils";
+
+// Constants for error messages
+const AUTH_ERRORS = {
+  INVALID_PROFILE: "Invalid OIDC profile data",
+  LOGIN_FAILED: "Failed to send user data",
+  LOGOUT_FAILED: "Logout failed",
+  REFRESH_FAILED: "Refresh token failed",
+} as const;
+
+// Token keys for consistency
+const TOKEN_KEYS = {
+  ACCESS: "accessToken",
+  REFRESH: "refreshToken",
+} as const;
 
 export const authApi = {
   /**
@@ -10,6 +23,10 @@ export const authApi = {
    * Lưu access & refresh token vào cookie.
    */
   loginWithOidc: async (profile: any) => {
+    if (!profile?.sub || !profile?.email) {
+      throw new Error(AUTH_ERRORS.INVALID_PROFILE);
+    }
+
     const userData = {
       sub: profile.sub,
       email: profile.email,
@@ -18,46 +35,29 @@ export const authApi = {
     };
 
     try {
-      const res = await fetch(
-        "https://benestjs-production.up.railway.app/auth/login",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(userData),
-        }
-      );
-
-      if (!res.ok) throw new Error("Failed to send user data");
-
-      const data = await res.json();
-
-      // ✅ Lưu access và refresh token vào cookie
-      Cookies.set("accessToken", data.token.access_token, {
-        path: "/",
-        secure: true,
+      const data = await fetcher(buildUrl("/auth/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData),
       });
-      Cookies.set("refreshToken", data.token.refresh_token, {
+
+      Cookies.set(TOKEN_KEYS.ACCESS, data.token.access_token, {
         path: "/",
         secure: true,
       });
 
-      const accessToken = Cookies.get("accessToken") ?? "";
-      if (!accessToken) {
-        console.error("❌ Access token not found in cookies");
-        return;
-      }
-      console.log("✅ Access token saved to cookies:", accessToken);
-      const refreshToken = Cookies.get("refreshToken") ?? "";
-      if (!refreshToken) {
-        console.error("❌ Refresh token not found in cookies");
-        return;
-      }
-      console.log("✅ Refresh token saved to cookies:", refreshToken);
-      console.log("✅ Token saved to cookies:", data);
+      Cookies.set(TOKEN_KEYS.REFRESH, data.token.refresh_token, {
+        path: "/",
+        secure: true,
+      });
 
+      console.log("✅ Access token:", data.token.access_token);
+      console.log("✅ Refresh token:", data.token.refresh_token);
+      console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
       return data;
     } catch (error) {
-      console.error("❌ Error sending user data:", error);
+      console.error("❌", AUTH_ERRORS.LOGIN_FAILED, error);
+      handleApiError(error);
     }
   },
 
@@ -65,19 +65,66 @@ export const authApi = {
    * Gọi để logout user (xóa token BE khỏi cookie)
    */
   logout: async () => {
-    const refreshToken = Cookies.get("refreshToken") ?? "";
+    const refreshToken = Cookies.get(TOKEN_KEYS.REFRESH) ?? "";
 
-    // Gửi logout cho backend nếu cần
     try {
-      await fetch("https://benestjs-production.up.railway.app/auth/logout", {
+      await fetcher(buildUrl("/auth/logout"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(refreshToken),
+        body: JSON.stringify({ refreshToken }),
       });
-    } catch (err) {
-      console.error("Error during logout:", err);
+    } catch (error) {
+      console.error("❌", AUTH_ERRORS.LOGOUT_FAILED, error);
+      handleApiError(error);
     }
-    Cookies.remove("accessToken");
-    Cookies.remove("refreshToken");
+
+    Cookies.remove(TOKEN_KEYS.ACCESS);
+    Cookies.remove(TOKEN_KEYS.REFRESH);
+  },
+
+  /**
+   * Gửi refresh token để nhận access token mới
+   * @returns new access token hoặc undefined nếu thất bại
+   */
+  refreshToken: async (): Promise<string | undefined> => {
+    const storedRefreshToken = Cookies.get(TOKEN_KEYS.REFRESH);
+
+    if (!storedRefreshToken) {
+      console.warn("❌ No refresh token found in cookies");
+      return;
+    }
+
+    try {
+      const res = await fetch(buildUrl("/auth/refreshToken"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: storedRefreshToken }),
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error(`❌ Refresh failed: ${res.status} - ${errorText}`);
+        throw new Error(AUTH_ERRORS.REFRESH_FAILED);
+      }
+
+      const data = await res.json();
+      const newAccessToken = data.access_token;
+
+      if (!newAccessToken) {
+        console.error("❌ No access_token received in response");
+        return;
+      }
+
+      Cookies.set(TOKEN_KEYS.ACCESS, newAccessToken, {
+        path: "/",
+        secure: true,
+      });
+
+      console.log("✅ Refreshed access token:", newAccessToken);
+      return newAccessToken;
+    } catch (err) {
+      console.error("❌ Failed to refresh token:", err);
+      handleApiError(err);
+    }
   },
 };

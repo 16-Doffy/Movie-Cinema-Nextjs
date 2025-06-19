@@ -1,6 +1,6 @@
 // src/lib/api/fetcher.ts
 import Cookies from "js-cookie";
-import { refreshToken } from "@/hooks/core/refreshToken";
+import { authApi } from "@/api";
 
 export const fetcher = async (...args: Parameters<typeof fetch>) => {
   const [resource, config = {}] = args;
@@ -17,7 +17,7 @@ export const fetcher = async (...args: Parameters<typeof fetch>) => {
 
   if (response.status === 401) {
     // Token hết hạn, thử refresh
-    const newToken = await refreshToken();
+    const newToken = await authApi.refreshToken();
     accessToken = newToken ?? "";
 
     if (accessToken) {
