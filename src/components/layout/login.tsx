@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { authApi } from "@/api";
+import Cookies from "js-cookie";
 
 export default function UserMenu() {
   const auth = useAuth();
@@ -28,6 +29,8 @@ export default function UserMenu() {
     sessionStorage.clear();
 
     authApi.logout();
+    Cookies.remove("accessToken");
+    Cookies.remove("refreshToken");
   };
 
   if (auth.isLoading) {

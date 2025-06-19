@@ -29,7 +29,6 @@ export default function BookingConfirmationPage() {
   const [error, setError] = useState<string | null>(null);
   const { secondsLeft, expired } = useHoldTimer();
 
-  // Mock booking details - In real app, this would come from your state management or API
   const bookingDetails = {
     movieName: "The Dark Knight",
     screen: "Screen 1",
@@ -44,7 +43,6 @@ export default function BookingConfirmationPage() {
     phoneNumber: "+1234567890",
   };
 
-  // Mapping sang đúng kiểu BookingDetails cho BookingConfirmation
   const mappedBooking = {
     bookingId: "ABC123",
     movieTitle: bookingDetails.movieName,
@@ -64,10 +62,8 @@ export default function BookingConfirmationPage() {
     setError(null);
 
     try {
-      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      // Redirect to payment page
       router.push("/booking/payment");
     } catch (err) {
       setError("Booking failed. Please try again later.");
