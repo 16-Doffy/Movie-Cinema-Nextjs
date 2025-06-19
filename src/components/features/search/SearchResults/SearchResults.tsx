@@ -1,15 +1,9 @@
 'use client';
-import { Movie } from './SearchResults.types';
+import {  SearchResultsProps } from './SearchResults.types';
 import MovieCard from '../MovieCard/MovieCard';
 import styles from './SearchResults.styles';
 
-interface SearchResultsProps {
-  movies: Movie[];
-  query: string;
-  loading: boolean;
-  error: string | null;
-  showBookingButton?: boolean;
-}
+
 
 const SearchResults = ({ 
   movies = [], 
@@ -24,7 +18,7 @@ const SearchResults = ({
   return (
     <div className={styles.container}>
       <h2 className={styles.title}>
-        {query ? `"${query}"` : 'Danh sách phim đang chiếu'}
+        {query ? `"${query}"` : 'Danh sách phim '}
       </h2>
       
       <div className={styles.movieGrid}>

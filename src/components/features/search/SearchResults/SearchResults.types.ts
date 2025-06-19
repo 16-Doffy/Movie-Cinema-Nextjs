@@ -6,3 +6,10 @@ export interface Movie {
   vote_average?: number;
   release_date?: string;
 }
+export interface SearchResultsProps {
+  movies: Movie[];
+  query: string;
+  loading: boolean;
+  error: string | null;
+  showBookingButton?: boolean;
+}

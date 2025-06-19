@@ -1,12 +1,13 @@
 // search/MovieDetail/index.tsx
 "use client";
 import { useParams } from "next/navigation";
-import { useState,  } from "react";
+import { useEffect, useState,  } from "react";
 //import { fetcher } from "@/lib/api/fetcher";
 import Image from "next/image";
 import { Movie, Cast, Video } from "./MovieDetail.types";
 import styles from "./MovieDetail.styles";
 import Showtime from "../Showtime";
+import { fetcher } from "@/api";
 
 const MovieDetail = () => {
   const { id } = useParams();
@@ -16,37 +17,37 @@ const MovieDetail = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // useEffect(() => {
-  //   if (id) {
-  //     const fetchData = async () => {
-  //       try {
-  //         setLoading(true);
+  useEffect(() => {
+    if (id) {
+      const fetchData = async () => {
+        try {
+          setLoading(true);
 
-  //         const movieData = await fetcher(
-  //           `https://api.themoviedb.org/3/movie/${id}?api_key=733d08f3b55d5c3b516692a4f30a1ff7&page=2`
-  //         );
-  //         setMovie(movieData);
+          const movieData = await fetcher(
+            `https://api.themoviedb.org/3/movie/${id}?api_key=733d08f3b55d5c3b516692a4f30a1ff7&page=2`
+          );
+          setMovie(movieData);
 
-  //         const creditsData = await fetcher(
-  //           `https://api.themoviedb.org/3/movie/${id}/credits?api_key=733d08f3b55d5c3b516692a4f30a1ff7`
-  //         );
-  //         setCast(creditsData.cast || []);
+          const creditsData = await fetcher(
+            `https://api.themoviedb.org/3/movie/${id}/credits?api_key=733d08f3b55d5c3b516692a4f30a1ff7`
+          );
+          setCast(creditsData.cast || []);
 
-  //         const videosData = await fetcher(
-  //           `https://api.themoviedb.org/3/movie/${id}/videos?api_key=733d08f3b55d5c3b516692a4f30a1ff7`
-  //         );
-  //         setVideos(videosData.results || []);
-  //       } catch (err) {
-  //         setError("Failed to load movie details");
-  //         console.error(err);
-  //       } finally {
-  //         setLoading(false);
-  //       }
-  //     };
+          const videosData = await fetcher(
+            `https://api.themoviedb.org/3/movie/${id}/videos?api_key=733d08f3b55d5c3b516692a4f30a1ff7`
+          );
+          setVideos(videosData.results || []);
+        } catch (err) {
+          setError("Failed to load movie details");
+          console.error(err);
+        } finally {
+          setLoading(false);
+        }
+      };
 
-  //     fetchData();
-  //   }
-  // }, [id]);
+      fetchData();
+    }
+  }, [id]);
 
   if (loading) return <div className={styles.loading}>Loading...</div>;
   if (error) return <div className={styles.error}>Error: {error}</div>;
