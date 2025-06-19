@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import TicketCard from "@/components/features/tickets/TicketCard";
+import TicketCard from "@/components/features/tickets/TicketCard/indexInfor";
 
 interface TicketPageProps {
   params: {

@@ -5,9 +5,10 @@ import { saveAs } from "file-saver";
 import { TicketCardHeader } from "./TicketCardHeader";
 import { TicketCardQRCode } from "./TicketCardQRCode";
 import { QRCodeModal } from "./QRCodeModal";
-import { TicketCardProps } from "./TicketCard.types";
+import { TicketCardProps } from "./TicketCardInfor.types";
 import { TicketCardDetails } from "./TicketCardDetails";
 import { TicketCardActions } from "./TicketCardActions";
+import { ticketCardStyles } from "./TicketCardInfor.styles";
 
 const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   const ticketRef = useRef<HTMLDivElement>(null);
@@ -33,13 +34,13 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
-      <div ref={ticketRef} className="rounded-2xl overflow-hidden shadow-2xl border border-pink-700/30 bg-[#18171c]">
+      <div ref={ticketRef} className={ticketCardStyles.container}>
         {/* Header Section */}
-        <div >
-         <TicketCardHeader movieName={ticket.movieTitle} />
+        <div className={ticketCardStyles.header}>
+          <TicketCardHeader movieName={ticket.movieTitle} />
         </div>
         {/* Content Section */}
-        <div className="p-8">
+        <div className={ticketCardStyles.content}>
           <TicketCardDetails
             ticketId={ticket.id}
             showTime={ticket.showtime}
@@ -51,7 +52,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
             )}
           />
           {/* Action Button */}
-          <TicketCardActions onDownload={handleDownload} buttonRef={buttonRef} />
+          <TicketCardActions onDownload={handleDownload} buttonRef={buttonRef} className={ticketCardStyles.footer} buttonClass={ticketCardStyles.button} />
         </div>
       </div>
       {showQRModal && (
