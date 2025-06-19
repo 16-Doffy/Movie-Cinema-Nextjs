@@ -1,2 +1,2 @@
-export { default } from './MovieCard';
-export * from './MovieCard.types'; 
+import MovieCard from './MovieCard';
+export default MovieCard;
