@@ -277,21 +277,6 @@ export default function TicketManagementPage() {
                 <Download className="h-4 w-4 mr-2" />
                 Export ({pagination.totalItems} items)
               </Button>
-
-              <Button
-                variant="outline"
-                className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 text-blue-700 hover:from-blue-100 hover:to-blue-200 hover:border-blue-300 transition-all duration-300 hover:scale-105"
-              >
-                <Plus className="h-4 w-4 mr-2" />
-                New Ticket
-              </Button>
-
-              <Button
-                variant="outline"
-                className="bg-gradient-to-r from-gray-50 to-gray-100 border-gray-200 text-gray-700 hover:from-gray-100 hover:to-gray-200 hover:border-gray-300 transition-all duration-300 hover:scale-105"
-              >
-                <Settings className="h-4 w-4" />
-              </Button>
             </div>
           </div>
         </div>
@@ -403,10 +388,6 @@ export default function TicketManagementPage() {
                 <h3 className="text-xl font-semibold text-foreground">
                   No Tickets Found
                 </h3>
-                <p className="text-muted-foreground">
-                  No tickets match your current filter criteria. Try adjusting
-                  your filters or create a new ticket.
-                </p>
               </div>
               <div className="flex items-center justify-center gap-3">
                 <Button
@@ -416,10 +397,6 @@ export default function TicketManagementPage() {
                 >
                   <Filter className="h-4 w-4 mr-2" />
                   Clear Filters
-                </Button>
-                <Button className="bg-gradient-to-r from-primary to-primary/90">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Ticket
                 </Button>
               </div>
             </div>

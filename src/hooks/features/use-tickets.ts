@@ -95,6 +95,21 @@ export function useTickets() {
             // Determine ticket status based on is_used
             const ticketStatus = item.is_used ? "used" : "valid";
 
+            // Extract seat type and ticket type
+            const seatType = item.seat_type
+              ? {
+                  id: item.seat_type.id,
+                  name: item.seat_type.name,
+                }
+              : undefined;
+
+            const ticketType = item.ticketType
+              ? {
+                  id: item.ticketType.id,
+                  name: item.ticketType.name,
+                }
+              : undefined;
+
             return {
               id: item.id || "",
               movieTitle,
@@ -113,6 +128,8 @@ export function useTickets() {
                 }),
               status: ticketStatus,
               validUntil,
+              seatType,
+              ticketType,
             };
           })
           .filter((ticket): ticket is Ticket => ticket !== null);

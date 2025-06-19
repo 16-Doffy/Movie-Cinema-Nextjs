@@ -17,9 +17,15 @@ import {
   Clock,
   DollarSign,
   Star,
+  Tag,
+  Armchair,
 } from "lucide-react";
 import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
-import { TICKET_STATUS_COLORS, MEMBERSHIP_COLORS } from "@/constants";
+import {
+  TICKET_STATUS_COLORS,
+  SEAT_TYPE_COLORS,
+  TICKET_TYPE_COLORS,
+} from "@/constants";
 
 interface TicketCardProps {
   ticket: Ticket;
@@ -153,8 +159,47 @@ export function TicketCard({
                       }`
                     : "N/A"}
                 </p>
+                {ticket.seatType && (
+                  <Badge
+                    className={`text-xs mt-1 ${
+                      SEAT_TYPE_COLORS[
+                        ticket.seatType.name as keyof typeof SEAT_TYPE_COLORS
+                      ] || SEAT_TYPE_COLORS.default
+                    }`}
+                  >
+                    <Armchair className="h-3 w-3 mr-1" />
+                    {ticket.seatType.name}
+                  </Badge>
+                )}
               </div>
             </div>
+
+            {/* Ticket Type */}
+            {ticket.ticketType && (
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
+                <div className="p-2 rounded-full bg-primary/10">
+                  <Tag className="h-4 w-4 text-primary" />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground font-medium">
+                    Ticket Type
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Badge
+                      className={`text-xs ${
+                        TICKET_TYPE_COLORS[
+                          ticket.ticketType
+                            .name as keyof typeof TICKET_TYPE_COLORS
+                        ] || TICKET_TYPE_COLORS.default
+                      }`}
+                    >
+                      <Tag className="h-3 w-3 mr-1" />
+                      {ticket.ticketType.name}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

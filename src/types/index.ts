@@ -22,6 +22,16 @@ export interface Seat {
   column: string;
 }
 
+export interface SeatType {
+  id: number;
+  name: string;
+}
+
+export interface TicketType {
+  id: number;
+  name: string;
+}
+
 export interface Ticket {
   id: string;
   movieTitle: string;
@@ -33,6 +43,8 @@ export interface Ticket {
   status: "valid" | "used" | "cancelled";
   issuedAt?: Date;
   validUntil: Date;
+  seatType?: SeatType;
+  ticketType?: TicketType;
 }
 
 export interface User {
