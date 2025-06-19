@@ -1,2 +1,2 @@
-export { default } from './TicketCard';
-export * from './TicketCard.types'; 
+export { TicketCard } from "./TicketCard";
+export * from "./TicketCard.types";

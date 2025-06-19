@@ -8,41 +8,47 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Dropdown } from 'react-bootstrap';
 import { Sidebar } from '@/components/layout/Sidebar'; 
-type Ticket = {
-  id: number;
-  movieName: string;
-  date: string;
-  time: string;
-  seats: string[];
-  theater: string;
-  version: string;
-  status: string;
-  score: number;
-};
-const ticketHistory: Ticket[] = [
-    {
-      id: 1,
-      movieName: 'Guardians of the Cosmos',
-      date: '2024-06-10',
-      time: '18:30',
-      seats: ['A1', 'A2'],
-      theater: 'TX Cine - London',
-      version: '2D',
-      status: 'Booked',
-      score: 4.5,
-    },
-    {
-      id: 2,
-      movieName: 'The Last Sorcerer',
-      date: '2023-09-15',
-      time: '20:00',
-      seats: ['B5'],
-      theater: 'TX Cine - Manchester',
-      version: '3D',
-      status: 'Canceled',
-      score: 4.0,
-    },
-  ];
+// import { TicketInformation } from '@/components/tickets/TicketInformation'; // cua ticket information component
+import { TicketCard, TicketCardSeat } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+
+
+
+
+const ticketHistory: TicketCardSeat[] = [
+  {
+    id: "1",
+    movieTitle: "Inception",
+    showtime: "2025-06-21 18:00",
+    purchaseDate: "2025-06-18",
+    version: "IMAX",
+    seat: "B5",
+    price: 12.5,
+    status: "active",
+    score: 85,
+  },
+  {
+    id: "2",
+    movieTitle: "Interstellar",
+    showtime: "2025-06-22 20:00",
+    purchaseDate: "2025-06-17",
+    version: "4DX",
+    seat: "A3",
+    price: 15.0,
+    status: "cancelled",
+    score: 92,
+  },
+  {
+    id: "3",
+    movieTitle: "The Matrix",
+    showtime: "2025-06-23 17:00",
+    purchaseDate: "2025-06-16",
+    version: "2D",
+    seat: "C10",
+    price: 10.0,
+    status: "active",
+    score: 78,
+  },
+];
 
 export default function BookingHistoryPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -144,8 +150,8 @@ export default function BookingHistoryPage() {
 
                     <Dropdown.Menu className="flex space-x-2">
                         <Dropdown.Item eventKey="All">All</Dropdown.Item>
-                        <Dropdown.Item eventKey="Booked">Booked</Dropdown.Item>
-                        <Dropdown.Item eventKey="Canceled">Canceled</Dropdown.Item>
+                        <Dropdown.Item eventKey="active">active</Dropdown.Item>
+                        <Dropdown.Item eventKey="cancelled">canceled</Dropdown.Item>
                     </Dropdown.Menu>
 
                     </Dropdown>
@@ -158,22 +164,11 @@ export default function BookingHistoryPage() {
                 ) : (
                   <div className="space-y-4">
                     {filteredTickets.map((ticket) => (
-                      <div
+                      <TicketCard
                         key={ticket.id}
-                        onClick={() => handleClick(ticket.id.toString())}
-                        className="border p-3 rounded-md shadow-sm bg-background cursor-pointer"
-                      >
-                        <div className="text-base font-medium">{ticket.movieName}</div>
-                        <div className="text-sm">
-                          <p><strong>Date:</strong> {ticket.date}</p>
-                          <p><strong>Time:</strong> {ticket.time}</p>
-                          <p><strong>Seats:</strong> {ticket.seats.join(', ')}</p>
-                          <p><strong>Theater:</strong> {ticket.theater}</p>
-                          <p><strong>Version:</strong> {ticket.version}</p>
-                          <p><strong>Status:</strong> {ticket.status}</p>
-                          <p><strong>Score:</strong> {ticket.score}</p>
-                        </div>
-                      </div>
+                        ticket={ticket}
+                        onClick={(id) => handleClick(id)}
+                      />
                     ))}
                   </div>
                 )}

@@ -16,6 +16,9 @@ interface TicketInformationProps {
   theater: string;
   seats: string[];
   price: number;
+  version: string;
+  status: string;
+  score: number;
 }
 
 export function TicketInformation({
@@ -24,7 +27,10 @@ export function TicketInformation({
   showTime,
   theater,
   seats,
-  price
+  price,
+  version,// them 3 phan cua ticket history
+  status,
+  score
 }: TicketInformationProps) {
   const ticketRef = useRef<HTMLDivElement>(null);
 
