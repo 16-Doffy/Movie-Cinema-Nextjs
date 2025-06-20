@@ -40,7 +40,7 @@ export interface Ticket {
   seatNumber: string;
   barcode: string;
   qrCode: string;
-  status: "valid" | "used" | "cancelled";
+  status: 'valid' | 'used';
   issuedAt?: Date;
   validUntil: Date;
   seatType?: SeatType;
@@ -102,9 +102,7 @@ export interface AdminUser {
 }
 
 export interface TicketFilter {
-  status?: Ticket["status"];
-  movieId?: string;
-  membershipType?: string;
+  status?: Ticket['status'];
   dateFrom?: Date;
   dateTo?: Date;
   searchTerm?: string;

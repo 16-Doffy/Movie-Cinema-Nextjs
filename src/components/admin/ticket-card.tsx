@@ -54,7 +54,7 @@ export function TicketCard({
             ? "bg-green-500"
             : ticket.status === "used"
             ? "bg-blue-500"
-            : "bg-yellow-500"
+            : "bg-gray-500"
         }`}
       />
 
@@ -95,7 +95,7 @@ export function TicketCard({
                       ? "bg-green-600"
                       : ticket.status === "used"
                       ? "bg-blue-600"
-                      : "bg-yellow-600"
+                      : "bg-gray-600"
                   }`}
                 />
                 {String(ticket.status || "UNKNOWN").toUpperCase()}
@@ -292,7 +292,7 @@ export function TicketCard({
       <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/30  ml-3 mb-3">
         <div className="flex items-center gap-1">
           <Clock className="h-3 w-3" />
-          <span>Valid until: {formatDate(ticket.validUntil)}</span>
+          <span>Valid until: {formatDate(ticket.validUntil)} {formatTime(ticket.validUntil)}</span>
         </div>
         {/* <div className="flex items-center gap-1"></div> */}
       </div>
