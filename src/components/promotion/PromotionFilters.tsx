@@ -22,7 +22,7 @@ export default function PromotionFilters({
   onResetFilters,
   showAllPromos,
   onShowAllPromosChange,
-}: PromotionFiltersProps) {
+}: Readonly<PromotionFiltersProps>) {
   return (
     <div className="glass-effect rounded-xl p-6 animate-fade-in-up space-y-4">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
