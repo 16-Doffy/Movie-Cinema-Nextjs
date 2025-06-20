@@ -14,6 +14,7 @@ export const cinemaRoomsApi = {
       return await fetcher(buildUrl('/cinema-rooms'));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -22,11 +23,12 @@ export const cinemaRoomsApi = {
    * @param id ID của phòng chiếu
    * @returns Thông tin phòng chiếu
    */
-  getById: async (id: string): Promise<CinemaRoom> => {
+  getById: async (id: string): Promise<CinemaRoom | undefined> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}`));
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 
@@ -35,7 +37,7 @@ export const cinemaRoomsApi = {
    * @param data Thông tin phòng chiếu cần tạo
    * @returns Thông tin phòng chiếu đã tạo
    */
-  create: async (data: Omit<CinemaRoom, 'id'>): Promise<CinemaRoom> => {
+  create: async (data: Omit<CinemaRoom, 'id'>): Promise<CinemaRoom | undefined> => {
     try {
       return await fetcher(buildUrl('/cinema-rooms'), {
         method: 'POST',
@@ -44,6 +46,7 @@ export const cinemaRoomsApi = {
       });
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 
@@ -70,13 +73,14 @@ export const cinemaRoomsApi = {
    * @param id ID của phòng chiếu cần xóa
    * @returns Thông báo kết quả
    */
-  delete: async (id: string): Promise<{ message: string }> => {
+  delete: async (id: string): Promise<{ message: string } | undefined> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
         method: 'DELETE',
       });
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 
@@ -96,11 +100,12 @@ export const cinemaRoomsApi = {
       type: string;
       status: 'active' | 'maintenance' | 'inactive';
     }>;
-  }> => {
+  } | undefined> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}/seat-map`));
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 };
