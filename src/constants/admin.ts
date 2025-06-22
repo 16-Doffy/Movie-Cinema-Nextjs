@@ -6,7 +6,7 @@ import {
   BarChart3,
   Film,
   DollarSign,
-  Clock
+  Clock,
 } from "lucide-react";
 
 // Admin Navigation Items
@@ -46,6 +46,12 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/settings",
     icon: Settings,
     description: "System settings",
+  },
+  {
+    title: "Employee Booking",
+    href: "/admin/employee-booking",
+    icon: Users,
+    description: "Book tickets for walk-in customers",
   },
 ] as const;
 

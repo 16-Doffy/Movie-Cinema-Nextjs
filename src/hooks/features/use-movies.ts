@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Movie } from '@/types';
-import { FEATURED_MOVIES } from '@/constants';
+import { useState, useEffect } from "react";
+import { Movie } from "@/types";
+import { FEATURED_MOVIES } from "@/constants";
 
 export function useMovies() {
   const [movies, setMovies] = useState<Movie[]>([]);
@@ -12,11 +12,10 @@ export function useMovies() {
     const fetchMovies = async () => {
       try {
         setLoading(true);
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        await new Promise((resolve) => setTimeout(resolve, 1000));
         setMovies(FEATURED_MOVIES);
       } catch {
-        setError('Failed to fetch movies');
+        setError("Failed to fetch movies");
       } finally {
         setLoading(false);
       }

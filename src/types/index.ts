@@ -40,7 +40,7 @@ export interface Ticket {
   seatNumber: string;
   barcode: string;
   qrCode: string;
-  status: 'valid' | 'used';
+  status: "valid" | "used";
   issuedAt?: Date;
   validUntil: Date;
   seatType?: SeatType;
@@ -102,7 +102,7 @@ export interface AdminUser {
 }
 
 export interface TicketFilter {
-  status?: Ticket['status'];
+  status?: Ticket["status"];
   dateFrom?: Date;
   dateTo?: Date;
   searchTerm?: string;
@@ -122,4 +122,66 @@ export interface Promotion {
   start_time: number | string;
   end_time: number | string;
   promotion_id: string;
+}
+
+// Employee Booking Interfaces
+export interface EmployeeBookingMovie {
+  id: number;
+  name: string;
+  duration: number;
+  thumbnail: string;
+  description?: string;
+}
+
+export interface EmployeeBookingSchedule {
+  id: number;
+  start_movie_time: string;
+  end_movie_time: string;
+  movie: EmployeeBookingMovie;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface EmployeeBookingSeatType {
+  id: number;
+  seat_type_name: string;
+  seat_type_price: string;
+  seat_type_description?: string;
+}
+
+export interface EmployeeBookingSeat {
+  id: string;
+  row: string;
+  column: string;
+  status: "available" | "occupied" | "reserved";
+  seat_type?: EmployeeBookingSeatType;
+}
+
+export interface EmployeeBookingProduct {
+  id: number;
+  name: string;
+  price: string;
+  category: string;
+  type: string;
+  discount?: number | null;
+}
+
+export interface EmployeeBookingSelectedSeat {
+  id: string;
+  row: string;
+  column: string;
+  audience_type: "adult" | "student" | "child";
+  price: number;
+  seat_type_id: number;
+}
+
+export interface EmployeeBookingCartItem {
+  type: "ticket" | "product";
+  id: string | number;
+  name: string;
+  quantity: number;
+  price: number;
+  audience_type?: "adult" | "student" | "child";
 }
