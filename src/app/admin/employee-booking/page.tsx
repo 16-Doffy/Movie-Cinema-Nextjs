@@ -23,6 +23,7 @@ import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
 import { useEmployeeBooking } from "@/hooks/features";
 import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
 import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
+import { socketService } from "@/lib/socket";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
@@ -223,27 +224,27 @@ export default function EmployeeBookingPage() {
         <div className="relative">
           <div className="absolute inset-0 bg-gradient-to-r from-red-600/10 to-red-800/10 rounded-2xl blur-xl"></div>
           <div className="relative bg-gray-900/60 backdrop-blur-sm border border-red-900/50 rounded-2xl p-6">
-        <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-6">
-            <div>
+                <div>
                   <h1 className="text-4xl font-bold bg-gradient-to-r from-white via-red-100 to-red-200 bg-clip-text text-transparent">
-                Employee Booking
-              </h1>
+                    Employee Booking
+                  </h1>
                   <div className="flex items-center gap-4 mt-2">
                     <p className="text-gray-300 text-lg">
-                  Assist offline customers with ticket purchases
-                </p>
+                      Assist offline customers with ticket purchases
+                    </p>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            onClick={resetBooking}
+              <Button
+                variant="outline"
+                onClick={resetBooking}
                 className="flex items-center gap-2 bg-gradient-to-r from-red-600/20 to-red-800/20 border-red-500/50 hover:bg-gradient-to-r hover:from-red-600/30 hover:to-red-800/30 transition-all duration-300 backdrop-blur-sm"
-          >
-            <RefreshCw className="h-4 w-4" />
-            New Booking
-          </Button>
+              >
+                <RefreshCw className="h-4 w-4" />
+                New Booking
+              </Button>
             </div>
           </div>
         </div>
@@ -253,16 +254,16 @@ export default function EmployeeBookingPage() {
           {EMPLOYEE_BOOKING_STEPS.map((stepName, index) => (
             <div key={stepName} className="flex items-center">
               <div className="relative">
-              <div
+                <div
                   className={`flex items-center justify-center w-12 h-12 rounded-full transition-all duration-500 transform ${
-                  step === stepName
+                    step === stepName
                       ? "bg-gradient-to-br from-red-600 to-red-800 text-white scale-110 shadow-lg shadow-red-600/30"
-                    : index < EMPLOYEE_BOOKING_STEPS.indexOf(step)
+                      : index < EMPLOYEE_BOOKING_STEPS.indexOf(step)
                       ? "bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-lg shadow-amber-500/30"
                       : "bg-gray-800/80 text-gray-400 backdrop-blur-sm"
-                }`}
-              >
-                {index < EMPLOYEE_BOOKING_STEPS.indexOf(step) ? (
+                  }`}
+                >
+                  {index < EMPLOYEE_BOOKING_STEPS.indexOf(step) ? (
                     <CheckCircle className="h-5 w-5" />
                   ) : (
                     <span className="font-bold">{index + 1}</span>
@@ -326,9 +327,9 @@ export default function EmployeeBookingPage() {
                     >
                       <div
                         className="p-4"
-                      onClick={() => setSelectedMovie(movie)}
-                    >
-                      <div className="flex items-start gap-4">
+                        onClick={() => setSelectedMovie(movie)}
+                      >
+                        <div className="flex items-start gap-4">
                           <div className="relative w-16 h-22 bg-gradient-to-br from-gray-700 to-gray-800 rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0">
                             <div className="absolute inset-0 bg-gradient-to-t from-red-900/20 to-transparent"></div>
                             {/* <Film className="h-8 w-8 text-gray-400 relative z-10" /> */}
@@ -336,14 +337,14 @@ export default function EmployeeBookingPage() {
                             {selectedMovie?.id === movie.id && (
                               <div className="absolute inset-0 bg-red-500/20 backdrop-blur-sm flex items-center justify-center">
                                 <CheckCircle className="h-5 w-5 text-red-400" />
-                        </div>
+                              </div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0 space-y-2">
                             <div className="flex items-start justify-between gap-3">
                               <h3 className="font-bold text-lg text-white group-hover:text-red-200 transition-colors">
-                            {movie.name}
-                          </h3>
+                                {movie.name}
+                              </h3>
                               {selectedMovie?.id === movie.id && (
                                 <div className="p-1.5 bg-red-500/20 rounded-full flex-shrink-0">
                                   <CheckCircle className="h-4 w-4 text-red-400" />
@@ -364,14 +365,14 @@ export default function EmployeeBookingPage() {
                                 </p>
                               </div>
                             </div>
-                          {movie.description && (
+                            {movie.description && (
                               <p className="text-xs text-gray-400 line-clamp-2 leading-relaxed">
-                              {movie.description}
-                            </p>
-                          )}
+                                {movie.description}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </div>
-                </div>
 
                       {/* Schedule Selection - Expanded when movie is selected */}
                       {selectedMovie?.id === movie.id && (
@@ -414,10 +415,10 @@ export default function EmployeeBookingPage() {
                                   </button>
                                 ))}
                               </div>
-                  </div>
+                            </div>
                           )}
 
-                  {schedules.length === 0 ? (
+                          {schedules.length === 0 ? (
                             <div className="text-center py-4">
                               {schedulesTimeout ? (
                                 <div>
@@ -427,8 +428,8 @@ export default function EmployeeBookingPage() {
                                   <p className="text-gray-400 text-xs">
                                     No schedules available for this movie
                                   </p>
-                    </div>
-                  ) : (
+                                </div>
+                              ) : (
                                 <div>
                                   <div className="inline-flex items-center justify-center w-8 h-8 bg-gradient-to-br from-amber-500/20 to-amber-700/20 rounded-full mb-2">
                                     <div className="w-4 h-4 border-2 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
@@ -443,54 +444,53 @@ export default function EmployeeBookingPage() {
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
                               {schedules.map((schedule) => (
                                 <div
-                        key={schedule.id}
+                                  key={schedule.id}
                                   className={`p-3 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border rounded-lg hover:border-amber-500/50 hover:shadow-lg hover:shadow-amber-500/10 ${
-                          selectedSchedule?.id === schedule.id
+                                    selectedSchedule?.id === schedule.id
                                       ? "border-amber-500 shadow-lg shadow-amber-500/20 bg-gradient-to-br from-amber-900/30 to-gray-900/60"
                                       : "border-gray-700/50"
-                        }`}
+                                  }`}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedSchedule(schedule);
                                   }}
-                      >
-                            <div className="text-center">
+                                >
+                                  <div className="text-center">
                                     <p className="text-xs text-gray-400 mb-1">
-                                {formatDate(
-                                  new Date(schedule.start_movie_time)
-                                )}
-                              </p>
+                                      {formatDate(
+                                        new Date(schedule.start_movie_time)
+                                      )}
+                                    </p>
                                     <p className="font-bold text-white text-sm">
-                                {formatTime(
-                                  new Date(schedule.start_movie_time)
-                                )}
-                              </p>
+                                      {formatTime(
+                                        new Date(schedule.start_movie_time)
+                                      )}
+                                    </p>
                                     {selectedSchedule?.id === schedule.id && (
                                       <CheckCircle className="h-3 w-3 text-amber-400 mx-auto mt-1" />
                                     )}
-                            </div>
-                          </div>
+                                  </div>
+                                </div>
                               ))}
+                            </div>
+                          )}
                         </div>
-                  )}
-                </div>
                       )}
                     </Card>
                   ))}
                 </div>
                 <div className="mt-6 flex gap-3">
-                    <Button
-                      onClick={() => {
-                        setStep("seats");
-                        console.log("🔑 Token available:", schedules);
-                      }}
+                  <Button
+                    onClick={() => {
+                      setStep("seats");
+                    }}
                     disabled={!selectedMovie || !selectedSchedule}
                     className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
-                    >
+                  >
                     Next: Select Seats
                     <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
-                    </Button>
-                  </div>
+                  </Button>
+                </div>
               </Card>
             )}
 
@@ -502,8 +502,8 @@ export default function EmployeeBookingPage() {
                     <div className="p-2 bg-gradient-to-br from-red-600 to-red-800 rounded-xl">
                       <Ticket className="h-5 w-5 text-white" />
                     </div>
-                  Select Seats
-                </h2>
+                    Select Seats
+                  </h2>
                   <Button
                     onClick={() => {
                       const currentIndex = EMPLOYEE_BOOKING_STEPS.indexOf(step);
@@ -665,14 +665,14 @@ export default function EmployeeBookingPage() {
                                   fill="#F97316"
                                 />
                               </div>
-                            <div>
+                              <div>
                                 <p className="font-bold text-white text-lg">
-                                Seat {seat.row}
-                                {seat.column}
-                              </p>
+                                  Seat {seat.row}
+                                  {seat.column}
+                                </p>
                                 <p className="text-orange-300 font-medium">
                                   {seat.price.toLocaleString("vi-VN")} VND
-                              </p>
+                                </p>
                               </div>
                             </div>
                             <Button
@@ -691,28 +691,38 @@ export default function EmployeeBookingPage() {
                         </Card>
                       ))}
                     </div>
-                    <div className="flex gap-3">
-                    <Button
-                      onClick={addToCart}
-                        className="flex-1 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
-                    >
-                        <ShoppingCart className="h-5 w-5 mr-2" />
-                      Add to Cart ({selectedSeats.length} seats)
-                    </Button>
-                    </div>
                   </div>
                 )}
 
-                {/* Next Button - Always visible */}
+                {/* Combined Next Button */}
                 <div className="mt-6 flex gap-3">
-                  <Button
-                    onClick={() => setStep("products")}
-                    disabled={cart.filter(item => item.type === "ticket").length === 0}
-                    className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
-                  >
-                    Next: Food & Beverages
-                    <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
-                  </Button>
+                  {selectedSeats.length > 0 ? (
+                    <Button
+                      onClick={() => {
+                        addToCart();
+                      }}
+                      className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                    >
+                      <ShoppingCart className="h-5 w-5 mr-2" />
+                      Select Seats & Continue ({selectedSeats.length} seats)
+                      <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={() => setStep("products")}
+                      disabled={
+                        cart.filter((item) => item.type === "ticket").length ===
+                        0
+                      }
+                      className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                    >
+                      {cart.filter((item) => item.type === "ticket").length ===
+                      0
+                        ? "Select seats to continue"
+                        : "Next: Food & Beverages"}
+                      <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+                    </Button>
+                  )}
                 </div>
               </Card>
             )}
@@ -727,8 +737,28 @@ export default function EmployeeBookingPage() {
                         const currentIndex =
                           EMPLOYEE_BOOKING_STEPS.indexOf(step);
                         if (currentIndex > 0) {
-                          // Always clear selected seats when going back to avoid duplication
-                          setSelectedSeats([]);
+                          // When going back to seat selection, restore seats from cart to selectedSeats
+                          if (
+                            EMPLOYEE_BOOKING_STEPS[currentIndex - 1] === "seats"
+                          ) {
+                            const ticketsInCart = cart.filter(
+                              (item) => item.type === "ticket"
+                            );
+                            const restoredSeats = ticketsInCart.map(
+                              (ticket): EmployeeBookingSelectedSeat => ({
+                                id: ticket.id as string,
+                                row: ticket.name.split("-")[0].slice(0, -1), // Extract row from "B7 - Standard"
+                                column: ticket.name.split("-")[0].slice(-1), // Extract column from "B7 - Standard"
+                                audience_type: ticket.audience_type || "adult",
+                                price: ticket.price,
+                                seat_type_id: 1, // Default seat type, will be updated by actual seat data
+                              })
+                            );
+                            setSelectedSeats(restoredSeats);
+                          } else {
+                            // For other steps, clear selected seats to avoid duplication
+                            setSelectedSeats([]);
+                          }
                           setStep(EMPLOYEE_BOOKING_STEPS[currentIndex - 1]);
                         }
                       }}
@@ -743,7 +773,7 @@ export default function EmployeeBookingPage() {
                         <ShoppingCart className="h-5 w-5 text-white" />
                       </div>
                       Food & Beverages
-                </h2>
+                    </h2>
                   </div>
                   <div className="flex items-center gap-2 text-sm text-gray-400">
                     <ShoppingCart className="h-4 w-4" />
@@ -821,22 +851,22 @@ export default function EmployeeBookingPage() {
                             )
                             .map((product, index) => (
                               <div
-                      key={product.id}
+                                key={product.id}
                                 className="group p-4 bg-gradient-to-r from-blue-500/10 to-blue-700/10 border border-blue-500/20 rounded-xl hover:border-blue-400/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300"
                                 style={{
                                   animationDelay: `${index * 100}ms`,
                                   animation:
                                     "fadeInLeft 0.5s ease-out forwards",
                                 }}
-                    >
-                      <div className="flex items-center justify-between">
+                              >
+                                <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-4">
                                     <div className="p-3 bg-blue-500/20 rounded-xl">
                                       <span className="text-2xl">🥤</span>
                                     </div>
                                     <div className="flex-1">
                                       <h4 className="font-bold text-lg text-white group-hover:text-blue-200 transition-colors">
-                            {product.name}
+                                        {product.name}
                                       </h4>
                                       <div className="flex items-center gap-3 mt-1">
                                         {product.type && (
@@ -895,7 +925,7 @@ export default function EmployeeBookingPage() {
                           <div>
                             <h3 className="font-bold text-xl text-orange-300">
                               Food & Snacks
-                          </h3>
+                            </h3>
                             <p className="text-orange-400/70 text-sm">
                               {
                                 products.filter(
@@ -971,22 +1001,22 @@ export default function EmployeeBookingPage() {
                                         <span className="text-sm text-gray-400 ml-1">
                                           VND
                                         </span>
-                          </p>
-                        </div>
-                        <Button
-                          onClick={() => addProductToCart(product)}
+                                      </p>
+                                    </div>
+                                    <Button
+                                      onClick={() => addProductToCart(product)}
                                       className="bg-gradient-to-r from-orange-600 to-orange-700 hover:from-orange-700 hover:to-orange-800 text-white font-semibold px-6 py-2 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
-                        >
+                                    >
                                       <div className="flex items-center gap-2">
                                         <ShoppingCart className="h-4 w-4" />
-                          Add
+                                        Add
                                       </div>
-                        </Button>
-                      </div>
+                                    </Button>
+                                  </div>
                                 </div>
                               </div>
-                  ))}
-                </div>
+                            ))}
+                        </div>
                       </div>
                     )}
 
@@ -1197,7 +1227,7 @@ export default function EmployeeBookingPage() {
                   </div>
                   <h2 className="text-xl font-bold text-white mb-1">
                     Confirm Booking
-                </h2>
+                  </h2>
                   <p className="text-gray-400 text-sm">
                     Review details before completing
                   </p>
@@ -1230,17 +1260,17 @@ export default function EmployeeBookingPage() {
                           </span>
                         </div>
                         <p className="text-white font-semibold">
-                        {selectedSchedule &&
-                          formatDate(
-                            new Date(selectedSchedule.start_movie_time)
+                          {selectedSchedule &&
+                            formatDate(
+                              new Date(selectedSchedule.start_movie_time)
                             )}
                         </p>
                         <p className="text-gray-400 text-xs">
-                        {selectedSchedule &&
-                          formatTime(
-                            new Date(selectedSchedule.start_movie_time)
-                          )}
-                      </p>
+                          {selectedSchedule &&
+                            formatTime(
+                              new Date(selectedSchedule.start_movie_time)
+                            )}
+                        </p>
                       </div>
 
                       <div>
@@ -1373,7 +1403,7 @@ export default function EmployeeBookingPage() {
                       <Ticket className="h-5 w-5 text-red-400" />
                     </div>
                     Order Summary
-              </h3>
+                  </h3>
                   {cart.length > 0 && (
                     <div className="flex items-center gap-2">
                       <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30 font-medium">
@@ -1461,8 +1491,8 @@ export default function EmployeeBookingPage() {
                         {cart
                           .filter((item) => item.type === "ticket")
                           .map((item, index) => (
-                    <div
-                      key={index}
+                            <div
+                              key={index}
                               className="flex items-center justify-between p-3 bg-amber-500/10 rounded-lg border border-amber-500/20"
                             >
                               <div className="flex gap-3 flex-col min-w-8 h-8 px-2 bg-amber-500/20 text-amber-300 text-sm rounded-lg items-center justify-center font-bold mb-1 whitespace-nowrap">
@@ -1477,7 +1507,7 @@ export default function EmployeeBookingPage() {
                                 <span className="text-orange-200 text-sm">
                                   VND
                                 </span>
-                      </div>
+                              </div>
                             </div>
                           ))}
                       </div>
@@ -1490,7 +1520,7 @@ export default function EmployeeBookingPage() {
                   <div className="relative overflow-hidden">
                     <div className="p-4 bg-gradient-to-r from-orange-500/15 to-orange-700/15 rounded-xl border border-orange-500/25 backdrop-blur-sm">
                       <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2">
                           <div className="p-2 bg-orange-500/20 rounded-lg">
                             <ShoppingCart className="h-5 w-5 text-orange-400" />
                           </div>
@@ -1530,18 +1560,18 @@ export default function EmployeeBookingPage() {
                                 <span className=" text-orange-200 text-sm">
                                   VND
                                 </span>
+                              </div>
+                            </div>
+                          ))}
                       </div>
                     </div>
-                  ))}
-                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
                 {/* Enhanced Total Section */}
                 {cart.length > 0 && (
                   <div className="border-t border-gray-700/50 pt-4">
-                <div className="space-y-3">
+                    <div className="space-y-3">
                       {/* Subtotals */}
                       <div className="space-y-2">
                         {cart.filter((item) => item.type === "ticket").length >
@@ -1565,7 +1595,7 @@ export default function EmployeeBookingPage() {
                                 .toLocaleString("vi-VN")}{" "}
                               VND
                             </span>
-                      </div>
+                          </div>
                         )}
                         {cart.filter((item) => item.type === "product").length >
                           0 && (
@@ -1588,8 +1618,8 @@ export default function EmployeeBookingPage() {
                                 .toLocaleString("vi-VN")}{" "}
                               VND
                             </span>
-                    </div>
-                  )}
+                          </div>
+                        )}
                       </div>
 
                       {/* Grand Total */}
@@ -1619,10 +1649,10 @@ export default function EmployeeBookingPage() {
                     <p className="text-gray-500 text-sm">
                       Start by choosing a movie and schedule
                     </p>
-                    </div>
-                  )}
-                </div>
-              </Card>
+                  </div>
+                )}
+              </div>
+            </Card>
           </div>
         </div>
       </div>

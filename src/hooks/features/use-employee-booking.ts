@@ -43,7 +43,9 @@ export function useEmployeeBooking() {
   const [schedulesTimeout, setSchedulesTimeout] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [availableDates, setAvailableDates] = useState<string[]>([]);
-  const [allSchedules, setAllSchedules] = useState<EmployeeBookingSchedule[]>([]);
+  const [allSchedules, setAllSchedules] = useState<EmployeeBookingSchedule[]>(
+    []
+  );
 
   useEffect(() => {
     fetchMovies();
@@ -246,7 +248,7 @@ export function useEmployeeBooking() {
     if (selectedMovie) {
       // Reset timeout state when a new movie is selected
       setSchedulesTimeout(false);
-      
+
       // Set a timeout to show "no schedules" message after 3 seconds
       const timeoutId = setTimeout(() => {
         if (schedules.length === 0) {
@@ -334,10 +336,10 @@ export function useEmployeeBooking() {
         (schedule: EmployeeBookingSchedule) =>
           schedule.movie && schedule.movie.id === movieId
       );
-      
+
       // Store all schedules for filtering
       setAllSchedules(movieSchedules);
-      
+
       // Extract unique dates from schedules
       const uniqueDates = Array.from(
         new Set(
@@ -346,14 +348,14 @@ export function useEmployeeBooking() {
           )
         )
       ).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
-      
+
       setAvailableDates(uniqueDates);
-      
+
       // Set first available date as selected if none selected
       if (uniqueDates.length > 0 && !selectedDate) {
         const firstDate = uniqueDates[0];
         setSelectedDate(firstDate);
-        
+
         // Filter schedules by first date
         const filteredSchedules = movieSchedules.filter(
           (schedule: EmployeeBookingSchedule) =>
@@ -371,7 +373,7 @@ export function useEmployeeBooking() {
         // No date selected, show all schedules
         setSchedules(movieSchedules);
       }
-      
+
       // Reset timeout state when schedules are successfully loaded
       if (movieSchedules.length > 0) {
         setSchedulesTimeout(false);
@@ -504,7 +506,7 @@ export function useEmployeeBooking() {
         // Show custom warning modal
         const proceedWithSelection = () => {
           if (!seat.seat_type) return;
-          
+
           const newSeat: EmployeeBookingSelectedSeat = {
             id: seat.id,
             row: seat.row,
@@ -520,7 +522,7 @@ export function useEmployeeBooking() {
         setOrphanWarning({
           isOpen: true,
           seatId: `${seat.row}${seat.column}`,
-          orphanSeat: orphanCheckResult.orphanSeat || '',
+          orphanSeat: orphanCheckResult.orphanSeat || "",
           alternatives: orphanCheckResult.alternatives,
           isNearSoldOut: orphanCheckResult.isNearSoldOut,
           onConfirm: proceedWithSelection,
@@ -684,11 +686,31 @@ export function useEmployeeBooking() {
       return;
     }
 
-    // Hold seats via Socket.IO before adding to cart
-    const seatIds = selectedSeats.map((seat) => seat.id);
-    socketService.holdSeats(selectedSchedule.id, seatIds);
+    // Filter out seats that are already in cart to avoid duplication
+    const ticketsInCart = cart.filter((item) => item.type === "ticket");
+    const newSeats = selectedSeats.filter(
+      (seat) => !ticketsInCart.find((ticket) => ticket.id === seat.id)
+    );
 
-    const ticketItems: EmployeeBookingCartItem[] = selectedSeats.map((seat) => {
+    if (newSeats.length === 0) {
+      console.log("ℹ️ All selected seats are already in cart");
+      setSelectedSeats([]);
+      setStep("products");
+      return;
+    }
+
+        // Hold ALL selected seats via Socket.IO (including existing ones for refresh)
+    const allSelectedSeatIds = selectedSeats.map((seat) => seat.id);
+    console.log("🔒 addToCart - About to hold ALL selected seats:", { 
+      scheduleId: selectedSchedule.id, 
+      allSelectedSeatIds,
+      totalSelectedSeats: allSelectedSeatIds.length,
+      newSeatsOnly: newSeats.map((s) => s.id),
+      newSeatsCount: newSeats.length,
+    });
+    socketService.holdSeats(selectedSchedule.id, allSelectedSeatIds);
+
+    const ticketItems: EmployeeBookingCartItem[] = newSeats.map((seat) => {
       const seatType = seatTypes.find((type) => type.id === seat.seat_type_id);
       return {
         type: "ticket",
@@ -845,13 +867,13 @@ export function useEmployeeBooking() {
 
   const handleDateSelection = (date: string) => {
     setSelectedDate(date);
-    
+
     // Filter schedules by selected date
     const filteredSchedules = allSchedules.filter(
       (schedule: EmployeeBookingSchedule) =>
         new Date(schedule.start_movie_time).toDateString() === date
     );
-    
+
     setSchedules(filteredSchedules);
     setSelectedSchedule(null); // Reset selected schedule when date changes
   };
