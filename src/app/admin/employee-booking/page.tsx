@@ -157,10 +157,76 @@ export default function EmployeeBookingPage() {
     return date.toLocaleDateString("en-US", { weekday: "short" });
   };
 
+  // Get combined order items for display (cart + currently selected seats)
+  const getOrderSummaryItems = () => {
+    const cartTickets = cart.filter((item) => item.type === "ticket");
+    const cartProducts = cart.filter((item) => item.type === "product");
+
+    // If we're on seat selection step and have selectedSeats, prioritize showing selectedSeats over cart tickets
+    if (step === "seats" && selectedSeats.length > 0) {
+      // Convert selected seats to display format
+      const selectedSeatsAsTickets = selectedSeats.map((seat) => {
+        const seatType = seatTypes.find(
+          (type) => type.id === seat.seat_type_id
+        );
+        const isInCart = cartTickets.find((ticket) => ticket.id === seat.id);
+        return {
+          type: "ticket" as const,
+          id: seat.id,
+          name: `${seat.row}${seat.column} - ${
+            seatType?.seat_type_name || "Standard"
+          }`,
+          quantity: 1,
+          price: seat.price,
+          audience_type: seat.audience_type,
+          isTemporary: !isInCart, // Show as temporary if not in cart yet
+        };
+      });
+
+      // Add tickets from cart that are NOT in selectedSeats (in case user removed some)
+      const cartTicketsNotSelected = cartTickets
+        .filter(
+          (ticket) => !selectedSeats.find((seat) => seat.id === ticket.id)
+        )
+        .map((item) => ({ ...item, isTemporary: false }));
+
+      const cartProductsWithFlag = cartProducts.map((item) => ({
+        ...item,
+        isTemporary: false,
+      }));
+
+      return {
+        tickets: [...selectedSeatsAsTickets, ...cartTicketsNotSelected],
+        products: cartProductsWithFlag,
+        all: [
+          ...selectedSeatsAsTickets,
+          ...cartTicketsNotSelected,
+          ...cartProductsWithFlag,
+        ],
+      };
+    } else {
+      // For other steps, show cart items normally
+      const cartTicketsWithFlag = cartTickets.map((item) => ({
+        ...item,
+        isTemporary: false,
+      }));
+      const cartProductsWithFlag = cartProducts.map((item) => ({
+        ...item,
+        isTemporary: false,
+      }));
+
+      return {
+        tickets: cartTicketsWithFlag,
+        products: cartProductsWithFlag,
+        all: [...cartTicketsWithFlag, ...cartProductsWithFlag],
+      };
+    }
+  };
+
   const renderSeat = (seat: EmployeeBookingSeat) => {
     const isSelected = selectedSeats.find((s) => s.id === seat.id);
     const seatStatus = seat.status;
-    const isDisabled = seatStatus !== "available";
+    const isDisabled = seatStatus == "occupied";
     const isHeld = heldSeats.includes(seat.id);
 
     let iconColor = "text-gray-500"; // Available (default)
@@ -638,62 +704,6 @@ export default function EmployeeBookingPage() {
                   )}
                 </div>
 
-                {/* Enhanced Selected Seats */}
-                {selectedSeats.length > 0 && (
-                  <div className="space-y-6 pt-8 border-t border-gray-700/50">
-                    <h3 className="font-bold text-xl text-white flex items-center gap-3">
-                      <div className="p-2 bg-gradient-to-br from-orange-500/20 to-orange-700/20 rounded-lg">
-                        <Ticket className="h-5 w-5 text-orange-400" />
-                      </div>
-                      Selected Seats ({selectedSeats.length})
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {selectedSeats.map((seat, index) => (
-                        <Card
-                          key={seat.id}
-                          className="group p-5 bg-gradient-to-br from-orange-500/10 to-orange-700/10 border border-orange-500/30 rounded-xl hover:shadow-lg hover:shadow-orange-500/20 transition-all duration-300"
-                          style={{
-                            animationDelay: `${index * 100}ms`,
-                            animation: "fadeInUp 0.5s ease-out forwards",
-                          }}
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="p-2 bg-orange-500/20 rounded-lg">
-                                <ChairIcon
-                                  className="h-5 w-5 text-orange-500"
-                                  fill="#F97316"
-                                />
-                              </div>
-                              <div>
-                                <p className="font-bold text-white text-lg">
-                                  Seat {seat.row}
-                                  {seat.column}
-                                </p>
-                                <p className="text-orange-300 font-medium">
-                                  {seat.price.toLocaleString("vi-VN")} VND
-                                </p>
-                              </div>
-                            </div>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                setSelectedSeats(
-                                  selectedSeats.filter((s) => s.id !== seat.id)
-                                )
-                              }
-                              className="bg-red-500/20 text-red-300 border-red-500/30 hover:bg-red-500/30 hover:border-red-400 transition-all duration-300"
-                            >
-                              Remove
-                            </Button>
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
                 {/* Combined Next Button */}
                 <div className="mt-6 flex gap-3">
                   {selectedSeats.length > 0 ? (
@@ -704,8 +714,7 @@ export default function EmployeeBookingPage() {
                       className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                     >
                       <ShoppingCart className="h-5 w-5 mr-2" />
-                      Select Seats & Continue ({selectedSeats.length} seats)
-                      <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+                      Next <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
                     </Button>
                   ) : (
                     <Button
@@ -1151,55 +1160,6 @@ export default function EmployeeBookingPage() {
                         </div>
                       </div>
                     )}
-
-                    {/* Summary Stats */}
-                    <div className="mt-8 p-6 bg-gradient-to-r from-gray-700/40 to-gray-800/40 rounded-xl border border-gray-600/50">
-                      <div className="grid grid-cols-3 gap-6">
-                        <div className="text-center">
-                          <div className="p-3 bg-blue-500/20 rounded-xl inline-block mb-2">
-                            <span className="text-2xl">🥤</span>
-                          </div>
-                          <p className="text-blue-300 font-bold text-lg">
-                            {
-                              products.filter(
-                                (p) =>
-                                  p.category?.toLowerCase() === "beverage" &&
-                                  p.type?.toLowerCase() !== "combo"
-                              ).length
-                            }
-                          </p>
-                          <p className="text-gray-400 text-sm">Beverages</p>
-                        </div>
-                        <div className="text-center">
-                          <div className="p-3 bg-orange-500/20 rounded-xl inline-block mb-2">
-                            <span className="text-2xl">🍪</span>
-                          </div>
-                          <p className="text-orange-300 font-bold text-lg">
-                            {
-                              products.filter(
-                                (p) =>
-                                  p.category?.toLowerCase() !== "beverage" &&
-                                  p.type?.toLowerCase() !== "combo"
-                              ).length
-                            }
-                          </p>
-                          <p className="text-gray-400 text-sm">Food & Snacks</p>
-                        </div>
-                        <div className="text-center">
-                          <div className="p-3 bg-purple-500/20 rounded-xl inline-block mb-2">
-                            <span className="text-2xl">🎁</span>
-                          </div>
-                          <p className="text-purple-300 font-bold text-lg">
-                            {
-                              products.filter(
-                                (p) => p.type?.toLowerCase() === "combo"
-                              ).length
-                            }
-                          </p>
-                          <p className="text-gray-400 text-sm">Combo Deals</p>
-                        </div>
-                      </div>
-                    </div>
                   </>
                 )}
 
@@ -1209,7 +1169,7 @@ export default function EmployeeBookingPage() {
                     className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                   >
                     <div className="flex items-center justify-center gap-2">
-                      Next: Payment & Confirmation
+                      Next
                       <ArrowLeft className="h-5 w-5 rotate-180" />
                     </div>
                   </Button>
@@ -1404,10 +1364,10 @@ export default function EmployeeBookingPage() {
                     </div>
                     Order Summary
                   </h3>
-                  {cart.length > 0 && (
+                  {getOrderSummaryItems().all.length > 0 && (
                     <div className="flex items-center gap-2">
                       <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30 font-medium">
-                        {cart.length} items
+                        {getOrderSummaryItems().all.length} items
                       </span>
                     </div>
                   )}
@@ -1468,7 +1428,7 @@ export default function EmployeeBookingPage() {
                 )}
 
                 {/* Seat Information - Enhanced */}
-                {cart.filter((item) => item.type === "ticket").length > 0 && (
+                {getOrderSummaryItems().tickets.length > 0 && (
                   <div className="relative overflow-hidden">
                     <div className="p-4 bg-gradient-to-r from-amber-500/15 to-amber-700/15 rounded-xl border border-amber-500/25 backdrop-blur-sm">
                       <div className="flex items-center justify-between mb-3">
@@ -1481,35 +1441,58 @@ export default function EmployeeBookingPage() {
                           </h4>
                         </div>
                         <span className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-full border border-amber-500/30">
-                          {cart
-                            .filter((item) => item.type === "ticket")
-                            .reduce((sum, item) => sum + item.quantity, 0)}{" "}
+                          {getOrderSummaryItems().tickets.reduce(
+                            (sum, item) => sum + item.quantity,
+                            0
+                          )}{" "}
                           seats
                         </span>
                       </div>
                       <div className="space-y-2">
-                        {cart
-                          .filter((item) => item.type === "ticket")
-                          .map((item, index) => (
-                            <div
-                              key={index}
-                              className="flex items-center justify-between p-3 bg-amber-500/10 rounded-lg border border-amber-500/20"
-                            >
-                              <div className="flex gap-3 flex-col min-w-8 h-8 px-2 bg-amber-500/20 text-amber-300 text-sm rounded-lg items-center justify-center font-bold mb-1 whitespace-nowrap">
+                        {getOrderSummaryItems().tickets.map((item, index) => (
+                          <div
+                            key={index}
+                            className={`flex items-center justify-between p-3 rounded-lg border ${
+                              item.isTemporary
+                                ? "bg-yellow-500/10 border-yellow-500/20" // Temporary selection styling
+                                : "bg-amber-500/10 border-amber-500/20" // In cart styling
+                            }`}
+                          >
+                            <div className="flex items-center gap-2">
+                              <div
+                                className={`min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap ${
+                                  item.isTemporary
+                                    ? "bg-yellow-500/20 text-yellow-300"
+                                    : "bg-amber-500/20 text-amber-300"
+                                }`}
+                              >
                                 {item.name}
                               </div>
-                              <div className="text-right">
-                                <p className="font-bold text-amber-400 text-sm">
-                                  {(item.price * item.quantity).toLocaleString(
-                                    "vi-VN"
-                                  )}
-                                </p>
-                                <span className="text-orange-200 text-sm">
-                                  VND
+                              {item.isTemporary && (
+                                <span className="px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full border border-yellow-500/30">
+                                  Selected
                                 </span>
-                              </div>
+                              )}
                             </div>
-                          ))}
+
+                            <div className="text-right">
+                              <p
+                                className={`font-bold text-sm ${
+                                  item.isTemporary
+                                    ? "text-yellow-400"
+                                    : "text-amber-400"
+                                }`}
+                              >
+                                {(item.price * item.quantity).toLocaleString(
+                                  "vi-VN"
+                                )}
+                              </p>
+                              <span className="text-orange-200 text-sm">
+                                VND
+                              </span>
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -1569,25 +1552,24 @@ export default function EmployeeBookingPage() {
                 )}
 
                 {/* Enhanced Total Section */}
-                {cart.length > 0 && (
+                {getOrderSummaryItems().all.length > 0 && (
                   <div className="border-t border-gray-700/50 pt-4">
                     <div className="space-y-3">
                       {/* Subtotals */}
                       <div className="space-y-2">
-                        {cart.filter((item) => item.type === "ticket").length >
-                          0 && (
+                        {getOrderSummaryItems().tickets.length > 0 && (
                           <div className="flex justify-between items-center text-sm">
                             <span className="text-gray-300">
                               Tickets (
-                              {cart
-                                .filter((item) => item.type === "ticket")
-                                .reduce((sum, item) => sum + item.quantity, 0)}
+                              {getOrderSummaryItems().tickets.reduce(
+                                (sum, item) => sum + item.quantity,
+                                0
+                              )}
                               )
                             </span>
                             <span className="text-amber-400 font-medium">
-                              {cart
-                                .filter((item) => item.type === "ticket")
-                                .reduce(
+                              {getOrderSummaryItems()
+                                .tickets.reduce(
                                   (sum, item) =>
                                     sum + item.price * item.quantity,
                                   0
@@ -1597,20 +1579,19 @@ export default function EmployeeBookingPage() {
                             </span>
                           </div>
                         )}
-                        {cart.filter((item) => item.type === "product").length >
-                          0 && (
+                        {getOrderSummaryItems().products.length > 0 && (
                           <div className="flex justify-between items-center text-sm">
                             <span className="text-gray-300">
                               F&B (
-                              {cart
-                                .filter((item) => item.type === "product")
-                                .reduce((sum, item) => sum + item.quantity, 0)}
+                              {getOrderSummaryItems().products.reduce(
+                                (sum, item) => sum + item.quantity,
+                                0
+                              )}
                               )
                             </span>
                             <span className="text-orange-400 font-medium">
-                              {cart
-                                .filter((item) => item.type === "product")
-                                .reduce(
+                              {getOrderSummaryItems()
+                                .products.reduce(
                                   (sum, item) =>
                                     sum + item.price * item.quantity,
                                   0
@@ -1629,7 +1610,13 @@ export default function EmployeeBookingPage() {
                             Total
                           </div>
                           <span className="text-lg font-semibold text-red-300">
-                            {getTotalPrice().toLocaleString("vi-VN")} VND
+                            {getOrderSummaryItems()
+                              .all.reduce(
+                                (sum, item) => sum + item.price * item.quantity,
+                                0
+                              )
+                              .toLocaleString("vi-VN")}{" "}
+                            VND
                           </span>
                         </div>
                       </div>
@@ -1638,19 +1625,21 @@ export default function EmployeeBookingPage() {
                 )}
 
                 {/* Enhanced Empty State */}
-                {cart.length === 0 && !selectedMovie && !selectedSchedule && (
-                  <div className="text-center py-8">
-                    <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-2xl mb-4">
-                      <Ticket className="h-8 w-8 text-gray-500" />
+                {getOrderSummaryItems().all.length === 0 &&
+                  !selectedMovie &&
+                  !selectedSchedule && (
+                    <div className="text-center py-8">
+                      <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-2xl mb-4">
+                        <Ticket className="h-8 w-8 text-gray-500" />
+                      </div>
+                      <p className="text-gray-400 text-base font-medium mb-2">
+                        No items selected
+                      </p>
+                      <p className="text-gray-500 text-sm">
+                        Start by choosing a movie and schedule
+                      </p>
                     </div>
-                    <p className="text-gray-400 text-base font-medium mb-2">
-                      No items selected
-                    </p>
-                    <p className="text-gray-500 text-sm">
-                      Start by choosing a movie and schedule
-                    </p>
-                  </div>
-                )}
+                  )}
               </div>
             </Card>
           </div>

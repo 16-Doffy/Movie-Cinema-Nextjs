@@ -481,14 +481,87 @@ export function useEmployeeBooking() {
     }
   };
 
-  const handleSeatClick = (seat: EmployeeBookingSeat) => {
-    if (seat.status !== "available") return;
+  // // Check if a held seat belongs to the current user
+  // const checkSeatOwnership = async (seatId: string): Promise<boolean> => {
+  //   try {
+  //     const token = sessionStorage.getItem("access_token");
+  //     if (!token || !selectedSchedule) {
+  //       return false;
+  //     }
+
+  //     // Call backend API to check seat ownership
+  //     const response = await fetch(`${API_URL}/seat/check-ownership`, {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //         Authorization: `Bearer ${token}`,
+  //       },
+  //       body: JSON.stringify({
+  //         seatId: seatId,
+  //         scheduleId: selectedSchedule.id,
+  //       }),
+  //     });
+
+  //     if (response.ok) {
+  //       const data = await response.json();
+  //       return data.isOwner === true;
+  //     } else {
+  //       // If API fails, assume seat belongs to another user for safety
+  //       console.error("Failed to check seat ownership:", response.statusText);
+  //       return false;
+  //     }
+  //   } catch (error) {
+  //     console.error("Error checking seat ownership:", error);
+  //     // If there's an error, assume seat belongs to another user for safety
+  //     return false;
+  //   }
+  // };
+
+  const handleSeatClick = async (seat: EmployeeBookingSeat) => {
+    // Allow available and reserved (held) seats, but not occupied
+    if (seat.status === "occupied") return;
 
     const isSelected = selectedSeats.find((s) => s.id === seat.id);
+    const isHeld = seat.status === "reserved" || heldSeats.includes(seat.id);
 
     if (isSelected) {
-      // For deselection, we're more lenient since staff can override
+      // For deselection, remove from selectedSeats and also from cart if present
+      console.log(`🔓 Deselecting seat ${seat.row}${seat.column}`);
       setSelectedSeats(selectedSeats.filter((s) => s.id !== seat.id));
+      
+      // Also remove from cart if it exists there
+      const isInCart = cart.find(item => item.type === "ticket" && item.id === seat.id);
+      if (isInCart) {
+        console.log(`🗑️ Removing seat ${seat.row}${seat.column} from cart`);
+        setCart(cart.filter(item => !(item.type === "ticket" && item.id === seat.id)));
+      }
+      
+      // Release from Redis
+      if (selectedSchedule) {
+        console.log(`🔓 Releasing seat ${seat.row}${seat.column} from Redis`);
+        socketService.releaseSeats(selectedSchedule.id, [seat.id]);
+      }
+    } else if (isHeld) {
+      // Handle held seat - allow selection, backend will validate ownership
+      console.log(`🔄 Selecting held seat ${seat.row}${seat.column} - backend will validate ownership`);
+      
+      if (
+        !seat.seat_type ||
+        typeof seat.seat_type.seat_type_price === "undefined"
+      ) {
+        console.error("Seat is missing pricing information:", seat);
+        return;
+      }
+
+      const newSeat: EmployeeBookingSelectedSeat = {
+        id: seat.id,
+        row: seat.row,
+        column: seat.column,
+        audience_type: "adult",
+        price: parseInt(seat.seat_type.seat_type_price, 10),
+        seat_type_id: seat.seat_type.id,
+      };
+      setSelectedSeats([...selectedSeats, newSeat]);
     } else {
       // Ensure seat_type and its price property exist before proceeding
       if (
@@ -699,10 +772,10 @@ export function useEmployeeBooking() {
       return;
     }
 
-        // Hold ALL selected seats via Socket.IO (including existing ones for refresh)
+    // Hold ALL selected seats via Socket.IO (including existing ones for refresh)
     const allSelectedSeatIds = selectedSeats.map((seat) => seat.id);
-    console.log("🔒 addToCart - About to hold ALL selected seats:", { 
-      scheduleId: selectedSchedule.id, 
+    console.log("🔒 addToCart - About to hold ALL selected seats:", {
+      scheduleId: selectedSchedule.id,
       allSelectedSeatIds,
       totalSelectedSeats: allSelectedSeatIds.length,
       newSeatsOnly: newSeats.map((s) => s.id),
