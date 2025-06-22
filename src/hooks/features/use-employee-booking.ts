@@ -81,23 +81,11 @@ export function useEmployeeBooking() {
           : data.status === 2
           ? ("reserved" as const)
           : ("occupied" as const);
-      console.log(
-        `🔄 Updating seats ${data.seatIds.join(
-          ", "
-        )} to ${statusText} for schedule ${data.schedule_id}`
-      );
 
       // Update seat status in real-time (this will update seats if we're on the right schedule)
       setSeats((prevSeats) => {
         // Only update if we have seats loaded and they match this schedule
         if (prevSeats.length > 0) {
-          console.log(
-            "🔍 Before update - affected seats:",
-            prevSeats
-              .filter((s) => data.seatIds.includes(s.id))
-              .map((s) => ({ id: s.id, status: s.status }))
-          );
-
           const updated = prevSeats.map((seat) =>
             data.seatIds.includes(seat.id)
               ? {
@@ -105,18 +93,6 @@ export function useEmployeeBooking() {
                   status: statusText,
                 }
               : seat
-          );
-
-          console.log(
-            "🔍 After update - affected seats:",
-            updated
-              .filter((s) => data.seatIds.includes(s.id))
-              .map((s) => ({ id: s.id, status: s.status }))
-          );
-
-          console.log(
-            "💺 Updated seats array:",
-            updated.filter((s) => data.seatIds.includes(s.id))
           );
 
           // Force a re-render by ensuring the array reference changes
@@ -130,7 +106,6 @@ export function useEmployeeBooking() {
         // SeatStatus.HELD
         setHeldSeats((prev) => {
           const newHeld = [...new Set([...prev, ...data.seatIds])];
-          console.log("🔒 Updated held seats:", newHeld);
           return newHeld;
         });
       }
@@ -141,23 +116,12 @@ export function useEmployeeBooking() {
       schedule_id: number;
       status: number;
     }) => {
-      console.log("📥 Received seat cancel hold update:", data);
-      console.log(
-        `🔓 Releasing seats ${data.seatIds.join(", ")} for schedule ${
-          data.schedule_id
-        }`
-      );
-
       setSeats((prevSeats) => {
         if (prevSeats.length > 0) {
           const updated = prevSeats.map((seat) =>
             data.seatIds.includes(seat.id)
               ? { ...seat, status: "available" as const }
               : seat
-          );
-          console.log(
-            "💺 Released seats:",
-            updated.filter((s) => data.seatIds.includes(s.id))
           );
           return updated;
         }
@@ -167,7 +131,6 @@ export function useEmployeeBooking() {
       // Remove from held seats
       setHeldSeats((prev) => {
         const newHeld = prev.filter((id) => !data.seatIds.includes(id));
-        console.log("🔓 Updated held seats after release:", newHeld);
         return newHeld;
       });
     };
@@ -177,23 +140,12 @@ export function useEmployeeBooking() {
       schedule_id: number;
       status: number;
     }) => {
-      console.log("📥 Received seat booked update:", data);
-      console.log(
-        `🎫 Booking seats ${data.seatIds.join(", ")} for schedule ${
-          data.schedule_id
-        }`
-      );
-
       setSeats((prevSeats) => {
         if (prevSeats.length > 0) {
           const updated = prevSeats.map((seat) =>
             data.seatIds.includes(seat.id)
               ? { ...seat, status: "occupied" as const }
               : seat
-          );
-          console.log(
-            "💺 Booked seats:",
-            updated.filter((s) => data.seatIds.includes(s.id))
           );
           return updated;
         }
@@ -203,14 +155,12 @@ export function useEmployeeBooking() {
       // Remove from held seats when booked
       setHeldSeats((prev) => {
         const newHeld = prev.filter((id) => !data.seatIds.includes(id));
-        console.log("🎫 Updated held seats after booking:", newHeld);
         return newHeld;
       });
     };
 
     const handleJoinedRoom = (data: { room: string }) => {
-      console.log("📥 Received joined room confirmation:", data);
-      console.log("✅ Joined room successfully:", data.room);
+      // Silent room join confirmation
     };
 
     const handleError = (data: { msg: string }) => {
@@ -432,21 +382,6 @@ export function useEmployeeBooking() {
         })
         .filter(Boolean); // Filter out any null entries
 
-      console.log("🪑 Fetched seats for schedule", scheduleId, ":");
-      console.log(
-        "First 5 seats:",
-        transformedSeats
-          .slice(0, 5)
-          .map(
-            (s) =>
-              s && { id: s.id, row: s.row, column: s.column, status: s.status }
-          )
-      );
-      console.log(
-        "Looking for A1, A2:",
-        transformedSeats.filter((s) => s && (s.id === "A1" || s.id === "A2"))
-      );
-
       setSeats(transformedSeats as EmployeeBookingSeat[]);
     } catch (error) {
       console.error("Error fetching seats:", error);
@@ -526,25 +461,26 @@ export function useEmployeeBooking() {
 
     if (isSelected) {
       // For deselection, remove from selectedSeats and also from cart if present
-      console.log(`🔓 Deselecting seat ${seat.row}${seat.column}`);
       setSelectedSeats(selectedSeats.filter((s) => s.id !== seat.id));
-      
+
       // Also remove from cart if it exists there
-      const isInCart = cart.find(item => item.type === "ticket" && item.id === seat.id);
+      const isInCart = cart.find(
+        (item) => item.type === "ticket" && item.id === seat.id
+      );
       if (isInCart) {
-        console.log(`🗑️ Removing seat ${seat.row}${seat.column} from cart`);
-        setCart(cart.filter(item => !(item.type === "ticket" && item.id === seat.id)));
+        setCart(
+          cart.filter(
+            (item) => !(item.type === "ticket" && item.id === seat.id)
+          )
+        );
       }
-      
+
       // Release from Redis
       if (selectedSchedule) {
-        console.log(`🔓 Releasing seat ${seat.row}${seat.column} from Redis`);
         socketService.releaseSeats(selectedSchedule.id, [seat.id]);
       }
     } else if (isHeld) {
       // Handle held seat - allow selection, backend will validate ownership
-      console.log(`🔄 Selecting held seat ${seat.row}${seat.column} - backend will validate ownership`);
-      
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
@@ -766,7 +702,6 @@ export function useEmployeeBooking() {
     );
 
     if (newSeats.length === 0) {
-      console.log("ℹ️ All selected seats are already in cart");
       setSelectedSeats([]);
       setStep("products");
       return;
@@ -774,13 +709,6 @@ export function useEmployeeBooking() {
 
     // Hold ALL selected seats via Socket.IO (including existing ones for refresh)
     const allSelectedSeatIds = selectedSeats.map((seat) => seat.id);
-    console.log("🔒 addToCart - About to hold ALL selected seats:", {
-      scheduleId: selectedSchedule.id,
-      allSelectedSeatIds,
-      totalSelectedSeats: allSelectedSeatIds.length,
-      newSeatsOnly: newSeats.map((s) => s.id),
-      newSeatsCount: newSeats.length,
-    });
     socketService.holdSeats(selectedSchedule.id, allSelectedSeatIds);
 
     const ticketItems: EmployeeBookingCartItem[] = newSeats.map((seat) => {

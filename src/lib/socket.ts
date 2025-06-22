@@ -14,7 +14,6 @@ class SocketService {
 
   connect() {
     if (this.socket) {
-      console.log("🔄 Socket already exists, returning existing connection");
       return this.socket;
     }
 
@@ -23,10 +22,6 @@ class SocketService {
 
     // Get JWT token from sessionStorage
     const token = sessionStorage.getItem("access_token");
-
-    console.log("🚀 Attempting to connect to Socket.IO server...");
-    console.log("🔗 URL:", socketUrl);
-    console.log("🔑 Token available:", !!token);
 
     this.socket = io(socketUrl, {
       transports: ["websocket", "polling"],
@@ -51,23 +46,24 @@ class SocketService {
     if (!this.socket) return;
 
     this.socket.on("connect", () => {
-      console.log("🟢 Socket connected successfully!");
-      console.log("📡 Socket ID:", this.socket?.id);
       this.isConnected = true;
-      
+
       // Emit custom event for UI components to listen to
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('socketConnected', { detail: { connected: true } }));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("socketConnected", { detail: { connected: true } })
+        );
       }
     });
 
     this.socket.on("disconnect", (reason) => {
-      console.log("🔴 Socket disconnected. Reason:", reason);
       this.isConnected = false;
-      
+
       // Emit custom event for UI components to listen to
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('socketConnected', { detail: { connected: false } }));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("socketConnected", { detail: { connected: false } })
+        );
       }
     });
 
@@ -81,12 +77,11 @@ class SocketService {
     });
 
     this.socket.on("reconnect", (attemptNumber) => {
-      console.log("🔄 Socket reconnected after", attemptNumber, "attempts");
       this.isConnected = true;
     });
 
     this.socket.on("reconnect_attempt", (attemptNumber) => {
-      console.log("🔄 Reconnection attempt #", attemptNumber);
+      // Silent reconnection attempts
     });
 
     this.socket.on("reconnect_error", (error) => {
@@ -95,7 +90,7 @@ class SocketService {
 
     // Listen for backend events (for debugging)
     this.socket.onAny((eventName, ...args) => {
-      console.log(`📥 Backend event: "${eventName}"`, args);
+      // Silent event listening
     });
   }
 
@@ -110,7 +105,6 @@ class SocketService {
 
   // Force reconnect with fresh token
   reconnectWithToken() {
-    console.log("🔄 Forcing reconnect with fresh token...");
     this.disconnect();
     setTimeout(() => {
       this.connect();
@@ -125,14 +119,11 @@ class SocketService {
     }
 
     if (this.joinedSchedules.has(scheduleId)) {
-      console.log("ℹ️ Already joined schedule:", scheduleId);
       return true;
     }
 
-    console.log("🚪 Joining schedule room:", scheduleId);
     this.socket.emit("join_schedule", { schedule_id: scheduleId });
     this.joinedSchedules.add(scheduleId);
-    console.log("✅ Join schedule event emitted");
     return true;
   }
 
@@ -145,11 +136,8 @@ class SocketService {
 
     // Auto-join schedule if not already joined
     if (!this.joinedSchedules.has(scheduleId)) {
-      console.log("🚪 Auto-joining schedule before holding seats");
       this.joinSchedule(scheduleId);
     }
-
-    console.log("🔒 Holding seats:", { scheduleId, seatIds });
 
     // Backend expects 'hold_seat' event with HoldSeatType data
     this.socket.emit("hold_seat", {
@@ -157,7 +145,6 @@ class SocketService {
       schedule_id: scheduleId,
     });
 
-    console.log("✅ Hold seat event emitted");
     return true;
   }
 
@@ -168,15 +155,12 @@ class SocketService {
       return false;
     }
 
-    console.log("🔓 Releasing seats:", { scheduleId, seatIds });
-    
     // Backend expects 'cancel_hold_seat' event with HoldSeatType data
     this.socket.emit("cancel_hold_seat", {
       seatIds: seatIds,
       schedule_id: scheduleId,
     });
 
-    console.log("✅ Release seats event emitted");
     return true;
   }
 
@@ -187,15 +171,12 @@ class SocketService {
       return false;
     }
 
-    console.log("🎫 Booking seats:", { scheduleId, seatIds });
-    
     // Backend expects 'book_seat' event with HoldSeatType data
     this.socket.emit("book_seat", {
       seatIds: seatIds,
       schedule_id: scheduleId,
     });
 
-    console.log("✅ Book seats event emitted");
     return true;
   }
 
@@ -206,15 +187,12 @@ class SocketService {
       return false;
     }
 
-    console.log("❌ Canceling booked seats:", { scheduleId, seatIds });
-    
     // Backend expects 'cancel_book_seat' event with HoldSeatType data
     this.socket.emit("cancel_book_seat", {
       seatIds: seatIds,
       schedule_id: scheduleId,
     });
 
-    console.log("✅ Cancel book seats event emitted");
     return true;
   }
 
@@ -279,11 +257,7 @@ class SocketService {
   }
 
   // Listen for errors
-  onError(
-    callback: (data: {
-      msg: string;
-    }) => void
-  ) {
+  onError(callback: (data: { msg: string }) => void) {
     if (!this.socket) return;
     this.socket.on("error", callback);
   }
@@ -306,7 +280,6 @@ class SocketService {
   getConnectionStatus() {
     const socketConnected = this.socket?.connected || false;
     if (socketConnected !== this.isConnected) {
-      console.log("🔄 Connection status mismatch - updating...");
       this.isConnected = socketConnected;
     }
     return this.isConnected;
@@ -324,21 +297,6 @@ class SocketService {
   testConnection() {
     const token = sessionStorage.getItem("access_token");
 
-    console.log("🧪 Testing Socket.IO connection...");
-    console.log("📊 Socket exists:", !!this.socket);
-    console.log("📊 Socket.connected:", this.socket?.connected);
-    console.log("📊 isConnected flag:", this.isConnected);
-    console.log("📊 Socket ID:", this.socket?.id);
-    console.log("🔑 JWT Token available:", !!token);
-    console.log("🔑 Token length:", token?.length || 0);
-    console.log("🚪 Joined schedules:", Array.from(this.joinedSchedules));
-
-    if (this.socket) {
-      console.log("📊 Transport:", this.socket.io.engine?.transport?.name);
-      console.log("📊 URL:", this.socket.io.opts?.hostname + ":" + this.socket.io.opts?.port);
-      console.log("📊 Query params:", this.socket.io.opts?.query);
-    }
-
     return {
       socketExists: !!this.socket,
       socketConnected: this.socket?.connected || false,
@@ -349,31 +307,8 @@ class SocketService {
       joinedSchedules: Array.from(this.joinedSchedules),
     };
   }
-
-  // Test specific backend events
-  testHoldSeats(scheduleId?: number, seatIds?: string[]) {
-    // Use defaults if not provided
-    const testScheduleId = scheduleId || 5;
-    const testSeatIds = seatIds || ["A2", "A3"];
-    
-    console.log("🧪 Testing seat hold with backend-matching data structure:");
-    
-    const payload = {
-      seatIds: testSeatIds,
-      schedule_id: testScheduleId,
-    };
-    
-    console.log("📤 Payload:", JSON.stringify(payload));
-    
-    if (this.holdSeats(testScheduleId, testSeatIds)) {
-      console.log("✅ Test hold seats event sent successfully");
-    } else {
-      console.log("❌ Failed to send test hold seats event");
-    }
-  }
 }
 
 // Export singleton instance
 export const socketService = new SocketService();
 export default socketService;
-
