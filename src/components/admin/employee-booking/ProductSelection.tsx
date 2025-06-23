@@ -1,9 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  ArrowLeft,
-  ShoppingCart,
-} from "lucide-react";
+import { ArrowLeft, ShoppingCart } from "lucide-react";
 import type { EmployeeBookingProduct } from "@/types";
 
 interface ProductSelectionProps {
@@ -70,9 +67,7 @@ export const ProductSelection = ({
                   <span className="text-3xl">🥤</span>
                 </div>
                 <div>
-                  <h3 className="font-bold text-xl text-blue-300">
-                    Beverages
-                  </h3>
+                  <h3 className="font-bold text-xl text-blue-300">Beverages</h3>
                   <p className="text-blue-400/70 text-sm">
                     {
                       products.filter(
@@ -99,8 +94,7 @@ export const ProductSelection = ({
                       className="group p-4 bg-gradient-to-r from-blue-500/10 to-blue-700/10 border border-blue-500/20 rounded-xl hover:border-blue-400/50 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300"
                       style={{
                         animationDelay: `${index * 100}ms`,
-                        animation:
-                          "fadeInLeft 0.5s ease-out forwards",
+                        animation: "fadeInLeft 0.5s ease-out forwards",
                       }}
                     >
                       <div className="flex items-center justify-between">
@@ -118,21 +112,20 @@ export const ProductSelection = ({
                                   {product.type}
                                 </span>
                               )}
-                              {product.discount &&
-                                product.discount > 0 && (
-                                  <span className="px-2 py-1 bg-red-500/20 text-red-300 text-xs rounded-full border border-red-500/30 font-bold">
-                                    -{product.discount}% OFF
-                                  </span>
-                                )}
+                              {product.discount && product.discount > 0 && (
+                                <span className="px-2 py-1 bg-red-500/20 text-red-300 text-xs rounded-full border border-red-500/30 font-bold">
+                                  -{product.discount}% OFF
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
                           <div className="text-right">
                             <p className="font-bold text-xl text-blue-400">
-                              {parseFloat(
-                                product.price
-                              ).toLocaleString("vi-VN")}
+                              {parseFloat(product.price).toLocaleString(
+                                "vi-VN"
+                              )}
                               <span className="text-sm text-gray-400 ml-1">
                                 VND
                               </span>
@@ -199,14 +192,12 @@ export const ProductSelection = ({
                           (index +
                             products.filter(
                               (p) =>
-                                p.category?.toLowerCase() ===
-                                  "beverage" &&
+                                p.category?.toLowerCase() === "beverage" &&
                                 p.type?.toLowerCase() !== "combo"
                             ).length) *
                           100
                         }ms`,
-                        animation:
-                          "fadeInLeft 0.5s ease-out forwards",
+                        animation: "fadeInLeft 0.5s ease-out forwards",
                       }}
                     >
                       <div className="flex items-center justify-between">
@@ -227,21 +218,20 @@ export const ProductSelection = ({
                                   {product.type}
                                 </span>
                               )}
-                              {product.discount &&
-                                product.discount > 0 && (
-                                  <span className="px-2 py-1 bg-red-500/20 text-red-300 text-xs rounded-full border border-red-500/30 font-bold">
-                                    -{product.discount}% OFF
-                                  </span>
-                                )}
+                              {product.discount && product.discount > 0 && (
+                                <span className="px-2 py-1 bg-red-500/20 text-red-300 text-xs rounded-full border border-red-500/30 font-bold">
+                                  -{product.discount}% OFF
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
                         <div className="flex items-center gap-4">
                           <div className="text-right">
                             <p className="font-bold text-xl text-orange-400">
-                              {parseFloat(
-                                product.price
-                              ).toLocaleString("vi-VN")}
+                              {parseFloat(product.price).toLocaleString(
+                                "vi-VN"
+                              )}
                               <span className="text-sm text-gray-400 ml-1">
                                 VND
                               </span>
@@ -265,8 +255,8 @@ export const ProductSelection = ({
           )}
 
           {/* Combos Section */}
-          {products.filter((p) => p.type?.toLowerCase() === "combo")
-            .length > 0 && (
+          {products.filter((p) => p.type?.toLowerCase() === "combo").length >
+            0 && (
             <div className="mb-10">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-3 bg-gradient-to-br from-purple-500/20 to-purple-700/20 rounded-xl">
@@ -278,9 +268,8 @@ export const ProductSelection = ({
                   </h3>
                   <p className="text-purple-400/70 text-sm">
                     {
-                      products.filter(
-                        (p) => p.type?.toLowerCase() === "combo"
-                      ).length
+                      products.filter((p) => p.type?.toLowerCase() === "combo")
+                        .length
                     }{" "}
                     special offers available
                   </p>
@@ -295,7 +284,8 @@ export const ProductSelection = ({
                     const discountAmount = product.discount
                       ? (product.discount / 100) * basePrice
                       : 0;
-                    const finalPrice = basePrice - discountAmount;
+                    const finalPrice =
+                      Math.ceil((basePrice - discountAmount) / 1000) * 1000;
 
                     return (
                       <div
@@ -306,20 +296,17 @@ export const ProductSelection = ({
                             (index +
                               products.filter(
                                 (p) =>
-                                  p.category?.toLowerCase() ===
-                                    "beverage" &&
+                                  p.category?.toLowerCase() === "beverage" &&
                                   p.type?.toLowerCase() !== "combo"
                               ).length +
                               products.filter(
                                 (p) =>
-                                  p.category?.toLowerCase() !==
-                                    "beverage" &&
+                                  p.category?.toLowerCase() !== "beverage" &&
                                   p.type?.toLowerCase() !== "combo"
                               ).length) *
                             100
                           }ms`,
-                          animation:
-                            "fadeInLeft 0.5s ease-out forwards",
+                          animation: "fadeInLeft 0.5s ease-out forwards",
                         }}
                       >
                         <div className="flex items-center justify-between">
@@ -338,30 +325,23 @@ export const ProductSelection = ({
                                 <span className="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30 font-medium">
                                   Combo Deal
                                 </span>
-                                {product.discount &&
-                                  product.discount > 0 && (
-                                    <span className="px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded-full border border-green-500/30 font-bold">
-                                      Save {product.discount}%
-                                    </span>
-                                  )}
+                                {product.discount && product.discount > 0 && (
+                                  <span className="px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded-full border border-green-500/30 font-bold">
+                                    Save {product.discount}%
+                                  </span>
+                                )}
                               </div>
                             </div>
                           </div>
                           <div className="flex items-center gap-4">
                             <div className="text-right">
-                              {product.discount &&
-                              product.discount > 0 ? (
+                              {product.discount && product.discount > 0 ? (
                                 <div>
                                   <p className="text-sm text-gray-400 line-through">
-                                    {basePrice.toLocaleString(
-                                      "vi-VN"
-                                    )}{" "}
-                                    VND
+                                    {basePrice.toLocaleString("vi-VN")} VND
                                   </p>
                                   <p className="font-bold text-xl text-purple-400">
-                                    {finalPrice.toLocaleString(
-                                      "vi-VN"
-                                    )}
+                                    {finalPrice.toLocaleString("vi-VN")}
                                     <span className="text-sm text-gray-400 ml-1">
                                       VND
                                     </span>
@@ -409,4 +389,4 @@ export const ProductSelection = ({
       </div>
     </Card>
   );
-}; 
+};

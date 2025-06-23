@@ -18,7 +18,7 @@ class SocketService {
     }
 
     // Get the backend URL from environment or use default
-    const socketUrl = "http://localhost:3001";
+    const socketUrl = "https://benestjs-production.up.railway.app";
 
     // Get JWT token from sessionStorage
     const token = sessionStorage.getItem("access_token");
