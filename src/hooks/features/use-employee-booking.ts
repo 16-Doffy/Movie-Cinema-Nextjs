@@ -403,7 +403,6 @@ export function useEmployeeBooking() {
         const data = await response.json();
         setProducts(data);
       } else {
-        console.error("❌ Failed to fetch products:", response.statusText);
         // Fallback to empty array if API fails
         setProducts([]);
       }

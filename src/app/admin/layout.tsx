@@ -188,25 +188,6 @@ export default function AdminLayout({
             );
           })}
         </nav>
-
-        {/* Sidebar Footer */}
-        {/* <div className="p-4 border-t border-border/50 bg-gradient-to-r from-muted/20 to-transparent">
-          <div className="flex items-center space-x-3 p-3 rounded-xl bg-gradient-to-r from-muted/30 to-muted/10 border border-border/30">
-            <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-secondary/20">
-              <User className="w-4 h-4 text-primary" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-foreground truncate">Admin User</p>
-              <p className="text-xs text-muted-foreground truncate">administrator</p>
-            </div>
-            <button 
-              className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200"
-              aria-label="Logout"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
-        </div> */}
       </div>
 
       {/* Main content */}
