@@ -3,7 +3,6 @@
 import Cookies from "js-cookie";
 import { buildUrl, fetcher, handleApiError } from "../utils";
 
-// Constants for error messages
 const AUTH_ERRORS = {
   INVALID_PROFILE: "Invalid OIDC profile data",
   LOGIN_FAILED: "Failed to send user data",
@@ -11,7 +10,6 @@ const AUTH_ERRORS = {
   REFRESH_FAILED: "Refresh token failed",
 } as const;
 
-// Token keys for consistency
 const TOKEN_KEYS = {
   ACCESS: "accessToken",
   REFRESH: "refreshToken",
@@ -62,27 +60,6 @@ export const authApi = {
   },
 
   /**
-   * Gọi để logout user (xóa token BE khỏi cookie)
-   */
-  logout: async () => {
-    const refreshToken = Cookies.get(TOKEN_KEYS.REFRESH) ?? "";
-
-    try {
-      await fetcher(buildUrl("/auth/logout"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken }),
-      });
-    } catch (error) {
-      console.error("❌", AUTH_ERRORS.LOGOUT_FAILED, error);
-      handleApiError(error);
-    }
-
-    Cookies.remove(TOKEN_KEYS.ACCESS);
-    Cookies.remove(TOKEN_KEYS.REFRESH);
-  },
-
-  /**
    * Gửi refresh token để nhận access token mới
    * @returns new access token hoặc undefined nếu thất bại
    */
@@ -125,6 +102,45 @@ export const authApi = {
     } catch (err) {
       console.error("❌ Failed to refresh token:", err);
       handleApiError(err);
+    }
+  },
+
+  /**
+   * Gọi để logout user
+   */
+  logout: async () => {
+    const refreshToken = Cookies.get(TOKEN_KEYS.REFRESH) ?? "";
+    const accessToken = Cookies.get(TOKEN_KEYS.ACCESS) ?? "";
+
+    if (!accessToken) {
+      console.warn("❌ Không có access token để gọi logout");
+      return;
+    }
+
+    try {
+      const res = await fetch(buildUrl("/auth/logout"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("❌ Logout failed:", res.status, "-", errorText);
+        throw new Error(AUTH_ERRORS.LOGOUT_FAILED);
+      }
+
+      console.log("✅ Logout thành công");
+    } catch (error) {
+      console.error("❌", AUTH_ERRORS.LOGOUT_FAILED, error);
+      handleApiError(error);
+    } finally {
+      Cookies.remove(TOKEN_KEYS.ACCESS);
+      Cookies.remove(TOKEN_KEYS.REFRESH);
     }
   },
 };

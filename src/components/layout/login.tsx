@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { authApi } from "@/api";
+import Cookies from "js-cookie";
+import Spinner from "../common/Spinner";
 
 export default function UserMenu() {
   const auth = useAuth();
@@ -22,18 +24,22 @@ export default function UserMenu() {
     const logoutUri = "http://localhost:3000";
     const cognitoDomain =
       "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
       logoutUri
     )}`;
+
     sessionStorage.clear();
 
     authApi.logout();
+    Cookies.remove("accessToken");
+    Cookies.remove("refreshToken");
   };
 
   if (auth.isLoading) {
     return (
       <div className="flex items-center justify-center w-32 h-10">
-        <div className="animate-spin rounded-full h-6 w-6 border-2 border-red-500 border-t-transparent"></div>
+        <Spinner />
       </div>
     );
   }

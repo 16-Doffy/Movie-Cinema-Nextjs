@@ -1,12 +1,11 @@
-
 "use client";
+import { fetcher } from "@/api";
 import MovieCard from "@/components/search/MovieCard";
-import { fetcher, useDebounce } from "@/lib/hook";
+import { useDebounce } from "@/hooks";
+
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-
-
 
 interface Movie {
   id: number;
@@ -60,7 +59,9 @@ export default function MoviesPage() {
   return (
     <div className="page-container">
       <div className="flex flex-col-2 justify-center gap-20 text-2xl  m-5">
-         <Link href="/search" className=" text-pink-500">Movie</Link>
+        <Link href="/search" className=" text-pink-500">
+          Movie
+        </Link>
         <Link href="/search/select-movie">Select-Movie</Link>
       </div>
 
@@ -107,7 +108,7 @@ export default function MoviesPage() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-5 py-10">
         {filteredMovies.length > 0 ? (
-          filteredMovies.map((item,) => <MovieCard key={item.id} item={item} />)
+          filteredMovies.map((item) => <MovieCard key={item.id} item={item} />)
         ) : (
           <p className="col-span-full text-center text-2xl text-red-500 py-10">
             {error ? "Error loading movies" : "No movies found"}
