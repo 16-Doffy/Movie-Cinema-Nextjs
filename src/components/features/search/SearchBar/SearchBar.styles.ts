@@ -1,8 +1,7 @@
-export const searchBarStyles = {
-  container: 'relative w-full',
-  input: 'w-full px-4 py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent',
-  icon: 'absolute inset-y-0 left-3 flex items-center text-gray-400',
-  clearButton: 'absolute inset-y-0 right-3 flex items-center text-gray-400 hover:text-gray-600',
-  loading: 'absolute inset-y-0 right-3 flex items-center text-gray-400',
-  error: 'text-red-500 text-sm mt-1'
-}; 
+// eslint-disable-next-line import/no-anonymous-default-export
+export default {
+  container: "relative flex items-center w-full max-w-xl mx-4",
+  input: "w-full p-3 pl-10 rounded-lg bg-slate-800 text-white border border-slate-700 focus:outline-none focus:ring-2 focus:ring-red-500",
+  button: "absolute right-3 text-gray-400 hover:text-white",
+  icon: "w-5 h-5"
+};

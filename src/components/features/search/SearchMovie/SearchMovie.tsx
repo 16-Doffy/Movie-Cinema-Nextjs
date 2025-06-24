@@ -1,63 +1,41 @@
-import React, { useState } from 'react';
-import { SearchMovieProps, Movie } from './SearchMovie.types';
-import { searchMovieStyles } from './SearchMovie.styles';
+'use client';
+import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import useSWR from 'swr';
+import styles from './SearchMovie.styles';
+import SearchBar from '../SearchBar';
+import SearchResults from '../SearchResults';
+import { fetcher } from '@/lib/api/fetcher';
+import { useDebounce } from '@/hooks';
+//import { useDebounce } from '@/hooks';
 
-import Spinner from '@/components/ui/Spinner';
-import Alert from '@/components/ui/Alert';
-import { MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline';
-import { Input } from '@/components/ui';
+export default function SearchMovie() {
+  const searchParams = useSearchParams();
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('q') || '');
+  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
+  
+  const url = debouncedSearchTerm
+    ? `https://api.themoviedb.org/3/search/movie?api_key=733d08f3b55d5c3b516692a4f30a1ff7&query=${debouncedSearchTerm}`
+    : `https://api.themoviedb.org/3/movie/upcoming?api_key=733d08f3b55d5c3b516692a4f30a1ff7`;
 
-const SearchMovie: React.FC<SearchMovieProps> = ({
-  onSearch,
-  onMovieSelect,
-  isLoading,
-  error
-}) => {
-  const [query, setQuery] = useState('');
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch(query);
-  };
+  const { data, error, isLoading } = useSWR( url,fetcher);
+  const movies = data?.results || [];
 
   return (
-    <div className={searchMovieStyles.container}>
-      <form onSubmit={handleSearch} className={searchMovieStyles.searchBox}>
-        <Input
-          type="text"
-          placeholder="Search for movies..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className={searchMovieStyles.input}
+    <div className={styles.container}>
+      <div className={styles.searchContainer}>
+        <SearchBar 
+          initialValue={searchTerm}
+          onSearch={setSearchTerm}
         />
-        <button
-          type="submit"
-          className={searchMovieStyles.searchIcon}
-          disabled={isLoading}
-        >
-          <MagnifyingGlassIcon className="h-5 w-5" />
-        </button>
-      </form>
+      </div>
 
-      {isLoading && (
-        <div className={searchMovieStyles.loading}>
-          <Spinner size="lg" />
-        </div>
-      )}
-
-      {error && (
-        <div className={searchMovieStyles.error}>
-          <Alert variant="error" message={error} />
-        </div>
-      )}
-
-      {!isLoading && !error && (
-        <div className={searchMovieStyles.results}>
-          {/* Movie results will be rendered here */}
-        </div>
-      )}
+      <SearchResults 
+        movies={movies}
+        query={searchTerm}
+        loading={isLoading}
+        error={error?.message}
+      />
     </div>
   );
-};
-
-export default SearchMovie; 
+}
