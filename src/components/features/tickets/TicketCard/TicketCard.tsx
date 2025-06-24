@@ -17,7 +17,7 @@ export const TicketCard: React.FC<TicketCardClick> = ({
       {/* <div className={movieTitle}>{ticket.movieTitle}</div> */}
       <div className={infoText}>
         <p><span className={labelText}>Movie:</span> {ticket.movieName}</p>
-        <p><span>Raw Date:</span> {ticket.rawDate}</p>
+        {/* <p><span>Raw Date:</span> {ticket.rawDate}</p> */}
         <p><span>Formatted:</span> {ticket.date}</p>
         <p><span className={labelText}>Price:</span> ${ticket.price.toFixed(2)}</p>
         <p><span className={labelText}>Status:</span> {ticket.status}</p>

@@ -33,7 +33,7 @@ export interface Ticket {
 export interface OrderHistory {
   id: number;
   date: string; 
-  rawDate: string; // ISO date string
+  // rawDate: string; // ISO date string
   price: number;
   status: 'pending' | 'success';
   promotion?: string;
