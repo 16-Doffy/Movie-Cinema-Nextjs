@@ -13,11 +13,8 @@ import {
 
 import { authApi } from "@/api";
 import Cookies from "js-cookie";
-<<<<<<< HEAD
-=======
 import Spinner from "../common/Spinner";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
->>>>>>> feature/login
 
 export default function UserMenu() {
   const auth = useAuth();
