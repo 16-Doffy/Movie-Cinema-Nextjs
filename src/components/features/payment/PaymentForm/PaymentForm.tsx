@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { PaymentFormProps, PaymentFormData } from './PaymentForm.types';
 import { paymentFormStyles } from './PaymentForm.styles';
-import { Button, Input } from '@/components/ui';
+
 import Alert from '@/components/ui/Alert';
 import Spinner from '@/components/ui/Spinner';
 import { CreditCardIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { FaCcPaypal, FaCcVisa } from 'react-icons/fa';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 
 const paymentMethods = [
   {
