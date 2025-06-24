@@ -161,7 +161,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
         <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
           {/* Sidebar */}
           
-          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} className="w-full md:w-64" />
+          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen}  />
 
           {/* Main Content */}
           <div className="flex justify-center mb-6 w-full">

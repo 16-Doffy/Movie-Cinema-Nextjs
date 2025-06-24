@@ -2,45 +2,24 @@
 
 import { useEffect } from "react";
 import { useAuth } from "react-oidc-context";
+import { authApi } from "@/api";
 
 export default function AuthHandler() {
   const auth = useAuth();
 
   useEffect(() => {
-    const sendUserDataToBackend = async () => {
+    const syncWithBackend = async () => {
       if (!auth.isAuthenticated || !auth.user?.profile) return;
 
-      const profile = auth.user.profile;
+      const hasSynced = sessionStorage.getItem("hasSynced");
 
-      const userData = {
-        sub: profile.sub,
-        email: profile.email,
-        // phone_number: profile.phone_number,
-        name: profile.name || "",
-        // birthdate: profile.birthdate,
-        // gender: profile.gender,
-        picture: profile.picture || null,
-        // id_token: auth.user?.id_token,
-      };
+      if (hasSynced) return;
 
-      try {
-        const res = await fetch("/api/forward-api", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(userData),
-        });
-
-        if (!res.ok) throw new Error("Failed to send user data");
-
-        console.log("✅ User data sent to backend");
-      } catch (err) {
-        console.error("❌ Error sending user data:", err);
-      }
+      await authApi.loginWithOidc(auth.user.profile);
+      sessionStorage.setItem("hasSynced", "true");
     };
 
-    sendUserDataToBackend();
+    syncWithBackend();
   }, [auth.isAuthenticated, auth.user]);
 
   return null;

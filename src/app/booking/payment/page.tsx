@@ -40,7 +40,6 @@ export default function PaymentPage() {
   const handlePay = async (formData: any) => {
     setIsPaying(true);
     setError(null);
-    // Giả lập thông tin vé
     const ticketInfo = {
       ticketId: "123456",
       movieName: "The Dark Knight",

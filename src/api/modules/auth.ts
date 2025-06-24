@@ -1,138 +1,160 @@
-import { buildUrl, fetcher, handleApiError } from '../utils';
-import { LoginRequest, RegisterRequest, User } from '../types';
+"use client";
 
-// Constants for error messages
+import Cookies from "js-cookie";
+import { buildUrl, fetcher, handleApiError } from "../utils";
+import { jwtDecode } from "jwt-decode";
+import { getRoleFromToken } from "@/lib/getRoleFromToken";
+
 const AUTH_ERRORS = {
-  INVALID_CREDENTIALS: 'Invalid email or password',
-  EMAIL_EXISTS: 'Email already exists',
-  INVALID_TOKEN: 'Invalid or expired token',
-  WEAK_PASSWORD: 'Password must be at least 8 characters long',
-  INVALID_EMAIL: 'Invalid email format'
+  INVALID_PROFILE: "Invalid OIDC profile data",
+  LOGIN_FAILED: "Failed to send user data",
+  LOGOUT_FAILED: "Logout failed",
+  REFRESH_FAILED: "Refresh token failed",
 } as const;
 
-// Validation functions
-const validateEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
+const TOKEN_KEYS = {
+  ACCESS: "accessToken",
+  REFRESH: "refreshToken",
+} as const;
 
-const validatePassword = (password: string): boolean => {
-  return password.length >= 8;
-};
-
-/**
- * API module để xử lý xác thực người dùng
- */
 export const authApi = {
   /**
-   * Đăng nhập người dùng
-   * @param data Thông tin đăng nhập
-   * @returns Token và thông tin người dùng
+   * Gửi thông tin người dùng OIDC (AWS Cognito) về backend để nhận token BE.
+   * Lưu access & refresh token vào cookie.
    */
-  login: async (data: LoginRequest): Promise<{ token: string; user: User } | undefined> => {
+  loginWithOidc: async (profile: any) => {
+    if (!profile?.sub || !profile?.email) {
+      throw new Error(AUTH_ERRORS.INVALID_PROFILE);
+    }
+
+    const userData = {
+      sub: profile.sub,
+      email: profile.email,
+      name: profile.name || "",
+      picture: profile.picture || "",
+    };
+
     try {
-      if (!validateEmail(data.username)) {
-        throw new Error(AUTH_ERRORS.INVALID_EMAIL);
-      }
-      if (!validatePassword(data.password)) {
-        throw new Error(AUTH_ERRORS.WEAK_PASSWORD);
+      const data = await fetcher(buildUrl("/auth/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData),
+      });
+
+      Cookies.set(TOKEN_KEYS.ACCESS, data.token.access_token, {
+        path: "/",
+        secure: true,
+      });
+
+      Cookies.set(TOKEN_KEYS.REFRESH, data.token.refresh_token, {
+        path: "/",
+        secure: true,
+      });
+
+      const role = getRoleFromToken();
+      // const role = 3;
+      const redirected = sessionStorage.getItem("hasRedirected");
+
+      if (!redirected) {
+        if (role === 1) window.location.href = "/";
+        else if (role === 2) window.location.href = "/admin";
+        else if (role === 3) window.location.href = "/admin";
+
+        sessionStorage.setItem("hasRedirected", "true");
       }
 
-      return await fetcher(buildUrl('/auth/login'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
+      console.log("✅ Access token:", data.token.access_token);
+      console.log("✅ Refresh token:", data.token.refresh_token);
+      console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
+      return data;
     } catch (error) {
+      console.error("❌", AUTH_ERRORS.LOGIN_FAILED, error);
       handleApiError(error);
     }
   },
 
   /**
-   * Đăng ký tài khoản mới
-   * @param data Thông tin đăng ký
-   * @returns Thông báo kết quả
+   * Gửi refresh token để nhận access token mới
+   * @returns new access token hoặc undefined nếu thất bại
    */
-  register: async (data: RegisterRequest): Promise<{ message: string } | undefined> => {
+  refreshToken: async (): Promise<string | undefined> => {
+    const storedRefreshToken = Cookies.get(TOKEN_KEYS.REFRESH);
+
+    if (!storedRefreshToken) {
+      console.warn("❌ No refresh token found in cookies");
+      return;
+    }
+
     try {
-      if (!validateEmail(data.email)) {
-        throw new Error(AUTH_ERRORS.INVALID_EMAIL);
-      }
-      if (!validatePassword(data.password)) {
-        throw new Error(AUTH_ERRORS.WEAK_PASSWORD);
+      const res = await fetch(buildUrl("/auth/refreshToken"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: storedRefreshToken }),
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error(`❌ Refresh failed: ${res.status} - ${errorText}`);
+        throw new Error(AUTH_ERRORS.REFRESH_FAILED);
       }
 
-      return await fetcher(buildUrl('/auth/register'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+      const data = await res.json();
+      const newAccessToken = data.access_token;
+
+      if (!newAccessToken) {
+        console.error("❌ No access_token received in response");
+        return;
+      }
+
+      Cookies.set(TOKEN_KEYS.ACCESS, newAccessToken, {
+        path: "/",
+        secure: true,
       });
-    } catch (error) {
-      handleApiError(error);
+
+      console.log("✅ Refreshed access token:", newAccessToken);
+      return newAccessToken;
+    } catch (err) {
+      console.error("❌ Failed to refresh token:", err);
+      handleApiError(err);
     }
   },
 
   /**
-   * Đăng xuất người dùng
-   * @returns Thông báo kết quả
+   * Gọi để logout user
    */
-  logout: async (): Promise<{ message: string } | undefined> => {
+  logout: async () => {
+    const refreshToken = Cookies.get(TOKEN_KEYS.REFRESH) ?? "";
+    const accessToken = Cookies.get(TOKEN_KEYS.ACCESS) ?? "";
+
+    if (!accessToken) {
+      console.warn("❌ Không có access token để gọi logout");
+      return;
+    }
+
     try {
-      return await fetcher(buildUrl('/auth/logout'), {
-        method: 'POST'
+      const res = await fetch(buildUrl("/auth/logout"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+
+        body: JSON.stringify({ refresh_token: refreshToken }),
       });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("❌ Logout failed:", res.status, "-", errorText);
+        throw new Error(AUTH_ERRORS.LOGOUT_FAILED);
+      }
+
+      console.log("✅ Logout thành công");
     } catch (error) {
+      console.error("❌", AUTH_ERRORS.LOGOUT_FAILED, error);
       handleApiError(error);
+    } finally {
+      Cookies.remove(TOKEN_KEYS.ACCESS);
+      Cookies.remove(TOKEN_KEYS.REFRESH);
     }
   },
-
-  /**
-   * Xác thực email
-   * @param email Email cần xác thực
-   * @returns Thông báo kết quả
-   */
-  verifyEmail: async (email: string): Promise<{ message: string } | undefined> => {
-    try {
-      if (!validateEmail(email)) {
-        throw new Error(AUTH_ERRORS.INVALID_EMAIL);
-      }
-
-      return await fetcher(buildUrl('/auth/verify-email'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
-      });
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
-
-  /**
-   * Đặt lại mật khẩu
-   * @param email Email của tài khoản
-   * @param token Token xác thực
-   * @param newPassword Mật khẩu mới
-   * @returns Thông báo kết quả
-   */
-  resetPassword: async (email: string, token: string, newPassword: string): Promise<{ message: string } | undefined> => {
-    try {
-      if (!validateEmail(email)) {
-        throw new Error(AUTH_ERRORS.INVALID_EMAIL);
-      }
-      if (!validatePassword(newPassword)) {
-        throw new Error(AUTH_ERRORS.WEAK_PASSWORD);
-      }
-      if (!token?.trim()) {
-        throw new Error(AUTH_ERRORS.INVALID_TOKEN);
-      }
-
-      return await fetcher(buildUrl('/auth/reset-password'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, token, newPassword })
-      });
-    } catch (error) {
-      handleApiError(error);
-    }
-  }
 };
