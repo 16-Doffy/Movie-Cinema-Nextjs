@@ -4,58 +4,28 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
 // import { toast } from 'react-hot-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Dropdown } from 'react-bootstrap';
+
 import { Sidebar } from '@/components/layout/Sidebar'; 
 // import { TicketInformation } from '@/components/tickets/TicketInformation'; // cua ticket information component
-import { TicketCard, TicketCardSeat } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { FilterDropdown } from "@/components/ui/Dropdown";
+import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 
 
-
-
-const ticketHistory: TicketCardSeat[] = [
-  {
-    id: "1",
-    movieTitle: "Inception",
-    showtime: "2025-06-21 18:00",
-    purchaseDate: "2025-06-18",
-    version: "IMAX",
-    seat: "B5",
-    price: 12.5,
-    status: "active",
-    score: 85,
-  },
-  {
-    id: "2",
-    movieTitle: "Interstellar",
-    showtime: "2025-06-22 20:00",
-    purchaseDate: "2025-06-17",
-    version: "4DX",
-    seat: "A3",
-    price: 15.0,
-    status: "cancelled",
-    score: 92,
-  },
-  {
-    id: "3",
-    movieTitle: "The Matrix",
-    showtime: "2025-06-23 17:00",
-    purchaseDate: "2025-06-16",
-    version: "2D",
-    seat: "C10",
-    price: 10.0,
-    status: "active",
-    score: 78,
-  },
-];
+const formatDate = (isoString: string): string => {
+  return isoString.split("T")[0]; // returns "2025-06-23"
+};
 
 export default function BookingHistoryPage() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [filterStatus, setFilterStatus] = useState('All');
   const router = useRouter();
-  
+  const accessToken = ""; // test access token, replace with actual token logic
   const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
+  // const [tickets, setTickets] = useState<OrderHistory[]>([]);
+  const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
 
   const sidebarLinks = [
   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
@@ -70,6 +40,32 @@ export default function BookingHistoryPage() {
     router.push(`/tickets/${id}`); //path to ticket/id 
   };
   const hadTicket = ticketHistory.length;
+  
+
+  useEffect(() => {
+  if (typeof window === "undefined") return;
+
+  const token = accessToken;
+  if (!token) return;
+
+  fetchOrders(token).then((orders) => {
+  const mapped = orders.map((order: any) => {
+    const price = parseFloat(order.total_prices);
+    return {
+      id: order.id,
+      date: formatDate(order.order_date),
+      rawDate: order.order_date,
+      price,
+      score: Math.floor(price / 1000), // 1 point per 1000 units
+      status: order.status,
+      promotion: order.promotion?.title ?? "",
+      movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
+    };
+  });
+
+  setTicketHistory(mapped);
+});
+}, []);
   
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
@@ -136,25 +132,15 @@ export default function BookingHistoryPage() {
                   ☰
                 </button>
               </div>
-              {/* Bắt đầu code ở đây */}
+              {/* ticket history section */}
 
               <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
                 <div className="flex justify-between items-center mb-4">
                   <h2 className="text-medium font-semibold text-foreground">Ticket Purchase History</h2>
-                  <Dropdown onSelect={(eventKey) => {
-                    if (eventKey) setFilterStatus(eventKey);
-                    }}>
-                    <Dropdown.Toggle id="dropdown-basic-button" variant="secondary">
-                        Status: {filterStatus}
-                    </Dropdown.Toggle>
-
-                    <Dropdown.Menu className="flex space-x-2">
-                        <Dropdown.Item eventKey="All">All</Dropdown.Item>
-                        <Dropdown.Item eventKey="active">active</Dropdown.Item>
-                        <Dropdown.Item eventKey="cancelled">canceled</Dropdown.Item>
-                    </Dropdown.Menu>
-
-                    </Dropdown>
+                    <FilterDropdown
+                      filterStatus={filterStatus}
+                      setFilterStatus={setFilterStatus}
+                    />
                 </div>
 
                 {hadTicket === 0 ? (

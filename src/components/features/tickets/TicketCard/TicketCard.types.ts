@@ -1,3 +1,5 @@
+// import { float } from "@zxing/library/esm/customTypings";
+
 export type SeatType = 'standard' | 'vip' | 'couple';
 
 export interface Ticket {
@@ -15,32 +17,44 @@ export interface Ticket {
   score: number;
 }
 
-// Define version for TicketHistory
-export interface TicketCardSeat {
-  id: string;
-  movieTitle: string;
-  showtime: string;
-  purchaseDate: string;
-  version: string; 
-  seat: string;
+// Define version for TicketHistory OLD pending to see if needed
+// export interface TicketCardSeat {
+//   id: string;
+//   movieTitle: string;
+//   showtime: string;
+//   purchaseDate: string;
+//   version: string; 
+//   seat: string;
+//   price: number;
+//   status: string;
+//   score: number;
+// }
+
+export interface OrderHistory {
+  id: number;
+  date: string; 
+  rawDate: string; // ISO date string
   price: number;
-  status: string;
+  status: 'pending' | 'success';
+  promotion?: string;
+  movieName: string;
   score: number;
 }
 
-export interface TicketCardProps {
-  ticketId: string;
-  movieTitle: string;
-  showtime: string;
-  purchaseDate: string;
-  price: number;
-  seat: TicketCardSeat; // Only one seat
-  status: 'active' | 'cancelled';
-  onCancel?: (ticketId: string) => void;
-  onPrint?: (ticketId: string) => void;
-}
 
-export interface TicketCardClick {
-  ticket: TicketCardSeat;
+// export interface TicketCardProps {
+//   ticketId: string;
+//   movieTitle: string;
+//   showtime: string;
+//   purchaseDate: string;
+//   price: number;
+//   seat: TicketCardSeat; // Only one seat
+//   status: 'active' | 'cancelled';
+//   onCancel?: (ticketId: string) => void;
+//   onPrint?: (ticketId: string) => void;
+// }
+
+export interface TicketCardClick { // ticket is replace with order
+  ticket: OrderHistory;
   onClick?: (ticketId: string) => void;
 }

@@ -14,3 +14,8 @@ export interface DropdownProps {
   position?: DropdownPosition;
   className?: string;
 } 
+
+export interface FilterDropdownProps {
+  filterStatus: string;
+  setFilterStatus: (status: string) => void;
+}
