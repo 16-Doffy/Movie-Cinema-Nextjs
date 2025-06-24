@@ -1,7 +1,7 @@
 // search/MovieDetail/index.tsx
 "use client";
 import { useParams } from "next/navigation";
-import { useEffect, useState,  } from "react";
+import { useEffect, useState } from "react";
 //import { fetcher } from "@/lib/api/fetcher";
 import Image from "next/image";
 import { Movie, Cast, Video } from "./MovieDetail.types";
@@ -24,7 +24,7 @@ const MovieDetail = () => {
           setLoading(true);
 
           const movieData = await fetcher(
-            `https://api.themoviedb.org/3/movie/${id}?api_key=733d08f3b55d5c3b516692a4f30a1ff7&page=2`
+            `https://api.themoviedb.org/3/movie/${id}?api_key=733d08f3b55d5c3b516692a4f30a1ff7&page=3`
           );
           setMovie(movieData);
 
@@ -55,8 +55,10 @@ const MovieDetail = () => {
 
   return (
     <div className={styles.container}>
+    
       <div className={styles.backdropContainer}>
         <div className={styles.backdropOverlay}></div>
+
         <div className={styles.backdropImage}>
           <Image
             src={`https://image.tmdb.org/t/p/original${movie.backdrop_path}`}
@@ -149,7 +151,7 @@ const MovieDetail = () => {
           </div>
         )}
       </div>
-      <div className="mt-12">
+        <div className="mt-12">
         <Showtime movieId={movie.id} movieTitle={movie.title} />
       </div>
     </div>

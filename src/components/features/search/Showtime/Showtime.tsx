@@ -13,13 +13,14 @@ const Showtime = ({ movieId }: ShowtimeProps) => {
     const date = new Date();
     date.setDate(date.getDate() + i);
     return date.toISOString().split("T")[0]; //convert day to iso form/ tách T là ptu đầu tiên là ngày
+    //2023-06-24T00:00:00.000Z
   });
 
   const availableTimes = ["10:00", "14:00", "18:00", "21:00"];
 
   const handleBooking = () => {
     if (!selectedDate && !selectedTime) {
-      alert("Vui lòng chọn cả ngày và giờ chiếu");
+      alert("Vui lòng chọn ngày và giờ chiếu");
       return;
     }
     if (!selectedDate) {
