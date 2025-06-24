@@ -25,10 +25,10 @@ export const fetcher = async (...args: Parameters<typeof fetch>) => {
       response = await fetch(resource, config);
     }
   }
-  if (!accessToken) {
-    window.location.href = "/";
-    return;
-  }
+  // if (!accessToken) {
+  //   window.location.href = "/";
+  //   return;
+  // }
 
   if (!response.ok) throw new Error("Fetch failed");
 
