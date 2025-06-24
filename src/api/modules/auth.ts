@@ -3,6 +3,7 @@
 import Cookies from "js-cookie";
 import { buildUrl, fetcher, handleApiError } from "../utils";
 import { jwtDecode } from "jwt-decode";
+import { getRoleFromToken } from "@/lib/getRoleFromToken";
 
 const AUTH_ERRORS = {
   INVALID_PROFILE: "Invalid OIDC profile data",
@@ -10,14 +11,6 @@ const AUTH_ERRORS = {
   LOGOUT_FAILED: "Logout failed",
   REFRESH_FAILED: "Refresh token failed",
 } as const;
-
-export type JwtPayload = {
-  username?: string;
-  account_id?: string;
-  role_id: number;
-  iat?: number;
-  exp?: number;
-};
 
 const TOKEN_KEYS = {
   ACCESS: "accessToken",
@@ -57,17 +50,14 @@ export const authApi = {
         path: "/",
         secure: true,
       });
-      const decoded = jwtDecode<JwtPayload>(data.token.access_token);
 
-      console.log("✅ role_id từ accessToken:", decoded.role_id);
-
-      const role = decoded?.role_id ?? 1;
+      const role = getRoleFromToken();
       // const role = 3;
       const redirected = sessionStorage.getItem("hasRedirected");
 
       if (!redirected) {
         if (role === 1) window.location.href = "/";
-        else if (role === 2) window.location.href = "/staff";
+        else if (role === 2) window.location.href = "/admin";
         else if (role === 3) window.location.href = "/admin";
 
         sessionStorage.setItem("hasRedirected", "true");
