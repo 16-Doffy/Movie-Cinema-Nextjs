@@ -1,13 +1,3 @@
-<<<<<<< HEAD
-// app/search/page.tsx
-
-import SearchMovie from "@/components/features/search/SearchMovie";
-
-
-export default function SearchPage() {
-  return <SearchMovie />;
-}
-=======
 "use client";
 import { fetcher } from "@/api";
 import MovieCard from "@/components/search/MovieCard";
@@ -128,4 +118,3 @@ export default function MoviesPage() {
     </div>
   );
 }
->>>>>>> feature/login
