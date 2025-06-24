@@ -7,7 +7,6 @@ export const fetcher = async (...args: Parameters<typeof fetch>) => {
 
   let accessToken = Cookies.get("accessToken") ?? "";
 
-  // Đảm bảo headers tồn tại
   config.headers ??= {};
   (
     config.headers as Record<string, string>
@@ -16,7 +15,6 @@ export const fetcher = async (...args: Parameters<typeof fetch>) => {
   let response = await fetch(resource, config);
 
   if (response.status === 401) {
-    // Token hết hạn, thử refresh
     const newToken = await authApi.refreshToken();
     accessToken = newToken ?? "";
 
@@ -24,8 +22,12 @@ export const fetcher = async (...args: Parameters<typeof fetch>) => {
       (
         config.headers as Record<string, string>
       ).Authorization = `Bearer ${accessToken}`;
-      response = await fetch(resource, config); // Gửi lại
+      response = await fetch(resource, config);
     }
+  }
+  if (!accessToken) {
+    window.location.href = "/";
+    return;
   }
 
   if (!response.ok) throw new Error("Fetch failed");
