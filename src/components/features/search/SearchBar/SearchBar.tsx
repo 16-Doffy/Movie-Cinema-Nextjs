@@ -11,6 +11,7 @@ export default function SearchBar({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onSearch(query);
+    // sent keyword leadto component(SearchMovie)
   };
 
   return (
@@ -24,7 +25,7 @@ export default function SearchBar({
       />
       <button 
         type="submit" 
-        className="bg-blue-500 text-white px-4 py-2 rounded-r"
+        className="bg-blue-700 rounded-sm text-white px-4 py-2 rounded-r"
       >
         Search
       </button>

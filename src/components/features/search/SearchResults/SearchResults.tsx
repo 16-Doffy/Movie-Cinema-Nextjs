@@ -3,8 +3,6 @@ import {  SearchResultsProps } from './SearchResults.types';
 import MovieCard from '../MovieCard/MovieCard';
 import styles from './SearchResults.styles';
 
-
-
 const SearchResults = ({ 
   movies = [], 
   query, 
@@ -32,7 +30,8 @@ const SearchResults = ({
           ))
         ) : (
           <div className={styles.noResults}>
-            No movies found {query && ` "${query}"`}
+            No movies found
+             {/* {query && ` "${query}"`} */}
           </div>
         )}
       </div>
