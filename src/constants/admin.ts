@@ -2,15 +2,22 @@ import {
   LayoutDashboard,
   Ticket,
   Users,
-  Settings,
   BarChart3,
   Film,
   DollarSign,
-  Clock
+  Clock,
+  Building,
+  Tag,
 } from "lucide-react";
 
 // Admin Navigation Items
 export const ADMIN_NAV_ITEMS = [
+  {
+    title: "Employee Booking",
+    href: "/admin/employee-booking",
+    icon: Users,
+    description: "Book tickets",
+  },
   {
     title: "Dashboard",
     href: "/admin",
@@ -24,28 +31,28 @@ export const ADMIN_NAV_ITEMS = [
     description: "Manage bookings",
   },
   {
-    title: "User Management",
-    href: "/admin/users",
-    icon: Users,
-    description: "Manage accounts",
-  },
-  {
     title: "Movie Management",
     href: "/admin/movies",
     icon: Film,
     description: "Manage movies",
   },
   {
+    title: "Cinema Rooms",
+    href: "/admin/cinema-rooms",
+    icon: Building,
+    description: "Manage cinema rooms",
+  },
+  {
+    title: "Promotions",
+    href: "/admin/promotions",
+    icon: Tag,
+    description: "Manage promotions",
+  },
+  {
     title: "Analytics",
     href: "/admin/analytics",
     icon: BarChart3,
     description: "Reports & insights",
-  },
-  {
-    title: "Settings",
-    href: "/admin/settings",
-    icon: Settings,
-    description: "System settings",
   },
 ] as const;
 
@@ -104,16 +111,6 @@ export const ADMIN_QUICK_ACTIONS = [
     color: "from-blue-500 to-blue-600",
     bgColor: "from-blue-50 to-blue-100",
     badge: "Active",
-  },
-  {
-    title: "User Management",
-    description:
-      "Manage user accounts, permissions, and customer relationships",
-    href: "/admin/users",
-    icon: Users,
-    color: "from-green-500 to-green-600",
-    bgColor: "from-green-50 to-green-100",
-    badge: "New",
   },
   {
     title: "Movie Management",

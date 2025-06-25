@@ -1,40 +1,39 @@
-import { useState, useEffect } from 'react';
-import { Movie } from '@/types';
-import { FEATURED_MOVIES } from '@/constants';
+import { useState, useEffect } from "react";
+import { EmployeeBookingMovie } from "@/constants/employee-booking";
+import { movieApi } from "@/api";
 
 export function useMovies() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [movies, setMovies] = useState<EmployeeBookingMovie[]>([]);
+  const [selectedMovie, setSelectedMovie] = useState<EmployeeBookingMovie | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const fetchMovies = async () => {
+    try {
+      setLoading(true);
+      const data = await movieApi.getAllMovies();
+      setMovies(data as EmployeeBookingMovie[]);
+    } catch (error) {
+      console.error("Error fetching movies:", error);
+      setMovies([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Simulate API call
-    const fetchMovies = async () => {
-      try {
-        setLoading(true);
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setMovies(FEATURED_MOVIES);
-      } catch {
-        setError('Failed to fetch movies');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchMovies();
   }, []);
 
-  const getFeaturedMovie = () => movies[0];
-  const getRegularMovies = () => movies.slice(1);
-  const getComingSoonMovies = () => movies.slice(3);
+  const resetMovie = () => {
+    setSelectedMovie(null);
+  };
 
   return {
     movies,
+    selectedMovie,
+    setSelectedMovie,
     loading,
-    error,
-    getFeaturedMovie,
-    getRegularMovies,
-    getComingSoonMovies,
+    fetchMovies,
+    resetMovie,
   };
 }

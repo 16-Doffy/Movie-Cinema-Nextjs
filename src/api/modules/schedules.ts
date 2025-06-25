@@ -1,5 +1,6 @@
-import { buildUrl, fetcher, handleApiError } from '../utils';
-import { Schedule } from '../types';
+import { buildUrl, handleApiError } from "../utils";
+import { fetcher } from "@/lib/api/fetcher";
+import { Schedule } from "../types";
 
 /**
  * API module để quản lý lịch chiếu phim
@@ -25,6 +26,7 @@ export const schedulesApi = {
       return await fetcher(buildUrl(`/schedules?${queryParams}`));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -38,6 +40,7 @@ export const schedulesApi = {
       return await fetcher(buildUrl(`/schedules/${id}`));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -46,17 +49,22 @@ export const schedulesApi = {
    * @param scheduleId ID của lịch chiếu
    * @returns Danh sách thông tin ghế
    */
-  getAvailableSeats: async (scheduleId: string): Promise<{
-    seatId: string;
-    name: string;
-    type: string;
-    price: number;
-    status: 'available' | 'booked' | 'reserved';
-  }[]> => {
+  getAvailableSeats: async (
+    scheduleId: string
+  ): Promise<
+    {
+      seatId: string;
+      name: string;
+      type: string;
+      price: number;
+      status: "available" | "booked" | "reserved";
+    }[]
+  > => {
     try {
       return await fetcher(buildUrl(`/schedules/${scheduleId}/seats`));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -65,15 +73,16 @@ export const schedulesApi = {
    * @param data Thông tin lịch chiếu cần tạo
    * @returns Thông tin lịch chiếu đã tạo
    */
-  create: async (data: Omit<Schedule, 'id'>): Promise<Schedule> => {
+  create: async (data: Omit<Schedule, "id">): Promise<Schedule> => {
     try {
-      return await fetcher(buildUrl('/schedules'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+      return await fetcher(buildUrl("/schedules"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -86,12 +95,13 @@ export const schedulesApi = {
   update: async (id: string, data: Partial<Schedule>): Promise<Schedule> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -103,10 +113,11 @@ export const schedulesApi = {
   delete: async (id: string): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
-        method: 'DELETE'
+        method: "DELETE",
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
-  }
+  },
 };
