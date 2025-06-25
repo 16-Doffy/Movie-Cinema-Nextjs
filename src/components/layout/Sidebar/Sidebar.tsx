@@ -7,9 +7,9 @@ import { sidebarStyles } from './Sidebar.styles';
 
 const Sidebar: React.FC<SidebarProps> = ({ links, isSidebarOpen }) => {
   return (
-    <div className={`${sidebarStyles.container} ${isSidebarOpen ? '' : 'hidden'}`}>
-      <div className={sidebarStyles.inner}>
-        <h2 className={sidebarStyles.title}>Menu</h2>
+    <div className={`${sidebarStyles.sidebar} ${isSidebarOpen ? '' : 'hidden'}`}>
+      <div className={sidebarStyles.sidebarContent}>
+        <h2 className={sidebarStyles.sidebarTitle}>Menu</h2>
         <nav className={sidebarStyles.nav}>
           {links.map((link) => (
             <Link

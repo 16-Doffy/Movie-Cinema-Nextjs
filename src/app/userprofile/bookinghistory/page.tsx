@@ -155,31 +155,8 @@ const filteredTickets = ticketHistory.filter((ticket) => {
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
-          </h1>          
-        </div>
-
-        <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
-          {/* Sidebar */}
-          
-          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen}  />
-
-          {/* Main Content */}
-          <div className="flex justify-center mb-6 w-full">
-            <div className="w-full max-w-2xl">
-              <div className="flex items-center gap-4 mb-8">
-                <button 
-                  onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-                  className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
-                >
-                  ☰
-                </button>
-              </div>
-              {/* ticket history section */}
-
-              {/* Ticket History Section - Mobile Focused with Tabs */}
-              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 ">
-                {/* Tabs for Upcoming & Expired */}
-                <div className="flex justify-center mb-6">
+          </h1>   
+          <div className="flex justify-center mb-6 md:mb-8 ">
                   <button
                     className={`px-4 py-2 rounded-l-full ${
                       activeTab === 'upcoming' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
@@ -189,14 +166,37 @@ const filteredTickets = ticketHistory.filter((ticket) => {
                     Upcoming
                   </button>
                   <button
-                    className={`px-4  ${
+                    className={`px-4 py-2 rounded-r-full   ${
                       activeTab === 'expired' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
                     }`}
                     onClick={() => setActiveTab('expired')}
                   >
                     Expired
                   </button>
-                </div>
+                </div>       
+        </div>
+        <button 
+          onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
+          className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
+        >
+          ☰
+        </button>
+
+        <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
+          {/* Sidebar */}
+          
+          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen}  />
+
+          {/* Main Content */}
+          <div className="flex-1 p-4 md:p-6">
+            <div className="w-full ">
+              
+              {/* ticket history section */}
+
+              {/* Ticket History Section - Mobile Focused with Tabs */}
+              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 ">
+                {/* Tabs for Upcoming & Expired */}
+                
 
                 {/* Ticket List */}
                 {hadTicket === 0 ? (

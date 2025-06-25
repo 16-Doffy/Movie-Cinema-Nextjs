@@ -1,6 +1,6 @@
  // TicketCard.tsx
 import React from "react";
-import { TicketCardClick } from "./TicketCard.types";
+import { TicketCardClick } from "./TicketCardInfor.types";
 import { cardContainer, movieTitle, infoText, labelText } from "./TicketCard.styles";
 
 

@@ -1,2 +1,2 @@
 export { TicketCard } from "./TicketCard";
-export * from "./TicketCard.types";
+export * from "./TicketCardInfor.types";
