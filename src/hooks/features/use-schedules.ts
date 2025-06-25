@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { EmployeeBookingSchedule, API_URL } from "@/constants/employee-booking";
+import { EmployeeBookingSchedule } from "@/constants/employee-booking";
+import { schedulesApi } from "@/api";
 
 export function useSchedules(movieId: number | null) {
   const [schedules, setSchedules] = useState<EmployeeBookingSchedule[]>([]);
@@ -15,14 +16,7 @@ export function useSchedules(movieId: number | null) {
       setLoading(true);
       setTimeout(false);
       
-      const token = sessionStorage.getItem("access_token");
-      const response = await fetch(`${API_URL}/schedules`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const responseData = await response.json();
-
+      const responseData = await schedulesApi.getAll() as any;
       const data = Array.isArray(responseData) ? responseData : responseData.data || [];
 
       if (!Array.isArray(data)) {
@@ -31,8 +25,8 @@ export function useSchedules(movieId: number | null) {
         return;
       }
 
-      // Filter schedules for the selected movie
-      const movieSchedules = data.filter(
+      // Filter schedules for the selected movie - cast to correct type
+      const movieSchedules = (data as EmployeeBookingSchedule[]).filter(
         (schedule: EmployeeBookingSchedule) =>
           schedule.movie && schedule.movie.id === movieId
       );

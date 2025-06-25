@@ -237,8 +237,7 @@ export function MovieList({
                   Movie Management
                 </h1>
                 <p className="text-blue-200/80 text-lg max-w-2xl">
-                  Comprehensive movie catalog management including genres,
-                  versions, and all movie details
+                  Movie management with genres, versions, and all movie details
                 </p>
               </div>
               <div className="hidden lg:flex items-center gap-4">
@@ -568,21 +567,49 @@ export function MovieList({
                         {/* Movie Poster - Takes up most of the card space */}
                         <div className="relative bg-gray-800">
                           <div className="aspect-[2/3] relative">
-                            <img
-                              src={
-                                movie.thumbnail ||
-                                "https://via.placeholder.com/300x450/374151/9CA3AF?text=No+Poster"
-                              }
-                              alt={movie.name}
-                              className={`w-full h-full object-contain bg-gray-800 group-hover:scale-105 transition-all duration-300 ${
+                            {movie.thumbnail ? (
+                              <img
+                                src={movie.thumbnail}
+                                alt={movie.name}
+                                className={`w-full h-full object-contain bg-gray-800 group-hover:scale-105 transition-all duration-300 ${
+                                  movie.is_deleted ? "grayscale opacity-70" : ""
+                                }`}
+                                onError={(e) => {
+                                  const target = e.target as HTMLImageElement;
+                                  // Hide the broken image and show fallback
+                                  target.style.display = "none";
+                                  const fallback =
+                                    target.nextElementSibling as HTMLElement;
+                                  if (fallback) {
+                                    fallback.style.display = "flex";
+                                  }
+                                }}
+                              />
+                            ) : null}
+
+                            {/* Fallback placeholder when no image or image fails to load */}
+                            <div
+                              className={`w-full h-full flex items-center justify-center bg-gray-700 ${
+                                movie.thumbnail ? "hidden" : "flex"
+                              } ${
                                 movie.is_deleted ? "grayscale opacity-70" : ""
                               }`}
-                              onError={(e) => {
-                                const target = e.target as HTMLImageElement;
-                                target.src =
-                                  "https://via.placeholder.com/300x450/374151/9CA3AF?text=No+Poster";
+                              style={{
+                                display: movie.thumbnail ? "none" : "flex",
                               }}
-                            />
+                            >
+                              <div className="text-center p-4">
+                                <Film className="h-12 w-12 text-gray-400 mx-auto mb-2" />
+                                <div className="text-xs text-gray-400 font-medium">
+                                  No Poster
+                                </div>
+                                <div className="text-xs text-gray-500 mt-1">
+                                  {movie.name.length > 20
+                                    ? `${movie.name.substring(0, 20)}...`
+                                    : movie.name}
+                                </div>
+                              </div>
+                            </div>
 
                             {/* Status Badge - Top Left */}
                             <div className="absolute top-2 left-2">

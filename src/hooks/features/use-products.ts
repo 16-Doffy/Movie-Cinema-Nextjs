@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { EmployeeBookingProduct, API_URL } from "@/constants/employee-booking";
+import { EmployeeBookingProduct } from "@/constants/employee-booking";
+import { productsApi } from "@/api";
 
 export function useProducts() {
   const [products, setProducts] = useState<EmployeeBookingProduct[]>([]);
@@ -8,20 +9,8 @@ export function useProducts() {
   const fetchProducts = async () => {
     try {
       setLoading(true);
-      const token = sessionStorage.getItem("access_token");
-      const response = await fetch(`${API_URL}/products`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setProducts(data);
-      } else {
-        setProducts([]);
-      }
+      const data = await productsApi.getAllProducts();
+      setProducts(data as EmployeeBookingProduct[]);
     } catch (error) {
       console.error("❌ Error fetching products:", error);
       setProducts([]);

@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Ticket, TicketFilter } from "@/types";
+import Cookies from "js-cookie";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
 
@@ -35,7 +36,7 @@ export function useTickets() {
     const fetchTickets = async () => {
       try {
         setLoading(true);
-        const token = sessionStorage.getItem("access_token");
+        const token = Cookies.get("accessToken");
 
         if (!token) {
           throw new Error("No authentication token found");
@@ -210,7 +211,7 @@ export function useTickets() {
     status: Ticket["status"]
   ) => {
     try {
-      const token = sessionStorage.getItem("access_token");
+      const token = Cookies.get("accessToken");
       if (!token) {
         throw new Error("No authentication token found");
       }

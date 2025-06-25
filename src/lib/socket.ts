@@ -1,4 +1,5 @@
 import { io, Socket } from "socket.io-client";
+import Cookies from "js-cookie";
 
 // Backend SeatStatus enum - must match exactly
 export enum SeatStatus {
@@ -20,8 +21,8 @@ class SocketService {
     // Get the backend URL from environment or use default
     const socketUrl = "https://benestjs-production.up.railway.app";
 
-    // Get JWT token from sessionStorage
-    const token = sessionStorage.getItem("access_token");
+    // Get JWT token from cookies (standardized authentication)
+    const token = Cookies.get("accessToken");
 
     this.socket = io(socketUrl, {
       transports: ["websocket", "polling"],
@@ -295,7 +296,7 @@ class SocketService {
 
   // Debug/Testing methods
   testConnection() {
-    const token = sessionStorage.getItem("access_token");
+    const token = Cookies.get("accessToken");
 
     return {
       socketExists: !!this.socket,

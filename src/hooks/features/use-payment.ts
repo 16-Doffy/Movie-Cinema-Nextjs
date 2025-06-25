@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { EmployeeBookingCartItem, EmployeeBookingSchedule, API_URL } from "@/constants/employee-booking";
+import { EmployeeBookingCartItem, EmployeeBookingSchedule } from "@/constants/employee-booking";
+import { ordersApi } from "@/api";
 
 export function usePayment() {
   const [loading, setLoading] = useState(false);
@@ -17,13 +18,11 @@ export function usePayment() {
 
     setLoading(true);
     try {
-      const token = sessionStorage.getItem("access_token");
-
       // Get ticket items from cart
       const ticketSeats = cart
         .filter((item) => item.type === "ticket")
         .map((item) => ({
-          id: item.id,
+          id: item.id as string,
           seat_row: item.name.split(" - ")[0].slice(0, 1), // Extract row from "A5 - Standard"
           seat_column: item.name.split(" - ")[0].slice(1), // Extract column from "A5 - Standard"
           audience_type: item.audience_type || "adult",
@@ -43,27 +42,13 @@ export function usePayment() {
         products: cart
           .filter((item) => item.type === "product")
           .map((item) => ({
-            product_id: item.id,
+            product_id: item.id as number,
             quantity: item.quantity,
           })),
       };
 
-      const response = await fetch(`${API_URL}/order`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(orderData),
-      });
-
-      if (response.ok) {
-        onSuccess();
-      } else {
-        const errorData = await response.json();
-        console.error("Order creation failed:", errorData);
-        throw new Error(errorData.message || "Booking failed");
-      }
+      await ordersApi.createOrder(orderData);
+      onSuccess();
     } catch (error) {
       console.error("Error creating booking:", error);
       onError(error instanceof Error ? error.message : "Booking failed. Please try again.");

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
-import { EmployeeBookingMovie, API_URL } from "@/constants/employee-booking";
+import { EmployeeBookingMovie } from "@/constants/employee-booking";
+import { movieApi } from "@/api";
 
 export function useMovies() {
   const [movies, setMovies] = useState<EmployeeBookingMovie[]>([]);
@@ -9,14 +10,8 @@ export function useMovies() {
   const fetchMovies = async () => {
     try {
       setLoading(true);
-      const token = sessionStorage.getItem("access_token");
-      const response = await fetch(`${API_URL}/movies`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const data = await response.json();
-      setMovies(data);
+      const data = await movieApi.getAllMovies();
+      setMovies(data as EmployeeBookingMovie[]);
     } catch (error) {
       console.error("Error fetching movies:", error);
       setMovies([]);

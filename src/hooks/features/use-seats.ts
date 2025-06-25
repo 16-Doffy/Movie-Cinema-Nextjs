@@ -3,8 +3,8 @@ import {
   EmployeeBookingSeat,
   EmployeeBookingSeatType,
   EmployeeBookingSelectedSeat,
-  API_URL,
 } from "@/constants/employee-booking";
+import { seatsApi } from "@/api";
 
 export function useSeats(scheduleId: number | null) {
   const [seats, setSeats] = useState<EmployeeBookingSeat[]>([]);
@@ -16,14 +16,7 @@ export function useSeats(scheduleId: number | null) {
   const fetchSeats = async (scheduleId: number) => {
     try {
       setLoading(true);
-      const token = sessionStorage.getItem("access_token");
-      const response = await fetch(`${API_URL}/scheduleseat/${scheduleId}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const responseData = await response.json();
-
+      const responseData = await seatsApi.getScheduleSeats(scheduleId) as any;
       const seatData = Array.isArray(responseData) ? responseData : responseData.data || [];
 
       if (!Array.isArray(seatData)) {
@@ -67,14 +60,8 @@ export function useSeats(scheduleId: number | null) {
 
   const fetchSeatTypes = async () => {
     try {
-      const token = sessionStorage.getItem("access_token");
-      const response = await fetch(`${API_URL}/seat-types`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-      const data = await response.json();
-      setSeatTypes(data);
+      const data = await seatsApi.getSeatTypes();
+      setSeatTypes(data as EmployeeBookingSeatType[]);
     } catch (error) {
       console.error("Error fetching seat types:", error);
     }
