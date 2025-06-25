@@ -18,27 +18,31 @@ export function MovieManagementClient({
   initialVersions,
 }: MovieManagementClientProps) {
   const [movies, setMovies] = useState<Movie[]>(initialMovies);
+  const [genres, setGenres] = useState<Genre[]>(initialGenres);
   const [versions, setVersions] = useState<Version[]>(initialVersions);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch versions on client-side (requires authentication)
+  // Fetch all data on client-side (includes deleted items for management)
   useEffect(() => {
-    const fetchVersions = async () => {
+    const fetchClientData = async () => {
       try {
-        const versionsData = await movieApi.getAllVersions();
-        setVersions(versionsData.filter((version) => !version.is_deleted));
+        // Fetch all genres and versions (including deleted ones for management)
+        const [allGenres, allVersions] = await Promise.all([
+          movieApi.getAllGenres(),
+          movieApi.getAllVersions(),
+        ]);
+        
+        setGenres(allGenres);
+        setVersions(allVersions);
       } catch (err) {
-        console.error("Failed to fetch versions:", err);
-        // Don't set error for versions since it's not critical for basic functionality
+        console.error("Failed to fetch client data:", err);
+        // Don't set error for auxiliary data since it's not critical for basic functionality
       }
     };
 
-    // Only fetch if we don't have initial versions (means they weren't fetched server-side)
-    if (initialVersions.length === 0) {
-      fetchVersions();
-    }
-  }, [initialVersions]);
+    fetchClientData();
+  }, []);
 
   // Refresh movies from server
   const refreshMovies = async () => {
@@ -129,7 +133,7 @@ export function MovieManagementClient({
   return (
     <MovieList
       movies={movies}
-      genres={initialGenres}
+      genres={genres}
       actors={initialActors}
       versions={versions}
       loading={loading}
@@ -139,6 +143,8 @@ export function MovieManagementClient({
       onDeleteMovie={deleteMovie}
       onSoftDeleteMovie={softDeleteMovie}
       onClearError={clearError}
+      onGenresChange={setGenres}
+      onVersionsChange={setVersions}
     />
   );
 } 

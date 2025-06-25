@@ -309,4 +309,120 @@ export const movieApi = {
       throw error;
     }
   },
+
+  // ==================== GENRE CRUD OPERATIONS ====================
+  
+  // Create genre
+  async createGenre(data: { genre_name: string }): Promise<Genre> {
+    try {
+      return await fetcher(buildUrl("/gernes"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Update genre
+  async updateGenre(id: number, data: { genre_name: string }): Promise<Genre> {
+    try {
+      return await fetcher(buildUrl(`/gernes/${id}`), {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Soft delete genre
+  async softDeleteGenre(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/gernes/${id}/soft-delete`), {
+        method: "PATCH",
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Hard delete genre
+  async deleteGenre(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/gernes/${id}`), {
+        method: "DELETE",
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // ==================== VERSION CRUD OPERATIONS ====================
+  
+  // Create version
+  async createVersion(data: { name: string }): Promise<Version> {
+    try {
+      return await fetcher(buildUrl("/versions"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Update version
+  async updateVersion(id: number, data: { name: string }): Promise<Version> {
+    try {
+      return await fetcher(buildUrl(`/versions/${id}`), {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Soft delete version
+  async softDeleteVersion(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/versions/${id}/soft-delete`), {
+        method: "PATCH",
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Hard delete version
+  async deleteVersion(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/versions/${id}`), {
+        method: "DELETE",
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
 };
