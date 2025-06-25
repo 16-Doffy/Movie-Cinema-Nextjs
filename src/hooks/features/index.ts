@@ -6,7 +6,6 @@ export { useCart } from "./use-cart";
 export { useSocket } from "./use-socket";
 export { useBookingFlow } from "./use-booking-flow";
 export { usePayment } from "./use-payment";
-export { useEmployeeBookingRefactored } from "./use-employee-booking-refactored";
+export { useAdminMovies } from "./use-admin-movies";
 
-// Legacy hook (can be removed after migration)
 export { useEmployeeBooking } from "./use-employee-booking";

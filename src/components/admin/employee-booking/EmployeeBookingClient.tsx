@@ -1,6 +1,6 @@
 "use client";
 
-import { useEmployeeBooking } from "@/hooks/features";
+import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
 import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
 import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
 import {

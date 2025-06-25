@@ -1,4 +1,5 @@
 import { Ticket } from "@/types";
+import { formatDate, formatTime, generateId } from "@/lib/utils";
 
 // Error handling for admin operations
 export class AdminError extends Error {
@@ -31,18 +32,11 @@ export const handleTicketScan = async (
       message: "Ticket successfully validated!",
       ticket: {
         id: scannedTicketId,
-        bookingId: "booking_" + scannedTicketId,
-        userId: "user_123",
-        movieId: 1,
         movieTitle: "Sample Movie",
-        memberName: "John Doe",
         seatNumber: "A12",
         showtime: new Date(),
         theaterName: "Theater 1",
-        memberEmail: "john@example.com",
-        price: 15.99,
         status: "valid",
-        membershipType: "basic",
         barcode: "123456789",
         qrCode: "QR_" + scannedTicketId,
         issuedAt: new Date(),
@@ -76,17 +70,12 @@ export const exportTicketsToCSV = (
 
     const csvData = tickets.map((ticket) => ({
       "Ticket ID": ticket.id,
-
       Movie: ticket.movieTitle,
-
       Seat: ticket.seatNumber,
       Theater: ticket.theaterName,
-      Showtime: ticket.showtime.toISOString(),
-
+      Showtime: formatDate(ticket.showtime) + " " + formatTime(ticket.showtime),
       Status: ticket.status,
-      // "Membership": ticket.membershipType,
-      // "Issued At": ticket.issuedAt.toISOString(),
-      "Valid Until": ticket.validUntil.toISOString(),
+      "Valid Until": formatDate(ticket.validUntil) + " " + formatTime(ticket.validUntil),
     }));
 
     const csvContent = [
@@ -140,33 +129,13 @@ export const validateTicketId = (ticketId: string): boolean => {
   return Boolean(ticketId && ticketId.trim().length > 0);
 };
 
-export const validateEmail = (email: string): boolean => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-};
-
-// Date formatting utilities for admin
-export const formatAdminDate = (date: Date): string => {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-};
-
-// Status color utilities
+// Status color utilities (only supporting actual Ticket status types)
 export const getStatusColor = (status: Ticket["status"]): string => {
   switch (status) {
     case "valid":
       return "text-green-600 bg-green-100";
     case "used":
       return "text-blue-600 bg-blue-100";
-    case "cancelled":
-      return "text-red-600 bg-red-100";
-    case "expired":
-      return "text-yellow-600 bg-yellow-100";
     default:
       return "text-gray-600 bg-gray-100";
   }

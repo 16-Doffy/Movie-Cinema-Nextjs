@@ -12,19 +12,37 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
-export function formatDate(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(date);
+export function formatDate(date: Date | string | number): string {
+  try {
+    const validDate = new Date(date);
+    if (isNaN(validDate.getTime())) {
+      return "Invalid Date";
+    }
+    return new Intl.DateTimeFormat("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(validDate);
+  } catch (error) {
+    console.warn("formatDate error:", error, "input:", date);
+    return "Invalid Date";
+  }
 }
 
-export function formatTime(date: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
+export function formatTime(date: Date | string | number): string {
+  try {
+    const validDate = new Date(date);
+    if (isNaN(validDate.getTime())) {
+      return "Invalid Time";
+    }
+    return new Intl.DateTimeFormat("en-US", {
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(validDate);
+  } catch (error) {
+    console.warn("formatTime error:", error, "input:", date);
+    return "Invalid Time";
+  }
 }
 
 export function generateId(): string {
@@ -45,4 +63,41 @@ export function debounce<T extends (...args: unknown[]) => unknown>(
     clearTimeout(timeout);
     timeout = setTimeout(() => func(...args), wait);
   };
+}
+
+export function validateEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+export function formatDateForInput(date: Date | string | number): string {
+  try {
+    const validDate = new Date(date);
+    if (isNaN(validDate.getTime())) {
+      return "";
+    }
+    return validDate.toISOString().split("T")[0];
+  } catch (error) {
+    console.warn("formatDateForInput error:", error, "input:", date);
+    return "";
+  }
+}
+
+// Safe date conversion utility
+export function toDate(
+  value: Date | string | number | null | undefined
+): Date | null {
+  if (!value) return null;
+
+  try {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+  } catch {
+    return null;
+  }
+}
+
+// Check if a date is valid
+export function isValidDate(date: any): boolean {
+  return date instanceof Date && !isNaN(date.getTime());
 }
