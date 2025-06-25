@@ -46,16 +46,18 @@ export function MovieForm({
   const isEditing = !!movie;
 
   const [formData, setFormData] = useState<CreateMovieDto>({
+    // Required fields
     name: "",
-    content: "",
-    director: "",
     duration: 90,
     from_date: new Date(),
     to_date: new Date(),
+    // Optional fields with defaults
+    content: "",
+    director: "",
     production_company: "",
     thumbnail: "",
     banner: "",
-    limited_age: 0,
+    limited_age: "",
     trailer: "",
     nation: "",
     id_Gerne: [],
@@ -98,7 +100,7 @@ export function MovieForm({
           production_company: movie.production_company,
           thumbnail: movie.thumbnail,
           banner: movie.banner,
-          limited_age: movie.limited_age || 0,
+          limited_age: movie.limited_age || "",
           trailer: movie.trailer || "",
           nation: movie.nation || "",
           id_Gerne: movie.gernes?.map(g => g.id) || [],
@@ -107,16 +109,18 @@ export function MovieForm({
         });
       } else {
         setFormData({
+          // Required fields
           name: "",
-          content: "",
-          director: "",
           duration: 90,
           from_date: new Date(),
           to_date: new Date(),
+          // Optional fields with defaults
+          content: "",
+          director: "",
           production_company: "",
           thumbnail: "",
           banner: "",
-          limited_age: 0,
+          limited_age: "",
           trailer: "",
           nation: "",
           id_Gerne: [],
@@ -255,147 +259,19 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Description *
+                    Duration (minutes) *
                   </label>
-                  <textarea
-                    value={formData.content}
-                    onChange={(e) => handleInputChange('content', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/40 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 hover:border-gray-500 min-h-[120px] resize-none"
-                    placeholder="Enter a compelling movie description..."
+                  <Input
+                    type="number"
+                    value={formData.duration}
+                    onChange={(e) => handleInputChange('duration', parseInt(e.target.value) || 0)}
+                    placeholder="90"
+                    min="1"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
                   />
-                  {errors.content && (
-                    <p className="text-red-400 text-sm mt-1">{errors.content}</p>
+                  {errors.duration && (
+                    <p className="text-red-400 text-sm mt-1">{errors.duration}</p>
                   )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Director *
-                  </label>
-                  <Input
-                    value={formData.director}
-                    onChange={(e) => handleInputChange('director', e.target.value)}
-                    placeholder="Enter director name"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                  />
-                  {errors.director && (
-                    <p className="text-red-400 text-sm mt-1">{errors.director}</p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Duration (minutes) *
-                    </label>
-                    <Input
-                      type="number"
-                      value={formData.duration}
-                      onChange={(e) => handleInputChange('duration', parseInt(e.target.value) || 0)}
-                      placeholder="90"
-                      min="1"
-                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                    />
-                    {errors.duration && (
-                      <p className="text-red-400 text-sm mt-1">{errors.duration}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Age Limit
-                    </label>
-                    <Input
-                      type="number"
-                      value={formData.limited_age}
-                      onChange={(e) => handleInputChange('limited_age', parseInt(e.target.value) || 0)}
-                      placeholder="13, 18, etc."
-                      min="0"
-                      max="21"
-                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                    />
-                    {errors.limited_age && (
-                      <p className="text-red-400 text-sm mt-1">{errors.limited_age}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Production Company *
-                  </label>
-                  <Input
-                    value={formData.production_company}
-                    onChange={(e) => handleInputChange('production_company', e.target.value)}
-                    placeholder="Enter production company"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                  />
-                  {errors.production_company && (
-                    <p className="text-red-400 text-sm mt-1">{errors.production_company}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Nation
-                  </label>
-                  <Input
-                    value={formData.nation}
-                    onChange={(e) => handleInputChange('nation', e.target.value)}
-                    placeholder="Enter country"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                  />
-                </div>
-              </div>
-
-              {/* Media & Dates */}
-              <div className="space-y-4">
-                <div className="relative mb-6">
-                  <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-green-600/10 to-green-800/10 rounded-xl border border-green-500/20">
-                    <div className="p-2 bg-green-600/20 rounded-lg border border-green-400/30">
-                      <Image className="h-5 w-5 text-green-400" />
-                    </div>
-                    <h3 className="text-xl font-semibold text-white">Media & Schedule</h3>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Thumbnail URL *
-                  </label>
-                  <Input
-                    value={formData.thumbnail}
-                    onChange={(e) => handleInputChange('thumbnail', e.target.value)}
-                    placeholder="https://example.com/thumbnail.jpg"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                  />
-                  {errors.thumbnail && (
-                    <p className="text-red-400 text-sm mt-1">{errors.thumbnail}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Banner URL
-                  </label>
-                  <Input
-                    value={formData.banner}
-                    onChange={(e) => handleInputChange('banner', e.target.value)}
-                    placeholder="https://example.com/banner.jpg"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Trailer URL
-                  </label>
-                  <Input
-                    value={formData.trailer}
-                    onChange={(e) => handleInputChange('trailer', e.target.value)}
-                    placeholder="https://example.com/trailer.mp4"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
-                  />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -428,6 +304,144 @@ export function MovieForm({
                       <p className="text-red-400 text-sm mt-1">{errors.to_date}</p>
                     )}
                   </div>
+                </div>
+
+
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Description *
+                  </label>
+                  <textarea
+                    value={formData.content}
+                    onChange={(e) => handleInputChange('content', e.target.value)}
+                    className="w-full px-4 py-3 bg-gray-700/40 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 hover:border-gray-500 min-h-[120px] resize-none"
+                    placeholder="Enter a compelling movie description..."
+                  />
+                  {errors.content && (
+                    <p className="text-red-400 text-sm mt-1">{errors.content}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Director *
+                  </label>
+                  <Input
+                    value={formData.director}
+                    onChange={(e) => handleInputChange('director', e.target.value)}
+                    placeholder="Enter director name"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                  />
+                  {errors.director && (
+                    <p className="text-red-400 text-sm mt-1">{errors.director}</p>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Age Limit
+                    </label>
+                    <Input
+                      type="text"
+                      value={formData.limited_age}
+                      onChange={(e) => handleInputChange('limited_age', e.target.value)}
+                      placeholder="18+, 13A, etc."
+                      maxLength={3}
+                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    />
+                    {errors.limited_age && (
+                      <p className="text-red-400 text-sm mt-1">{errors.limited_age}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                      Nation *
+                    </label>
+                    <Input
+                      value={formData.nation}
+                      onChange={(e) => handleInputChange('nation', e.target.value)}
+                      placeholder="Enter country"
+                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    />
+                    {errors.nation && (
+                      <p className="text-red-400 text-sm mt-1">{errors.nation}</p>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Production Company *
+                  </label>
+                  <Input
+                    value={formData.production_company}
+                    onChange={(e) => handleInputChange('production_company', e.target.value)}
+                    placeholder="Enter production company"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                  />
+                  {errors.production_company && (
+                    <p className="text-red-400 text-sm mt-1">{errors.production_company}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Media & Marketing */}
+              <div className="space-y-4">
+                <div className="relative mb-6">
+                  <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-green-600/10 to-green-800/10 rounded-xl border border-green-500/20">
+                    <div className="p-2 bg-green-600/20 rounded-lg border border-green-400/30">
+                      <Image className="h-5 w-5 text-green-400" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-white">Media & Marketing</h3>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Thumbnail URL *
+                  </label>
+                  <Input
+                    value={formData.thumbnail}
+                    onChange={(e) => handleInputChange('thumbnail', e.target.value)}
+                    placeholder="https://example.com/thumbnail.jpg"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                  />
+                  {errors.thumbnail && (
+                    <p className="text-red-400 text-sm mt-1">{errors.thumbnail}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Banner URL *
+                  </label>
+                  <Input
+                    value={formData.banner}
+                    onChange={(e) => handleInputChange('banner', e.target.value)}
+                    placeholder="https://example.com/banner.jpg"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                  />
+                  {errors.banner && (
+                    <p className="text-red-400 text-sm mt-1">{errors.banner}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Trailer URL *
+                  </label>
+                  <Input
+                    value={formData.trailer}
+                    onChange={(e) => handleInputChange('trailer', e.target.value)}
+                    placeholder="https://example.com/trailer.mp4"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                  />
+                  {errors.trailer && (
+                    <p className="text-red-400 text-sm mt-1">{errors.trailer}</p>
+                  )}
                 </div>
 
                 {/* Enhanced Genres */}

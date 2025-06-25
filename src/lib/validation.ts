@@ -1,32 +1,3 @@
-/**
- * Reusable Validation Utility Library
- * 
- * Features:
- * - Type-safe validation with TypeScript
- * - Flexible validation rules (required, min/max, patterns, custom)
- * - Built-in common validators (email, URL, phone, etc.)
- * - Pre-defined schemas for common use cases
- * - Composable and extensible
- * 
- * Usage Example:
- * ```typescript
- * import { validate, commonValidations } from "@/lib/validation";
- * 
- * const userSchema = {
- *   name: { required: true, minLength: 2 },
- *   email: commonValidations.email,
- *   age: { required: true, min: 18, max: 120 }
- * };
- * 
- * const userData = { name: "John", email: "john@example.com", age: 25 };
- * const errors = validate(userData, userSchema);
- * 
- * if (Object.keys(errors).length === 0) {
- *   // Validation passed
- * }
- * ```
- */
-
 export type ValidationRule<T = any> = {
   required?: boolean;
   min?: number;
@@ -98,15 +69,18 @@ export const validators = {
     return pattern.test(value);
   },
 
-  dateRange: (fromDate: Date | string | number, toDate: Date | string | number): boolean => {
+  dateRange: (
+    fromDate: Date | string | number,
+    toDate: Date | string | number
+  ): boolean => {
     try {
       const from = new Date(fromDate);
       const to = new Date(toDate);
-      
+
       if (isNaN(from.getTime()) || isNaN(to.getTime())) {
         return false;
       }
-      
+
       return from < to;
     } catch {
       return false;
@@ -263,24 +237,32 @@ export const movieValidationSchema = {
     maxLength: 255,
     message: "Movie name is required and must be less than 255 characters",
   },
+  duration: {
+    required: true,
+    min: 1,
+    max: 1000,
+    message: "Duration must be between 1 and 1000 minutes",
+  },
+  from_date: {
+    required: true,
+    message: "Start date is required",
+  },
+  to_date: {
+    required: true,
+    message: "End date is required",
+  },
   content: {
     required: true,
-    minLength: 10,
+    minLength: 1,
     maxLength: 2000,
     message:
-      "Movie description is required and must be between 10-2000 characters",
+      "Movie description is required and must be less than 2000 characters",
   },
   director: {
     required: true,
     minLength: 1,
     maxLength: 100,
     message: "Director name is required and must be less than 100 characters",
-  },
-  duration: {
-    required: true,
-    min: 1,
-    max: 1000,
-    message: "Duration must be between 1 and 1000 minutes",
   },
   production_company: {
     required: true,
@@ -292,29 +274,35 @@ export const movieValidationSchema = {
   thumbnail: {
     required: true,
     url: true,
-    message: "Thumbnail must be a valid URL",
+    message: "Thumbnail URL is required and must be a valid URL",
   },
   banner: {
+    required: true,
     url: true,
-    message: "Banner must be a valid URL",
+    message: "Banner URL is required and must be a valid URL",
   },
   trailer: {
+    required: true,
     url: true,
-    message: "Trailer must be a valid URL",
+    message: "Trailer URL is required and must be a valid URL",
   },
   nation: {
+    required: true,
+    minLength: 1,
     maxLength: 100,
-    message: "Nation must be less than 100 characters",
+    message: "Nation is required and must be less than 100 characters",
   },
   limited_age: {
-    min: 0,
-    max: 21,
-    message: "Age limit must be between 0 and 21",
+    pattern: /^(?=.*\d).{1,3}$/,
+    message: "Age limit must be 1-3 characters with at least one number",
   },
 } as const;
 
 // Date range validation helper
-export function validateDateRange(fromDate: Date | string | number, toDate: Date | string | number): string | null {
+export function validateDateRange(
+  fromDate: Date | string | number,
+  toDate: Date | string | number
+): string | null {
   if (!validators.dateRange(fromDate, toDate)) {
     return "End date must be after start date";
   }

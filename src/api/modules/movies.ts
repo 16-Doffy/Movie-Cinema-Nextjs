@@ -13,7 +13,7 @@ export interface Movie {
   production_company: string;
   thumbnail: string;
   banner: string;
-  limited_age?: number;
+  limited_age?: string;
   trailer?: string;
   nation?: string;
   is_deleted: boolean;
@@ -32,7 +32,7 @@ export interface CreateMovieDto {
   production_company?: string;
   thumbnail?: string;
   banner?: string;
-  limited_age?: number;
+  limited_age?: string;
   trailer?: string;
   nation?: string;
   id_Gerne?: number[];
@@ -116,8 +116,8 @@ export const movieApi = {
       if (movieData.banner && movieData.banner.trim()) {
         formattedMovieData.banner = String(movieData.banner).trim();
       }
-      if (movieData.limited_age !== undefined && movieData.limited_age >= 0) {
-        formattedMovieData.limited_age = movieData.limited_age;
+      if (movieData.limited_age !== undefined && movieData.limited_age.trim()) {
+        formattedMovieData.limited_age = String(movieData.limited_age).trim();
       }
       if (movieData.trailer && movieData.trailer.trim()) {
         formattedMovieData.trailer = String(movieData.trailer).trim();
