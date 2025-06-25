@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Ticket } from "@/types";
-import { useTickets } from "@/hooks";
+import { useTickets } from "@/hooks/features/use-tickets";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import { TicketCard } from "@/components/admin/ticket-card";
