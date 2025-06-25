@@ -1,10 +1,8 @@
 import React from 'react';
 import { BookingConfirmationProps, BookingDetails } from './BookingConfirmation.types';
 import { bookingConfirmationStyles } from './BookingConfirmation.styles';
-import { Button } from '@/components/ui';
 import Alert from '@/components/ui/Alert';
 import Spinner from '@/components/ui/Spinner';
-import { PrinterIcon, XMarkIcon } from '@heroicons/react/24/outline';
 
 const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
   booking,
@@ -40,7 +38,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
 
       <div className={bookingConfirmationStyles.content}>
         <div className={bookingConfirmationStyles.section}>
-          <h2 className={bookingConfirmationStyles.sectionTitle}>Booking Details</h2>
+          <h2 className={bookingConfirmationStyles.sectionTitle + ' ' + bookingConfirmationStyles.sectionTitleDetails}>Booking Details</h2>
           <div className={bookingConfirmationStyles.info}>
             <div className={bookingConfirmationStyles.infoItem}>
               <span className={bookingConfirmationStyles.label}>Booking ID</span>
@@ -62,7 +60,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
         </div>
 
         <div className={bookingConfirmationStyles.section}>
-          <h2 className={bookingConfirmationStyles.sectionTitle}>Seats</h2>
+          <h2 className={bookingConfirmationStyles.sectionTitle + ' ' + bookingConfirmationStyles.sectionTitleSeats}>Seats</h2>
           <div className={bookingConfirmationStyles.seats}>
             <div className={bookingConfirmationStyles.seatList}>
               {booking.seats.map((seat, index) => (
@@ -74,8 +72,8 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
           </div>
         </div>
 
-        <div className={bookingConfirmationStyles.section}>
-          <h2 className={bookingConfirmationStyles.sectionTitle}>Payment</h2>
+        <div className={bookingConfirmationStyles.section + ' mb-0'}>
+          <h2 className={bookingConfirmationStyles.sectionTitle + ' ' + bookingConfirmationStyles.sectionTitlePayment}>Payment</h2>
           <div className={bookingConfirmationStyles.info}>
             <div className={bookingConfirmationStyles.infoItem}>
               <span className={bookingConfirmationStyles.label}>Total Amount</span>
@@ -95,29 +93,6 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
         <div className={bookingConfirmationStyles.qrCode}>
           {/* QR Code image would be rendered here */}
           <div className={bookingConfirmationStyles.qrCodeImage} />
-        </div>
-
-        <p className={bookingConfirmationStyles.ticketInfo}>
-          Please show this QR code at the cinema entrance
-        </p>
-
-        <div className={bookingConfirmationStyles.actions}>
-          <Button
-            variant="outline"
-            onClick={onPrint}
-            className={bookingConfirmationStyles.printButton}
-          >
-            <PrinterIcon className="h-5 w-5 mr-2" />
-            Print
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={onCancel}
-            className={bookingConfirmationStyles.cancelButton}
-          >
-            <XMarkIcon className="h-5 w-5 mr-2" />
-            Cancel
-          </Button>
         </div>
       </div>
     </div>
