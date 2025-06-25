@@ -17,36 +17,6 @@ export default async function EmployeeBookingPage() {
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-black via-gray-900 to-red-900/20 text-white p-4">
       <div className="w-full mx-auto space-y-8">
-        {/* Server Component - Static header for SEO */}
-        <div className="relative">
-          <div className="absolute inset-0 bg-gradient-to-r from-red-600/10 to-red-800/10 rounded-2xl blur-xl"></div>
-          <div className="relative bg-gray-900/60 backdrop-blur-sm border border-red-900/50 rounded-2xl p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-6">
-                <div>
-                  <h1 className="text-4xl font-bold bg-gradient-to-r from-white via-red-100 to-red-200 bg-clip-text text-transparent">
-                    Employee Booking System
-                  </h1>
-                  <div className="flex items-center gap-4 mt-2">
-                    <p className="text-gray-300 text-lg">
-                      Professional ticket booking assistance for walk-in
-                      customers
-                    </p>
-                  </div>
-                  {/* SEO-friendly meta content */}
-                  <div className="hidden">
-                    <p>
-                      Cinema booking system for employees to assist customers
-                      with movie ticket purchases, seat selection, and
-                      concession orders.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* Suspense boundary for better loading experience */}
         <Suspense fallback={<EmployeeBookingLoadingSkeleton />}>
           {/* Client Component handles all interactivity */}

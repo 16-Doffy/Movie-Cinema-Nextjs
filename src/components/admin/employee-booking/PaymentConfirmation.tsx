@@ -43,9 +43,7 @@ export const PaymentConfirmation = ({
         <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-green-500/20 to-green-700/20 rounded-full mb-3">
           <CheckCircle className="h-6 w-6 text-green-400" />
         </div>
-        <h2 className="text-xl font-bold text-white mb-1">
-          Confirm Booking
-        </h2>
+        <h2 className="text-xl font-bold text-white mb-1">Confirm Booking</h2>
         <p className="text-gray-400 text-sm">
           Review details before completing
         </p>
@@ -58,13 +56,9 @@ export const PaymentConfirmation = ({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Film className="h-4 w-4 text-blue-400" />
-                <span className="text-blue-300 font-medium">
-                  Movie
-                </span>
+                <span className="text-blue-300 font-medium">Movie</span>
               </div>
-              <p className="text-white font-semibold">
-                {selectedMovie?.name}
-              </p>
+              <p className="text-white font-semibold">{selectedMovie?.name}</p>
               <p className="text-gray-400 text-xs">
                 {selectedMovie?.duration} min
               </p>
@@ -73,42 +67,32 @@ export const PaymentConfirmation = ({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Calendar className="h-4 w-4 text-green-400" />
-                <span className="text-green-300 font-medium">
-                  Schedule
-                </span>
+                <span className="text-green-300 font-medium">Schedule</span>
               </div>
               <p className="text-white font-semibold">
                 {selectedSchedule &&
-                  formatDate(
-                    new Date(selectedSchedule.start_movie_time)
-                  )}
+                  formatDate(new Date(selectedSchedule.start_movie_time))}
               </p>
               <p className="text-gray-400 text-xs">
                 {selectedSchedule &&
-                  formatTime(
-                    new Date(selectedSchedule.start_movie_time)
-                  )}
+                  formatTime(new Date(selectedSchedule.start_movie_time))}
               </p>
             </div>
-
+            {/* 
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <MapPin className="h-4 w-4 text-purple-400" />
-                <span className="text-purple-300 font-medium">
-                  Room
-                </span>
+                <span className="text-purple-300 font-medium">Room</span>
               </div>
               <p className="text-white font-semibold">
                 {selectedSchedule?.cinemaRoom?.name || "Cinema Hall"}
               </p>
-            </div>
+            </div> */}
 
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Ticket className="h-4 w-4 text-amber-400" />
-                <span className="text-amber-300 font-medium">
-                  Seats
-                </span>
+                <span className="text-amber-300 font-medium">Seats</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {cart
@@ -122,12 +106,9 @@ export const PaymentConfirmation = ({
                       {seat.name}
                     </span>
                   ))}
-                {cart.filter((item) => item.type === "ticket")
-                  .length > 3 && (
+                {cart.filter((item) => item.type === "ticket").length > 3 && (
                   <span className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded border border-amber-500/30">
-                    +
-                    {cart.filter((item) => item.type === "ticket")
-                      .length - 3}
+                    +{cart.filter((item) => item.type === "ticket").length - 3}
                   </span>
                 )}
               </div>
@@ -150,22 +131,6 @@ export const PaymentConfirmation = ({
             <div className="flex items-center gap-2 px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded-full border border-green-500/30">
               <div className="w-1.5 h-1.5 bg-green-400 rounded-full"></div>
               Ready
-            </div>
-          </div>
-        </div>
-
-        {/* Important Notes - Compact */}
-        <div className="p-3 bg-gradient-to-r from-yellow-500/10 to-yellow-700/10 border border-yellow-500/30 rounded-xl">
-          <div className="flex items-start gap-2">
-            <AlertTriangle className="h-4 w-4 text-yellow-400 mt-0.5 flex-shrink-0" />
-            <div>
-              <p className="text-yellow-300 font-semibold text-sm mb-1">
-                Important:
-              </p>
-              <p className="text-yellow-200 text-xs">
-                Arrive 15 min early • Bring valid ID • Food prepared
-                on arrival
-              </p>
             </div>
           </div>
         </div>
@@ -201,4 +166,4 @@ export const PaymentConfirmation = ({
       </div>
     </Card>
   );
-}; 
+};
