@@ -1,74 +1,95 @@
-import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import styles from "./MovieCard.styles";
-import { MovieCardProps } from "./MovieCard.types";
+import styles from '../MovieCard/MovieCard.styles'
+interface MovieCardProps {
+  movie: {
+    id: string | number;
+    name: string;
+    thumbnail: string;
+    duration?: number;
+    limited_age?: number;
+    from_date?: string;
+    to_date?: string;
+    nation?: string;
+  };
+}
 
-const MovieCard: React.FC<MovieCardProps> = ({
-  item,
-  //showBookingButton = false,
-}) => {
-  if (!item) return null;
+const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
+  const formatDuration = (minutes: number) => {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours}h ${mins}m`;
+  };
 
-  const releaseDate = item.release_date
-    ? new Date(item.release_date).toLocaleDateString("vi-VN")
-    : "Chưa có ngày công chiếu";
-  //new Date(item.release_date).getFullYear()
-
-  const voteAverage = item.vote_average
-    ? `${Number(item.vote_average).toFixed(1)}/10`
-    : "Chưa có đánh giá";
+  const validThumbnail =
+    movie.thumbnail?.startsWith("http") || movie.thumbnail?.startsWith("/")
+      ? movie.thumbnail
+      : "/default-movie.jpg";
 
   return (
     <div className={styles.container}>
-      <div className={styles.imageWrapper}>
-        <Image
-          src={
-            item.poster_path
-              ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
-              : "/placeholder-movie.jpg"
-          }
-          alt={item.title || "Không có tiêu đề"}
-          width={500}
-          height={750}
-          className={styles.image}
-        />
-
-        <div className={styles.content}>
-          {/* Tiêu đề phim */}
-          <h2 className="text-lg font-bold truncate">
-            {item.title || "Không có tiêu đề"}
-          </h2>
-
-          {/* Ngày phát hành */}
-          <div className="text-sm text-gray-400">{releaseDate}</div>
-
-          {/* Đánh giá */}
-          <div className="flex items-center mt-1">
-            {item.vote_average && (
-              <>
-                <span className={styles.imdb}>IMDb</span>
-                <span className="ml-1 text-sm">{voteAverage}</span>
-              </>
-            )}
-          </div>
-
-          {/* Mô tả*/}
-          {item.overview && (
-            <p className="mt-2 text-sm line-clamp-3">{item.overview}</p>
-          )}
-        </div>
-      </div>
-
-      <div className={styles.actions}>
-        <Link href={`/search/${item.id}`} className={styles.detailButton}>
-          Details
+      <div className={styles.image}>
+        <Link href={`/search/${movie.id}`}>
+          <Image
+            src={validThumbnail}
+            alt={movie.name}
+            width={240}
+            height={260}
+            quality={100}
+            className="object-cover w-full h-full rounded-lg hover:scale-105"
+          />
         </Link>
-
-        {/* {showBookingButton && (
-          <button className={styles.bookingButton}>Đặt vé</button>
-        )} */}
       </div>
+
+      <div className={styles.contentBody}>
+        <h2 className={styles.title}>
+          {movie.name}
+        </h2>
+        {/* {movie.limited_age && (
+          <span className="inline-block text-sm text-red-600 font-medium border border-red-600 rounded px-2 py-0.5 w-fit">
+            {movie.limited_age}+
+          </span>
+        )} */}
+        {movie.duration && (
+          <p className={styles.headertitle}>
+            <p className={styles.title2}>
+              Duration:
+            </p>
+            {formatDuration(movie.duration)}
+          </p>
+        )}
+        {movie.from_date && (
+          <p className={styles.headertitle}>
+            <p className={styles.title2}>
+              From:
+            </p>
+            {movie.from_date}
+          </p>
+        )}
+        {movie.to_date && (
+          <p className={styles.headertitle}>
+            <p className={styles.title2}>
+              To:
+            </p>
+            {movie.to_date}
+          </p>
+        )}
+        {movie.nation && (
+          <p className={styles.headertitle}>
+            <p className={styles.title2}>
+              Nation:
+            </p>
+            {movie.nation}
+          </p>
+        )}
+           <Link
+        href={`/search/${movie.id}`}
+        className={styles.detail}
+      >
+        Details
+      </Link>
+      </div>
+   
     </div>
   );
 };

@@ -27,6 +27,13 @@ export const fetcher = async (...args: Parameters<typeof fetch>) => {
       response = await fetch(resource, config); // Gửi lại
     }
   }
+<<<<<<< Updated upstream
+=======
+  // if (!accessToken) {
+  //   window.location.href = "/";
+  //   return;
+  // }
+>>>>>>> Stashed changes
 
   if (!response.ok) throw new Error("Fetch failed");
 
