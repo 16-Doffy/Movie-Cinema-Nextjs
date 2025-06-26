@@ -29,6 +29,14 @@
 //   //   window.location.href = "/";
 //   //   return;
 //   // }
+//     if (accessToken) {
+//       (
+//         config.headers as Record<string, string>
+//       ).Authorization = `Bearer ${accessToken}`;
+//       response = await fetch(resource, config); // Gửi lại
+//     }
+//   }
+// >>>>>>> feature/search-select-showtime-movies
 
 //   if (!response.ok) throw new Error("Fetch failed");
 
