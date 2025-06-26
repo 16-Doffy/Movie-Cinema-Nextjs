@@ -18,7 +18,7 @@ const TOKEN_KEYS = {
 
 export const authApi = {
   /**
-   * Gửi thông tin người dùng OIDC (AWS Cognito) về backend để nhận token BE.
+   * Gửi thông tin user về backend để nhận token BE.
    * Lưu access & refresh token vào cookie.
    */
   loginWithOidc: async (profile: any) => {
@@ -91,11 +91,15 @@ export const authApi = {
     }
 
     try {
-      const res = await fetch(buildUrl("/auth/refreshToken"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken: storedRefreshToken }),
-      });
+      const res = await fetcher(
+        buildUrl("/auth/refreshToken"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken: storedRefreshToken }),
+        },
+        { auth: false }
+      );
 
       if (!res.ok) {
         const errorText = await res.text();

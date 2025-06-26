@@ -12,18 +12,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { authApi } from "@/api";
-import Cookies from "js-cookie";
 import Spinner from "../common/Spinner";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
+import Image from "next/image";
 
 export default function UserMenu() {
   const auth = useAuth();
   const profile = auth.user?.profile;
   const role = getRoleFromToken();
+  const picture = profile?.picture ?? "/icon.svg";
 
   const logOut = async () => {
     sessionStorage.clear();
-
     await authApi.logout();
 
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
@@ -50,7 +50,7 @@ export default function UserMenu() {
         onClick={() => auth.signinRedirect()}
         className="rounded-xl px-5 py-2 bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 relative overflow-hidden group"
       >
-        <span className="relative z-10">Sign in / Register</span>
+        <span className="relative z-10">Sign in</span>
         <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       </button>
     );
@@ -61,19 +61,18 @@ export default function UserMenu() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="flex items-center space-x-2 px-3 py-2 rounded-xl hover:bg-primary/10 transition-all duration-300 text-sm"
+          className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
         >
-          {/* <Image
-            src={profile.picture || "/placeholder-avatar.png"}
+          <img
+            src={picture || "/icon.svg"}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/icon.svg";
+            }}
             alt={profile.name || "User"}
             width={32}
             height={32}
             className="rounded-full object-cover"
-            unoptimized // Thêm dòng này để tạm thời bỏ qua lỗi
-          /> */}
-          <span className="max-w-[120px] truncate">
-            {profile.name || "User"}
-          </span>
+          />
         </Button>
       </DropdownMenuTrigger>
 
@@ -81,6 +80,10 @@ export default function UserMenu() {
         align="end"
         className="w-52 glass-effect-strong border border-border/30 shadow-xl"
       >
+        <div className="px-3 py-2 font-semibold text-sm text-muted-foreground truncate max-w-[180px]">
+          {profile.name || "User"}
+        </div>
+
         {role === 2 || role === 3 ? (
           <DropdownMenuItem asChild>
             <Link

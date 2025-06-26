@@ -17,10 +17,10 @@ export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
  * 
  * Cách dùng sau khi tích hợp:
   Authenticated API: (có token)
-  const user = await fetcher("/users/me"); // tự build URL + gắn token
+  const user = await fetcher("/users/me"); // tự buil URL + gắn token
 
-   Public API: (ko cần token)
-  const data = await fetcher("/public/movies", {body}, { auth: false }); // chỉ build URL, không gắn token
+  Public API: (ko cần token)
+  const data = await fetcher("/public/movies", {method, header, body}, { auth: false }); // chỉ build URL, không gắn token
  * 
  */
 export const fetcher = async (
