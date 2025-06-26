@@ -103,4 +103,49 @@ export const ordersApi = {
       throw error;
     }
   },
+
+  // Get payment methods - GET /payment-methods
+  async getPaymentMethods(): Promise<{ id: string; name: string }[]> {
+    try {
+      const apiResult = await fetcher('/payment-methods');
+      const defaultMethods = [
+        { id: '1', name: 'Cash' },
+        { id: '2', name: 'MoMo' },
+        { id: '3', name: 'Paypal' },
+        { id: '4', name: 'Visa' },
+        { id: '5', name: 'VNPay' },
+        { id: '6', name: 'ZaloPay' },
+      ];
+      const merged = [...apiResult];
+      defaultMethods.forEach(method => {
+        if (!merged.find(m => m.name === method.name)) {
+          merged.push(method);
+        }
+      });
+      return merged;
+    } catch {
+      return [
+        { id: '1', name: 'Cash' },
+        { id: '2', name: 'MoMo' },
+        { id: '3', name: 'Paypal' },
+        { id: '4', name: 'Visa' },
+        { id: '5', name: 'VNPay' },
+        { id: '6', name: 'ZaloPay' },
+      ];
+    }
+  },
+
+  // Create payment link - POST /order/payment-link
+  async createPaymentLink(data: { payment_method_id: string; [key: string]: any }): Promise<{ paymentUrl: string }> {
+    try {
+      return await fetcher('/order/payment-link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
 }; 

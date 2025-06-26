@@ -20,5 +20,32 @@ export const seatMapStyles = {
   summary: 'mt-8 p-4 bg-gray-50 rounded-lg',
   summaryTitle: 'text-lg font-semibold text-gray-900 mb-4',
   summaryItem: 'flex justify-between text-sm text-gray-600 mb-2',
-  summaryTotal: 'flex justify-between text-base font-semibold text-gray-900 mt-4 pt-4 border-t border-gray-200'
+  summaryTotal: 'flex justify-between text-base font-semibold text-gray-900 mt-4 pt-4 border-t border-gray-200',
+  
+  // New styles for integrated seat selection
+  seatSelectionContainer: 'max-w-800px mx-auto p-5 font-arial',
+  darkTheme: 'bg-gray-900 text-white rounded-2xl shadow-2xl',
+  seatTitle: 'text-center text-white text-2xl font-bold mb-2',
+  screenCompact: 'flex flex-col items-center my-5 mb-2.5',
+  screenLabel: 'text-white text-xl mb-1.5',
+  screenBar: 'w-85% max-w-500px h-1.5 bg-white rounded-sm mb-2.5',
+  seatLegend: 'flex justify-center gap-5 my-5',
+  seatLegendItem: 'flex items-center gap-1.5',
+  seatGrid: 'flex flex-col gap-2.5 my-5',
+  seatRow: 'flex items-center justify-center gap-2 mb-2 relative',
+  seatButton: {
+    base: 'w-38px h-38px border-none rounded-lg cursor-pointer text-13px font-bold mx-0.5 transition-all duration-200 flex items-center justify-center shadow-sm',
+    standard: 'bg-white text-gray-800 border-2 border-gray-400',
+    vip: 'bg-yellow-300 text-gray-800 border-2 border-yellow-500',
+    couple: 'bg-cyan-400 text-gray-800 border-2 border-cyan-500',
+    selected: 'bg-green-400 text-gray-800 border-2 border-green-600',
+    occupied: 'bg-red-500 text-white border-2 border-red-700 cursor-not-allowed',
+    empty: 'w-38px h-38px bg-transparent border-none mx-0.5 inline-block'
+  },
+  rowLabel: 'w-32px min-w-32px text-center text-gray-400 font-bold text-base select-none flex items-center justify-center',
+  selectedSeatsInfo: 'text-center mt-5 p-2.5 bg-gray-100 rounded-lg',
+  darkInfo: 'bg-gray-800 text-white',
+  totalPrice: 'text-lg font-semibold',
+  totalPriceValue: 'text-green-400 font-bold',
+  continueButton: 'bg-red-500 text-white border-none rounded-lg px-7 py-2.5 font-bold text-lg cursor-pointer ml-3 shadow-lg hover:bg-red-600 transition-colors'
 }; 
