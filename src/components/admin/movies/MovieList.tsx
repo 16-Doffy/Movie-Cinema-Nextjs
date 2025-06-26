@@ -22,7 +22,7 @@ import {
   X as XMarkIcon,
   Film,
   Monitor,
-} from "lucide-react";
+} from "lucide-react";  
 import { Movie, Genre, Actor, Version } from "@/api/modules/movies";
 import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";
@@ -239,28 +239,6 @@ export function MovieList({
                 <p className="text-blue-200/80 text-lg max-w-2xl">
                   Movie management with genres, versions, and all movie details
                 </p>
-              </div>
-              <div className="hidden lg:flex items-center gap-4">
-                <div className="text-right">
-                  <div className="text-2xl font-bold text-white">
-                    {movies.filter((m) => !m.is_deleted).length}
-                  </div>
-                  <div className="text-blue-200/60 text-sm">Total Movies</div>
-                </div>
-                <div className="h-12 w-px bg-blue-400/30"></div>
-                <div className="text-right">
-                  <div className="text-2xl font-bold text-white">
-                    {genres.filter((g) => !g.is_deleted).length}
-                  </div>
-                  <div className="text-blue-200/60 text-sm">Genres</div>
-                </div>
-                <div className="h-12 w-px bg-blue-400/30"></div>
-                <div className="text-right">
-                  <div className="text-2xl font-bold text-white">
-                    {versions.filter((v) => !v.is_deleted).length}
-                  </div>
-                  <div className="text-blue-200/60 text-sm">Versions</div>
-                </div>
               </div>
             </div>
           </div>
@@ -481,23 +459,18 @@ export function MovieList({
                     </div>
                   </Card>
 
-                  <Card className="bg-gray-800/30 border-gray-700/50 backdrop-blur-sm hover:border-purple-500/50 transition-all duration-300">
+                  <Card className="bg-gray-800/30 border-gray-700/50 backdrop-blur-sm hover:border-red-500/50 transition-all duration-300">
                     <div className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-purple-600/20 rounded-lg">
-                          <Users className="h-5 w-5 text-purple-400" />
+                        <div className="p-2 bg-red-600/20 rounded-lg">
+                          <Users className="h-5 w-5 text-red-400" />
                         </div>
                         <div>
                           <div className="text-2xl font-bold text-white">
-                            {Math.round(
-                              allFilteredMovies.reduce(
-                                (acc, movie) => acc + movie.duration,
-                                0
-                              ) / Math.max(allFilteredMovies.length, 1)
-                            )}
+                            {movies.filter((movie) => movie.is_deleted).length}
                           </div>
                           <div className="text-gray-400 text-sm">
-                            Avg Duration
+                            Deleted Movies
                           </div>
                         </div>
                       </div>

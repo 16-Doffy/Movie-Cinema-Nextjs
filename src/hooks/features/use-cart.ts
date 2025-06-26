@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { EmployeeBookingCartItem, EmployeeBookingProduct, EmployeeBookingSelectedSeat, EmployeeBookingSeatType } from "@/constants/employee-booking";
+import {
+  EmployeeBookingCartItem,
+  EmployeeBookingProduct,
+  EmployeeBookingSelectedSeat,
+  EmployeeBookingSeatType,
+} from "@/constants/employee-booking";
 
 export function useCart() {
   const [cart, setCart] = useState<EmployeeBookingCartItem[]>([]);
@@ -21,7 +26,9 @@ export function useCart() {
       return {
         type: "ticket",
         id: seat.id,
-        name: `${seat.row}${seat.column} - ${seatType?.seat_type_name || "Standard"}`,
+        name: `${seat.row}${seat.column} - ${
+          seatType?.seat_type_name || "Standard"
+        }`,
         quantity: 1,
         price: seat.price,
         audience_type: seat.audience_type,
@@ -104,7 +111,10 @@ export function useCart() {
     totalItems: cart.reduce((sum, item) => sum + item.quantity, 0),
     totalPrice: getTotalPrice(),
     ticketCount: getTicketItems().reduce((sum, item) => sum + item.quantity, 0),
-    productCount: getProductItems().reduce((sum, item) => sum + item.quantity, 0),
+    productCount: getProductItems().reduce(
+      (sum, item) => sum + item.quantity,
+      0
+    ),
   });
 
   return {
@@ -120,4 +130,4 @@ export function useCart() {
     getProductItems,
     getCartSummary,
   };
-} 
+}

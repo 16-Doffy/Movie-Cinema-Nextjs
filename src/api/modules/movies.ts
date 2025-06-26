@@ -45,33 +45,50 @@ export interface UpdateMovieDto extends Partial<CreateMovieDto> {}
 export interface Genre {
   id: number;
   genre_name: string;
-  is_deleted: boolean;
+  is_deleted?: boolean; // Optional for simplified responses
 }
 
 export interface Actor {
   id: number;
   name: string;
   stage_name?: string;
-  gender: string;
-  date_of_birth: Date;
-  nationality: string;
-  biography: string;
-  profile_image: string;
-  is_deleted: boolean;
+  gender?: string;
+  date_of_birth?: Date;
+  nationality?: string;
+  biography?: string;
+  profile_image?: string;
+  is_deleted?: boolean; // Optional for simplified responses
 }
 
 export interface Version {
   id: number;
   name: string;
-  is_deleted: boolean;
+  is_deleted?: boolean; // Optional for simplified responses
 }
 
 // API Functions
 export const movieApi = {
-  // Get all movies
-  async getAllMovies(): Promise<Movie[]> {
+  // Get all movies with pagination
+  async getAllMovies(page: number = 1, limit: number = 100): Promise<Movie[]> {
     try {
-      return await fetcher(buildUrl("/movies"));
+      const response = await fetcher(buildUrl(`/movies?page=${page}&limit=${limit}`));
+      // Return just the data array, not the pagination wrapper
+      return response.data || [];
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get movies with pagination info
+  async getMoviesPaginated(page: number = 1, limit: number = 10): Promise<{
+    data: Movie[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    try {
+      return await fetcher(buildUrl(`/movies?page=${page}&limit=${limit}`));
     } catch (error) {
       handleApiError(error);
       throw error;

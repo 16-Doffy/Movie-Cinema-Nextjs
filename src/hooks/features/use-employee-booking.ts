@@ -7,18 +7,25 @@ import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
 import { useBookingFlow } from "./use-booking-flow";
 import { usePayment } from "./use-payment";
-import { EmployeeBookingSeat } from "@/constants/employee-booking";
+import {
+  EmployeeBookingSeat,
+  EmployeeBookingMovie,
+  EmployeeBookingProduct,
+} from "@/constants/employee-booking";
 
 /**
  * Main hook that orchestrates the employee booking flow
  * Following Single Responsibility Principle by composing smaller focused hooks
  */
-export function useEmployeeBooking() {
+export function useEmployeeBooking(
+  initialMovies: EmployeeBookingMovie[] = [],
+  initialProducts: EmployeeBookingProduct[] = []
+) {
   // Individual domain hooks
-  const movies = useMovies();
+  const movies = useMovies(initialMovies);
   const schedules = useSchedules(movies.selectedMovie?.id || null);
   const seats = useSeats(schedules.selectedSchedule?.id || null);
-  const products = useProducts();
+  const products = useProducts(initialProducts);
   const cart = useCart();
   const socket = useSocket();
   const flow = useBookingFlow();
@@ -68,19 +75,25 @@ export function useEmployeeBooking() {
     if (seat.status === "occupied") return;
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
-    const isHeld = seat.status === "reserved" || seats.heldSeats.includes(seat.id);
+    const isHeld =
+      seat.status === "reserved" || seats.heldSeats.includes(seat.id);
 
     if (isSelected) {
       // Deselect seat
-      seats.setSelectedSeats(seats.selectedSeats.filter((s) => s.id !== seat.id));
+      seats.setSelectedSeats(
+        seats.selectedSeats.filter((s) => s.id !== seat.id)
+      );
       cart.removeFromCart(seat.id);
-      
+
       if (schedules.selectedSchedule) {
         socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
       }
     } else if (isHeld) {
       // Handle held seat - allow selection
-      if (!seat.seat_type || typeof seat.seat_type.seat_type_price === "undefined") {
+      if (
+        !seat.seat_type ||
+        typeof seat.seat_type.seat_type_price === "undefined"
+      ) {
         console.error("Seat is missing pricing information:", seat);
         return;
       }
@@ -96,7 +109,10 @@ export function useEmployeeBooking() {
       seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
     } else {
       // Check orphan seat rule
-      if (!seat.seat_type || typeof seat.seat_type.seat_type_price === "undefined") {
+      if (
+        !seat.seat_type ||
+        typeof seat.seat_type.seat_type_price === "undefined"
+      ) {
         console.error("Seat is missing pricing information:", seat);
         return;
       }
@@ -301,4 +317,4 @@ export function useEmployeeBooking() {
     handleProductBack,
     handlePaymentBack,
   };
-} 
+}

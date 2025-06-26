@@ -49,7 +49,8 @@ export function MovieManagementClient({
     try {
       setLoading(true);
       setError(null);
-      const moviesData = await movieApi.getAllMovies();
+      // Fetch all movies with a high limit to get all data
+      const moviesData = await movieApi.getAllMovies(1, 1000);
       setMovies(moviesData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch movies");

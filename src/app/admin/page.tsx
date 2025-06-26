@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { QRScanner } from "@/components/admin/qr-scanner";
 import { Button } from "@/components/ui/button";
 import { TrendingUp, TrendingDown, Eye, Star, Activity } from "lucide-react";
 import {
@@ -11,43 +9,8 @@ import {
   RECENT_ACTIVITY,
   POPULAR_MOVIES,
 } from "@/constants/admin";
-import { handleTicketScan, logAdminAction } from "@/lib/admin-utils";
 
 export default function AdminDashboard() {
-  const [showScanner, setShowScanner] = useState(false);
-
-  const handleScanResult = async (scannedTicketId: string) => {
-    try {
-      logAdminAction("Ticket scan attempted", { ticketId: scannedTicketId });
-      const result = await handleTicketScan(scannedTicketId);
-
-      if (result.success) {
-        logAdminAction("Ticket scan successful", {
-          ticketId: scannedTicketId,
-          ticket: result.ticket,
-        });
-      } else {
-        logAdminAction(
-          "Ticket scan failed",
-          { ticketId: scannedTicketId, error: result.message },
-          "warn"
-        );
-      }
-
-      return result;
-    } catch (error) {
-      logAdminAction(
-        "Ticket scan error",
-        { ticketId: scannedTicketId, error },
-        "error"
-      );
-      return {
-        success: false,
-        message: "An unexpected error occurred while scanning the ticket.",
-      };
-    }
-  };
-
   return (
     <div className="space-y-8">
       {/* Enhanced Header */}
@@ -96,32 +59,6 @@ export default function AdminDashboard() {
                   <span>Last updated: {new Date().toLocaleTimeString()}</span>
                 </div>
               </div>
-            </div>
-
-            {/* Enhanced Quick Scan Button */}
-            <div className="flex flex-col items-end space-y-3">
-              <Button
-                onClick={() => setShowScanner(true)}
-                className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 px-6 py-3"
-              >
-                <svg
-                  className="h-5 w-5 mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M12 12h-.01m6.5-2.5a9 9 0 11-13 0 9 9 0 0113 0z"
-                  />
-                </svg>
-                Quick Scan
-              </Button>
-              <p className="text-xs text-muted-foreground">
-                Scan tickets instantly
-              </p>
             </div>
           </div>
         </div>
@@ -391,14 +328,6 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
-
-      {/* QR Scanner Modal */}
-      {showScanner && (
-        <QRScanner
-          onScanResult={handleScanResult}
-          onClose={() => setShowScanner(false)}
-        />
-      )}
     </div>
   );
 }
