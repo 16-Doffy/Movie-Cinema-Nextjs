@@ -19,6 +19,10 @@ const PromotionForm = ({
   onCancel,
   maxHeight = "80vh",
 }: PromotionFormProps) => {
+  const now = new Date();
+  const defaultStart = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 1 day from now
+  const defaultEnd = new Date(now.getTime() + 25 * 60 * 60 * 1000); // 1 day 1 hour from now
+
   const [formData, setFormData] = useState<Promotion>({
     id: initialData?.id ?? 0,
     title: initialData?.title ?? "",
@@ -27,10 +31,10 @@ const PromotionForm = ({
     discount: initialData?.discount?.toString() ?? "0",
     start_time: initialData?.start_time
       ? new Date(initialData.start_time).toISOString()
-      : new Date().toISOString(),
+      : defaultStart.toISOString(),
     end_time: initialData?.end_time
       ? new Date(initialData.end_time).toISOString()
-      : new Date().toISOString(),
+      : defaultEnd.toISOString(),
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
   });
@@ -38,9 +42,19 @@ const PromotionForm = ({
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setIsSubmitting(true);
-    const validationErrors = validatePromotion(formData);
+
+    // Remove leading zeros from discount and exchange before validation/submission
+    const safeFormData = {
+      ...formData,
+      discount:
+        typeof formData.discount === "string"
+          ? formData.discount.replace(/^0+(\d)/, "$1")
+          : formData.discount,
+    };
+
+    const validationErrors = validatePromotion(safeFormData);
 
     if (hasValidationErrors(validationErrors)) {
       setErrors(validationErrors);
@@ -49,7 +63,33 @@ const PromotionForm = ({
     }
 
     setErrors({});
-    onSubmit(formData);
+    try {
+      // Call onSubmit (synchronous)
+      onSubmit(safeFormData);
+    } catch (apiError: unknown) {
+      console.log("API Error:", apiError); // Debug log
+
+      let message = "Submission failed";
+
+      // Handle Error objects (which is what our service functions throw)
+      if (apiError instanceof Error) {
+        message = apiError.message;
+      }
+      // Handle other error formats as fallback
+      else if (apiError && typeof apiError === "object") {
+        if ("message" in apiError && typeof apiError.message === "string") {
+          message = apiError.message;
+        }
+      } else if (typeof apiError === "string") {
+        message = apiError;
+      }
+
+      setErrors({
+        general: message,
+      });
+      setIsSubmitting(false);
+      return;
+    }
     setIsSubmitting(false);
   };
 
@@ -73,14 +113,11 @@ const PromotionForm = ({
 
   return (
     <div className="flex flex-col h-full">
-      {/* Header with general error */}
       {errors.general && (
         <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 flex-shrink-0">
           {errors.general}
         </div>
       )}
-
-      {/* Scrollable form content - Tailwind method to hide scrollbar */}
       <div
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
         style={{
@@ -89,13 +126,11 @@ const PromotionForm = ({
           msOverflowStyle: "none" /* Internet Explorer 10+ */,
         }}
       >
-        {/* Add the scrollbar hiding CSS for WebKit browsers */}
-        <style jsx>{`
+        <style>{`
           .scrollbar-hide::-webkit-scrollbar {
             display: none;
           }
         `}</style>
-
         <div className="space-y-6 pb-4 pr-4">
           <div>
             <label
@@ -114,10 +149,9 @@ const PromotionForm = ({
               }`}
             />
             {errors.title && (
-              <p className="mt-1 text-sm text-red-600">{errors.title}</p>
+              <p className="mt-1 text-sm text-white-600">{errors.title}</p>
             )}
           </div>
-
           <div>
             <label
               htmlFor="detail"
@@ -135,16 +169,15 @@ const PromotionForm = ({
               rows={3}
             />
             {errors.detail && (
-              <p className="mt-1 text-sm text-red-600">{errors.detail}</p>
+              <p className="mt-1 text-sm text-white-600">{errors.detail}</p>
             )}
           </div>
-
           <div>
             <label
               htmlFor="code"
               className="block text-sm font-medium text-foreground mb-2"
             >
-              Promotion Code
+              Promotion Code *
             </label>
             <input
               id="code"
@@ -159,10 +192,9 @@ const PromotionForm = ({
               placeholder="e.g., SAVE20"
             />
             {errors.code && (
-              <p className="mt-1 text-sm text-red-600">{errors.code}</p>
+              <p className="mt-1 text-sm text-white-600">{errors.code}</p>
             )}
           </div>
-
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
@@ -184,16 +216,15 @@ const PromotionForm = ({
                 }`}
               />
               {errors.discount && (
-                <p className="mt-1 text-sm text-red-600">{errors.discount}</p>
+                <p className="mt-1 text-sm text-white-600">{errors.discount}</p>
               )}
             </div>
-
             <div>
               <label
                 htmlFor="exchange"
                 className="block text-sm font-medium text-foreground mb-2"
               >
-                Exchange Points
+                Exchange Points *
               </label>
               <input
                 id="exchange"
@@ -211,11 +242,10 @@ const PromotionForm = ({
                 }`}
               />
               {errors.exchange && (
-                <p className="mt-1 text-sm text-red-600">{errors.exchange}</p>
+                <p className="mt-1 text-sm text-white-600">{errors.exchange}</p>
               )}
             </div>
           </div>
-
           <div>
             <label
               htmlFor="start_time"
@@ -238,10 +268,9 @@ const PromotionForm = ({
               }`}
             />
             {errors.start_time && (
-              <p className="mt-1 text-sm text-red-600">{errors.start_time}</p>
+              <p className="mt-1 text-sm text-white-600">{errors.start_time}</p>
             )}
           </div>
-
           <div>
             <label
               htmlFor="end_time"
@@ -264,13 +293,11 @@ const PromotionForm = ({
               }`}
             />
             {errors.end_time && (
-              <p className="mt-1 text-sm text-red-600">{errors.end_time}</p>
+              <p className="mt-1 text-sm text-white-600">{errors.end_time}</p>
             )}
           </div>
         </div>
       </div>
-
-      {/* Fixed footer with buttons */}
       <div className="flex gap-4 pt-4 mt-4 border-t border-border flex-shrink-0 bg-background/95 backdrop-blur-sm">
         <button
           type="button"
