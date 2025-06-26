@@ -18,6 +18,7 @@
 //     const newToken = await authApi.refreshToken();
 //     accessToken = newToken ?? "";
 
+<<<<<<< HEAD
 //     if (accessToken) {
 //       (
 //         config.headers as Record<string, string>
@@ -29,6 +30,22 @@
 //   //   window.location.href = "/";
 //   //   return;
 //   // }
+=======
+    if (accessToken) {
+      (
+        config.headers as Record<string, string>
+      ).Authorization = `Bearer ${accessToken}`;
+      response = await fetch(resource, config); // Gửi lại
+    }
+  }
+<<<<<<< Updated upstream
+=======
+  // if (!accessToken) {
+  //   window.location.href = "/";
+  //   return;
+  // }
+>>>>>>> Stashed changes
+>>>>>>> feature/search-select-showtime-movies
 
 //   if (!response.ok) throw new Error("Fetch failed");
 
