@@ -17,9 +17,9 @@ const formatDate = (isoString: string): string => {
 };
 
 export default function BookingHistoryPage() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
-  const accessToken = ""; // test access token, replace with actual token logic
+  const accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiZTBkMWYxMDMtOGY5Mi00Nzk4LWI2N2UtMWJiM2JlYTA3NjUyIiwidXNlcm5hbWUiOiJzaHUxMjMiLCJyb2xlX2lkIjoyLCJpYXQiOjE3NTA5MjUyNTIsImV4cCI6MTc1MDkzNjA1Mn0.qP6-zKtPaHd2zF8hqCWLzeAO8O8ZTQKi9XSGu8xiHBA"; // test access token, replace with actual token logic
   const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
   const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
@@ -37,47 +37,47 @@ export default function BookingHistoryPage() {
   };
   const hadTicket = ticketHistory.length;
 
-  useEffect(() => {
-  const testTickets = [
-    {
-      id: 1,
-      rawDate: "2025-03-23T21:15:00.000Z",
-      date: "2025-03-23 21:15",
-      price: 12999,
-      score: 12,
-      status: 'pending',
-      promotion: "Spring Sale 20%",
-      movieName: "Avengers: Secret Wars",
-    },
-    {
-      id: 2,
-      rawDate: "2025-04-12T18:45:00.000Z",
-      date: "2025-04-12 18:45",
-      price: 10500,
-      score: 10,
-      status: 'success',
-      promotion: "",
-      movieName: "Dune: Part Three",
-    },
-    {
-      id: 3,
-      rawDate: "2025-05-01T14:30:00.000Z",
-      date: "2025-05-01 14:30",
-      price: 15000,
-      score: 15,
-      status: 'success',
-      promotion: "Member Discount",
-      movieName: "The Batman: Gotham's Legacy",
-    },
-  ];
+//   useEffect(() => {
+//   const testTickets = [
+//     {
+//       id: 1,
+//       rawDate: "2025-03-23T21:15:00.000Z",
+//       date: "2025-03-23 21:15",
+//       price: 12999,
+//       score: 12,
+//       status: 'pending',
+//       promotion: "Spring Sale 20%",
+//       movieName: "Avengers: Secret Wars",
+//     },
+//     {
+//       id: 2,
+//       rawDate: "2025-04-12T18:45:00.000Z",
+//       date: "2025-04-12 18:45",
+//       price: 10500,
+//       score: 10,
+//       status: 'success',
+//       promotion: "",
+//       movieName: "Dune: Part Three",
+//     },
+//     {
+//       id: 3,
+//       rawDate: "2025-05-01T14:30:00.000Z",
+//       date: "2025-05-01 14:30",
+//       price: 15000,
+//       score: 15,
+//       status: 'success',
+//       promotion: "Member Discount",
+//       movieName: "The Batman: Gotham's Legacy",
+//     },
+//   ];
 
-  const mapped = testTickets.map((t) => ({
-    ...t,
-    status: t.status.trim() === 'success' ? 'success' : 'pending' as 'pending' | 'success',
-  }));
+//   const mapped = testTickets.map((t) => ({
+//     ...t,
+//     status: t.status.trim() === 'success' ? 'success' : 'pending' as 'pending' | 'success',
+//   }));
 
-  setTicketHistory(mapped);
-}, []);
+//   setTicketHistory(mapped);
+// }, []);
 
   
 
@@ -91,30 +91,30 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 });
   
 // use for real api call
-//   useEffect(() => {
-//   if (typeof window === "undefined") return;
+  useEffect(() => {
+  if (typeof window === "undefined") return;
 
-//   const token = accessToken;
-//   if (!token) return;
+  const token = accessToken;
+  if (!token) return;
 
-//   fetchOrders(token).then((orders) => {
-//   const mapped = orders.map((order: any) => {
-//     const price = parseFloat(order.total_prices);
-//     return {
-//       id: order.id,
-//       date: formatDate(order.order_date),
-//       rawDate: order.order_date,
-//       price,
-//       score: Math.floor(price / 1000), // 1 point per 1000 units
-//       status: order.status,
-//       promotion: order.promotion?.title ?? "",
-//       movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
-//     };
-//   });
+  fetchOrders(token).then((orders) => {
+  const mapped = orders.map((order: any) => {
+    const price = parseFloat(order.total_prices);
+    return {
+      id: order.id,
+      date: formatDate(order.order_date),
+      rawDate: order.order_date,
+      price,
+      score: Math.floor(price / 1000), // 1 point per 1000 units
+      status: order.status,
+      promotion: order.promotion?.title ?? "",
+      movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
+    };
+  });
 
-//   setTicketHistory(mapped);
-// });
-// }, []);
+  setTicketHistory(mapped);
+});
+}, []);
   
   return (
 
@@ -139,9 +139,24 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
         {/* Back Button */}
-        <div className="mb-4 md:mb-8">
+        {/* <div className="mb-4 md:mb-8">
           <BackButton href="/" label="Go Back" />
-        </div>
+        </div> */}
+        <button 
+          onClick={() => setIsSidebarOpen(true)} 
+          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
+        >
+          ☰ Menu
+        </button>
+        {/* <Button
+          onClick={() => setIsSidebarOpen(true)}
+          size="order"
+        >
+          ☰ Menu
+        </Button> */}
+                    
+        {/* Sidebar */}          
+        <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  />
 
         {/* Logo Section */}
         <div className="text-center mb-6 md:mb-8">
@@ -163,48 +178,41 @@ const filteredTickets = ticketHistory.filter((ticket) => {
            
             
           <div className="flex justify-center mb-6 md:mb-8 ">
-                  <button
-                    className={`px-4 py-2 rounded-l-full ${
-                      activeTab === 'upcoming' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
-                    }`}
-                    onClick={() => setActiveTab('upcoming')}
-                  >
-                    Upcoming
-                  </button>
-                  <button
-                    className={`px-4 py-2 rounded-r-full   ${
-                      activeTab === 'expired' ? 'bg-primary text-white' : 'bg-muted text-muted-foreground'
-                    }`}
-                    onClick={() => setActiveTab('expired')}
-                  >
-                    Expired
-                  </button>
+            <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
+                  <div className="w-1/2">
                   <Button
-                    onClick={() => setActiveTab('upcoming')}
-                    variant="primary"
+                    onClick={() => setActiveTab('upcoming')}                    
                     size="order"
                     highlighted={activeTab === 'upcoming'}
                   >
                     Upcoming
                   </Button>
-                </div>       
+                  </div>
+                  <div className="w-1/2">
+                  <Button
+                    onClick={() => setActiveTab('expired')}                    
+                    size="order"
+                    highlighted={activeTab === 'expired'}
+                  >
+                    Expired
+                  </Button>
+                  </div>
+                </div>  
+            </div>     
         </div>
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
+        {/* <button 
+          onClick={() => setIsSidebarOpen(true)} 
+          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
         >
           ☰
-        </button>
+        </button> */}
 
-        <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
-          {/* Sidebar */}
+        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
           
-          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen}  />
 
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
-            <div className="w-full ">
-              
+            <div className="w-full bg-primary rounded-lg">              
               {/* ticket history section */}
 
               {/* Ticket History Section - Mobile Focused with Tabs */}

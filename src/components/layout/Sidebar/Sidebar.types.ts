@@ -7,4 +7,5 @@
 export interface SidebarProps {
   links: SidebarLink[];
   isSidebarOpen: boolean;
+  onClose: () => void; 
 }

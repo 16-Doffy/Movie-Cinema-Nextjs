@@ -1,6 +1,6 @@
 export const sidebarStyles = {
   sidebar:
-    'glass-effect-ultra border-b md:border-r border-primary/20 w-full md:w-64 flex-shrink-0 md:min-h-full',
+    'glass-effect-ultra border-b md:border-r border-primary/20 w-64 md:w-64  flex-shrink-0 md:min-h-full',
   sidebarContent: 'p-4 h-full',
   sidebarTitle: 'text-xl font-semibold mb-6 text-foreground',
   nav: 'space-y-4',

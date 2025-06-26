@@ -22,5 +22,5 @@ export const ticketCardStyles = {
   },
   textInfo: 'font-medium text-lg text-foreground',
   textTitle: 'text-sm text-muted-foreground',
-  OrderContainer: 'border p-3 rounded-md shadow-sm bg-background cursor-pointer',
+  OrderContainer: 'border p-5 rounded-md shadow-sm bg-background cursor-pointer',
 }; 
