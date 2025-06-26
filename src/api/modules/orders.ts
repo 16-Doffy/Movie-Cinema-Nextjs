@@ -6,7 +6,7 @@ export interface OrderSeat {
   id: string;
   seat_row: string;
   seat_column: string;
-  audience_type: 'adult' | 'student' | 'child';
+  audience_type: "adult" | "student" | "child";
 }
 
 export interface OrderProduct {
@@ -16,7 +16,6 @@ export interface OrderProduct {
 
 export interface CreateOrderDto {
   payment_method_id: string;
-  booking_date: Date;
   total_prices: string;
   promotion_id?: number; // Optional in backend
   schedule_id: number;
@@ -26,7 +25,7 @@ export interface CreateOrderDto {
 
 export interface Order {
   id: number;
-  booking_date: string;
+  customer_id: string;
   total_prices: string;
   payment_method_id: string;
   promotion_id?: number;
@@ -103,4 +102,4 @@ export const ordersApi = {
       throw error;
     }
   },
-}; 
+};

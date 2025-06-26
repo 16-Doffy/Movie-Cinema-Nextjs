@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { EmployeeBookingCartItem, EmployeeBookingSchedule } from "@/constants/employee-booking";
+import {
+  EmployeeBookingCartItem,
+  EmployeeBookingSchedule,
+} from "@/constants/employee-booking";
 import { ordersApi } from "@/api";
 
 export function usePayment() {
@@ -29,12 +32,14 @@ export function usePayment() {
         }));
 
       // Calculate total price
-      const totalPrice = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+      const totalPrice = cart.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+      );
 
       // Create order payload
       const orderData = {
-        payment_method_id: "1", // Cash payment
-        booking_date: new Date().toISOString(),
+        payment_method_id: "2", // Cash payment
         total_prices: totalPrice.toString(),
         promotion_id: 1, // Default promotion
         schedule_id: selectedSchedule.id,
@@ -45,13 +50,18 @@ export function usePayment() {
             product_id: item.id as number,
             quantity: item.quantity,
           })),
+        customer_id: "c80bcd40-0b75-4d49-88a4-716241fa23ae",
       };
 
       await ordersApi.createOrder(orderData);
       onSuccess();
     } catch (error) {
       console.error("Error creating booking:", error);
-      onError(error instanceof Error ? error.message : "Booking failed. Please try again.");
+      onError(
+        error instanceof Error
+          ? error.message
+          : "Booking failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -68,12 +78,18 @@ export function usePayment() {
     return {
       tickets: {
         count: tickets.reduce((sum, item) => sum + item.quantity, 0),
-        total: tickets.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        total: tickets.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        ),
         items: tickets,
       },
       products: {
         count: products.reduce((sum, item) => sum + item.quantity, 0),
-        total: products.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        total: products.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        ),
         items: products,
       },
       grandTotal: calculateTotal(cart),
@@ -86,4 +102,4 @@ export function usePayment() {
     calculateTotal,
     generateOrderSummary,
   };
-} 
+}

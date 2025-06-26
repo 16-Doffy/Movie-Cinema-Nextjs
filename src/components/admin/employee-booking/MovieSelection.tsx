@@ -1,17 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import {
-  ArrowLeft,
-  Calendar,
-  CheckCircle,
-  Clock,
-  Film,
-} from "lucide-react";
+import { ArrowLeft, Calendar, CheckCircle, Clock, Film } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
-import type {
-  EmployeeBookingMovie,
-  EmployeeBookingSchedule,
-} from "@/types";
+import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/types";
 
 interface MovieSelectionProps {
   movies: EmployeeBookingMovie[];
@@ -76,10 +67,7 @@ export const MovieSelection = ({
               animation: "fadeInUp 0.5s ease-out forwards",
             }}
           >
-            <div
-              className="p-4"
-              onClick={() => onMovieSelect(movie)}
-            >
+            <div className="p-4" onClick={() => onMovieSelect(movie)}>
               <div className="flex items-start gap-4">
                 <div className="relative w-16 h-22 bg-gradient-to-br from-gray-700 to-gray-800 rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0">
                   <div className="absolute inset-0 bg-gradient-to-t from-red-900/20 to-transparent"></div>
@@ -110,9 +98,7 @@ export const MovieSelection = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Film className="h-3.5 w-3.5 text-amber-400" />
-                      <p className="text-xs text-gray-300">
-                        Now Showing
-                      </p>
+                      <p className="text-xs text-gray-300">Now Showing</p>
                     </div>
                   </div>
                   {movie.description && (
@@ -207,14 +193,10 @@ export const MovieSelection = ({
                       >
                         <div className="text-center">
                           <p className="text-xs text-gray-400 mb-1">
-                            {formatDate(
-                              new Date(schedule.start_movie_time)
-                            )}
+                            {formatDate(new Date(schedule.start_movie_time))}
                           </p>
                           <p className="font-bold text-white text-sm">
-                            {formatTime(
-                              new Date(schedule.start_movie_time)
-                            )}
+                            {formatTime(new Date(schedule.start_movie_time))}
                           </p>
                           {selectedSchedule?.id === schedule.id && (
                             <CheckCircle className="h-3 w-3 text-amber-400 mx-auto mt-1" />
@@ -241,4 +223,4 @@ export const MovieSelection = ({
       </div>
     </Card>
   );
-}; 
+};
