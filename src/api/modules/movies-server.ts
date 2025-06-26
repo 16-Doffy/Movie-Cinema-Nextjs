@@ -1,5 +1,5 @@
-import { buildUrl, handleApiError } from "../utils";
-import { fetcher } from "@/lib/api/fetcher";
+import { fetcher, buildUrl, handleApiError } from "../utils";
+// import { fetcher } from "@/lib/api/fetcher";
 import { Movie, Genre, Actor, Version } from "./movies";
 
 // Server-side API functions (no authentication needed for public endpoints)

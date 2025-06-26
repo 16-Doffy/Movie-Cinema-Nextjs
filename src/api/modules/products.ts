@@ -1,5 +1,5 @@
-import { buildUrl, handleApiError } from "../utils";
-import { fetcher } from "@/lib/api/fetcher";
+import { fetcher, buildUrl, handleApiError } from "../utils";
+// import { fetcher } from "@/lib/api/fetcher";
 
 // Based on backend Product entity and DTOs
 export interface Product {
