@@ -2,14 +2,16 @@ import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg' | 'order';  
+  highlighted?: boolean;
 }
 
 const Button: React.FC<ButtonProps> = ({
   children,
   variant = 'primary',
-  size = 'md',
+  size = 'md',  
   className = '',
+  highlighted = false,
   ...props
 }) => {
   const baseStyles = 'inline-flex items-center justify-center rounded-md font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2';
@@ -23,12 +25,21 @@ const Button: React.FC<ButtonProps> = ({
   const sizes = {
     sm: 'px-3 py-1.5 text-sm',
     md: 'px-4 py-2 text-base',
-    lg: 'px-6 py-3 text-lg'
+    lg: 'px-6 py-3 text-lg',
+    order: 'px-4 py-2 rounded'
   };
+
+  
+
+  const activeClass='bg-primary text-white';
+  const inactiveClass= 'bg-muted text-muted-foreground';
+  
 
   return (
     <button
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`${baseStyles} ${variants[variant]}
+       ${sizes[size]} ${className} ${highlighted ? activeClass : inactiveClass
+    }`}
       {...props}
     >
       {children}

@@ -9,6 +9,7 @@ import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCa
 // import { FilterDropdown } from "@/components/ui/Dropdown";
 import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
+import Button from "@/components/common/Button"; // Import Button component
 
 
 const formatDate = (isoString: string): string => {
@@ -27,7 +28,7 @@ export default function BookingHistoryPage() {
   const sidebarLinks = [
   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
-  { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },
+  // { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
 ];
 
   
@@ -153,9 +154,14 @@ const filteredTickets = ticketHistory.filter((ticket) => {
               className="object-contain md:w-[60px] md:h-[60px]"
             />
           </div>
+          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
+            User Score:
+          </h4> 
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
-          </h1>   
+          </h1>
+           
+            
           <div className="flex justify-center mb-6 md:mb-8 ">
                   <button
                     className={`px-4 py-2 rounded-l-full ${
@@ -173,6 +179,14 @@ const filteredTickets = ticketHistory.filter((ticket) => {
                   >
                     Expired
                   </button>
+                  <Button
+                    onClick={() => setActiveTab('upcoming')}
+                    variant="primary"
+                    size="order"
+                    highlighted={activeTab === 'upcoming'}
+                  >
+                    Upcoming
+                  </Button>
                 </div>       
         </div>
         <button 
