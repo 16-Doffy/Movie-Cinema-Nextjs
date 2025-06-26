@@ -172,7 +172,7 @@ export function Header() {
             <div className="pt-6 border-t border-primary/20 flex flex-col space-y-4 relative">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
 
-              <Link href="/login" className="w-full">
+              {/* <Link href="/login" className="w-full">
                 <Button
                   variant="outline"
                   className="w-full rounded-2xl py-4 border-primary/50 glass-effect-strong hover:border-primary/70 hover:bg-primary/15 text-foreground hover:text-primary transition-all duration-300 hover:shadow-xl hover:shadow-primary/20 font-medium text-lg group relative overflow-hidden"
@@ -191,7 +191,8 @@ export function Header() {
                   <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                   <span className="relative z-10">Register</span>
                 </Button>
-              </Link>
+              </Link> */}
+              <UserMenu />
             </div>
           </div>
         </div>

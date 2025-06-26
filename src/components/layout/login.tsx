@@ -20,7 +20,12 @@ export default function UserMenu() {
   const auth = useAuth();
   const profile = auth.user?.profile;
   const role = getRoleFromToken();
-  const logOut = () => {
+
+  const logOut = async () => {
+    sessionStorage.clear();
+
+    await authApi.logout();
+
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
     const logoutUri = "http://localhost:3000";
     const cognitoDomain =
@@ -29,12 +34,6 @@ export default function UserMenu() {
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
       logoutUri
     )}`;
-
-    sessionStorage.clear();
-
-    authApi.logout();
-    Cookies.remove("accessToken");
-    Cookies.remove("refreshToken");
   };
 
   if (auth.isLoading) {
