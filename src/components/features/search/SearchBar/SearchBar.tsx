@@ -11,9 +11,8 @@ export default function SearchBar({
 const handleSubmit = (e: React.FormEvent) => {
   e.preventDefault();
   
-  // Basic validation
   if (query.trim().length < 2) {
-    return; // Don't search for very short queries
+    return; 
   }
   
   onSearch(query);

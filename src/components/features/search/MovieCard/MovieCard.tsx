@@ -7,7 +7,7 @@ interface MovieCardProps {
     name: string;
     thumbnail: string;
     duration?: number;
-    limited_age?: number;
+    limited_age?: string;
     from_date?: string;
     to_date?: string;
     nation?: string;
@@ -55,7 +55,7 @@ const MovieCard: React.FC<MovieCardProps> = ({ movie }) => {
             <p className={styles.title2}>
               Duration:
             </p>
-            {formatDuration(movie.duration)}
+            {(movie.duration)} Phút
           </p>
         )}
         {movie.from_date && (
