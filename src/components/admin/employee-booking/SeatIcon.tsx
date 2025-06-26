@@ -1,9 +1,9 @@
-interface ChairIconProps {
+interface SeatIconProps {
   className?: string;
   fill?: string;
 }
 
-export const ChairIcon = ({ className, fill }: ChairIconProps) => (
+export const SeatIcon = ({ className, fill }: SeatIconProps) => (
   <svg
     viewBox="0 0 32 32"
     className={className}

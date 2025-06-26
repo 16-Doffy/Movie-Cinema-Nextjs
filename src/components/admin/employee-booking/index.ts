@@ -1,9 +1,13 @@
-export { ChairIcon } from "./ChairIcon";
+export { SeatIcon } from "./SeatIcon";
 export { EmployeeBookingClient } from "./EmployeeBookingClient";
 export { EmployeeBookingHeader } from "./EmployeeBookingHeader";
 export { EmployeeBookingSteps } from "./EmployeeBookingSteps";
 export { MovieSelection } from "./MovieSelection";
+export { MovieScheduleContainer } from "./MovieScheduleContainer";
+export { WeeklyScheduleSelector } from "./WeeklyScheduleSelector";
 export { SeatSelection } from "./SeatSelection";
 export { ProductSelection } from "./ProductSelection";
 export { PaymentConfirmation } from "./PaymentConfirmation";
+export { PaymentMethodSelect } from "./PaymentMethodSelect";
+export { BookingConfirmationContainer } from "./BookingConfirmationContainer";
 export { OrderSummary } from "./OrderSummary";

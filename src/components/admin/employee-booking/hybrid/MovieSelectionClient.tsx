@@ -119,12 +119,6 @@ export function MovieSelectionClient({
               {/* Date Picker */}
               {availableDates.length > 0 && (
                 <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                    <span className="text-xs text-gray-400 font-medium">
-                      Choose Date
-                    </span>
-                  </div>
                   <div className="flex gap-2 overflow-x-auto pb-2">
                     {availableDates.map((date) => (
                       <button

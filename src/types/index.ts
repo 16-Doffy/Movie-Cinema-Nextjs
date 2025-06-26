@@ -131,6 +131,8 @@ export interface EmployeeBookingMovie {
   duration: number;
   thumbnail: string;
   description?: string;
+  from_date: Date;
+  to_date: Date;
 }
 
 export interface EmployeeBookingSchedule {
@@ -139,7 +141,8 @@ export interface EmployeeBookingSchedule {
   end_movie_time: string;
   is_deleted?: boolean;
   movie: EmployeeBookingMovie;
-  cinemaRoom: {
+  cinema_room_id: number;
+  version?: {
     id: number;
     name: string;
   };

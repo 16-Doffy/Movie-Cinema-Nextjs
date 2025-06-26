@@ -1,10 +1,16 @@
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import {
   Calendar,
   Clock,
   Film,
   ShoppingCart,
   Ticket,
+  ArrowLeft,
+  CheckCircle,
+  Plus,
+  Minus,
+  Trash2,
 } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
 import type {
@@ -24,6 +30,23 @@ interface OrderSummaryProps {
   cart: EmployeeBookingCartItem[];
   selectedSeats: EmployeeBookingSelectedSeat[];
   step: string;
+  // Navigation functions
+  onMovieNext?: () => void;
+  onSeatBack?: () => void;
+  onSeatNext?: () => void;
+  onAddToCart?: () => void;
+  onProductBack?: () => void;
+  onProductNext?: () => void;
+  onPaymentBack?: () => void;
+  // Additional props for payment step
+  loading?: boolean;
+  customerId?: string;
+  selectedPaymentMethod?: string;
+  onPayment?: (customerId: string | null, paymentMethodId: string) => void;
+  onCustomerIdChange?: (customerId: string) => void;
+  onPaymentMethodChange?: (paymentMethodId: string) => void;
+  // Quantity management functions
+  updateCartQuantity?: (itemId: string | number, newQuantity: number) => void;
 }
 
 export const OrderSummary = ({
@@ -32,6 +55,20 @@ export const OrderSummary = ({
   cart,
   selectedSeats,
   step,
+  onMovieNext,
+  onSeatBack,
+  onSeatNext,
+  onAddToCart,
+  onProductBack,
+  onProductNext,
+  onPaymentBack,
+  loading,
+  customerId,
+  selectedPaymentMethod,
+  onPayment,
+  onCustomerIdChange,
+  onPaymentMethodChange,
+  updateCartQuantity,
 }: OrderSummaryProps) => {
   // Get combined order items for display (cart + currently selected seats)
   const getOrderSummaryItems = () => {
@@ -267,25 +304,66 @@ export const OrderSummary = ({
                   .map((item, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-2 bg-orange-500/10 rounded-lg border border-orange-500/20"
+                      className="p-3 bg-orange-500/10 rounded-lg border border-orange-500/20 space-y-2"
                     >
-                      <div className="flex flex-1 gap-2">
-                        <p className="text-white text-sm font-medium leading-tight">
+                      {/* Product name and price */}
+                      <div className="flex items-center justify-between">
+                        <p className="text-white text-sm font-medium leading-tight flex-1">
                           {item.name}
                         </p>
-                        <p className="text-orange-300 text-xs">
-                          x{item.quantity}
-                        </p>
+                        <div className="text-right">
+                          <p className="font-bold text-orange-400 text-sm">
+                            {(item.price * item.quantity).toLocaleString(
+                              "vi-VN"
+                            )}{" "}
+                            <span className="text-orange-200 text-xs">VND</span>
+                          </p>
+                          <p className="text-orange-300 text-xs">
+                            {item.price.toLocaleString("vi-VN")} VND each
+                          </p>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <p className="font-bold text-orange-400 text-sm">
-                          {(item.price * item.quantity).toLocaleString(
-                            "vi-VN"
-                          )}
-                        </p>
-                        <span className=" text-orange-200 text-sm">
-                          VND
-                        </span>
+                      
+                      {/* Quantity controls */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            onClick={() => updateCartQuantity && updateCartQuantity(item.id, Math.max(0, item.quantity - 1))}
+                            variant="outline"
+                            size="sm"
+                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                            disabled={item.quantity <= 1}
+                          >
+                            {item.quantity <= 1 ? (
+                              <Trash2 className="h-3 w-3" />
+                            ) : (
+                              <Minus className="h-3 w-3" />
+                            )}
+                          </Button>
+                          
+                          <div className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded border border-orange-500/30 min-w-[2.5rem] text-center font-medium">
+                            {item.quantity}
+                          </div>
+                          
+                          <Button
+                            onClick={() => updateCartQuantity && updateCartQuantity(item.id, item.quantity + 1)}
+                            variant="outline"
+                            size="sm"
+                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        
+                        <Button
+                          onClick={() => updateCartQuantity && updateCartQuantity(item.id, 0)}
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                        >
+                          <Trash2 className="h-3 w-3 mr-1" />
+                          <span className="text-xs">Remove</span>
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -381,6 +459,118 @@ export const OrderSummary = ({
               </p>
             </div>
           )}
+
+        {/* Navigation Buttons - Step specific */}
+        {step && (
+          <div className="mt-6 pt-6 border-t border-gray-700/50">
+            {/* Movie Selection Step */}
+            {step === "movie" && (
+              <Button
+                onClick={onMovieNext}
+                disabled={!selectedMovie || !selectedSchedule}
+                className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+              >
+                Next: Select Seats
+                <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+              </Button>
+            )}
+
+            {/* Seat Selection Step */}
+            {step === "seats" && (
+              <div className="space-y-3">
+                <Button
+                  onClick={onSeatBack}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-3"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Movies
+                </Button>
+                {selectedSeats.length > 0 ? (
+                  <Button
+                    onClick={onAddToCart}
+                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                  >
+                    <ShoppingCart className="h-5 w-5 mr-2" />
+                    Add to Cart & Continue
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={onSeatNext}
+                    disabled={
+                      cart.filter((item) => item.type === "ticket").length === 0
+                    }
+                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                  >
+                    {cart.filter((item) => item.type === "ticket").length === 0
+                      ? "Select seats to continue"
+                      : "Next: Food & Beverages"}
+                    <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {/* Product Selection Step */}
+            {step === "products" && (
+              <div className="space-y-3">
+                <Button
+                  onClick={onProductBack}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-3"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Seats
+                </Button>
+                <Button
+                  onClick={onProductNext}
+                  className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    Next: Payment
+                    <ArrowLeft className="h-5 w-5 rotate-180" />
+                  </div>
+                </Button>
+              </div>
+            )}
+
+            {/* Payment Step */}
+            {step === "payment" && (
+              <div className="space-y-3">
+                <Button
+                  onClick={onPaymentBack}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-3"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Products
+                </Button>
+                <Button
+                  onClick={() => onPayment && onPayment(customerId || null, selectedPaymentMethod || "1")}
+                  disabled={loading || cart.length === 0}
+                  className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                >
+                  {loading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Processing...
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-2">
+                      <CheckCircle className="h-5 w-5" />
+                      Complete Payment ({orderItems.all
+                        .reduce(
+                          (sum, item) => sum + item.price * item.quantity,
+                          0
+                        )
+                        .toLocaleString("vi-VN")} VND)
+                    </div>
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </Card>
   );

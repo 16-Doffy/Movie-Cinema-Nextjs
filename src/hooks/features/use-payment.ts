@@ -11,6 +11,8 @@ export function usePayment() {
   const processPayment = async (
     cart: EmployeeBookingCartItem[],
     selectedSchedule: EmployeeBookingSchedule,
+    customerId: string | null,
+    paymentMethodId: string,
     onSuccess: () => void,
     onError: (error: string) => void
   ) => {
@@ -39,7 +41,7 @@ export function usePayment() {
 
       // Create order payload
       const orderData = {
-        payment_method_id: "2", // Cash payment
+        payment_method_id: paymentMethodId,
         total_prices: totalPrice.toString(),
         promotion_id: 1, // Default promotion
         schedule_id: selectedSchedule.id,
@@ -50,11 +52,34 @@ export function usePayment() {
             product_id: item.id as number,
             quantity: item.quantity,
           })),
-        customer_id: "c80bcd40-0b75-4d49-88a4-716241fa23ae",
+        ...(customerId && { customer_id: customerId }), // Only include if provided
       };
 
-      await ordersApi.createOrder(orderData);
-      onSuccess();
+      console.log("Sending order data:", orderData);
+      const orderResponse = await ordersApi.createOrder(orderData);
+
+      console.log("Order response:", orderResponse);
+      console.log("Payment method ID:", paymentMethodId);
+      console.log("Payment URL:", orderResponse.payUrl);
+
+      // Handle payment URL redirection for online payments
+      if (orderResponse.payUrl && paymentMethodId !== "1") {
+        console.log("Redirecting to payment URL:", orderResponse.payUrl);
+        // Show user feedback before redirect
+        alert("Redirecting to payment gateway...");
+        // For online payments, redirect to third-party payment URL
+        window.location.href = orderResponse.payUrl;
+      } else {
+        console.log("Processing as cash payment or no payment URL provided");
+        if (paymentMethodId !== "1" && !orderResponse.payUrl) {
+          onError(
+            "Payment URL not provided by the server. Please try again or contact support."
+          );
+          return;
+        }
+        // For cash payments or if no payment URL is provided, complete immediately
+        onSuccess();
+      }
     } catch (error) {
       console.error("Error creating booking:", error);
       onError(

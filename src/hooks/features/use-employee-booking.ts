@@ -175,17 +175,28 @@ export function useEmployeeBooking(
   };
 
   // Handle payment
-  const handlePayment = async () => {
+  const handlePayment = async (
+    customerId: string | null,
+    paymentMethodId: string
+  ) => {
     await payment.processPayment(
       cart.cart,
       schedules.selectedSchedule!,
+      customerId,
+      paymentMethodId,
       () => {
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
           socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
           seats.updateHeldSeats(seats.heldSeats, "remove");
         }
-        alert("Booking successful! Ticket has been created.");
+
+        const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
+        const message = customerId
+          ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
+          : `Booking successful! ${paymentMethodName} payment completed.`;
+
+        alert(message);
         resetBooking();
       },
       (error) => {

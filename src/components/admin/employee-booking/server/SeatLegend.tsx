@@ -1,4 +1,4 @@
-import { ChairIcon } from "../ChairIcon";
+import { SeatIcon } from "../SeatIcon";
 
 // Server Component - Static seat legend for SEO and performance
 export function SeatLegend() {
@@ -6,7 +6,7 @@ export function SeatLegend() {
     <div className="flex flex-wrap justify-center gap-6 text-sm">
       <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-full border border-green-500/30">
         <div className="relative">
-          <ChairIcon
+          <SeatIcon
             className="w-6 h-6 text-emerald-500 drop-shadow-lg"
             fill="#10B981"
           />
@@ -18,7 +18,7 @@ export function SeatLegend() {
       </div>
       <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-full border border-yellow-500/30">
         <div className="relative">
-          <ChairIcon
+          <SeatIcon
             className="w-6 h-6 text-yellow-500 drop-shadow-lg"
             fill="#EAB308"
           />
@@ -30,7 +30,7 @@ export function SeatLegend() {
       </div>
       <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-red-500/10 to-red-600/10 rounded-full border border-red-500/30">
         <div className="relative">
-          <ChairIcon
+          <SeatIcon
             className="w-6 h-6 text-red-500 drop-shadow-lg"
             fill="#DC2626"
           />
@@ -40,7 +40,7 @@ export function SeatLegend() {
       </div>
       <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-orange-500/10 to-orange-600/10 rounded-full border border-orange-500/30">
         <div className="relative">
-          <ChairIcon
+          <SeatIcon
             className="w-6 h-6 text-orange-500 drop-shadow-lg"
             fill="#F97316"
           />
