@@ -29,6 +29,7 @@
 //   //   window.location.href = "/";
 //   //   return;
 //   // }
+
 //     if (accessToken) {
 //       (
 //         config.headers as Record<string, string>
@@ -37,6 +38,11 @@
 //     }
 //   }
 // >>>>>>> feature/search-select-showtime-movies
+
+  // if (!accessToken) {
+  //   window.location.href = "/";
+  //   return;
+  // }
 
 //   if (!response.ok) throw new Error("Fetch failed");
 
