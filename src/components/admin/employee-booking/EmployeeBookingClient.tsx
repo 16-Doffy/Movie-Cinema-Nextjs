@@ -12,10 +12,20 @@ import {
   PaymentConfirmation,
   OrderSummary,
 } from "@/components/admin/employee-booking";
+import { Movie } from "@/api/modules/movies";
+import { Product } from "@/api/modules/products";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
-export function EmployeeBookingClient() {
+interface EmployeeBookingClientProps {
+  initialMovies?: Movie[];
+  initialProducts?: Product[];
+}
+
+export function EmployeeBookingClient({ 
+  initialMovies = [], 
+  initialProducts = [] 
+}: EmployeeBookingClientProps) {
   const {
     movies,
     schedules,
@@ -49,7 +59,7 @@ export function EmployeeBookingClient() {
     getTotalPrice,
     handlePayment,
     resetBooking,
-  } = useEmployeeBooking();
+  } = useEmployeeBooking(initialMovies, initialProducts);
 
   const handleBack = (targetStep: EmployeeBookingStep) => {
     const currentIndex = EMPLOYEE_BOOKING_STEPS.indexOf(step);

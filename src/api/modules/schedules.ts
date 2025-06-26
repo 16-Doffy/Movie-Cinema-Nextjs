@@ -1,28 +1,32 @@
 import { buildUrl, fetcher, handleApiError } from '../utils';
 import { Schedule } from '../types';
 
+export interface CreateScheduleDto {
+  cinema_room_id: number;
+  movie_id: number;
+  id_Version?: number;
+  start_movie_time: Date;
+  end_movie_time: Date;
+}
+
+export interface UpdateScheduleDto {
+  cinema_room_id?: number;
+  movie_id?: number;
+  start_movie_time?: Date;
+  end_movie_time?: Date;
+}
+
 /**
  * API module để quản lý lịch chiếu phim
  */
 export const schedulesApi = {
   /**
    * Lấy danh sách tất cả lịch chiếu
-   * @param params Tham số lọc (movieId, date, cinemaRoomId)
    * @returns Danh sách lịch chiếu
    */
-  getAll: async (params?: {
-    movieId?: string;
-    date?: string;
-    cinemaRoomId?: string;
-  }): Promise<Schedule[]> => {
+  getAll: async (): Promise<Schedule[]> => {
     try {
-      const queryParams = new URLSearchParams();
-      if (params) {
-        Object.entries(params).forEach(([key, value]) => {
-          if (value) queryParams.append(key, value);
-        });
-      }
-      return await fetcher(buildUrl(`/schedules?${queryParams}`));
+      return await fetcher(buildUrl("/schedules"));
     } catch (error) {
       handleApiError(error);
     }
@@ -33,7 +37,7 @@ export const schedulesApi = {
    * @param id ID của lịch chiếu
    * @returns Thông tin lịch chiếu
    */
-  getById: async (id: string): Promise<Schedule> => {
+  getById: async (id: number): Promise<Schedule> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`));
     } catch (error) {
@@ -42,29 +46,11 @@ export const schedulesApi = {
   },
 
   /**
-   * Lấy danh sách ghế có sẵn cho một lịch chiếu
-   * @param scheduleId ID của lịch chiếu
-   * @returns Danh sách thông tin ghế
-   */
-  getAvailableSeats: async (scheduleId: string): Promise<{
-    seatId: string;
-    name: string;
-    type: string;
-    status: 'available' | 'booked' | 'reserved';
-  }[]> => {
-    try {
-      return await fetcher(buildUrl(`/schedules/${scheduleId}/seats`));
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
-
-  /**
    * Tạo một lịch chiếu mới
    * @param data Thông tin lịch chiếu cần tạo
-   * @returns Thông tin lịch chiếu đã tạo
+   * @returns Thông báo kết quả
    */
-  create: async (data: Omit<Schedule, 'id'>): Promise<Schedule> => {
+  create: async (data: CreateScheduleDto): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl('/schedules'), {
         method: 'POST',
@@ -80,9 +66,9 @@ export const schedulesApi = {
    * Cập nhật thông tin lịch chiếu
    * @param id ID của lịch chiếu cần cập nhật
    * @param data Thông tin cần cập nhật
-   * @returns Thông tin lịch chiếu sau khi cập nhật
+   * @returns Thông báo kết quả
    */
-  update: async (id: string, data: Partial<Schedule>): Promise<Schedule> => {
+  update: async (id: number, data: UpdateScheduleDto): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
         method: 'PUT',
@@ -95,11 +81,27 @@ export const schedulesApi = {
   },
 
   /**
-   * Xóa một lịch chiếu
+   * Soft delete một lịch chiếu
    * @param id ID của lịch chiếu cần xóa
    * @returns Thông báo kết quả
    */
-  delete: async (id: string): Promise<{ message: string }> => {
+  softDelete: async (id: number): Promise<{ msg: string; schedule: Schedule }> => {
+    try {
+      return await fetcher(buildUrl(`/schedules/${id}/soft-delete`), {
+        method: "PATCH",
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  /**
+   * Hard delete một lịch chiếu
+   * @param id ID của lịch chiếu cần xóa
+   * @returns Thông báo kết quả
+   */
+  delete: async (id: number): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
         method: 'DELETE'

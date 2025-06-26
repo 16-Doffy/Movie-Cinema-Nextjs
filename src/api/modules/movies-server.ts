@@ -4,10 +4,32 @@ import { Movie, Genre, Actor, Version } from "./movies";
 
 // Server-side API functions (no authentication needed for public endpoints)
 export const movieServerApi = {
-  // Get all movies (server-side)
-  async getAllMovies(): Promise<Movie[]> {
+  // Get all movies with pagination (server-side)
+  async getAllMovies(page: number = 1, limit: number = 100): Promise<Movie[]> {
     try {
-      return await fetcher(buildUrl("/movies"));
+      const response = await fetcher(
+        buildUrl(`/movies?page=${page}&limit=${limit}`)
+      );
+      // Return just the data array, not the pagination wrapper
+      return response.data || [];
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get movies with pagination info (server-side)
+  async getMoviesPaginated(
+    page: number = 1,
+    limit: number = 10
+  ): Promise<{
+    data: Movie[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    try {
+      return await fetcher(buildUrl(`/movies?page=${page}&limit=${limit}`));
     } catch (error) {
       handleApiError(error);
       throw error;

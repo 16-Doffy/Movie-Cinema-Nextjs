@@ -1,4 +1,4 @@
-import { Ticket } from "@/types";
+import { Ticket } from "@/api/types";
 import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
 import {
   QrCode,
@@ -57,7 +57,7 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
         <div className="text-center border-b border-border pb-6">
           <div className="space-y-3">
             <h2 className="text-2xl font-bold text-foreground">
-              {ticket.movieTitle}
+              {ticket.movieTitle || "Unknown Movie"}
             </h2>
             <div className="inline-flex items-center gap-2 glass-effect px-4 py-2 rounded-full border border-border/50">
               <TicketIcon className="h-4 w-4 text-primary" />
@@ -96,7 +96,7 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
                     Theater
                   </p>
                   <p className="font-semibold text-foreground text-xs">
-                    {ticket.theaterName}
+                    {ticket.theaterName || "Unknown Theater"}
                   </p>
                 </div>
               </div>
@@ -114,7 +114,7 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
                     Seat
                   </p>
                   <p className="font-semibold text-foreground">
-                    {ticket.seatNumber}
+                    {ticket.seatNumber || "N/A"}
                   </p>
                 </div>
               </div>
@@ -152,14 +152,14 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
               <p className="text-muted-foreground">
                 <span className="font-semibold">Name:</span>
               </p>
-              <p className="font-medium text-foreground">{ticket.memberName}</p>
+              <p className="font-medium text-foreground">{ticket.memberName || "N/A"}</p>
             </div>
             <div>
               <p className="text-muted-foreground">
                 <span className="font-semibold">Email:</span>
               </p>
               <p className="font-medium text-foreground text-xs">
-                {ticket.memberEmail}
+                {ticket.memberEmail || "N/A"}
               </p>
             </div>
             <div>
@@ -179,7 +179,7 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
                       : "bg-muted/20 text-muted-foreground border-border"
                   }`}
                 >
-                  {ticket.membershipType.toUpperCase()}
+                  {ticket.membershipType?.toUpperCase() || "BASIC"}
                 </span>
               </div>
             </div>
@@ -195,66 +195,22 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
         </div>
       </div>
 
-      {/* Enhanced Barcode Section */}
+      {/* Ticket ID Section */}
       <div className="p-6 bg-card border-t border-border relative">
         <div className="absolute inset-0 bg-gradient-to-br from-muted/20 to-transparent"></div>
         <div className="relative text-center space-y-4">
           <h4 className="font-bold text-foreground flex items-center justify-center gap-2">
             <div className="h-1 w-8 bg-gradient-to-r from-primary to-secondary rounded-full"></div>
-            {/* <Sparkles className="h-4 w-4 text-primary" />
-            Ticket Validation
-            <Sparkles className="h-4 w-4 text-primary" /> */}
+            Ticket Reference
             <div className="h-1 w-8 bg-gradient-to-r from-secondary to-primary rounded-full"></div>
           </h4>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-center gap-2 text-sm font-semibold text-foreground">
-                <BarChart3 className="h-4 w-4 text-primary" />
-                Barcode
-              </div>
-              {/* Enhanced Barcode representation */}
-              <div className="glass-effect-strong rounded-xl p-4 border border-border/50 shadow-lg">
-                <div className="flex justify-center space-x-px mb-3">
-                  {ticket.barcode.split("").map((digit, index) => (
-                    <div
-                      key={index}
-                      className="bg-foreground"
-                      style={{
-                        width: "3px",
-                        height: "50px",
-                        backgroundColor:
-                          parseInt(digit) % 2 === 0
-                            ? "var(--foreground)"
-                            : "var(--background)",
-                      }}
-                    />
-                  ))}
-                </div>
-                <div className="text-center">
-                  <code className="text-muted-foreground font-mono text-sm glass-effect px-3 py-1 rounded border border-border/30">
-                    {ticket.barcode}
-                  </code>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex items-center justify-center gap-2 text-sm font-semibold text-foreground">
-                <QrCode className="h-4 w-4 text-primary" />
-                QR Code
-              </div>
-              {/* Enhanced QR Code placeholder */}
-              <div className="glass-effect-strong rounded-xl p-4 border border-border/50 shadow-lg">
-                <div className="w-20 h-20 mx-auto bg-card rounded-lg flex items-center justify-center mb-2 border border-border/30">
-                  <QrCode className="h-16 w-16 text-foreground" />
-                </div>
-                <div className="text-center">
-                  <code className="text-muted-foreground font-mono text-xs glass-effect px-2 py-1 rounded border border-border/30 break-all">
-                    {ticket.qrCode.slice(0, 24)}...
-                  </code>
-                </div>
-              </div>
+          <div className="glass-effect-strong rounded-xl p-4 border border-border/50 shadow-lg">
+            <div className="text-center">
+              <p className="text-sm font-medium text-muted-foreground mb-2">Ticket ID</p>
+              <code className="text-foreground font-mono text-lg glass-effect px-4 py-2 rounded border border-border/30">
+                {typeof ticket.id === "string" ? ticket.id : JSON.stringify(ticket.id)}
+              </code>
             </div>
           </div>
         </div>

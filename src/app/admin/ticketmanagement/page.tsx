@@ -8,7 +8,6 @@ import { Pagination } from "@/components/ui/pagination";
 import { TicketCard } from "@/components/admin/ticket-card";
 import { TicketFilters } from "@/components/admin/ticket-filters";
 import { PrintTicket } from "@/components/admin/print-ticket";
-import { QRScanner } from "@/components/admin/qr-scanner";
 import {
   Settings,
   Download,
@@ -22,7 +21,7 @@ import {
   Users,
   Ticket as TicketIcon,
   Filter,
-  QrCode,
+  CheckCircle,
 } from "lucide-react";
 import {
   exportTicketsToCSV,
@@ -48,7 +47,6 @@ export default function TicketManagementPage() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [showPrintModal, setShowPrintModal] = useState(false);
-  const [showScanner, setShowScanner] = useState(false);
 
   const handlePrintTicket = (ticket: Ticket) => {
     setSelectedTicket(ticket);
@@ -66,83 +64,9 @@ export default function TicketManagementPage() {
     window.print();
   };
 
-  const handleStatusChange = async (
-    ticketId: string,
-    status: Ticket["status"]
-  ) => {
-    try {
-      await updateTicketStatus(ticketId, status);
-      logAdminAction("Ticket status updated", { ticketId, newStatus: status });
-    } catch (error) {
-      logAdminAction(
-        "Ticket status update failed",
-        { ticketId, status, error },
-        "error"
-      );
-    }
-  };
-
   const handleClearFilters = () => {
     setFilters({});
     logAdminAction("Filters cleared");
-  };
-
-  const handleScanResult = async (scannedTicketId: string) => {
-    try {
-      logAdminAction("QR scan attempted", { scannedTicketId });
-
-      // Find the ticket by ID (search in all filtered tickets, not just current page)
-      const ticket = filteredTickets.find(
-        (t) =>
-          t.id === scannedTicketId ||
-          t.barcode === scannedTicketId ||
-          t.qrCode === scannedTicketId
-      );
-
-      if (!ticket) {
-        logAdminAction(
-          "QR scan failed - ticket not found",
-          { scannedTicketId },
-          "warn"
-        );
-        return {
-          success: false,
-          message: `Ticket not found: ${scannedTicketId}`,
-        };
-      }
-
-      if (ticket.status === "used") {
-        logAdminAction(
-          "QR scan failed - ticket already used",
-          { scannedTicketId, usedDate: ticket.showtime },
-          "warn"
-        );
-        return {
-          success: false,
-          message: `Ticket already used on ${ticket.showtime.toLocaleDateString()}`,
-        };
-      }
-
-      // Update ticket status to used
-      await updateTicketStatus(ticket.id, "used");
-      logAdminAction("QR scan successful - ticket marked as used", {
-        scannedTicketId,
-        ticketId: ticket.id,
-        movieTitle: ticket.movieTitle,
-      });
-
-      return {
-        success: true,
-        message: `Ticket successfully marked as used!`,
-        ticket: ticket,
-      };
-    } catch (error) {
-      logAdminAction("QR scan error", { scannedTicketId, error }, "error");
-      return {
-        success: false,
-        message: "Error processing ticket. Please try again.",
-      };
-    }
   };
 
   const handleExportData = () => {
@@ -262,14 +186,6 @@ export default function TicketManagementPage() {
 
             <div className="flex items-center space-x-3">
               <Button
-                onClick={() => setShowScanner(true)}
-                className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-              >
-                <QrCode className="h-4 w-4 mr-2" />
-                Scan Ticket
-              </Button>
-
-              <Button
                 variant="outline"
                 onClick={handleExportData}
                 className="hidden sm:flex bg-gradient-to-r from-emerald-50 to-emerald-100 border-emerald-200 text-emerald-700 hover:from-emerald-100 hover:to-emerald-200 hover:border-emerald-300 transition-all duration-300 hover:scale-105"
@@ -361,7 +277,6 @@ export default function TicketManagementPage() {
                   key={ticket.id}
                   ticket={ticket}
                   onPrint={handlePrintTicket}
-                  onStatusChange={handleStatusChange}
                 />
               ))}
             </div>
@@ -403,14 +318,6 @@ export default function TicketManagementPage() {
           </div>
         )}
       </div>
-
-      {/* QR Scanner Modal */}
-      {showScanner && (
-        <QRScanner
-          onScanResult={handleScanResult}
-          onClose={() => setShowScanner(false)}
-        />
-      )}
 
       {/* Enhanced Print Modal */}
       {showPrintModal && selectedTicket && (
