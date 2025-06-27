@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, Banknote, CreditCard } from "lucide-react";
 import { PAYMENT_METHODS, PaymentMethod } from "@/api/modules/orders";
+import Image from "next/image";
 
 interface PaymentMethodSelectProps {
   selectedPaymentMethod: string;
@@ -38,19 +39,21 @@ export const PaymentMethodSelect = ({
               <>
                 <div className="flex items-center justify-center w-8 h-8 bg-white rounded-md p-1">
                   {selectedMethod.logo ? (
-                    <img
+                    <Image
                       src={selectedMethod.logo}
                       alt={selectedMethod.name}
                       className="w-full h-full object-contain"
                       onError={(e) => {
                         // Fallback to icon if image fails to load
-                        e.currentTarget.style.display = 'none';
-                        e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                        e.currentTarget.style.display = "none";
+                        e.currentTarget.nextElementSibling?.classList.remove(
+                          "hidden"
+                        );
                       }}
                     />
                   ) : null}
-                  <div className={`${selectedMethod.logo ? 'hidden' : ''}`}>
-                    {selectedMethod.type === 'cash' ? (
+                  <div className={`${selectedMethod.logo ? "hidden" : ""}`}>
+                    {selectedMethod.type === "cash" ? (
                       <Banknote className="w-5 h-5 text-gray-600" />
                     ) : (
                       <CreditCard className="w-5 h-5 text-gray-600" />
@@ -70,7 +73,7 @@ export const PaymentMethodSelect = ({
           </div>
           <ChevronDown
             className={`h-4 w-4 text-gray-400 transition-transform duration-200 ${
-              isOpen ? 'rotate-180' : ''
+              isOpen ? "rotate-180" : ""
             }`}
           />
         </div>
@@ -84,7 +87,7 @@ export const PaymentMethodSelect = ({
             className="fixed inset-0 z-10"
             onClick={() => setIsOpen(false)}
           />
-          
+
           {/* Options List */}
           <div className="absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-600 rounded-lg shadow-2xl z-20 overflow-hidden">
             <div className="max-h-64 overflow-y-auto">
@@ -94,27 +97,29 @@ export const PaymentMethodSelect = ({
                   onClick={() => handleMethodSelect(method)}
                   className={`w-full p-3 text-left hover:bg-gray-700/50 transition-colors duration-150 border-b border-gray-700/50 last:border-b-0 ${
                     selectedPaymentMethod === method.id
-                      ? 'bg-blue-500/20 text-blue-300'
-                      : 'text-white'
+                      ? "bg-blue-500/20 text-blue-300"
+                      : "text-white"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     {/* Payment Method Logo/Icon */}
                     <div className="flex items-center justify-center w-8 h-8 bg-white rounded-md p-1 flex-shrink-0">
                       {method.logo ? (
-                        <img
+                        <Image
                           src={method.logo}
                           alt={method.name}
                           className="w-full h-full object-contain"
                           onError={(e) => {
                             // Fallback to icon if image fails to load
-                            e.currentTarget.style.display = 'none';
-                            e.currentTarget.nextElementSibling?.classList.remove('hidden');
+                            e.currentTarget.style.display = "none";
+                            e.currentTarget.nextElementSibling?.classList.remove(
+                              "hidden"
+                            );
                           }}
                         />
                       ) : null}
-                      <div className={`${method.logo ? 'hidden' : ''}`}>
-                        {method.type === 'cash' ? (
+                      <div className={`${method.logo ? "hidden" : ""}`}>
+                        {method.type === "cash" ? (
                           <Banknote className="w-5 h-5 text-gray-600" />
                         ) : (
                           <CreditCard className="w-5 h-5 text-gray-600" />
@@ -127,7 +132,7 @@ export const PaymentMethodSelect = ({
                       <p className="font-medium truncate">{method.name}</p>
                       <p className="text-xs text-gray-400 capitalize">
                         {method.type} payment
-                        {method.type === 'online' && (
+                        {method.type === "online" && (
                           <span className="ml-1 text-green-400">• Instant</span>
                         )}
                       </p>
@@ -146,4 +151,4 @@ export const PaymentMethodSelect = ({
       )}
     </div>
   );
-}; 
+};

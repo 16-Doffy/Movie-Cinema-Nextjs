@@ -11,12 +11,10 @@ import {
   Eye,
   Plus,
   Search,
-  Filter,
   Calendar,
   Clock,
   Users,
   Tag,
-  MoreVertical,
   AlertTriangle,
   RotateCcw,
   X as XMarkIcon,
@@ -29,6 +27,7 @@ import { GenreManagement } from "./GenreManagement";
 import { VersionManagement } from "./VersionManagement";
 import { formatDate, toDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
+import Image from "next/image";
 
 interface MovieListProps {
   movies: Movie[];
@@ -178,19 +177,19 @@ export function MovieList({
 
     if (now < startDate) {
       return (
-        <Badge className="bg-blue-600/90 text-white border-blue-500 hover:bg-blue-600">
+        <Badge className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-500 hover:from-blue-700 hover:to-indigo-700">
           Upcoming
         </Badge>
       );
     } else if (now >= startDate && now <= endDate) {
       return (
-        <Badge className="bg-green-600/90 text-white border-green-500 hover:bg-green-600">
+        <Badge className="bg-gradient-to-r from-emerald-600 to-green-600 text-white border-emerald-500 hover:from-emerald-700 hover:to-green-700">
           Now Showing
         </Badge>
       );
     } else {
       return (
-        <Badge className="bg-gray-600/90 text-white border-gray-500 hover:bg-gray-600">
+        <Badge className="bg-gradient-to-r from-slate-600 to-gray-600 text-white border-slate-500 hover:from-slate-700 hover:to-gray-700">
           Ended
         </Badge>
       );
@@ -222,22 +221,21 @@ export function MovieList({
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900">
-      <div className="space-y-8 p-6">
+    <div className="min-h-screen bg-background relative overflow-hidden">
+      <div className="space-y-8 p-6 relative z-10">
         {/* Enhanced Header with Background Pattern */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-blue-800/20 border border-blue-500/30 backdrop-blur-sm">
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/10"></div>
-            <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_20%_20%,rgba(59,130,246,0.1),transparent)] animate-pulse"></div>
-          </div>
-          <div className="relative p-8">
+        <div className="relative overflow-hidden rounded-2xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl">
+          <div className="absolute inset-0 bg-cinema-pattern opacity-[0.03] animate-bubble-shift" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/5" />
+          <div className="relative p-8 md:p-12">
             <div className="flex items-center justify-between">
-              <div className="space-y-2">
-                <h1 className="text-4xl font-bold text-white tracking-tight">
+              <div className="space-y-4">
+                <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2">
                   Movie Management
                 </h1>
-                <p className="text-blue-200/80 text-lg max-w-2xl">
-                  Movie management with genres, versions, and all movie details
+                <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400">
+                  Comprehensive movie management with genres, versions, and all
+                  cinema details in one powerful dashboard
                 </p>
               </div>
             </div>
@@ -245,8 +243,8 @@ export function MovieList({
         </div>
 
         {/* Tab Navigation */}
-        <Card className="bg-gray-800/50 border-gray-700/50 backdrop-blur-sm overflow-hidden">
-          <div className="border-b border-gray-700/50">
+        <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200">
+          <div className="bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
             <div className="flex">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
@@ -255,22 +253,28 @@ export function MovieList({
                   <button
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-200 relative ${
+                    className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative ${
                       isActive
-                        ? "bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-white border-b-2 border-blue-500"
-                        : "text-gray-400 hover:text-white hover:bg-gray-700/30"
+                        ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
+                        : "text-muted-foreground"
                     }`}
                   >
                     <div
                       className={`p-2 rounded-lg ${
-                        isActive
-                          ? "bg-blue-600/30 border border-blue-500/30"
-                          : "bg-gray-700/50 border border-gray-600/30"
+                        isActive ? "bg-primary/20" : "bg-accent/50"
                       }`}
                     >
                       <Icon
                         className={`h-5 w-5 ${
-                          isActive ? "text-blue-400" : "text-gray-400"
+                          isActive
+                            ? `${
+                                tab.id === "movies"
+                                  ? "text-primary"
+                                  : tab.id === "genres"
+                                  ? "text-primary"
+                                  : "text-primary"
+                              }`
+                            : "text-muted-foreground"
                         }`}
                       />
                     </div>
@@ -280,14 +284,16 @@ export function MovieList({
                         <Badge
                           className={`${
                             isActive
-                              ? "bg-blue-600/90 text-white border-blue-500"
-                              : "bg-gray-600/90 text-gray-300 border-gray-500"
+                              ? "bg-primary text-primary-foreground border-primary"
+                              : "bg-accent text-muted-foreground border-border"
                           }`}
                         >
                           {tab.count}
                         </Badge>
                       </div>
-                      <p className="text-sm text-gray-400">{tab.description}</p>
+                      <p className="text-sm text-muted-foreground">
+                        {tab.description}
+                      </p>
                     </div>
                   </button>
                 );
@@ -327,23 +333,23 @@ export function MovieList({
             ) : (
               <>
                 {/* Movie Filters and Controls */}
-                <Card className="bg-gray-800/40 border-gray-700/50 backdrop-blur-sm">
+                <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
                   <div className="p-4">
                     <div className="flex flex-col lg:flex-row gap-4">
                       <div className="flex-1">
                         <div className="relative group">
-                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-blue-400 transition-colors" />
+                          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
                           <input
                             type="text"
                             placeholder="Search movies..."
                             value={searchTerm}
                             onChange={(e) => handleSearchChange(e.target.value)}
-                            className="w-full pl-10 pr-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
+                            className="w-full pl-10 pr-4 py-3 glass-effect border border-border/50 rounded-xl text-foreground placeholder-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong focus:glass-effect-strong transition-all duration-300"
                           />
                           {searchTerm && (
                             <button
                               onClick={() => handleSearchChange("")}
-                              className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-gray-400 hover:text-white transition-colors"
+                              className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors duration-300 hover:glass-effect rounded-full"
                             >
                               <XMarkIcon className="h-4 w-4" />
                             </button>
@@ -359,7 +365,7 @@ export function MovieList({
                               e.target.value as "all" | "active" | "deleted"
                             )
                           }
-                          className="px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200"
+                          className="px-4 py-3 glass-effect border border-border/50 rounded-xl text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong focus:glass-effect-strong transition-all duration-300"
                         >
                           <option value="all">All Movies</option>
                           <option value="active">Active Movies</option>
@@ -369,7 +375,7 @@ export function MovieList({
                         <Button
                           onClick={handleResetFilters}
                           variant="outline"
-                          className="border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white transition-all duration-200"
+                          className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg"
                         >
                           <RotateCcw className="h-4 w-4 mr-2" />
                           Reset
@@ -377,7 +383,7 @@ export function MovieList({
 
                         <Button
                           onClick={handleCreateClick}
-                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300"
+                          className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-300"
                         >
                           <Plus className="h-4 w-4 mr-2" />
                           Add Movie
@@ -388,18 +394,18 @@ export function MovieList({
                 </Card>
 
                 {/* Movie Statistics */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Card className="bg-gray-800/30 border-gray-700/50 backdrop-blur-sm hover:border-blue-500/50 transition-all duration-300">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-fade-in animation-delay-500">
+                  <Card className="glass-effect border border-primary/20 backdrop-blur-xl hover:border-primary/40 hover:glass-effect-strong transition-all duration-300 hover:scale-105 hover-lift shadow-lg hover:shadow-xl group">
                     <div className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-blue-600/20 rounded-lg">
-                          <Film className="h-5 w-5 text-blue-400" />
+                        <div className="p-3 bg-primary/20 rounded-xl glass-effect group-hover:glass-effect-strong transition-all duration-300">
+                          <Film className="h-6 w-6 text-primary group-hover:scale-110 transition-transform duration-300" />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">
+                          <div className="text-3xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">
                             {allFilteredMovies.length}
                           </div>
-                          <div className="text-gray-400 text-sm">
+                          <div className="text-muted-foreground text-sm font-medium">
                             {searchTerm ? "Filtered" : "Total"} Movies
                           </div>
                         </div>
@@ -407,14 +413,14 @@ export function MovieList({
                     </div>
                   </Card>
 
-                  <Card className="bg-gray-800/30 border-gray-700/50 backdrop-blur-sm hover:border-green-500/50 transition-all duration-300">
+                  <Card className="glass-effect border border-emerald-500/20 backdrop-blur-xl hover:border-emerald-500/40 hover:glass-effect-strong transition-all duration-300 hover:scale-105 hover-lift shadow-lg hover:shadow-xl group">
                     <div className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-green-600/20 rounded-lg">
-                          <Calendar className="h-5 w-5 text-green-400" />
+                        <div className="p-3 bg-emerald-500/20 rounded-xl glass-effect group-hover:glass-effect-strong transition-all duration-300">
+                          <Calendar className="h-6 w-6 text-emerald-400 group-hover:scale-110 transition-transform duration-300" />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">
+                          <div className="text-3xl font-bold text-foreground group-hover:text-emerald-400 transition-colors duration-300">
                             {
                               allFilteredMovies.filter((movie) => {
                                 const now = new Date();
@@ -429,7 +435,7 @@ export function MovieList({
                               }).length
                             }
                           </div>
-                          <div className="text-gray-400 text-sm">
+                          <div className="text-muted-foreground text-sm font-medium">
                             Now Showing
                           </div>
                         </div>
@@ -437,14 +443,14 @@ export function MovieList({
                     </div>
                   </Card>
 
-                  <Card className="bg-gray-800/30 border-gray-700/50 backdrop-blur-sm hover:border-yellow-500/50 transition-all duration-300">
+                  <Card className="glass-effect border border-amber-500/20 backdrop-blur-xl hover:border-amber-500/40 hover:glass-effect-strong transition-all duration-300 hover:scale-105 hover-lift shadow-lg hover:shadow-xl group">
                     <div className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-yellow-600/20 rounded-lg">
-                          <Clock className="h-5 w-5 text-yellow-400" />
+                        <div className="p-3 bg-amber-500/20 rounded-xl glass-effect group-hover:glass-effect-strong transition-all duration-300">
+                          <Clock className="h-6 w-6 text-amber-400 group-hover:scale-110 transition-transform duration-300" />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">
+                          <div className="text-3xl font-bold text-foreground group-hover:text-amber-400 transition-colors duration-300">
                             {
                               allFilteredMovies.filter((movie) => {
                                 const now = new Date();
@@ -453,23 +459,25 @@ export function MovieList({
                               }).length
                             }
                           </div>
-                          <div className="text-gray-400 text-sm">Upcoming</div>
+                          <div className="text-muted-foreground text-sm font-medium">
+                            Upcoming
+                          </div>
                         </div>
                       </div>
                     </div>
                   </Card>
 
-                  <Card className="bg-gray-800/30 border-gray-700/50 backdrop-blur-sm hover:border-red-500/50 transition-all duration-300">
+                  <Card className="glass-effect border border-purple-500/20 backdrop-blur-xl hover:border-purple-500/40 hover:glass-effect-strong transition-all duration-300 hover:scale-105 hover-lift shadow-lg hover:shadow-xl group">
                     <div className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 bg-red-600/20 rounded-lg">
-                          <Users className="h-5 w-5 text-red-400" />
+                        <div className="p-3 bg-purple-500/20 rounded-xl glass-effect group-hover:glass-effect-strong transition-all duration-300">
+                          <Users className="h-6 w-6 text-purple-400 group-hover:scale-110 transition-transform duration-300" />
                         </div>
                         <div>
-                          <div className="text-2xl font-bold text-white">
+                          <div className="text-3xl font-bold text-foreground group-hover:text-purple-400 transition-colors duration-300">
                             {movies.filter((movie) => movie.is_deleted).length}
                           </div>
-                          <div className="text-gray-400 text-sm">
+                          <div className="text-muted-foreground text-sm font-medium">
                             Deleted Movies
                           </div>
                         </div>
@@ -513,7 +521,7 @@ export function MovieList({
                         {filterStatus === "active" && !searchTerm && (
                           <Button
                             onClick={handleCreateClick}
-                            className="bg-blue-600 hover:bg-blue-700"
+                            className="bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700"
                           >
                             <Plus className="h-4 w-4 mr-2" />
                             Create Your First Movie
@@ -530,7 +538,7 @@ export function MovieList({
                         className={`${
                           movie.is_deleted
                             ? "bg-gray-600/30 border-gray-500/50 hover:border-gray-400/50 hover:shadow-xl hover:shadow-gray-500/10"
-                            : "bg-gray-800/30 border-gray-700/50 hover:border-blue-500/50 hover:shadow-xl hover:shadow-blue-500/10"
+                            : "bg-gray-800/30 border-gray-700/50 hover:border-red-500/50 hover:shadow-xl hover:shadow-red-500/10"
                         } transition-all duration-300 group backdrop-blur-sm ${
                           movie.is_deleted
                             ? "hover:bg-gray-600/50"
@@ -541,10 +549,12 @@ export function MovieList({
                         <div className="relative bg-gray-800">
                           <div className="aspect-[2/3] relative">
                             {movie.thumbnail ? (
-                              <img
+                              <Image
                                 src={movie.thumbnail}
                                 alt={movie.name}
-                                className={`w-full h-full object-contain bg-gray-800 group-hover:scale-105 transition-all duration-300 ${
+                                fill
+                                sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
+                                className={`object-contain bg-gray-800 group-hover:scale-105 transition-all duration-300 ${
                                   movie.is_deleted ? "grayscale opacity-70" : ""
                                 }`}
                                 onError={(e) => {
@@ -562,7 +572,7 @@ export function MovieList({
 
                             {/* Fallback placeholder when no image or image fails to load */}
                             <div
-                              className={`w-full h-full flex items-center justify-center bg-gray-700 ${
+                              className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-rose-950 to-red-950 ${
                                 movie.thumbnail ? "hidden" : "flex"
                               } ${
                                 movie.is_deleted ? "grayscale opacity-70" : ""
@@ -649,7 +659,16 @@ export function MovieList({
                                   className={`text-xs px-1.5 py-0.5 ${
                                     movie.is_deleted
                                       ? "bg-gray-600/20 text-gray-400 border-gray-500/30"
-                                      : "bg-purple-600/20 text-purple-300 border-purple-500/30"
+                                      : `${
+                                          [
+                                            "bg-violet-600/20 text-violet-300 border-violet-500/30",
+                                            "bg-cyan-600/20 text-cyan-300 border-cyan-500/30",
+                                            "bg-teal-600/20 text-teal-300 border-teal-500/30",
+                                            "bg-emerald-600/20 text-emerald-300 border-emerald-500/30",
+                                            "bg-amber-600/20 text-amber-300 border-amber-500/30",
+                                            "bg-orange-600/20 text-orange-300 border-orange-500/30",
+                                          ][genre.id % 6]
+                                        }`
                                   }`}
                                 >
                                   {genre.genre_name}
@@ -669,7 +688,7 @@ export function MovieList({
                               className={`text-xs w-fit ${
                                 movie.is_deleted
                                   ? "bg-gray-600/90 text-white border-gray-500"
-                                  : "bg-amber-600/90 text-white border-amber-500"
+                                  : "bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-500 shadow-lg shadow-rose-500/25"
                               }`}
                             >
                               {movie.limited_age}
@@ -684,7 +703,7 @@ export function MovieList({
                               size="sm"
                               variant="outline"
                               onClick={() => handleEditClick(movie)}
-                              className="flex-1 border-blue-600/50 text-blue-400 hover:bg-blue-600/20 hover:border-blue-500 hover:text-blue-300 text-xs py-1 h-7"
+                              className="flex-1 border-blue-600/50 text-blue-400 hover:bg-blue-600/20 hover:border-blue-500 hover:text-blue-300 text-xs py-1 h-7 transition-all duration-300"
                             >
                               <Edit className="h-3 w-3 mr-1" />
                               Edit
@@ -701,8 +720,8 @@ export function MovieList({
                               className={`${
                                 movie.is_deleted
                                   ? "border-red-600/50 text-red-400 hover:bg-red-600/20 hover:border-red-500 hover:text-red-300"
-                                  : "border-orange-600/50 text-orange-400 hover:bg-orange-600/20 hover:border-orange-500 hover:text-orange-300"
-                              } px-2 py-1 h-7`}
+                                  : "border-amber-600/50 text-amber-400 hover:bg-amber-600/20 hover:border-amber-500 hover:text-amber-300"
+                              } px-2 py-1 h-7 transition-all duration-300`}
                               title={
                                 movie.is_deleted
                                   ? "Delete Permanently"
@@ -778,7 +797,7 @@ export function MovieList({
                   <Button
                     onClick={() => setShowDeleteDialog(null)}
                     variant="outline"
-                    className="border-gray-600 text-gray-300 hover:bg-gray-700/50"
+                    className="border-gray-600 text-gray-300 hover:bg-cyan-500/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all duration-300"
                   >
                     Cancel
                   </Button>
@@ -786,9 +805,9 @@ export function MovieList({
                     onClick={confirmDelete}
                     className={`${
                       showDeleteDialog.type === "soft"
-                        ? "bg-orange-600 hover:bg-orange-700"
-                        : "bg-red-600 hover:bg-red-700"
-                    } text-white`}
+                        ? "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-lg shadow-amber-500/25"
+                        : "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-lg shadow-red-500/25"
+                    } text-white transition-all duration-300`}
                   >
                     {showDeleteDialog.type === "soft" ? "Archive" : "Delete"}
                   </Button>

@@ -114,7 +114,7 @@ export const WeeklyScheduleSelector = ({
             {!isCurrentWeek && (
               <button
                 onClick={goToCurrentWeek}
-                className="px-2 py-1 text-[10px] font-semibold bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 hover:text-blue-300 rounded-md border border-blue-500/30 transition-all duration-200"
+                className="px-2 py-1 text-[10px] font-semibold bg-red-600/20 hover:bg-red-600/30 text-red-400 hover:text-red-300 rounded-md border border-red-500/30 transition-all duration-200"
               >
                 TODAY
               </button>
@@ -153,7 +153,7 @@ export const WeeklyScheduleSelector = ({
             >
               <div className="text-center space-y-1">
                 {isActualToday && (
-                  <div className="text-[10px] font-bold text-blue-400 mb-1">
+                  <div className="text-[10px] font-bold text-red-400 mb-1">
                     TODAY
                   </div>
                 )}

@@ -30,12 +30,20 @@ interface VersionFormData {
   language: string;
 }
 
-export function VersionManagement({ versions, onVersionsChange }: VersionManagementProps) {
+export function VersionManagement({
+  versions,
+  onVersionsChange,
+}: VersionManagementProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"all" | "active" | "deleted">("active");
+  const [filterStatus, setFilterStatus] = useState<
+    "all" | "active" | "deleted"
+  >("active");
   const [editingVersion, setEditingVersion] = useState<Version | null>(null);
   const [isCreating, setIsCreating] = useState(false);
-  const [formData, setFormData] = useState<VersionFormData>({ format: "", language: "" });
+  const [formData, setFormData] = useState<VersionFormData>({
+    format: "",
+    language: "",
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showDeleteDialog, setShowDeleteDialog] = useState<{
@@ -45,7 +53,9 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
 
   // Filter versions based on search and status
   const filteredVersions = versions.filter((version) => {
-    const matchesSearch = version.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = version.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
 
     if (filterStatus === "active") return matchesSearch && !version.is_deleted;
     if (filterStatus === "deleted") return matchesSearch && version.is_deleted;
@@ -61,7 +71,7 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
   const handleEditClick = (version: Version) => {
     setEditingVersion(version);
     setIsCreating(false);
-    
+
     // Try to parse existing version name
     const parts = version.name.split(" - ");
     if (parts.length === 2) {
@@ -71,13 +81,15 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
       // Legacy format or single word - try to guess or leave format empty
       const knownFormats = ["2D", "3D", "IMAX", "4DX"];
       const knownLanguages = ["Long Tieng", "Thuyet Minh", "Vietsub"];
-      
-      const foundFormat = knownFormats.find(f => version.name.includes(f));
-      const foundLanguage = knownLanguages.find(l => version.name.includes(l));
-      
-      setFormData({ 
-        format: foundFormat || "", 
-        language: foundLanguage || "" 
+
+      const foundFormat = knownFormats.find((f) => version.name.includes(f));
+      const foundLanguage = knownLanguages.find((l) =>
+        version.name.includes(l)
+      );
+
+      setFormData({
+        format: foundFormat || "",
+        language: foundLanguage || "",
       });
     }
   };
@@ -94,7 +106,9 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
       const updatedVersions = await movieApi.getAllVersions();
       onVersionsChange(updatedVersions);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to refresh versions");
+      setError(
+        err instanceof Error ? err.message : "Failed to refresh versions"
+      );
     }
   };
 
@@ -110,9 +124,13 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
       setError(null);
 
       if (isCreating) {
-        await movieApi.createVersion({ name: `${formData.format} - ${formData.language}` });
+        await movieApi.createVersion({
+          name: `${formData.format} - ${formData.language}`,
+        });
       } else if (editingVersion) {
-        await movieApi.updateVersion(editingVersion.id, { name: `${formData.format} - ${formData.language}` });
+        await movieApi.updateVersion(editingVersion.id, {
+          name: `${formData.format} - ${formData.language}`,
+        });
       }
 
       await refreshVersions();
@@ -161,17 +179,21 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-green-600/20 rounded-lg border border-green-400/30">
-            <Monitor className="h-5 w-5 text-green-400" />
+          <div className="p-2 bg-teal-600/20 rounded-lg border border-teal-400/30">
+            <Monitor className="h-5 w-5 text-teal-400" />
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-white">Version Management</h3>
-            <p className="text-gray-400 text-sm">Manage movie formats and versions (2D, 3D, IMAX, etc.)</p>
+            <h3 className="text-xl font-semibold text-white">
+              Version Management
+            </h3>
+            <p className="text-gray-400 text-sm">
+              Manage movie formats and versions (2D, 3D, IMAX, etc.)
+            </p>
           </div>
         </div>
         <Button
           onClick={handleCreateClick}
-          className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300"
+          className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-700 hover:to-cyan-700 text-white font-semibold shadow-lg shadow-teal-500/25 hover:shadow-teal-500/40 transition-all duration-300"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Version
@@ -205,13 +227,13 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1">
               <div className="relative group">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-green-400 transition-colors" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-teal-400 transition-colors" />
                 <input
                   type="text"
                   placeholder="Search versions..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all duration-200"
                 />
                 {searchTerm && (
                   <button
@@ -227,8 +249,12 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
             <div className="flex gap-3">
               <select
                 value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value as "all" | "active" | "deleted")}
-                className="px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                onChange={(e) =>
+                  setFilterStatus(
+                    e.target.value as "all" | "active" | "deleted"
+                  )
+                }
+                className="px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all duration-200"
               >
                 <option value="all">All Versions</option>
                 <option value="active">Active Versions</option>
@@ -256,44 +282,48 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
               {isCreating ? "Create New Version" : "Edit Version"}
             </h4>
             <form onSubmit={handleSubmit} className="space-y-4">
-                             <div>
-                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                   Format *
-                 </label>
-                 <select
-                   value={formData.format}
-                   onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-                   className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
-                   required
-                 >
-                   <option value="">Select format...</option>
-                   <option value="2D">2D</option>
-                   <option value="3D">3D</option>
-                   <option value="IMAX">IMAX</option>
-                   <option value="4DX">4DX</option>
-                 </select>
-               </div>
-               <div>
-                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                   Language *
-                 </label>
-                 <select
-                   value={formData.language}
-                   onChange={(e) => setFormData({ ...formData, language: e.target.value })}
-                   className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
-                   required
-                 >
-                   <option value="">Select language...</option>
-                   <option value="Long Tieng">Long Tieng</option>
-                   <option value="Thuyet Minh">Thuyet Minh</option>
-                   <option value="Vietsub">Vietsub</option>
-                 </select>
-               </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Format *
+                </label>
+                <select
+                  value={formData.format}
+                  onChange={(e) =>
+                    setFormData({ ...formData, format: e.target.value })
+                  }
+                  className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                  required
+                >
+                  <option value="">Select format...</option>
+                  <option value="2D">2D</option>
+                  <option value="3D">3D</option>
+                  <option value="IMAX">IMAX</option>
+                  <option value="4DX">4DX</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-300 mb-2">
+                  Language *
+                </label>
+                <select
+                  value={formData.language}
+                  onChange={(e) =>
+                    setFormData({ ...formData, language: e.target.value })
+                  }
+                  className="w-full px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-green-500 focus:ring-2 focus:ring-green-500/20 transition-all duration-200"
+                  required
+                >
+                  <option value="">Select language...</option>
+                  <option value="Long Tieng">Long Tieng</option>
+                  <option value="Thuyet Minh">Thuyet Minh</option>
+                  <option value="Vietsub">Vietsub</option>
+                </select>
+              </div>
               <div className="flex gap-3">
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-green-600 hover:bg-green-700 text-white"
+                  className="bg-gradient-to-r from-teal-600 to-cyan-600 hover:from-teal-500 hover:to-cyan-500 text-white glass-effect-strong shadow-lg shadow-teal-500/20 hover:shadow-teal-500/30 hover:glass-effect-ultra transition-all duration-300"
                 >
                   {loading ? (
                     <>
@@ -325,7 +355,10 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
       {loading && !isCreating && !editingVersion ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {[...Array(8)].map((_, i) => (
-            <Card key={i} className="bg-gray-800/50 border-gray-700/50 animate-pulse">
+            <Card
+              key={i}
+              className="bg-gray-800/50 border-gray-700/50 animate-pulse"
+            >
               <div className="p-4 space-y-3">
                 <div className="h-4 bg-gray-700 rounded"></div>
                 <div className="h-3 bg-gray-700 rounded w-3/4"></div>
@@ -340,12 +373,19 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
               <Monitor className="h-8 w-8 text-gray-400" />
             </div>
             <div>
-              <h3 className="text-lg font-semibold text-white mb-2">No versions found</h3>
+              <h3 className="text-lg font-semibold text-white mb-2">
+                No versions found
+              </h3>
               <p className="text-gray-400 mb-4">
-                {searchTerm ? `No versions match "${searchTerm}"` : "No versions in this category"}
+                {searchTerm
+                  ? `No versions match "${searchTerm}"`
+                  : "No versions in this category"}
               </p>
               {filterStatus === "active" && !searchTerm && (
-                <Button onClick={handleCreateClick} className="bg-green-600 hover:bg-green-700">
+                <Button
+                  onClick={handleCreateClick}
+                  className="bg-green-600 hover:bg-green-700"
+                >
                   <Plus className="h-4 w-4 mr-2" />
                   Create Your First Version
                 </Button>
@@ -361,9 +401,11 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
               className={`${
                 version.is_deleted
                   ? "bg-gray-600/30 border-gray-500/50 hover:border-gray-400/50"
-                  : "bg-gray-800/30 border-gray-700/50 hover:border-green-500/50"
+                  : "bg-gray-800/30 border-gray-700/50 hover:border-teal-500/50"
               } transition-all duration-300 backdrop-blur-sm hover:shadow-lg ${
-                version.is_deleted ? "hover:shadow-gray-500/10" : "hover:shadow-green-500/10"
+                version.is_deleted
+                  ? "hover:shadow-gray-500/10"
+                  : "hover:shadow-teal-500/10"
               }`}
             >
               <div className="p-4">
@@ -379,7 +421,7 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
                     className={`${
                       version.is_deleted
                         ? "bg-gray-600/90 text-white border-gray-500"
-                        : "bg-green-600/90 text-white border-green-500"
+                        : "bg-teal-600/90 text-white border-teal-500"
                     }`}
                   >
                     {version.is_deleted ? "Deleted" : "Active"}
@@ -399,7 +441,7 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
                     size="sm"
                     variant="outline"
                     onClick={() => handleEditClick(version)}
-                    className="flex-1 border-green-600/50 text-green-400 hover:bg-green-600/20 hover:border-green-500 hover:text-green-300 transition-all duration-200"
+                    className="flex-1 border-teal-600/50 text-teal-400 hover:bg-teal-600/20 hover:border-teal-500 hover:text-teal-300 transition-all duration-200"
                   >
                     <Edit className="h-4 w-4 mr-2" />
                     Edit
@@ -442,12 +484,19 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
                 <AlertTriangle className="h-8 w-8 text-red-400" />
               </div>
               <h3 className="text-lg font-semibold text-white mb-2">
-                {showDeleteDialog.type === "soft" ? "Archive Version" : "Delete Version"}
+                {showDeleteDialog.type === "soft"
+                  ? "Archive Version"
+                  : "Delete Version"}
               </h3>
-                              <p className="text-gray-400 mb-6">
-                  Are you sure you want to {showDeleteDialog.type === "soft" ? "archive" : "permanently delete"}{" "}
-                  "{showDeleteDialog.version.name}"? {showDeleteDialog.type === "hard" && "This action cannot be undone."}
-                </p>
+              <p className="text-gray-400 mb-6">
+                Are you sure you want to{" "}
+                {showDeleteDialog.type === "soft"
+                  ? "archive"
+                  : "permanently delete"}{" "}
+                "{showDeleteDialog.version.name}"?{" "}
+                {showDeleteDialog.type === "hard" &&
+                  "This action cannot be undone."}
+              </p>
               <div className="flex gap-3 justify-center">
                 <Button
                   onClick={() => setShowDeleteDialog(null)}
@@ -484,4 +533,4 @@ export function VersionManagement({ versions, onVersionsChange }: VersionManagem
       )}
     </div>
   );
-} 
+}

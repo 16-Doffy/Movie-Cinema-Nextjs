@@ -83,10 +83,10 @@ export const OrphanSeatWarning: React.FC<OrphanSeatWarningProps> = ({
           )}
 
           {/* Staff Notice */}
-          <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl">
+          <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
             <div className="flex items-center gap-2 mb-2">
-              <Target className="h-5 w-5 text-blue-400" />
-              <h4 className="font-semibold text-blue-300">Staff Override</h4>
+              <Target className="h-5 w-5 text-red-400" />
+              <h4 className="font-semibold text-red-300">Staff Override</h4>
             </div>
             <p className="text-sm text-gray-300">
               {isNearSoldOut

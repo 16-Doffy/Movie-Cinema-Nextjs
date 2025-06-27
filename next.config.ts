@@ -22,6 +22,56 @@ const nextConfig: NextConfig = {
         hostname: "img.icons8.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "example.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "via.placeholder.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "picsum.photos",
+        pathname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "localhost",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "localhost",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "m.media-amazon.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "media.amazon.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "images-na.ssl-images-amazon.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "m.imdb.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "ia.media-imdb.com",
+        pathname: "**",
+      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours

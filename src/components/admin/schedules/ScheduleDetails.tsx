@@ -34,7 +34,7 @@ export default function ScheduleDetails({
 
     if (now < startTime) {
       return (
-        <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30 px-3 py-1">
+        <Badge className="bg-red-500/20 text-red-300 border-red-500/30 px-3 py-1">
           Upcoming
         </Badge>
       );
@@ -85,11 +85,11 @@ export default function ScheduleDetails({
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <Card className="w-full max-w-2xl max-h-[95vh] overflow-hidden bg-gray-800 border-gray-700">
         {/* Header */}
-        <CardHeader className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-b border-gray-700">
+        <CardHeader className="bg-gradient-to-r from-red-600/20 to-purple-600/20 border-b border-gray-700">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-600/20 rounded-lg">
-                <Info className="h-6 w-6 text-blue-400" />
+              <div className="p-2 bg-red-600/20 rounded-lg">
+                <Info className="h-6 w-6 text-red-400" />
               </div>
               <div>
                 <CardTitle className="text-2xl text-white">
@@ -119,7 +119,7 @@ export default function ScheduleDetails({
           <CardContent className="p-6 space-y-6">
             {/* Movie Information */}
             <div className="space-y-4">
-              <div className="flex items-center gap-2 text-blue-400">
+              <div className="flex items-center gap-2 text-red-400">
                 <Film className="h-5 w-5" />
                 <h3 className="text-lg font-semibold text-white">
                   Movie Information
@@ -232,7 +232,7 @@ export default function ScheduleDetails({
           <div className="flex justify-end">
             <Button
               onClick={onClose}
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-6"
+              className="bg-gradient-to-r from-red-600 to-purple-600 hover:from-red-700 hover:to-purple-700 text-white px-6"
             >
               Close Details
             </Button>

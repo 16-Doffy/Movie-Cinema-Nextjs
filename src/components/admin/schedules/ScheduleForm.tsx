@@ -288,11 +288,11 @@ export default function ScheduleForm({
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
       <Card className="w-full max-w-2xl max-h-[95vh] overflow-hidden bg-gray-800 border-gray-700">
         {/* Header */}
-        <CardHeader className="bg-gradient-to-r from-blue-600/20 to-purple-600/20 border-b border-gray-700">
+        <CardHeader className="bg-gradient-to-r from-red-600/20 to-rose-600/20 border-b border-gray-700">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-blue-600/20 rounded-lg">
-                <Calendar className="h-6 w-6 text-blue-400" />
+              <div className="p-2 bg-red-600/20 rounded-lg">
+                <Calendar className="h-6 w-6 text-red-400" />
               </div>
               <div>
                 <CardTitle className="text-2xl text-white">
@@ -323,14 +323,14 @@ export default function ScheduleForm({
             {/* Movie Selection */}
             <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Film className="h-4 w-4 text-blue-400" />
+                  <Film className="h-4 w-4 text-red-400" />
                   <Label className="text-white font-medium">Movie *</Label>
                 </div>
                 <select
                   value={formData.movie_id}
                   onChange={(e) => handleMovieChange(Number(e.target.value))}
                   disabled={moviesWithVersions.length === 0}
-                  className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white placeholder-gray-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                     errors.movie_id ? "border-red-500" : "border-gray-600"
                   }`}
                 >
@@ -360,8 +360,8 @@ export default function ScheduleForm({
                   </div>
                 )}
                 {getSelectedMovie() && (
-                  <div className="p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-                    <p className="text-blue-300 text-sm">
+                  <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+                    <p className="text-red-300 text-sm">
                       <strong>Movie Duration:</strong>{" "}
                       {getSelectedMovie()?.duration} minutes |
                       <strong> Total Runtime:</strong>{" "}
@@ -376,7 +376,7 @@ export default function ScheduleForm({
             {/* Cinema Room Selection */}
             <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-purple-400" />
+                    <MapPin className="h-4 w-4 text-rose-400" />
                     <Label className="text-white font-medium">
                       Cinema Room *
                     </Label>
@@ -389,7 +389,7 @@ export default function ScheduleForm({
                         Number(e.target.value)
                       )
                 }
-                    className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all ${
+                    className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all ${
                       errors.cinema_room_id
                         ? "border-red-500"
                         : "border-gray-600"
@@ -421,7 +421,7 @@ export default function ScheduleForm({
                       handleInputChange("id_Version", Number(e.target.value))
                 }
                 disabled={!formData.movie_id || versions.length === 0}
-                    className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                       errors.id_Version ? "border-red-500" : "border-gray-600"
                 }`}
               >
@@ -458,7 +458,7 @@ export default function ScheduleForm({
                 value={formData.start_movie_time}
                     min={getCurrentMinDateTime()}
                     onChange={(e) => handleStartTimeChange(e.target.value)}
-                    className={`bg-gray-700/50 border-gray-600 text-white focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 ${
+                    className={`bg-gray-700/50 border-gray-600 text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 ${
                       errors.start_movie_time ? "border-red-500" : ""
                     }`}
               />
@@ -487,7 +487,7 @@ export default function ScheduleForm({
 
               {/* Summary Card */}
               {formData.movie_id > 0 && formData.cinema_room_id > 0 && (
-                <div className="p-4 bg-gradient-to-r from-green-500/10 to-blue-500/10 border border-green-500/30 rounded-lg">
+                <div className="p-4 bg-gradient-to-r from-green-500/10 to-red-500/10 border border-green-500/30 rounded-lg">
                   <h4 className="text-white font-medium mb-2">
                     Schedule Summary
                   </h4>
@@ -554,7 +554,7 @@ export default function ScheduleForm({
               <Button
                 onClick={handleSubmit}
                 disabled={submitLoading || !isFormValid}
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {submitLoading ? (
                   <>
