@@ -296,6 +296,11 @@ export function GenreManagement({
           </div>
         </Card>
       )}
+      {filteredGenres.length > 0 && (
+        <div className="text-sm text-gray-400">
+          Current Showing: {filteredGenres.length} of {genres.length}
+        </div>
+      )}
 
       {/* Genres List */}
       {loading && !isCreating && !editingGenre ? (
@@ -420,7 +425,6 @@ export function GenreManagement({
           ))}
         </div>
       )}
-
       {/* Delete Confirmation Modal */}
       {showDeleteDialog && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">

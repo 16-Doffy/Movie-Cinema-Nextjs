@@ -78,7 +78,7 @@ export function usePayment() {
           return;
         }
         // For cash payments or if no payment URL is provided, complete immediately
-        onSuccess();
+      onSuccess();
       }
     } catch (error) {
       console.error("Error creating booking:", error);

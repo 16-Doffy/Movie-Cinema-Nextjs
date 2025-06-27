@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-import Select from "@/components/ui/Select";
+// Note: Select component import removed as it's not used in this file
 import { 
   X, 
   Calendar, 
@@ -310,7 +310,7 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Description *
+                    Description
                   </label>
                   <textarea
                     value={formData.content}
@@ -325,7 +325,7 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Director *
+                    Director
                   </label>
                   <Input
                     value={formData.director}
@@ -358,7 +358,7 @@ export function MovieForm({
 
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Nation *
+                      Nation
                     </label>
                     <Input
                       value={formData.nation}
@@ -374,7 +374,7 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Production Company *
+                    Production Company
                   </label>
                   <Input
                     value={formData.production_company}
@@ -401,7 +401,7 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Thumbnail URL *
+                    Thumbnail URL
                   </label>
                   <Input
                     value={formData.thumbnail}
@@ -416,7 +416,7 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Banner URL *
+                    Banner URL
                   </label>
                   <Input
                     value={formData.banner}
@@ -431,7 +431,7 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Trailer URL *
+                    Trailer URL
                   </label>
                   <Input
                     value={formData.trailer}

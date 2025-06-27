@@ -311,10 +311,10 @@ export const OrderSummary = ({
                         <p className="text-white text-sm font-medium leading-tight flex-1">
                           {item.name}
                         </p>
-                        <div className="text-right">
-                          <p className="font-bold text-orange-400 text-sm">
-                            {(item.price * item.quantity).toLocaleString(
-                              "vi-VN"
+                      <div className="text-right">
+                        <p className="font-bold text-orange-400 text-sm">
+                          {(item.price * item.quantity).toLocaleString(
+                            "vi-VN"
                             )}{" "}
                             <span className="text-orange-200 text-xs">VND</span>
                           </p>
@@ -569,8 +569,8 @@ export const OrderSummary = ({
                 </Button>
               </div>
             )}
-          </div>
-        )}
+            </div>
+          )}
       </div>
     </Card>
   );

@@ -22,7 +22,7 @@ import {
   X as XMarkIcon,
   Film,
   Monitor,
-} from "lucide-react";  
+} from "lucide-react";
 import { Movie, Genre, Actor, Version } from "@/api/modules/movies";
 import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";

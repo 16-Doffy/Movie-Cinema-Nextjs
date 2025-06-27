@@ -24,9 +24,9 @@ interface EmployeeBookingClientProps {
   initialProducts?: Product[];
 }
 
-export function EmployeeBookingClient({ 
-  initialMovies = [], 
-  initialProducts = [] 
+export function EmployeeBookingClient({
+  initialMovies = [],
+  initialProducts = [],
 }: EmployeeBookingClientProps) {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
@@ -34,27 +34,33 @@ export function EmployeeBookingClient({
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
   // Filter movies to only show currently active ones (from_date <= now <= to_date)
-  const activeMovies = initialMovies.filter((movie) => 
-    isMovieActive(movie as any) // Type conversion needed since Movie and EmployeeBookingMovie have slight differences
+  const activeMovies = initialMovies.filter(
+    (movie) => isMovieActive(movie as any) // Type conversion needed since Movie and EmployeeBookingMovie have slight differences
   );
-  console.log(`Initial movies: ${initialMovies.length}, Active movies: ${activeMovies.length}`);
 
   // Filter and transform products to match EmployeeBookingProduct interface
-  const transformedProducts = initialProducts.filter(
-    (product): product is Required<Pick<Product, 'id' | 'name' | 'price' | 'category' | 'type'>> & Product => 
-      product.id !== undefined && 
-      product.name !== undefined && 
-      product.price !== undefined && 
-      product.category !== undefined && 
-      product.type !== undefined
-  ).map(product => ({
-    id: product.id,
-    name: product.name,
-    price: product.price,
-    category: product.category,
-    type: product.type,
-    discount: product.discount || null,
-  }));
+  const transformedProducts = initialProducts
+    .filter(
+      (
+        product
+      ): product is Required<
+        Pick<Product, "id" | "name" | "price" | "category" | "type">
+      > &
+        Product =>
+        product.id !== undefined &&
+        product.name !== undefined &&
+        product.price !== undefined &&
+        product.category !== undefined &&
+        product.type !== undefined
+    )
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      category: product.category,
+      type: product.type,
+      discount: product.discount || null,
+    }));
 
   const {
     movies,
