@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Enable source maps in development for better debugging
+  productionBrowserSourceMaps: false, // Disable in production for security
+
+  // Image optimization
   images: {
     remotePatterns: [
       {
@@ -19,6 +23,137 @@ const nextConfig: NextConfig = {
         pathname: "**",
       },
     ],
+    // Optimize image loading
+    minimumCacheTTL: 86400, // 24 hours
+    formats: ["image/webp", "image/avif"],
+  },
+
+  // Performance optimizations
+  experimental: {
+    optimizePackageImports: ["lucide-react", "@headlessui/react"],
+  },
+
+  // Bundle optimization - simplified for compatibility
+  webpack: (config, { dev }) => {
+    // Only apply optimizations in production
+    if (!dev) {
+      // Basic optimization without complex splitChunks
+      config.optimization = {
+        ...config.optimization,
+        usedExports: true,
+        sideEffects: false,
+      };
+    }
+    return config;
+  },
+
+  // Security and performance headers
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          // Security headers
+          {
+            key: "X-Frame-Options",
+            value: "DENY",
+          },
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "X-XSS-Protection",
+            value: "1; mode=block",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "origin-when-cross-origin",
+          },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+          // Performance headers
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Static assets caching
+      {
+        source: "/static/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Images caching - JPG/JPEG
+      {
+        source: "/(.*)\\.jpg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Images caching - PNG
+      {
+        source: "/(.*)\\.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Images caching - SVG
+      {
+        source: "/(.*)\\.svg",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Images caching - WebP
+      {
+        source: "/(.*)\\.webp",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+    ];
+  },
+
+  // Compression
+  compress: true,
+
+  // Output configuration for better performance
+  output: "standalone",
+
+  // Error handling
+  onDemandEntries: {
+    // Period (in ms) where the server will keep pages in the buffer
+    maxInactiveAge: 25 * 1000,
+    // Number of pages that should be kept simultaneously without being disposed
+    pagesBufferLength: 2,
+  },
+
+  // Experimental features for better performance
+  poweredByHeader: false, // Remove X-Powered-By header
+
+  // Environment variables optimization
+  env: {
+    CUSTOM_KEY: "my-value",
   },
 };
 

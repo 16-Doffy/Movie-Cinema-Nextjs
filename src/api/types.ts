@@ -140,8 +140,6 @@ export interface Ticket {
   showtime: Date;
   seatNumber: string;
   price: number;
-  barcode: string;
-  qrCode: string;
   status: "valid" | "used";
   issuedAt: Date;
   validUntil: Date;
