@@ -54,6 +54,7 @@ export function Header() {
                   width={140}
                   height={40}
                   className="object-contain transition-transform duration-300 group-hover:scale-105"
+                  style={{ width: 'auto', height: 'auto' }}
                 />
               </div>
             </Link>

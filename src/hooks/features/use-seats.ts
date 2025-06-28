@@ -157,11 +157,13 @@ export function useSeats(scheduleId: number | null) {
   };
 
   const updateSeatStatus = (seatIds: string[], status: "available" | "reserved" | "occupied") => {
+    console.log("[DEBUG] updateSeatStatus", seatIds, status);
     setSeats((prevSeats) => {
       if (prevSeats.length > 0) {
         const updated = prevSeats.map((seat) =>
           seatIds.includes(seat.id) ? { ...seat, status } : seat
         );
+        console.log("[DEBUG] updated seats", updated);
         return [...updated];
       }
       return prevSeats;
@@ -170,11 +172,14 @@ export function useSeats(scheduleId: number | null) {
 
   const updateHeldSeats = (seatIds: string[], action: "add" | "remove") => {
     setHeldSeats((prev) => {
+      let result;
       if (action === "add") {
-        return [...new Set([...prev, ...seatIds])];
+        result = [...new Set([...prev, ...seatIds])];
       } else {
-        return prev.filter((id) => !seatIds.includes(id));
+        result = prev.filter((id) => !seatIds.includes(id));
       }
+      console.log("[DEBUG] updateHeldSeats", seatIds, action, result);
+      return result;
     });
   };
 
