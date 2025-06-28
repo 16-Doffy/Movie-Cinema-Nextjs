@@ -19,7 +19,7 @@ import {
  */
 export function useUserBooking(
   initialMovies: any[] = [],
-  initialProducts: any[] = []
+  initialProducts: any[] = []       
 ) {
   // Individual domain hooks
   const movies = useMovies(initialMovies);

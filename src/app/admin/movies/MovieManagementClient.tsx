@@ -2,7 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { MovieList } from "@/components/admin/movies/MovieList";
-import { Movie, Genre, Actor, Version, CreateMovieDto, UpdateMovieDto, movieApi } from "@/api/modules/movies";
+import {
+  Movie,
+  Genre,
+  Actor,
+  Version,
+  CreateMovieDto,
+  UpdateMovieDto,
+  movieApi,
+} from "@/api/modules/movies";
 
 interface MovieManagementClientProps {
   initialMovies: Movie[];
@@ -32,7 +40,7 @@ export function MovieManagementClient({
           movieApi.getAllGenres(),
           movieApi.getAllVersions(),
         ]);
-        
+
         setGenres(allGenres);
         setVersions(allVersions);
       } catch (err) {
@@ -148,4 +156,4 @@ export function MovieManagementClient({
       onVersionsChange={setVersions}
     />
   );
-} 
+}

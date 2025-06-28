@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import Alert from "@/components/ui/Alert";
 import {
   Edit,
   Trash2,
@@ -151,8 +150,8 @@ export function GenreManagement({
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-purple-600/20 rounded-lg border border-purple-400/30">
-            <Tag className="h-5 w-5 text-purple-400" />
+          <div className="p-2 bg-indigo-600/20 rounded-lg border border-indigo-400/30">
+            <Tag className="h-5 w-5 text-indigo-400" />
           </div>
           <div>
             <h3 className="text-xl font-semibold text-white">
@@ -199,13 +198,13 @@ export function GenreManagement({
           <div className="flex flex-col lg:flex-row gap-4">
             <div className="flex-1">
               <div className="relative group">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-purple-400 transition-colors" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-indigo-400 transition-colors" />
                 <input
                   type="text"
                   placeholder="Search genres..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+                  className="w-full pl-10 pr-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200"
                 />
                 {searchTerm && (
                   <button
@@ -226,7 +225,7 @@ export function GenreManagement({
                     e.target.value as "all" | "active" | "deleted"
                   )
                 }
-                className="px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200"
+                className="px-4 py-2 bg-gray-700/50 border border-gray-600 rounded-lg text-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all duration-200"
               >
                 <option value="all">All Genres</option>
                 <option value="active">Active Genres</option>
@@ -262,14 +261,14 @@ export function GenreManagement({
                   value={formData.genre_name}
                   onChange={(e) => setFormData({ genre_name: e.target.value })}
                   placeholder="Enter genre name..."
-                  className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500"
+                  className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-indigo-500"
                 />
               </div>
               <div className="flex gap-3">
                 <Button
                   type="submit"
                   disabled={loading}
-                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                  className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white glass-effect-strong shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 hover:glass-effect-ultra transition-all duration-300"
                 >
                   {loading ? (
                     <>
@@ -296,10 +295,15 @@ export function GenreManagement({
           </div>
         </Card>
       )}
+      {filteredGenres.length > 0 && (
+        <div className="text-sm text-gray-400">
+          Current Showing: {filteredGenres.length} of {genres.length}
+        </div>
+      )}
 
       {/* Genres List */}
       {loading && !isCreating && !editingGenre ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 ">
           {[...Array(6)].map((_, i) => (
             <Card
               key={i}
@@ -330,7 +334,7 @@ export function GenreManagement({
               {filterStatus === "active" && !searchTerm && (
                 <Button
                   onClick={handleCreateClick}
-                  className="bg-purple-600 hover:bg-purple-700"
+                  className="bg-rose-600 hover:bg-rose-700"
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Create Your First Genre
@@ -347,11 +351,11 @@ export function GenreManagement({
               className={`${
                 genre.is_deleted
                   ? "bg-gray-600/30 border-gray-500/50 hover:border-gray-400/50"
-                  : "bg-gray-800/30 border-gray-700/50 hover:border-purple-500/50"
+                  : "bg-gray-800/30 border-gray-700/50 hover:border-indigo-500/50"
               } transition-all duration-300 backdrop-blur-sm hover:shadow-lg ${
                 genre.is_deleted
                   ? "hover:shadow-gray-500/10"
-                  : "hover:shadow-purple-500/10"
+                  : "hover:shadow-indigo-500/10"
               }`}
             >
               <div className="p-4">
@@ -367,7 +371,7 @@ export function GenreManagement({
                     className={`${
                       genre.is_deleted
                         ? "bg-gray-600/90 text-white border-gray-500"
-                        : "bg-purple-600/90 text-white border-purple-500"
+                        : "bg-indigo-600/90 text-white border-indigo-500"
                     }`}
                   >
                     {genre.is_deleted ? "Deleted" : "Active"}
@@ -387,7 +391,7 @@ export function GenreManagement({
                     size="sm"
                     variant="outline"
                     onClick={() => handleEditClick(genre)}
-                    className="flex-1 border-purple-600/50 text-purple-400 hover:bg-purple-600/20 hover:border-purple-500 hover:text-purple-300 transition-all duration-200"
+                    className="flex-1 border-indigo-600/50 text-indigo-400 hover:bg-indigo-600/20 hover:border-indigo-500 hover:text-indigo-300 transition-all duration-200"
                   >
                     <Edit className="h-4 w-4 mr-2" />
                     Edit
@@ -420,7 +424,6 @@ export function GenreManagement({
           ))}
         </div>
       )}
-
       {/* Delete Confirmation Modal */}
       {showDeleteDialog && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">

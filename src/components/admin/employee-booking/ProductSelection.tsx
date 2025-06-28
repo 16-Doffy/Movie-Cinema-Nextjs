@@ -376,17 +376,7 @@ export const ProductSelection = ({
         </>
       )}
 
-      <div className="mt-8 flex gap-3">
-        <Button
-          onClick={onNext}
-          className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
-        >
-          <div className="flex items-center justify-center gap-2">
-            Next
-            <ArrowLeft className="h-5 w-5 rotate-180" />
-          </div>
-        </Button>
-      </div>
+
     </Card>
   );
 };

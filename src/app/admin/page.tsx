@@ -23,6 +23,7 @@ export default function AdminDashboard() {
                 <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
                   <Activity className="w-8 h-8 text-primary" />
                 </div>
+
                 <div>
                   <h1 className="text-4xl font-bold text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                     Admin Dashboard
@@ -264,8 +265,8 @@ export default function AdminDashboard() {
             <div className="p-6 border-b border-border/50">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
-                  <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20">
-                    <Activity className="w-5 h-5 text-blue-500" />
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-red-500/20 to-purple-500/20">
+                    <Activity className="w-5 h-5 text-red-500" />
                   </div>
                   <div>
                     <h3 className="font-bold text-foreground">

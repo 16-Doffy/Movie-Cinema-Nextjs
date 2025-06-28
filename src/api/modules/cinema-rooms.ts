@@ -1,118 +1,171 @@
-import { fetcher, buildUrl, handleApiError } from "../utils";
-// import { fetcher } from "@/lib/api/fetcher";
-import { CinemaRoom } from "../types";
+import { fetcher } from "@/lib/api/fetcher";
 
-/**
- * API module để quản lý phòng chiếu phim
- */
+const BASE_URL = "https://benestjs-production.up.railway.app";
+
+export interface CinemaRoom {
+  id: number;
+  cinema_room_name: string;
+  is_deleted: boolean;
+  seats?: Seat[];
+}
+
+export interface Seat {
+  id: string;
+  seat_row: string;
+  seat_column: string;
+  is_deleted: boolean;
+  seatType: SeatType;
+  cinemaRoom: CinemaRoom;
+}
+
+export interface SeatType {
+  id: number;
+  seat_type_name: string;
+  seat_type_price: number;
+  seat_type_description?: string;
+}
+
+export interface CreateCinemaRoomDto {
+  cinema_room_name: string;
+}
+
+export interface UpdateCinemaRoomDto {
+  cinema_room_name?: string;
+}
+
+export interface BulkCreateSeatDto {
+  seat_rows: number;
+  seat_column: number;
+  seat_type_id: number;
+  cinema_room_id: string;
+}
+
+export interface CreateSeatDto {
+  id: string;
+  seat_row: string;
+  seat_column: string;
+  seat_type_id: number;
+  cinema_room_id: string;
+}
+
+export interface UpdateSeatDto {
+  seat_row?: string;
+  seat_column?: string;
+  seat_type_id?: number;
+}
+
 export const cinemaRoomsApi = {
-  /**
-   * Lấy danh sách tất cả phòng chiếu
-   * @returns Danh sách phòng chiếu
-   */
+  // Cinema Room CRUD
   getAll: async (): Promise<CinemaRoom[]> => {
-    try {
-      return await fetcher(buildUrl("/cinema-rooms"));
-    } catch (error) {
-      handleApiError(error);
-      return []; // Return empty array instead of undefined
-    }
+    return fetcher(`${BASE_URL}/cinema-rooms`, {
+      method: "GET",
+    });
   },
 
-  /**
-   * Lấy thông tin chi tiết của một phòng chiếu
-   * @param id ID của phòng chiếu
-   * @returns Thông tin phòng chiếu
-   */
-  getById: async (id: string): Promise<CinemaRoom | null> => {
-    try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}`));
-    } catch (error) {
-      handleApiError(error);
-      return null;
-    }
+  getById: async (id: number): Promise<CinemaRoom> => {
+    return fetcher(`${BASE_URL}/cinema-rooms/${id}`, {
+      method: "GET",
+    });
   },
 
-  /**
-   * Tạo một phòng chiếu mới
-   * @param data Thông tin phòng chiếu cần tạo
-   * @returns Thông tin phòng chiếu đã tạo
-   */
-  create: async (data: Omit<CinemaRoom, "id">): Promise<CinemaRoom | null> => {
-    try {
-      return await fetcher(buildUrl("/cinema-rooms"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-    } catch (error) {
-      handleApiError(error);
-      return null;
-    }
+  create: async (data: CreateCinemaRoomDto): Promise<CinemaRoom> => {
+    return fetcher(`${BASE_URL}/cinema-rooms`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
   },
 
-  /**
-   * Cập nhật thông tin phòng chiếu
-   * @param id ID của phòng chiếu cần cập nhật
-   * @param data Thông tin cần cập nhật
-   * @returns Thông tin phòng chiếu sau khi cập nhật
-   */
   update: async (
-    id: string,
-    data: Partial<CinemaRoom>
-  ): Promise<CinemaRoom | null> => {
-    try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-    } catch (error) {
-      handleApiError(error);
-      return null;
-    }
+    id: number,
+    data: UpdateCinemaRoomDto
+  ): Promise<CinemaRoom> => {
+    return fetcher(`${BASE_URL}/cinema-rooms/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
   },
 
-  /**
-   * Xóa một phòng chiếu
-   * @param id ID của phòng chiếu cần xóa
-   * @returns Thông báo kết quả
-   */
-  delete: async (id: string): Promise<{ message: string } | null> => {
-    try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
-        method: "DELETE",
-      });
-    } catch (error) {
-      handleApiError(error);
-      return null;
-    }
+  softDelete: async (id: number): Promise<void> => {
+    return fetcher(`${BASE_URL}/cinema-rooms/${id}/soft-delete`, {
+      method: "PATCH",
+    });
   },
 
-  /**
-   * Lấy sơ đồ ghế của phòng chiếu
-   * @param id ID của phòng chiếu
-   * @returns Thông tin sơ đồ ghế
-   */
-  getSeatMap: async (
-    id: string
-  ): Promise<{
-    rows: number;
-    columns: number;
-    seats: Array<{
-      id: string;
-      row: number;
-      column: number;
-      name: string;
-      type: string;
-      status: "active" | "maintenance" | "inactive";
-    }>;
-  } | null> => {
-    try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}/seat-map`));
-    } catch (error) {
-      handleApiError(error);
-      return null;
-    }
+  hardDelete: async (id: number): Promise<void> => {
+    return fetcher(`${BASE_URL}/cinema-rooms/${id}`, {
+      method: "DELETE",
+    });
+  },
+};
+
+export const seatsApi = {
+  // Seat CRUD
+  getAll: async (): Promise<Seat[]> => {
+    return fetcher(`${BASE_URL}/seat`, {
+      method: "GET",
+    });
+  },
+
+  getById: async (id: string): Promise<Seat> => {
+    return fetcher(`${BASE_URL}/seat/${id}`, {
+      method: "GET",
+    });
+  },
+
+  getByRoom: async (roomId: string): Promise<Seat[]> => {
+    return fetcher(`${BASE_URL}/seat/room/${roomId}`, {
+      method: "GET",
+    });
+  },
+
+  create: async (data: CreateSeatDto): Promise<Seat> => {
+    return fetcher(`${BASE_URL}/seat`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+  },
+
+  createBulk: async (data: BulkCreateSeatDto): Promise<Seat[]> => {
+    return fetcher(`${BASE_URL}/seat/bulk`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+  },
+
+  update: async (id: string, data: UpdateSeatDto): Promise<Seat> => {
+    return fetcher(`${BASE_URL}/seat/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+  },
+
+  softDelete: async (id: string): Promise<void> => {
+    return fetcher(`${BASE_URL}/seat/${id}`, {
+      method: "PATCH",
+    });
+  },
+};
+
+export const seatTypesApi = {
+  // We'll need to add this endpoint to backend, for now assuming it exists
+  getAll: async (): Promise<SeatType[]> => {
+    return fetcher(`${BASE_URL}/seat-types`, {
+      method: "GET",
+    });
   },
 };

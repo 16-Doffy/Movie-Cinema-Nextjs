@@ -5,7 +5,7 @@ import {
   Ticket,
   ShoppingCart,
 } from "lucide-react";
-import { ChairIcon } from "./ChairIcon";
+import { SeatIcon } from "./SeatIcon";
 import type {
   EmployeeBookingSeat,
   EmployeeBookingSelectedSeat,
@@ -73,7 +73,7 @@ export const SeatSelection = ({
           isHeld ? " (held)" : ""
         }`}
       >
-        <ChairIcon
+        <SeatIcon
           className={`w-8 h-8 ${iconColor} drop-shadow-sm`}
           fill={fillColor}
         />
@@ -95,21 +95,13 @@ export const SeatSelection = ({
 
   return (
     <Card className="p-8 bg-gradient-to-br from-gray-800/80 to-gray-900/80 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
-      <div className="flex items-center justify-between mb-6">
+      <div className="mb-6">
         <h2 className="text-xl font-bold flex items-center gap-3 text-white">
           <div className="p-2 bg-gradient-to-br from-red-600 to-red-800 rounded-xl">
             <Ticket className="h-5 w-5 text-white" />
           </div>
           Select Seats
         </h2>
-        <Button
-          onClick={onBack}
-          variant="outline"
-          className="border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white"
-        >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back
-        </Button>
       </div>
 
       {/* Enhanced Screen and Legend */}
@@ -124,7 +116,7 @@ export const SeatSelection = ({
         <div className="flex flex-wrap justify-center gap-6 text-sm">
           <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-full border border-green-500/30">
             <div className="relative">
-              <ChairIcon
+              <SeatIcon
                 className="w-6 h-6 text-emerald-500 drop-shadow-lg"
                 fill="#10B981"
               />
@@ -136,7 +128,7 @@ export const SeatSelection = ({
           </div>
           <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-full border border-yellow-500/30">
             <div className="relative">
-              <ChairIcon
+              <SeatIcon
                 className="w-6 h-6 text-yellow-500 drop-shadow-lg"
                 fill="#EAB308"
               />
@@ -148,7 +140,7 @@ export const SeatSelection = ({
           </div>
           <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-red-500/10 to-red-600/10 rounded-full border border-red-500/30">
             <div className="relative">
-              <ChairIcon
+              <SeatIcon
                 className="w-6 h-6 text-red-500 drop-shadow-lg"
                 fill="#DC2626"
               />
@@ -158,7 +150,7 @@ export const SeatSelection = ({
           </div>
           <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-orange-500/10 to-orange-600/10 rounded-full border border-orange-500/30">
             <div className="relative">
-              <ChairIcon
+              <SeatIcon
                 className="w-6 h-6 text-orange-500 drop-shadow-lg"
                 fill="#F97316"
               />
@@ -229,31 +221,7 @@ export const SeatSelection = ({
         )}
       </div>
 
-      {/* Combined Next Button */}
-      <div className="mt-6 flex gap-3">
-        {selectedSeats.length > 0 ? (
-          <Button
-            onClick={onAddToCart}
-            className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
-          >
-            <ShoppingCart className="h-5 w-5 mr-2" />
-            Next <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
-          </Button>
-        ) : (
-          <Button
-            onClick={onNext}
-            disabled={
-              cart.filter((item) => item.type === "ticket").length === 0
-            }
-            className="flex-1 bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
-          >
-            {cart.filter((item) => item.type === "ticket").length === 0
-              ? "Select seats to continue"
-              : "Next: Food & Beverages"}
-            <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
-          </Button>
-        )}
-      </div>
+
     </Card>
   );
 }; 

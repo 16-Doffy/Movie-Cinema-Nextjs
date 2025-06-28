@@ -9,55 +9,6 @@ export class AdminError extends Error {
   }
 }
 
-// Ticket scanning result handler
-export interface ScanResult {
-  success: boolean;
-  message: string;
-  ticket?: Ticket;
-}
-
-// Mock scan result handler for demonstration
-export const handleTicketScan = async (
-  scannedTicketId: string
-): Promise<ScanResult> => {
-  try {
-    // In a real implementation, this would validate the ticket ID against the database
-    if (!validateTicketId(scannedTicketId)) {
-      throw new AdminError("Invalid ticket ID", "INVALID_ID");
-    }
-
-    // Mock successful scan result
-    return {
-      success: true,
-      message: "Ticket successfully validated!",
-      ticket: {
-        id: scannedTicketId,
-        movieTitle: "Sample Movie",
-        seatNumber: "A12",
-        showtime: new Date(),
-        theaterName: "Theater 1",
-        status: "valid",
-        barcode: "123456789",
-        qrCode: "QR_" + scannedTicketId,
-        issuedAt: new Date(),
-        validUntil: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000), // 30 days from now
-      },
-    };
-  } catch (error) {
-    if (error instanceof AdminError) {
-      return {
-        success: false,
-        message: error.message,
-      };
-    }
-
-    return {
-      success: false,
-      message: "An unexpected error occurred while processing the ticket.",
-    };
-  }
-};
-
 // CSV export utility
 export const exportTicketsToCSV = (
   tickets: Ticket[],
@@ -75,7 +26,8 @@ export const exportTicketsToCSV = (
       Theater: ticket.theaterName,
       Showtime: formatDate(ticket.showtime) + " " + formatTime(ticket.showtime),
       Status: ticket.status,
-      "Valid Until": formatDate(ticket.validUntil) + " " + formatTime(ticket.validUntil),
+      "Valid Until":
+        formatDate(ticket.validUntil) + " " + formatTime(ticket.validUntil),
     }));
 
     const csvContent = [
