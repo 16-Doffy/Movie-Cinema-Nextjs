@@ -77,51 +77,6 @@ const nextConfig: NextConfig = {
         hostname: "raw.githubusercontent.com",
         pathname: "**",
       },
-      {
-        protocol: "https",
-        hostname: "cdn.pixabay.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.themoviedb.org",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.themoviedb.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.githubusercontent.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.discordapp.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.youtube.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "benestjs-production.up.railway.app",
-        pathname: "**",
-      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
