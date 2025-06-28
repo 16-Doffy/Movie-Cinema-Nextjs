@@ -1,90 +1,89 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
-import { useEffect, useState } from "react";
+
+import { useEffect, useState, useCallback } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { getAllMovies } from "@/api/modules/search";
 import { MovieSearchResult } from "./SearchMovie.types";
-import MovieCard from "../MovieCard/MovieCard";
+import SearchResults from "../SearchResults/SearchResults";
+
+
 import { useDebounce } from "@/hooks";
+import SearchBar from "../SearchBar";
 
 
 export default function SearchPage() {
-  const [query, setQuery] = useState<string>("");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const query = searchParams.get("q") || "";
+  
   const [allMovies, setAllMovies] = useState<MovieSearchResult[]>([]);
   const [filtered, setFiltered] = useState<MovieSearchResult[]>([]);
-  const debouncedQuery = useDebounce(query, 1500); 
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState(query);
+  
+  const debouncedSearch = useDebounce(searchInput, 300);
 
-  useEffect(() => {
-    const fetchMovies = async () => {
-      const movies = await getAllMovies();
-      console.log("All movies from API:", movies);
-      setAllMovies(movies);
-      setFiltered(movies.slice(0, 15));
-    };
-    fetchMovies();
+  const filterMovies = useCallback((query: string, movies: MovieSearchResult[]) => {
+    if (!query) return movies;
+    
+    const lowerQuery = query.toLowerCase();
+    return movies.filter((movie) => {
+      const name = movie.name?.toLowerCase() || "";
+      const director = movie.director?.toLowerCase() || "";
+      const actors = movie.actors?.join(" ").toLowerCase() || "";
+      const genre = movie.genre?.join(" ").toLowerCase() || "";
+      
+      return (
+        name.includes(lowerQuery) || 
+        director.includes(lowerQuery) ||
+        actors.includes(lowerQuery) ||
+        genre.includes(lowerQuery)
+      );
+    });
   }, []);
 
   useEffect(() => {
-    if (debouncedQuery) {
-      handleSearch();
-    } else {
-      setFiltered(allMovies.slice(0, 15)); // Hiển thị tất cả phim nếu không có truy vấn
+    const fetchMovies = async () => {
+      try {
+        setLoading(true);
+        const movies = await getAllMovies();
+        setAllMovies(movies);
+        setFiltered(filterMovies(query, movies));
+      } catch (error) {
+        setError("Không thể tải danh sách phim");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMovies();
+  }, [query, filterMovies]);
+
+  useEffect(() => {
+    if (debouncedSearch !== query) {
+      router.replace(`/search?q=${encodeURIComponent(debouncedSearch)}`);
     }
-    console.log("Debounced Query:", debouncedQuery);
-  }, [debouncedQuery, allMovies]);
+  }, [debouncedSearch, query, router]);
 
-  const handleSearch = () => {
-    const result = allMovies.filter((movie) => {
-      const lowerQuery = debouncedQuery.toLowerCase();
-      const name = movie.name?.toLowerCase() || "";
-      const director = movie.director?.toLowerCase() || "";
-      return name.includes(lowerQuery) || director.includes(lowerQuery);
-    });
-
-    // Đảo ngược thứ tự các phim
-    const sortedResult = result.reverse();
-    setFiltered(sortedResult.slice(0, 5));
+  const handleSearch = (query: string) => {
+    setSearchInput(query);
   };
 
   return (
-    <div className="grid grid-cols-1 p-2 mx-auto bg-slate-900">
-      <div className="flex w-full h-auto justify-center">
-        <input
-          type="text"
-          placeholder="Nhập tên phim..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="w-70 p-1 rounded border text-white border-red-500 hover:bg-slate-900"
+    <div className="flex flex-col p-4 md:p-8 mx-auto bg-background min-h-screen">
+      <div className="max-w-4xl w-full mx-auto mb-8">
+        <SearchBar 
+          initialValue={query}
+          onSearch={handleSearch}
         />
-
-        <button onClick={handleSearch}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
-            stroke="currentColor"
-            className="size-6"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="m15.75 15.75-2.489-2.489m0 0a3.375 3.375 0 1 0-4.773-4.773 3.375 3.375 0 0 0 4.774 4.774ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-            />
-          </svg>
-        </button>
       </div>
-      <h1 className="flex px-8 text-3xl font-sans text-white hover:text-red-500">
-        List Film
-      </h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-4 mt-4 p-2 ">
-        {filtered.length > 0 ? (
-          filtered.map((movie) => <MovieCard key={movie.id} movie={movie} />)
-        ) : (
-          <p className="text-center col-span-full text-white text-4xl font-sans bg-red-600 w-100 mx-auto">
-            No found movie!!!!
-          </p>
-        )}
-      </div>
+      
+      <SearchResults 
+        movies={filtered} 
+        query={query} 
+        loading={loading} 
+        error={error} 
+      />
     </div>
   );
 }

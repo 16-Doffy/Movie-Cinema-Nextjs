@@ -1,9 +1,9 @@
 // eslint-disable-next-line import/no-anonymous-default-export
 export default {
-  container: "py-6",
-  loading: "text-center py-12 text-lg",
-  error: "text-center py-12 text-red-500",
-  title: "text-2xl font-bold mb-6",
-  movieGrid: "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6",
-  noResults: "col-span-full text-center py-12 text-gray-500"
+  container: "py-6 w-full h-auto border",
+  loading: "  text-lg",
+  error: " text-red-500",
+  title: "text-2xl font-bold ",
+  movieGrid: "grid grid-cols-3 grid-rows-4 gap-5 w-full border-red-500",
+  noResults: "col-span-full text-center text-3xl text-red-500 "
 };
