@@ -241,6 +241,29 @@ export function MovieList({
             </div>
           </div>
         </div>
+        {/* <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-card via-card to-card/95 border border-border/50 shadow-2xl backdrop-blur-sm mb-8">
+          <div className="absolute inset-0 bg-cinema-pattern opacity-[0.03] animate-bubble-shift" />
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-primary/5" />
+          <div className="relative p-8 md:p-12">
+            <div className="flex items-center justify-between">
+              <div className="space-y-4">
+                <h1
+                  className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight leading-tight pb-2"
+                  style={{
+                    color: "rgb(248 250 252)",
+                    textShadow: "0 0 30px rgba(239, 68, 68, 0.3)",
+                  }}
+                >
+                  Movie Management
+                </h1>
+                <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed">
+                  Comprehensive movie management with genres, versions, and all
+                  cinema details in one powerful dashboard
+                </p>
+              </div>
+            </div>
+          </div>
+        </div> */}
 
         {/* Tab Navigation */}
         <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200">

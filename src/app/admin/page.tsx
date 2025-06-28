@@ -23,6 +23,7 @@ export default function AdminDashboard() {
                 <div className="p-3 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
                   <Activity className="w-8 h-8 text-primary" />
                 </div>
+
                 <div>
                   <h1 className="text-4xl font-bold text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
                     Admin Dashboard

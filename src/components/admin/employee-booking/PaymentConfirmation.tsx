@@ -9,10 +9,7 @@ import {
   Film,
   MapPin,
   Ticket,
-  AlertTriangle,
   User,
-  Smartphone,
-  Banknote,
   ShoppingCart,
   Coffee,
   Utensils,
@@ -23,7 +20,6 @@ import {
   Zap,
 } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
-import { PAYMENT_METHODS } from "@/api/modules/orders";
 import { PaymentMethodSelect } from "./PaymentMethodSelect";
 import type {
   EmployeeBookingMovie,

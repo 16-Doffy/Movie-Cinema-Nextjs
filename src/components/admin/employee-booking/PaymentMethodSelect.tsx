@@ -43,6 +43,8 @@ export const PaymentMethodSelect = ({
                       src={selectedMethod.logo}
                       alt={selectedMethod.name}
                       className="w-full h-full object-contain"
+                      width={32}
+                      height={10}
                       onError={(e) => {
                         // Fallback to icon if image fails to load
                         e.currentTarget.style.display = "none";
@@ -109,6 +111,8 @@ export const PaymentMethodSelect = ({
                           src={method.logo}
                           alt={method.name}
                           className="w-full h-full object-contain"
+                          width={32}
+                          height={10}
                           onError={(e) => {
                             // Fallback to icon if image fails to load
                             e.currentTarget.style.display = "none";

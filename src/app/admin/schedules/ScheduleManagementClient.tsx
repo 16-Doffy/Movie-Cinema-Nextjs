@@ -174,7 +174,7 @@ export default function ScheduleManagementClient() {
 
     if (now < startTime) {
       return (
-        <Badge className="bg-orange-500/20 text-orange-300 border-orange-500/30">
+        <Badge className="bg-rose-500/20 text-rose-300 border-rose-500/30">
           Upcoming
         </Badge>
       );
@@ -215,7 +215,7 @@ export default function ScheduleManagementClient() {
         </div>
         <Button
           onClick={handleCreate}
-          className="!bg-gradient-to-r !from-red-600 !to-orange-600 hover:!from-red-700 hover:!to-orange-700 !text-white shadow-lg border-0"
+          className="!bg-gradient-to-r !from-red-600 !to-rose-600 hover:!from-red-700 hover:!to-rose-700 !text-white shadow-lg border-0"
         >
           <Plus className="h-4 w-4 mr-2" />
           Add Schedule
@@ -263,7 +263,7 @@ export default function ScheduleManagementClient() {
               onClick={() => setFilterStatus("upcoming")}
               className={`flex items-center gap-3 px-6 py-4 text-left transition-all border-r border-gray-700/50 ${
                 filterStatus === "upcoming"
-                  ? "bg-orange-600/20 text-orange-300 border-b-2 border-orange-500"
+                  ? "bg-rose-600/20 text-rose-300 border-b-2 border-rose-500"
                   : "text-gray-400 hover:bg-gray-700/30 hover:text-gray-300"
               }`}
             >
@@ -275,7 +275,7 @@ export default function ScheduleManagementClient() {
               <span
                 className={`px-2 py-1 rounded-full text-xs font-medium ${
                   filterStatus === "upcoming"
-                    ? "bg-orange-500/30 text-orange-200"
+                    ? "bg-rose-500/30 text-rose-200"
                     : "bg-gray-600/50 text-gray-400"
                 }`}
               >

@@ -72,6 +72,11 @@ const nextConfig: NextConfig = {
         hostname: "ia.media-imdb.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        pathname: "**",
+      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
