@@ -1,47 +1,36 @@
 import React, { useState } from 'react';
 import { PaymentFormProps, PaymentFormData } from './PaymentForm.types';
 import { paymentFormStyles } from './PaymentForm.styles';
-
+import { Button, Input } from '@/components/ui';
 import Alert from '@/components/ui/Alert';
 import Spinner from '@/components/ui/Spinner';
 import { CreditCardIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
 import { FaCcPaypal, FaCcVisa } from 'react-icons/fa';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { usePaymentMethods } from 'src/hooks/features/payment/usePaymentMethods';
-import { usePaymentRedirect } from 'src/hooks/features/payment/usePaymentRedirect';
-import { DollarSign, Smartphone, CreditCard, Banknote, Landmark } from "lucide-react";
 
-function getPaymentIcon(name: string) {
-  switch (name.toLowerCase()) {
-    case "cash":
-      return <Banknote className="h-6 w-6 text-green-400 mr-2" />;
-    case "momo":
-      return <Smartphone className="h-6 w-6 text-pink-500 mr-2" />;
-    case "paypal":
-      return <DollarSign className="h-6 w-6 text-blue-500 mr-2" />;
-    case "visa":
-      return <CreditCard className="h-6 w-6 text-indigo-500 mr-2" />;
-    case "vnpay":
-      return <Landmark className="h-6 w-6 text-red-500 mr-2" />;
-    case "zalopay":
-      return <Landmark className="h-6 w-6 text-cyan-400 mr-2" />;
-    default:
-      return <CreditCard className="h-6 w-6 text-gray-400 mr-2" />;
-  }
-}
+const paymentMethods = [
+  {
+    key: 'paypal',
+    label: 'PayPal',
+    icon: <FaCcPaypal className="h-8 w-8 text-blue-500" />,
+  },
+  {
+    key: 'momo',
+    label: 'Momo',
+    icon: <span className="text-3xl">💸</span>,
+  },
+  {
+    key: 'visa',
+    label: 'Visa Card',
+    icon: <FaCcVisa className="h-8 w-8 text-indigo-500" />,
+  },
+];
 
-interface PaymentFormPropsWithCash extends PaymentFormProps {
-  onCashSelected?: () => void;
-}
-
-const PaymentForm: React.FC<PaymentFormPropsWithCash> = ({
+const PaymentForm: React.FC<PaymentFormProps> = ({
   amount,
   onSubmit,
   onCancel,
   isLoading,
-  error,
-  onCashSelected
+  error
 }) => {
   const [formData, setFormData] = useState<any>({
     cardNumber: '',
@@ -49,11 +38,10 @@ const PaymentForm: React.FC<PaymentFormPropsWithCash> = ({
     expiryDate: '',
     cvv: '',
     momoPhone: '',
+    paypalEmail: '',
     amount
   });
   const [paymentMethod, setPaymentMethod] = useState<'paypal' | 'momo' | 'visa'>('paypal');
-  const { data, isLoading: paymentMethodsLoading, error: paymentMethodsError } = usePaymentMethods();
-  const paymentRedirect = usePaymentRedirect();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -81,18 +69,6 @@ const PaymentForm: React.FC<PaymentFormPropsWithCash> = ({
     onSubmit({ ...formData, paymentMethod });
   };
 
-  const handlePayNow = async () => {
-    if (!paymentMethod) return alert('Vui lòng chọn phương thức thanh toán!');
-    if (String(paymentMethod) === '1') {
-      // Cash: gọi callback để hiện popup
-      if (onCashSelected) return onCashSelected();
-      alert('Nếu chọn thanh toán bằng Cash thì quý khách vui lòng mua vé và thanh toán tiền mặt tại quầy.');
-      return;
-    }
-    // Gọi API lấy link thanh toán và redirect
-    paymentRedirect.mutate({ payment_method_id: paymentMethod });
-  };
-
   if (isLoading) {
     return (
       <div className={paymentFormStyles.loading}>
@@ -100,9 +76,6 @@ const PaymentForm: React.FC<PaymentFormPropsWithCash> = ({
       </div>
     );
   }
-
-  if (paymentMethodsLoading) return <div>Loading...</div>;
-  if (paymentMethodsError) return <div>Error loading payment methods</div>;
 
   return (
     <div className={paymentFormStyles.container}>
@@ -112,65 +85,135 @@ const PaymentForm: React.FC<PaymentFormPropsWithCash> = ({
         </div>
 
         {/* Payment Method Selection */}
-        <div
-          className="payment-box"
-          style={{
-            background: "#18181b",
-            borderRadius: "20px",
-            padding: "32px 24px",
-            boxShadow: "0 0 0 1.5px #e11d48, 0 8px 32px #0008",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            maxWidth: 700,
-            margin: "0 auto 32px auto"
-          }}
-        >
-          <h2 style={{ color: "#e11d48", fontWeight: 700, fontSize: 28, marginBottom: 24 }}>
-            Payment
-          </h2>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: 20,
-              marginBottom: 8,
-              justifyItems: 'center',
-              width: '100%',
-              maxWidth: 600
-            }}
-          >
-            {(Array.isArray(data) ? data : []).map((method: { id: string; name: string }, idx: number) => (
-              <button
-                key={method.id}
-                type="button"
-                onClick={() => setPaymentMethod(method.id as any)}
-                style={{
-                  padding: "16px 18px",
-                  borderRadius: "12px",
-                  border: paymentMethod === method.id ? "2px solid #e11d48" : "1.5px solid #fff2",
-                  background: paymentMethod === method.id ? "#e11d4820" : "transparent",
-                  color: "#fff",
-                  fontWeight: 700,
-                  fontSize: 20,
-                  cursor: "pointer",
-                  transition: 'all 0.2s',
-                  boxShadow: paymentMethod === method.id ? '0 2px 8px #e11d4822' : undefined,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '100%',
-                  minWidth: 0
-                }}
-              >
-                {method.name}
-              </button>
-            ))}
-          </div>
+        <div className="flex gap-4 mb-8 justify-center">
+          {paymentMethods.map((method) => (
+            <button
+              key={method.key}
+              type="button"
+              className={`p-4 rounded-xl border-2 transition-all flex flex-col items-center min-w-[110px] shadow-sm
+                ${paymentMethod === method.key ? 'border-primary bg-primary/10 shadow-lg scale-105' : 'border-white/20 hover:border-primary/60'}
+              `}
+              onClick={() => setPaymentMethod(method.key as any)}
+            >
+              {method.icon}
+              <span className="mt-2 font-semibold text-base">
+                {method.label}
+              </span>
+            </button>
+          ))}
         </div>
 
         {error && (
           <Alert variant="error" message={error} className="mb-4" />
+        )}
+
+        {/* Dynamic Form Fields */}
+        {paymentMethod === 'momo' && (
+          <div className={paymentFormStyles.formGroup}>
+            <label htmlFor="momoPhone" className={paymentFormStyles.label}>
+              Số điện thoại Momo
+            </label>
+            <Input
+              type="tel"
+              id="momoPhone"
+              name="momoPhone"
+              value={formData.momoPhone}
+              onChange={e => setFormData((prev: any) => ({ ...prev, momoPhone: e.target.value }))}
+              required
+              placeholder="Nhập số điện thoại liên kết Momo"
+              className={paymentFormStyles.input}
+            />
+          </div>
+        )}
+        {paymentMethod === 'paypal' && (
+          <div className={paymentFormStyles.formGroup}>
+            <label htmlFor="paypalEmail" className={paymentFormStyles.label}>
+              PayPal Email
+            </label>
+            <Input
+              type="email"
+              id="paypalEmail"
+              name="paypalEmail"
+              value={formData.paypalEmail}
+              onChange={e => setFormData((prev: any) => ({ ...prev, paypalEmail: e.target.value }))}
+              required
+              placeholder="Nhập email PayPal"
+              className={paymentFormStyles.input}
+            />
+          </div>
+        )}
+        {paymentMethod === 'visa' && (
+          <>
+            <div className={paymentFormStyles.formGroup}>
+              <label htmlFor="cardNumber" className={paymentFormStyles.label}>
+                Card Number
+              </label>
+              <div className="relative">
+                <CreditCardIcon className={paymentFormStyles.cardIcon} />
+                <Input
+                  type="text"
+                  id="cardNumber"
+                  name="cardNumber"
+                  value={formData.cardNumber}
+                  onChange={handleChange}
+                  required
+                  maxLength={19}
+                  placeholder="1234 5678 9012 3456"
+                  className={paymentFormStyles.cardNumber}
+                />
+              </div>
+            </div>
+
+            <div className={paymentFormStyles.formGroup}>
+              <label htmlFor="cardHolder" className={paymentFormStyles.label}>
+                Card Holder Name
+              </label>
+              <Input
+                type="text"
+                id="cardHolder"
+                name="cardHolder"
+                value={formData.cardHolder}
+                onChange={handleChange}
+                required
+                placeholder="JOHN DOE"
+                className={paymentFormStyles.input}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className={paymentFormStyles.formGroup}>
+                <label htmlFor="expiryDate" className={paymentFormStyles.label}>
+                  Expiry Date
+                </label>
+                <Input
+                  type="text"
+                  id="expiryDate"
+                  name="expiryDate"
+                  value={formData.expiryDate}
+                  onChange={handleChange}
+                  required
+                  placeholder="MM/YY"
+                  className={paymentFormStyles.expiryCvv}
+                />
+              </div>
+
+              <div className={paymentFormStyles.formGroup}>
+                <label htmlFor="cvv" className={paymentFormStyles.label}>
+                  CVV
+                </label>
+                <Input
+                  type="text"
+                  id="cvv"
+                  name="cvv"
+                  value={formData.cvv}
+                  onChange={handleChange}
+                  required
+                  placeholder="123"
+                  className={paymentFormStyles.expiryCvv}
+                />
+              </div>
+            </div>
+          </>
         )}
 
         <div className={paymentFormStyles.secureBadge}>
@@ -188,10 +231,9 @@ const PaymentForm: React.FC<PaymentFormPropsWithCash> = ({
             Cancel
           </Button>
           <Button
-            type="button"
+            type="submit"
             variant="default"
             className={paymentFormStyles.submitButton}
-            onClick={handlePayNow}
           >
             Pay Now
           </Button>

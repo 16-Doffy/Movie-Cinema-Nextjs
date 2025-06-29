@@ -1,4 +1,4 @@
-'import { Button } from "@/components/ui/button";' 
+"use client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, Chair } from "lucide-react";
 import { useState } from "react";

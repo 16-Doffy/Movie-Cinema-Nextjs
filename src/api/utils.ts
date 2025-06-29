@@ -1,3 +1,5 @@
+// src/api/utils.ts
+
 export const BASE_URL = "https://benestjs-production.up.railway.app";
 
 export const fetcher = async (...args: Parameters<typeof fetch>) => {
@@ -38,4 +40,3 @@ export const handleApiError = (error: unknown) => {
   }
   throw new Error("An unknown error occurred");
 };
-

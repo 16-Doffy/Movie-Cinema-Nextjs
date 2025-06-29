@@ -1,3 +1,4 @@
+// src/lib/api/fetcher.ts
 import Cookies from "js-cookie";
 import { authApi } from "@/api";
 

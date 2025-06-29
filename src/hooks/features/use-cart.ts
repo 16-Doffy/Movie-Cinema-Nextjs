@@ -38,8 +38,6 @@ export function useCart() {
     setCart([...cart, ...ticketItems]);
   };
 
-
-
   const addProductToCart = (product: EmployeeBookingProduct) => {
     const existingItem = cart.find(
       (item) => item.type === "product" && item.id === product.id
@@ -123,7 +121,6 @@ export function useCart() {
     cart,
     setCart,
     addTicketsToCart,
-
     addProductToCart,
     updateCartQuantity,
     removeFromCart,

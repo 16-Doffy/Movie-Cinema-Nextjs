@@ -1,5 +1,5 @@
-import { fetcher, buildUrl, handleApiError } from "../utils";
-// import { fetcher } from "@/lib/api/fetcher";
+import { buildUrl, handleApiError } from "../utils";
+import { fetcher } from "@/lib/api/fetcher";
 import { Movie, Genre, Actor, Version } from "./movies";
 
 // Server-side API functions (no authentication needed for public endpoints)
@@ -65,30 +65,4 @@ export const movieServerApi = {
       throw error;
     }
   },
-};
-
-export const getMovieById = async (movieId: string) => {
-  try {
-    const response = await fetch(`https://benestjs-production.up.railway.app/api/movie/${movieId}`);
-    if (!response.ok) {
-      throw new Error('Failed to fetch movie');
-    }
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching movie by ID:', error);
-    throw error;
-  }
-};
-
-export const getScheduleById = async (scheduleId: string) => {
-  try {
-    const response = await fetch(`https://benestjs-production.up.railway.app/api/schedule/${scheduleId}`);
-    if (!response.ok) {
-      throw new Error('Failed to fetch schedule');
-    }
-    return await response.json();
-  } catch (error) {
-    console.error('Error fetching schedule by ID:', error);
-    throw error;
-  }
 };

@@ -10,7 +10,6 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
     try {
       setLoading(true);
       const data = await productsApi.getAllProducts();
-      console.log("[useProducts] Fetched products from API:", data);
       setProducts(data as EmployeeBookingProduct[]);
     } catch (error) {
       console.error("❌ Error fetching products:", error);
@@ -23,10 +22,7 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
   useEffect(() => {
     // Only fetch if no initial data was provided
     if (initialProducts.length === 0) {
-      console.log("[useProducts] Fetching products from API...");
       fetchProducts();
-    } else {
-      console.log("[useProducts] Using initialProducts:", initialProducts);
     }
   }, [initialProducts.length]);
 

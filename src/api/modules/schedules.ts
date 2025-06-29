@@ -1,5 +1,6 @@
-import { buildUrl, fetcher, handleApiError } from '../utils';
-import { Schedule } from '../types';
+import { buildUrl, handleApiError } from "../utils";
+import { fetcher } from "@/lib/api/fetcher";
+import { Schedule } from "../types";
 
 export interface CreateScheduleDto {
   cinema_room_id: number;
@@ -29,6 +30,7 @@ export const schedulesApi = {
       return await fetcher(buildUrl("/schedules"));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -42,6 +44,7 @@ export const schedulesApi = {
       return await fetcher(buildUrl(`/schedules/${id}`));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -52,13 +55,14 @@ export const schedulesApi = {
    */
   create: async (data: CreateScheduleDto): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl('/schedules'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+      return await fetcher(buildUrl("/schedules"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -71,12 +75,13 @@ export const schedulesApi = {
   update: async (id: number, data: UpdateScheduleDto): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -104,10 +109,11 @@ export const schedulesApi = {
   delete: async (id: number): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
-        method: 'DELETE'
+        method: "DELETE",
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
-  }
+  },
 };

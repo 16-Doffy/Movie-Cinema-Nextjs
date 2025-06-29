@@ -27,7 +27,7 @@ const BookingConfirmation: React.FC<BookingConfirmationProps> = ({
     );
   }
 
-  return (    
+  return (
     <div className={bookingConfirmationStyles.container}>
       <div className={bookingConfirmationStyles.header}>
         <h1 className={bookingConfirmationStyles.title}>Booking Confirmed!</h1>

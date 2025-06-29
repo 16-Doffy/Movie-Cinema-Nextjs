@@ -114,15 +114,12 @@ export interface PrintTicketData {
 }
 
 export interface Promotion {
-  id: number;
   title: string;
   detail: string;
-  code: string;
-  discount: number | string;
+  discount_level: number;
   start_time: number | string;
   end_time: number | string;
-  exchange: number;
-  is_active: boolean;
+  promotion_id: string;
 }
 
 // Employee Booking Interfaces

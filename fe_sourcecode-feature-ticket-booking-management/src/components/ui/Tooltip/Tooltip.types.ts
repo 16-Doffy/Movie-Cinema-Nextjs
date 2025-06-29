@@ -1,8 +1,0 @@
-export type TooltipPosition = 'top' | 'right' | 'bottom' | 'left';
-
-export interface TooltipProps {
-  content: string;
-  children: React.ReactNode;
-  position?: TooltipPosition;
-  className?: string;
-} 
