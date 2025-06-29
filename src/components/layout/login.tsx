@@ -27,7 +27,7 @@ export default function UserMenu() {
     await authApi.logout();
 
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-    const logoutUri = "http://localhost:3000";
+    const logoutUri = "https://tixine.vercel.app/";
     const cognitoDomain =
       "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 
@@ -63,7 +63,7 @@ export default function UserMenu() {
           variant="ghost"
           className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
         >
-          <Image
+          <img
             src={picture || "/icon.svg"}
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = "/icon.svg";

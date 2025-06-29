@@ -6,7 +6,7 @@ interface TicketPageProps {
   };
 }
 
-export default function TicketPage({ params }: TicketPageProps) {
+export default async function TicketPage({ params }: { params: { id: string } }) {
   // This is mock data - in a real application, you would fetch this data from your API
   const ticketData = {
     ticketId: params.id,
