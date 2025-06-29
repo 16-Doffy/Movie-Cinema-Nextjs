@@ -1,0 +1,577 @@
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Calendar,
+  Clock,
+  Film,
+  ShoppingCart,
+  Ticket,
+  ArrowLeft,
+  CheckCircle,
+  Plus,
+  Minus,
+  Trash2,
+} from "lucide-react";
+import { formatDate, formatTime } from "@/lib/utils";
+import type {
+  EmployeeBookingMovie,
+  EmployeeBookingSchedule,
+  EmployeeBookingCartItem,
+  EmployeeBookingSelectedSeat,
+} from "@/types";
+
+interface OrderSummaryItem extends EmployeeBookingCartItem {
+  isTemporary?: boolean;
+}
+
+interface OrderSummaryProps {
+  selectedMovie: EmployeeBookingMovie | null;
+  selectedSchedule: EmployeeBookingSchedule | null;
+  cart: EmployeeBookingCartItem[];
+  selectedSeats: EmployeeBookingSelectedSeat[];
+  step: string;
+  // Navigation functions
+  onMovieNext?: () => void;
+  onSeatBack?: () => void;
+  onSeatNext?: () => void;
+  onAddToCart?: () => void;
+  onProductBack?: () => void;
+  onProductNext?: () => void;
+  onPaymentBack?: () => void;
+  // Additional props for payment step
+  loading?: boolean;
+  customerId?: string;
+  selectedPaymentMethod?: string;
+  onPayment?: (customerId: string | null, paymentMethodId: string) => void;
+  onCustomerIdChange?: (customerId: string) => void;
+  onPaymentMethodChange?: (paymentMethodId: string) => void;
+  // Quantity management functions
+  updateCartQuantity?: (itemId: string | number, newQuantity: number) => void;
+}
+
+export const OrderSummary = ({
+  selectedMovie,
+  selectedSchedule,
+  cart,
+  selectedSeats,
+  step,
+  onMovieNext,
+  onSeatBack,
+  onSeatNext,
+  onAddToCart,
+  onProductBack,
+  onProductNext,
+  onPaymentBack,
+  loading,
+  customerId,
+  selectedPaymentMethod,
+  onPayment,
+  onCustomerIdChange,
+  onPaymentMethodChange,
+  updateCartQuantity,
+}: OrderSummaryProps) => {
+  // Get combined order items for display (cart + currently selected seats)
+  const getOrderSummaryItems = () => {
+    const cartTickets = cart.filter((item) => item.type === "ticket");
+    const cartProducts = cart.filter((item) => item.type === "product");
+
+    // If we're on seat selection step and have selectedSeats, prioritize showing selectedSeats over cart tickets
+    if (step === "seats" && selectedSeats.length > 0) {
+      // Convert selected seats to display format
+      const selectedSeatsAsTickets = selectedSeats.map((seat) => {
+        const isInCart = cartTickets.find((ticket) => ticket.id === seat.id);
+        return {
+          type: "ticket" as const,
+          id: seat.id,
+          name: `${seat.row}${seat.column} - Standard`,
+          quantity: 1,
+          price: seat.price,
+          audience_type: seat.audience_type,
+          isTemporary: !isInCart, // Show as temporary if not in cart yet
+        };
+      });
+
+      // Add tickets from cart that are NOT in selectedSeats (in case user removed some)
+      const cartTicketsNotSelected = cartTickets
+        .filter(
+          (ticket) => !selectedSeats.find((seat) => seat.id === ticket.id)
+        )
+        .map((item) => ({ ...item, isTemporary: false }));
+
+      const cartProductsWithFlag = cartProducts.map((item) => ({
+        ...item,
+        isTemporary: false,
+      }));
+
+      return {
+        tickets: [...selectedSeatsAsTickets, ...cartTicketsNotSelected],
+        products: cartProductsWithFlag,
+        all: [
+          ...selectedSeatsAsTickets,
+          ...cartTicketsNotSelected,
+          ...cartProductsWithFlag,
+        ],
+      };
+    } else {
+      // For other steps, show cart items normally
+      const cartTicketsWithFlag = cartTickets.map((item) => ({
+        ...item,
+        isTemporary: false,
+      }));
+      const cartProductsWithFlag = cartProducts.map((item) => ({
+        ...item,
+        isTemporary: false,
+      }));
+
+      return {
+        tickets: cartTicketsWithFlag,
+        products: cartProductsWithFlag,
+        all: [...cartTicketsWithFlag, ...cartProductsWithFlag],
+      };
+    }
+  };
+
+  const orderItems = getOrderSummaryItems();
+
+  return (
+    <Card className="p-6 bg-gradient-to-br from-gray-800/90 to-gray-900/90 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl sticky top-6">
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between">
+          <h3 className="text-xl font-bold text-white flex items-center gap-3">
+            <div className="p-2 bg-gradient-to-br from-red-600/20 to-red-800/20 rounded-lg">
+              <Ticket className="h-5 w-5 text-red-400" />
+            </div>
+            Order Summary
+          </h3>
+          {orderItems.all.length > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="px-3 py-1 bg-green-500/20 text-green-300 text-sm rounded-full border border-green-500/30 font-medium">
+                {orderItems.all.length} items
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-5">
+        {/* Movie & Schedule Information - Combined */}
+        {selectedMovie && (
+          <div className="relative overflow-hidden">
+            <div className="p-4 bg-gradient-to-r from-blue-500/15 to-blue-700/15 rounded-xl border border-blue-500/25 backdrop-blur-sm">
+              <div className="flex items-start gap-3">
+                <div className="p-2 bg-blue-500/20 rounded-lg">
+                  <Film className="h-5 w-5 text-blue-400" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-bold text-blue-300 text-sm mb-1">
+                    Movie
+                  </h4>
+                  <p className="font-bold text-white text-base mb-2 leading-tight">
+                    {selectedMovie.name}
+                  </p>
+                  <div className="flex items-center gap-2 mb-2">
+                    <Clock className="h-4 w-4 text-blue-400" />
+                    <span className="text-blue-300 text-sm">
+                      {selectedMovie.duration} min
+                    </span>
+                  </div>
+
+                  {/* Schedule Info within Movie Card */}
+                  {selectedSchedule && (
+                    <div className="mt-3 pt-3 border-t border-blue-500/20">
+                      <div className="flex items-center gap-2 mb-2">
+                        <Calendar className="h-4 w-4 text-blue-400" />
+                        <span className="text-blue-300 text-sm font-medium">
+                          Show Time
+                        </span>
+                      </div>
+                      <p className="font-bold text-white text-sm mb-1">
+                        {formatDate(
+                          new Date(selectedSchedule.start_movie_time)
+                        )}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-blue-400" />
+                        <span className="text-blue-300 text-sm">
+                          {formatTime(
+                            new Date(selectedSchedule.start_movie_time)
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Seat Information - Enhanced */}
+        {orderItems.tickets.length > 0 && (
+          <div className="relative overflow-hidden">
+            <div className="p-4 bg-gradient-to-r from-amber-500/15 to-amber-700/15 rounded-xl border border-amber-500/25 backdrop-blur-sm">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-amber-500/20 rounded-lg">
+                    <Ticket className="h-5 w-5 text-amber-400" />
+                  </div>
+                  <h4 className="font-bold text-amber-300 text-sm">
+                    Seats
+                  </h4>
+                </div>
+                <span className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-full border border-amber-500/30">
+                  {orderItems.tickets.reduce(
+                    (sum, item) => sum + item.quantity,
+                    0
+                  )}{" "}
+                  seats
+                </span>
+              </div>
+              <div className="space-y-2">
+                {orderItems.tickets.map((item, index) => (
+                  <div
+                    key={index}
+                    className={`flex items-center justify-between p-3 rounded-lg border ${
+                      item.isTemporary
+                        ? "bg-yellow-500/10 border-yellow-500/20" // Temporary selection styling
+                        : "bg-amber-500/10 border-amber-500/20" // In cart styling
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={`min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap ${
+                          item.isTemporary
+                            ? "bg-yellow-500/20 text-yellow-300"
+                            : "bg-amber-500/20 text-amber-300"
+                        }`}
+                      >
+                        {item.name}
+                      </div>
+                      {item.isTemporary && (
+                        <span className="px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full border border-yellow-500/30">
+                          Selected
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-right">
+                      <p
+                        className={`font-bold text-sm ${
+                          item.isTemporary
+                            ? "text-yellow-400"
+                            : "text-amber-400"
+                        }`}
+                      >
+                        {(item.price * item.quantity).toLocaleString(
+                          "vi-VN"
+                        )}
+                      </p>
+                      <span className="text-orange-200 text-sm">
+                        VND
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Product Information - Enhanced */}
+        {cart.filter((item) => item.type === "product").length > 0 && (
+          <div className="relative overflow-hidden">
+            <div className="p-4 bg-gradient-to-r from-orange-500/15 to-orange-700/15 rounded-xl border border-orange-500/25 backdrop-blur-sm">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <div className="p-2 bg-orange-500/20 rounded-lg">
+                    <ShoppingCart className="h-5 w-5 text-orange-400" />
+                  </div>
+                  <h4 className="font-bold text-orange-300 text-sm">
+                    Food & Beverages
+                  </h4>
+                </div>
+                <span className="px-2 py-1 bg-orange-500/20 text-orange-300 text-xs rounded-full border border-orange-500/30">
+                  {cart
+                    .filter((item) => item.type === "product")
+                    .reduce((sum, item) => sum + item.quantity, 0)}{" "}
+                  items
+                </span>
+              </div>
+              <div className="space-y-2 max-h-48 overflow-y-auto custom-scrollbar">
+                {cart
+                  .filter((item) => item.type === "product")
+                  .map((item, index) => (
+                    <div
+                      key={index}
+                      className="p-3 bg-orange-500/10 rounded-lg border border-orange-500/20 space-y-2"
+                    >
+                      {/* Product name and price */}
+                      <div className="flex items-center justify-between">
+                        <p className="text-white text-sm font-medium leading-tight flex-1">
+                          {item.name}
+                        </p>
+                      <div className="text-right">
+                        <p className="font-bold text-orange-400 text-sm">
+                          {(item.price * item.quantity).toLocaleString(
+                            "vi-VN"
+                            )}{" "}
+                            <span className="text-orange-200 text-xs">VND</span>
+                          </p>
+                          <p className="text-orange-300 text-xs">
+                            {item.price.toLocaleString("vi-VN")} VND each
+                          </p>
+                        </div>
+                      </div>
+                      
+                      {/* Quantity controls */}
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Button
+                            onClick={() => updateCartQuantity && updateCartQuantity(item.id, Math.max(0, item.quantity - 1))}
+                            variant="outline"
+                            size="sm"
+                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                            disabled={item.quantity <= 1}
+                          >
+                            {item.quantity <= 1 ? (
+                              <Trash2 className="h-3 w-3" />
+                            ) : (
+                              <Minus className="h-3 w-3" />
+                            )}
+                          </Button>
+                          
+                          <div className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded border border-orange-500/30 min-w-[2.5rem] text-center font-medium">
+                            {item.quantity}
+                          </div>
+                          
+                          <Button
+                            onClick={() => updateCartQuantity && updateCartQuantity(item.id, item.quantity + 1)}
+                            variant="outline"
+                            size="sm"
+                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                          >
+                            <Plus className="h-3 w-3" />
+                          </Button>
+                        </div>
+                        
+                        <Button
+                          onClick={() => updateCartQuantity && updateCartQuantity(item.id, 0)}
+                          variant="outline"
+                          size="sm"
+                          className="h-7 px-2 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                        >
+                          <Trash2 className="h-3 w-3 mr-1" />
+                          <span className="text-xs">Remove</span>
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Enhanced Total Section */}
+        {orderItems.all.length > 0 && (
+          <div className="border-t border-gray-700/50 pt-4">
+            <div className="space-y-3">
+              {/* Subtotals */}
+              <div className="space-y-2">
+                {orderItems.tickets.length > 0 && (
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-300">
+                      Tickets (
+                      {orderItems.tickets.reduce(
+                        (sum, item) => sum + item.quantity,
+                        0
+                      )}
+                      )
+                    </span>
+                    <span className="text-amber-400 font-medium">
+                      {orderItems.tickets
+                        .reduce(
+                          (sum, item) => sum + item.price * item.quantity,
+                          0
+                        )
+                        .toLocaleString("vi-VN")}{" "}
+                      VND
+                    </span>
+                  </div>
+                )}
+                {orderItems.products.length > 0 && (
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-gray-300">
+                      F&B (
+                      {orderItems.products.reduce(
+                        (sum, item) => sum + item.quantity,
+                        0
+                      )}
+                      )
+                    </span>
+                    <span className="text-orange-400 font-medium">
+                      {orderItems.products
+                        .reduce(
+                          (sum, item) => sum + item.price * item.quantity,
+                          0
+                        )
+                        .toLocaleString("vi-VN")}{" "}
+                      VND
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Grand Total */}
+              <div className="p-3 bg-gradient-to-r from-red-500/20 to-red-700/20 rounded-xl border border-red-500/30 backdrop-blur-sm">
+                <div className="flex justify-between items-center">
+                  <div className="flex items-center gap-2 text-red-300 font-bold text-xl">
+                    Total
+                  </div>
+                  <span className="text-lg font-semibold text-red-300">
+                    {orderItems.all
+                      .reduce(
+                        (sum, item) => sum + item.price * item.quantity,
+                        0
+                      )
+                      .toLocaleString("vi-VN")}{" "}
+                    VND
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Enhanced Empty State */}
+        {orderItems.all.length === 0 &&
+          !selectedMovie &&
+          !selectedSchedule && (
+            <div className="text-center py-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-2xl mb-4">
+                <Ticket className="h-8 w-8 text-gray-500" />
+              </div>
+              <p className="text-gray-400 text-base font-medium mb-2">
+                No items selected
+              </p>
+              <p className="text-gray-500 text-sm">
+                Start by choosing a movie and schedule
+              </p>
+            </div>
+          )}
+
+        {/* Navigation Buttons - Step specific */}
+        {step && (
+          <div className="mt-6 pt-6 border-t border-gray-700/50">
+            {/* Movie Selection Step */}
+            {step === "movie" && (
+              <Button
+                onClick={onMovieNext}
+                disabled={!selectedMovie || !selectedSchedule}
+                className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+              >
+                Next: Select Seats
+                <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+              </Button>
+            )}
+
+            {/* Seat Selection Step */}
+            {step === "seats" && (
+              <div className="space-y-3">
+                <Button
+                  onClick={onSeatBack}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-3"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Movies
+                </Button>
+                {selectedSeats.length > 0 ? (
+                  <Button
+                    onClick={onAddToCart}
+                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                  >
+                    <ShoppingCart className="h-5 w-5 mr-2" />
+                    Add to Cart & Continue
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={onSeatNext}
+                    disabled={
+                      cart.filter((item) => item.type === "ticket").length === 0
+                    }
+                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                  >
+                    {cart.filter((item) => item.type === "ticket").length === 0
+                      ? "Select seats to continue"
+                      : "Next: Food & Beverages"}
+                    <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
+                  </Button>
+                )}
+              </div>
+            )}
+
+            {/* Product Selection Step */}
+            {step === "products" && (
+              <div className="space-y-3">
+                <Button
+                  onClick={onProductBack}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-3"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Seats
+                </Button>
+                <Button
+                  onClick={onProductNext}
+                  className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                >
+                  <div className="flex items-center justify-center gap-2">
+                    Next: Payment
+                    <ArrowLeft className="h-5 w-5 rotate-180" />
+                  </div>
+                </Button>
+              </div>
+            )}
+
+            {/* Payment Step */}
+            {step === "payment" && (
+              <div className="space-y-3">
+                <Button
+                  onClick={onPaymentBack}
+                  variant="outline"
+                  className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-3"
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Products
+                </Button>
+                <Button
+                  onClick={() => onPayment && onPayment(customerId || null, selectedPaymentMethod || "1")}
+                  disabled={loading || cart.length === 0}
+                  className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                >
+                  {loading ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Processing...
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-center gap-2">
+                      <CheckCircle className="h-5 w-5" />
+                      Complete Payment ({orderItems.all
+                        .reduce(
+                          (sum, item) => sum + item.price * item.quantity,
+                          0
+                        )
+                        .toLocaleString("vi-VN")} VND)
+                    </div>
+                  )}
+                </Button>
+              </div>
+            )}
+            </div>
+          )}
+      </div>
+    </Card>
+  );
+}; 

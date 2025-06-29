@@ -4,7 +4,6 @@ import {
   EmployeeBookingSchedule,
 } from "@/constants/employee-booking";
 import { ordersApi } from "@/api";
-import { UserBookingCartItem } from "@/constants/user-booking";
 
 export function usePayment() {
   const [loading, setLoading] = useState(false);
@@ -15,8 +14,7 @@ export function usePayment() {
     customerId: string | null,
     paymentMethodId: string,
     onSuccess: () => void,
-    onError: (error: string) => void,
-    paymentMethod: string
+    onError: (error: string) => void
   ) => {
     if (!selectedSchedule || cart.length === 0) {
       onError("Please select seats before completing the booking");
@@ -26,16 +24,13 @@ export function usePayment() {
     setLoading(true);
     try {
       // Get ticket items from cart
-      const ticketSeats = (cart as UserBookingCartItem[])
+      const ticketSeats = cart
         .filter((item) => item.type === "ticket")
         .map((item) => ({
           id: item.id as string,
           seat_row: item.name.split(" - ")[0].slice(0, 1), // Extract row from "A5 - Standard"
           seat_column: item.name.split(" - ")[0].slice(1), // Extract column from "A5 - Standard"
           audience_type: item.audience_type || "adult",
-          seat_type_id: item.seat_type_id,
-          price: item.price,
-          seat_type: item.seat_type,
         }));
 
       // Calculate total price
@@ -126,3 +121,4 @@ export function usePayment() {
     generateOrderSummary,
   };
 }
+

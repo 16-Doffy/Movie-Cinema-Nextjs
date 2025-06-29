@@ -1,8 +1,12 @@
-export { UserBookingFlow } from "./UserBookingFlow";
+export { UserBookingClient } from "./UserBookingClient";
 export { UserBookingHeader } from "./UserBookingHeader";
 export { UserBookingSteps } from "./UserBookingSteps";
-export { MovieSelection } from "./MovieSelection";
+export { MovieScheduleContainer } from "./MovieScheduleContainer";
+export { ProductSelection } from "./ProductSelection";
+export { BookingConfirmationContainer } from "./BookingConfirmationContainer";
+export { OrderSummary } from "./OrderSummary";
 export { SeatSelection } from "./SeatSelection";
-export { FoodSelection } from "./FoodSelection";
 export { PaymentConfirmation } from "./PaymentConfirmation";
-export { BookingSummary } from "./BookingSummary"; 
+export { BookingSummary } from "./BookingSummary";
+export { FoodSelection } from "./FoodSelection";
+export { MovieSelection } from "./MovieSelection"; 

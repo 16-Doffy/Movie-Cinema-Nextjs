@@ -5,10 +5,9 @@ import {
   EmployeeBookingSelectedSeat,
   EmployeeBookingSeatType,
 } from "@/constants/employee-booking";
-import { UserBookingCartItem } from "@/constants/user-booking";
 
 export function useCart() {
-  const [cart, setCart] = useState<UserBookingCartItem[]>([]);
+  const [cart, setCart] = useState<EmployeeBookingCartItem[]>([]);
 
   const addTicketsToCart = (
     selectedSeats: EmployeeBookingSelectedSeat[],
@@ -22,22 +21,24 @@ export function useCart() {
 
     if (newSeats.length === 0) return;
 
-    const ticketItems: UserBookingCartItem[] = newSeats.map((seat) => {
+    const ticketItems: EmployeeBookingCartItem[] = newSeats.map((seat) => {
       const seatType = seatTypes.find((type) => type.id === seat.seat_type_id);
       return {
         type: "ticket",
         id: seat.id,
-        name: `${seat.row}${seat.column} - ${seatType?.seat_type_name || "Standard"}`,
+        name: `${seat.row}${seat.column} - ${
+          seatType?.seat_type_name || "Standard"
+        }`,
         quantity: 1,
         price: seat.price,
         audience_type: seat.audience_type,
-        seat_type_id: seat.seat_type_id || seatType?.id,
-        seat_type: seat.seat_type || seatType,
       };
     });
 
     setCart([...cart, ...ticketItems]);
   };
+
+
 
   const addProductToCart = (product: EmployeeBookingProduct) => {
     const existingItem = cart.find(
@@ -122,6 +123,7 @@ export function useCart() {
     cart,
     setCart,
     addTicketsToCart,
+
     addProductToCart,
     updateCartQuantity,
     removeFromCart,

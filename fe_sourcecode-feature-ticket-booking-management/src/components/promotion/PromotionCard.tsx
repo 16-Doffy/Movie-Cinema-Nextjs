@@ -1,0 +1,90 @@
+import { Promotion } from "../../types/index";
+import {
+  CheckCircle,
+  Clock,
+  XCircle,
+  Trash2,
+  Edit2,
+  Percent,
+  Calendar,
+} from "lucide-react";
+
+interface PromotionCardProps {
+  promotion: Promotion;
+  onEdit: (promotion: Promotion) => void;
+  onDelete: (promotionId: string) => void;
+}
+
+const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
+  const getStatus = (startTime: number, endTime: number) => {
+    const now = new Date().getTime();
+    if (now < startTime)
+      return { status: "upcoming", color: "text-blue-600", icon: Clock };
+    if (now > endTime)
+      return { status: "expired", color: "text-gray-500", icon: XCircle };
+    return { status: "active", color: "text-green-600", icon: CheckCircle };
+  };
+
+  const {
+    status,
+    color,
+    icon: StatusIcon,
+  } = getStatus(promotion.start_time, promotion.end_time);
+
+  return (
+    <div className="glass-effect rounded-xl p-6 hover-lift animate-fade-in hover:glass-effect-neon transition-all duration-300">
+      <div className="flex items-start justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <StatusIcon className={`w-5 h-5 ${color}`} />
+          <span className={`text-sm font-medium capitalize ${color}`}>
+            {status}
+          </span>
+        </div>
+        <div className="flex gap-2">
+          <button
+            onClick={() => onEdit(promotion)}
+            className="p-2 text-muted-foreground hover:text-primary transition-colors duration-200"
+          >
+            <Edit2 className="w-4 h-4" />
+          </button>
+          <button
+            onClick={() => onDelete(promotion.promotion_id)}
+            className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+      <h3 className="text-xl font-bold text-foreground mb-2 line-clamp-2">
+        {promotion.title}
+      </h3>
+      <p className="text-muted-foreground mb-4 line-clamp-3 text-sm">
+        {promotion.detail}
+      </p>
+      <div className="space-y-3">
+        <div className="flex items-center gap-2">
+          <Percent className="w-4 h-4 text-primary" />
+          <span className="text-sm text-foreground">
+            <span className="font-semibold text-primary text-lg">
+              {promotion.discount_level}%
+            </span>{" "}
+            off
+          </span>
+        </div>
+        {promotion.start_time && (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Calendar className="w-4 h-4" />
+            <span>
+              {new Date(promotion.start_time).toLocaleDateString()} -{" "}
+              {promotion.end_time
+                ? new Date(promotion.end_time).toLocaleDateString()
+                : "Ongoing"}
+            </span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default PromotionCard;

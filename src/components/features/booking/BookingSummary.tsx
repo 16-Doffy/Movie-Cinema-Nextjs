@@ -148,17 +148,17 @@ export const BookingSummary = ({
         <div className="p-4 bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-xl border border-gray-600/50">
           <h4 className="text-white font-semibold mb-3">Tiến độ</h4>
           <div className="space-y-2">
-            <div className={`flex items-center gap-2 ${step === "movie" || step === "seats" || step === "food" || step === "payment" ? "text-green-400" : "text-gray-500"}`}>
-              <div className={`w-2 h-2 rounded-full ${step === "movie" || step === "seats" || step === "food" || step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
+            <div className={`flex items-center gap-2 ${step === "movie" || step === "seats" || step === "products" || step === "payment" ? "text-green-400" : "text-gray-500"}`}>
+              <div className={`w-2 h-2 rounded-full ${step === "movie" || step === "seats" || step === "products" || step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
               <span className="text-sm">Chọn phim</span>
             </div>
-            <div className={`flex items-center gap-2 ${step === "seats" || step === "food" || step === "payment" ? "text-green-400" : "text-gray-500"}`}>
-              <div className={`w-2 h-2 rounded-full ${step === "seats" || step === "food" || step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
+            <div className={`flex items-center gap-2 ${step === "seats" || step === "products" || step === "payment" ? "text-green-400" : "text-gray-500"}`}>
+              <div className={`w-2 h-2 rounded-full ${step === "seats" || step === "products" || step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
               <span className="text-sm">Chọn ghế</span>
             </div>
-            <div className={`flex items-center gap-2 ${step === "food" || step === "payment" ? "text-green-400" : "text-gray-500"}`}>
-              <div className={`w-2 h-2 rounded-full ${step === "food" || step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
-              <span className="text-sm">Đồ ăn</span>
+            <div className={`flex items-center gap-2 ${step === "products" || step === "payment" ? "text-green-400" : "text-gray-500"}`}>
+              <div className={`w-2 h-2 rounded-full ${step === "products" || step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
+              <span className="text-sm">Sản phẩm</span>
             </div>
             <div className={`flex items-center gap-2 ${step === "payment" ? "text-green-400" : "text-gray-500"}`}>
               <div className={`w-2 h-2 rounded-full ${step === "payment" ? "bg-green-400" : "bg-gray-500"}`}></div>
