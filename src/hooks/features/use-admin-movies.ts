@@ -22,7 +22,8 @@ export function useAdminMovies() {
     try {
       setLoading(true);
       setError(null);
-      const moviesData = await movieApi.getAllMovies();
+      // Fetch all movies with high limit for admin management
+      const moviesData = await movieApi.getAllMovies(1, 1000);
       setMovies(moviesData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch movies");

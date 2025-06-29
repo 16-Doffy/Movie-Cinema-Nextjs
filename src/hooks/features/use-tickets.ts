@@ -14,24 +14,6 @@ export function useTickets() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(3);
 
-  // Utility functions
-  const generateBarcode = (ticketId: string): string => {
-    // Simple barcode generation - in real app, use proper barcode library
-    return `${Date.now()}${ticketId}`.slice(-12);
-  };
-
-  const generateQRCode = (ticket: {
-    id: string;
-    movieTitle: string;
-    showtime: Date;
-    seatNumber: string;
-  }): string => {
-    // Generate QR code data - in real app, use QR code library
-    return `TICKET:${ticket.id}:${
-      ticket.movieTitle
-    }:${ticket.showtime.toISOString()}:${ticket.seatNumber}`;
-  };
-
   useEffect(() => {
     const fetchTickets = async () => {
       try {
@@ -117,16 +99,7 @@ export function useTickets() {
               theaterName,
               showtime,
               seatNumber,
-              barcode: item.barcode || generateBarcode(item.id || ""),
-              qrCode:
-                item.qrCode ||
-                item.qr_code ||
-                generateQRCode({
-                  id: item.id || "",
-                  movieTitle,
-                  showtime,
-                  seatNumber,
-                }),
+
               status: ticketStatus,
               validUntil,
               seatType,
@@ -264,8 +237,7 @@ export function useTickets() {
     setFilters,
     stats,
     updateTicketStatus,
-    generateBarcode,
-    generateQRCode,
+
     pagination: paginationInfo,
     currentPage,
     itemsPerPage,

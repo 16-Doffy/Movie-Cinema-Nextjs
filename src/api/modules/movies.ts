@@ -23,12 +23,14 @@ export interface Movie {
 }
 
 export interface CreateMovieDto {
-  name?: string;
+  // Required fields
+  name: string;
+  duration: number;
+  from_date: Date;
+  to_date: Date;
+  // Optional fields
   content?: string;
   director?: string;
-  duration?: number;
-  from_date?: Date;
-  to_date?: Date;
   production_company?: string;
   thumbnail?: string;
   banner?: string;
@@ -45,33 +47,55 @@ export interface UpdateMovieDto extends Partial<CreateMovieDto> {}
 export interface Genre {
   id: number;
   genre_name: string;
-  is_deleted: boolean;
+  is_deleted?: boolean; // Optional for simplified responses
 }
 
 export interface Actor {
   id: number;
   name: string;
   stage_name?: string;
-  gender: string;
-  date_of_birth: Date;
-  nationality: string;
-  biography: string;
-  profile_image: string;
-  is_deleted: boolean;
+  gender?: string;
+  date_of_birth?: Date;
+  nationality?: string;
+  biography?: string;
+  profile_image?: string;
+  is_deleted?: boolean; // Optional for simplified responses
 }
 
 export interface Version {
   id: number;
   name: string;
-  is_deleted: boolean;
+  is_deleted?: boolean; // Optional for simplified responses
 }
 
 // API Functions
 export const movieApi = {
-  // Get all movies
-  async getAllMovies(): Promise<Movie[]> {
+  // Get all movies with pagination
+  async getAllMovies(page: number = 1, limit: number = 100): Promise<Movie[]> {
     try {
-      return await fetcher(buildUrl("/movies"));
+      const response = await fetcher(
+        buildUrl(`/movies?page=${page}&limit=${limit}`)
+      );
+      // Return just the data array, not the pagination wrapper
+      return response.data || [];
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get movies with pagination info
+  async getMoviesPaginated(
+    page: number = 1,
+    limit: number = 10
+  ): Promise<{
+    data: Movie[];
+    total: number;
+    page: number;
+    limit: number;
+  }> {
+    try {
+      return await fetcher(buildUrl(`/movies?page=${page}&limit=${limit}`));
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -94,36 +118,130 @@ export const movieApi = {
       // Ensure proper data formatting for creation
       const formattedMovieData: any = {};
 
-      // Required fields - always include even if empty (backend might need them)
+      // Required fields - must always be included
       formattedMovieData.name = movieData.name
         ? String(movieData.name).trim()
         : "";
+      formattedMovieData.duration = movieData.duration || 0;
+
+      // Required dates - format as YYYY-MM-DD strings
+      if (movieData.from_date) {
+        formattedMovieData.from_date =
+          movieData.from_date instanceof Date
+            ? movieData.from_date.toISOString().split("T")[0]
+            : movieData.from_date;
+      }
+      if (movieData.to_date) {
+        formattedMovieData.to_date =
+          movieData.to_date instanceof Date
+            ? movieData.to_date.toISOString().split("T")[0]
+            : movieData.to_date;
+      }
+
+      // Optional fields - always include as empty strings if not provided
       formattedMovieData.content = movieData.content
         ? String(movieData.content).trim()
         : "";
       formattedMovieData.director = movieData.director
         ? String(movieData.director).trim()
         : "";
-      formattedMovieData.duration = movieData.duration || 0;
       formattedMovieData.production_company = movieData.production_company
         ? String(movieData.production_company).trim()
         : "";
       formattedMovieData.thumbnail = movieData.thumbnail
         ? String(movieData.thumbnail).trim()
         : "";
+      formattedMovieData.banner = movieData.banner
+        ? String(movieData.banner).trim()
+        : "";
+      formattedMovieData.limited_age = movieData.limited_age
+        ? String(movieData.limited_age).trim()
+        : "";
+      formattedMovieData.trailer = movieData.trailer
+        ? String(movieData.trailer).trim()
+        : "";
+      formattedMovieData.nation = movieData.nation
+        ? String(movieData.nation).trim()
+        : "";
 
-      // Optional fields - only include if they have values
-      if (movieData.banner && movieData.banner.trim()) {
-        formattedMovieData.banner = String(movieData.banner).trim();
+      // Arrays - only include if they have items (backend throws error for empty arrays)
+      if (movieData.id_Gerne && movieData.id_Gerne.length > 0) {
+        formattedMovieData.id_Gerne = movieData.id_Gerne;
       }
-      if (movieData.limited_age !== undefined && movieData.limited_age.trim()) {
-        formattedMovieData.limited_age = String(movieData.limited_age).trim();
+      if (movieData.id_Actor && movieData.id_Actor.length > 0) {
+        formattedMovieData.id_Actor = movieData.id_Actor;
       }
-      if (movieData.trailer && movieData.trailer.trim()) {
-        formattedMovieData.trailer = String(movieData.trailer).trim();
+      if (movieData.id_Version && movieData.id_Version.length > 0) {
+        formattedMovieData.id_Version = movieData.id_Version;
       }
-      if (movieData.nation && movieData.nation.trim()) {
-        formattedMovieData.nation = String(movieData.nation).trim();
+
+      return await fetcher(buildUrl("/movies"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formattedMovieData),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Update movie
+  async updateMovie(id: number, movieData: UpdateMovieDto): Promise<Movie> {
+    try {
+      // Ensure proper data formatting for update
+      const formattedMovieData: any = {};
+
+      // Required fields - only include if provided
+      if (movieData.name !== undefined) {
+        formattedMovieData.name = String(movieData.name || "");
+      }
+      if (movieData.duration !== undefined) {
+        formattedMovieData.duration = movieData.duration;
+      }
+
+      // Optional fields - always include as empty strings if not provided
+      if (movieData.content !== undefined) {
+        formattedMovieData.content = movieData.content
+          ? String(movieData.content).trim()
+          : "";
+      }
+      if (movieData.director !== undefined) {
+        formattedMovieData.director = movieData.director
+          ? String(movieData.director).trim()
+          : "";
+      }
+      if (movieData.production_company !== undefined) {
+        formattedMovieData.production_company = movieData.production_company
+          ? String(movieData.production_company).trim()
+          : "";
+      }
+      if (movieData.thumbnail !== undefined) {
+        formattedMovieData.thumbnail = movieData.thumbnail
+          ? String(movieData.thumbnail).trim()
+          : "";
+      }
+      if (movieData.banner !== undefined) {
+        formattedMovieData.banner = movieData.banner
+          ? String(movieData.banner).trim()
+          : "";
+      }
+      if (movieData.limited_age !== undefined) {
+        formattedMovieData.limited_age = movieData.limited_age
+          ? String(movieData.limited_age).trim()
+          : "";
+      }
+      if (movieData.trailer !== undefined) {
+        formattedMovieData.trailer = movieData.trailer
+          ? String(movieData.trailer).trim()
+          : "";
+      }
+      if (movieData.nation !== undefined) {
+        formattedMovieData.nation = movieData.nation
+          ? String(movieData.nation).trim()
+          : "";
       }
 
       // Arrays - only include if they have items (backend throws error for empty arrays)
@@ -150,68 +268,6 @@ export const movieApi = {
             ? movieData.to_date.toISOString().split("T")[0]
             : movieData.to_date;
       }
-
-      return await fetcher(buildUrl("/movies"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formattedMovieData),
-      });
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  // Update movie
-  async updateMovie(id: number, movieData: UpdateMovieDto): Promise<Movie> {
-    try {
-      // Ensure proper data formatting
-      const formattedMovieData = {
-        ...movieData,
-        // Ensure string fields are strings
-        ...(movieData.limited_age !== undefined && {
-          limited_age: movieData.limited_age,
-        }),
-        ...(movieData.trailer !== undefined && {
-          trailer: String(movieData.trailer || ""),
-        }),
-        ...(movieData.nation !== undefined && {
-          nation: String(movieData.nation || ""),
-        }),
-        ...(movieData.name !== undefined && {
-          name: String(movieData.name || ""),
-        }),
-        ...(movieData.content !== undefined && {
-          content: String(movieData.content || ""),
-        }),
-        ...(movieData.director !== undefined && {
-          director: String(movieData.director || ""),
-        }),
-        ...(movieData.production_company !== undefined && {
-          production_company: String(movieData.production_company || ""),
-        }),
-        ...(movieData.thumbnail !== undefined && {
-          thumbnail: String(movieData.thumbnail || ""),
-        }),
-        ...(movieData.banner !== undefined && {
-          banner: String(movieData.banner || ""),
-        }),
-        // Ensure dates are formatted as YYYY-MM-DD strings
-        ...(movieData.from_date && {
-          from_date:
-            movieData.from_date instanceof Date
-              ? movieData.from_date.toISOString().split("T")[0]
-              : movieData.from_date,
-        }),
-        ...(movieData.to_date && {
-          to_date:
-            movieData.to_date instanceof Date
-              ? movieData.to_date.toISOString().split("T")[0]
-              : movieData.to_date,
-        }),
-      };
 
       return await fetcher(buildUrl(`/movies/${id}`), {
         method: "PUT",
@@ -311,7 +367,7 @@ export const movieApi = {
   },
 
   // ==================== GENRE CRUD OPERATIONS ====================
-  
+
   // Create genre
   async createGenre(data: { genre_name: string }): Promise<Genre> {
     try {
@@ -369,7 +425,7 @@ export const movieApi = {
   },
 
   // ==================== VERSION CRUD OPERATIONS ====================
-  
+
   // Create version
   async createVersion(data: { name: string }): Promise<Version> {
     try {

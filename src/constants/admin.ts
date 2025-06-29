@@ -8,6 +8,7 @@ import {
   Clock,
   Building,
   Tag,
+  Calendar,
 } from "lucide-react";
 
 // Admin Navigation Items
@@ -35,6 +36,12 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/movies",
     icon: Film,
     description: "Manage movies",
+  },
+  {
+    title: "Schedule Management",
+    href: "/admin/schedules",
+    icon: Calendar,
+    description: "Manage schedules",
   },
   {
     title: "Cinema Rooms",

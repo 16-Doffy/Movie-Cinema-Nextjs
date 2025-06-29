@@ -25,11 +25,14 @@ export function useSchedules(movieId: number | null) {
         return;
       }
 
-      // Filter schedules for the selected movie - cast to correct type
-      const movieSchedules = (data as EmployeeBookingSchedule[]).filter(
-        (schedule: EmployeeBookingSchedule) =>
-          schedule.movie && schedule.movie.id === movieId
-      );
+      // Filter out deleted schedules and filter for the selected movie
+      const movieSchedules = (data as EmployeeBookingSchedule[])
+        .filter((schedule: EmployeeBookingSchedule) => {
+          // Only include active schedules (not deleted)
+          const isActive = !schedule.is_deleted;
+          const movieMatch = schedule.movie && schedule.movie.id === movieId;
+          return isActive && movieMatch;
+        });
 
       setAllSchedules(movieSchedules);
 

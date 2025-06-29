@@ -231,6 +231,7 @@ export const commonValidations = {
 
 // Movie-specific validation schema
 export const movieValidationSchema = {
+  // Required fields only
   name: {
     required: true,
     minLength: 1,
@@ -251,46 +252,34 @@ export const movieValidationSchema = {
     required: true,
     message: "End date is required",
   },
+  // Optional fields - only validate if provided
   content: {
-    required: true,
-    minLength: 1,
     maxLength: 2000,
-    message:
-      "Movie description is required and must be less than 2000 characters",
+    message: "Movie description must be less than 2000 characters",
   },
   director: {
-    required: true,
-    minLength: 1,
     maxLength: 100,
-    message: "Director name is required and must be less than 100 characters",
+    message: "Director name must be less than 100 characters",
   },
   production_company: {
-    required: true,
-    minLength: 1,
     maxLength: 200,
-    message:
-      "Production company is required and must be less than 200 characters",
+    message: "Production company must be less than 200 characters",
   },
   thumbnail: {
-    required: true,
     url: true,
-    message: "Thumbnail URL is required and must be a valid URL",
+    message: "Thumbnail must be a valid URL",
   },
   banner: {
-    required: true,
     url: true,
-    message: "Banner URL is required and must be a valid URL",
+    message: "Banner must be a valid URL",
   },
   trailer: {
-    required: true,
     url: true,
-    message: "Trailer URL is required and must be a valid URL",
+    message: "Trailer must be a valid URL",
   },
   nation: {
-    required: true,
-    minLength: 1,
     maxLength: 100,
-    message: "Nation is required and must be less than 100 characters",
+    message: "Nation must be less than 100 characters",
   },
   limited_age: {
     pattern: /^(?=.*\d).{1,3}$/,

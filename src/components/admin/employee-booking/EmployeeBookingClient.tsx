@@ -1,21 +1,67 @@
 "use client";
 
+import { useState } from "react";
 import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
+import { isMovieActive } from "@/hooks/features/use-movies";
 import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
 import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
 import {
   EmployeeBookingHeader,
   EmployeeBookingSteps,
-  MovieSelection,
+  MovieScheduleContainer,
   SeatSelection,
   ProductSelection,
-  PaymentConfirmation,
+  BookingConfirmationContainer,
   OrderSummary,
 } from "@/components/admin/employee-booking";
+import { Movie } from "@/api/modules/movies";
+import { Product } from "@/api/modules/products";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
-export function EmployeeBookingClient() {
+interface EmployeeBookingClientProps {
+  initialMovies?: Movie[];
+  initialProducts?: Product[];
+}
+
+export function EmployeeBookingClient({
+  initialMovies = [],
+  initialProducts = [],
+}: EmployeeBookingClientProps) {
+  // Customer ID state for member score functionality
+  const [customerId, setCustomerId] = useState("");
+  // Payment method state
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
+
+  // Filter movies to only show currently active ones (from_date <= now <= to_date)
+  const activeMovies = initialMovies.filter(
+    (movie) => isMovieActive(movie as any) // Type conversion needed since Movie and EmployeeBookingMovie have slight differences
+  );
+
+  // Filter and transform products to match EmployeeBookingProduct interface
+  const transformedProducts = initialProducts
+    .filter(
+      (
+        product
+      ): product is Required<
+        Pick<Product, "id" | "name" | "price" | "category" | "type">
+      > &
+        Product =>
+        product.id !== undefined &&
+        product.name !== undefined &&
+        product.price !== undefined &&
+        product.category !== undefined &&
+        product.type !== undefined
+    )
+    .map((product) => ({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      category: product.category,
+      type: product.type,
+      discount: product.discount || null,
+    }));
+
   const {
     movies,
     schedules,
@@ -49,7 +95,7 @@ export function EmployeeBookingClient() {
     getTotalPrice,
     handlePayment,
     resetBooking,
-  } = useEmployeeBooking();
+  } = useEmployeeBooking(activeMovies, transformedProducts);
 
   const handleBack = (targetStep: EmployeeBookingStep) => {
     const currentIndex = EMPLOYEE_BOOKING_STEPS.indexOf(step);
@@ -126,7 +172,7 @@ export function EmployeeBookingClient() {
         <div className="xl:col-span-3 space-y-6">
           {/* Step 1: Enhanced Movie Selection */}
           {step === "movie" && (
-            <MovieSelection
+            <MovieScheduleContainer
               movies={movies}
               schedules={schedules}
               schedulesTimeout={schedulesTimeout}
@@ -167,14 +213,18 @@ export function EmployeeBookingClient() {
 
           {/* Step 4: Compact Payment & Confirmation */}
           {step === "payment" && (
-            <PaymentConfirmation
+            <BookingConfirmationContainer
               selectedMovie={selectedMovie}
               selectedSchedule={selectedSchedule}
               cart={cart}
               loading={loading}
               totalPrice={getTotalPrice()}
+              customerId={customerId}
+              selectedPaymentMethod={selectedPaymentMethod}
               onBack={handlePaymentBack}
               onPayment={handlePayment}
+              onCustomerIdChange={setCustomerId}
+              onPaymentMethodChange={setSelectedPaymentMethod}
             />
           )}
         </div>
@@ -187,6 +237,22 @@ export function EmployeeBookingClient() {
             cart={cart}
             selectedSeats={selectedSeats}
             step={step}
+            // Navigation functions
+            onMovieNext={handleMovieNext}
+            onSeatBack={handleSeatBack}
+            onSeatNext={handleSeatNext}
+            onAddToCart={addToCart}
+            onProductBack={handleProductBack}
+            onProductNext={handleProductNext}
+            onPaymentBack={handlePaymentBack}
+            // Payment step props
+            loading={loading}
+            customerId={customerId}
+            selectedPaymentMethod={selectedPaymentMethod}
+            onPayment={handlePayment}
+            onCustomerIdChange={setCustomerId}
+            onPaymentMethodChange={setSelectedPaymentMethod}
+            updateCartQuantity={updateCartQuantity}
           />
         </div>
       </div>
