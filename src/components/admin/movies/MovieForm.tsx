@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
-import Select from "@/components/ui/Select";
+// Note: Select component import removed as it's not used in this file
 import { 
   X, 
   Calendar, 
@@ -198,21 +198,21 @@ export function MovieForm({
         >
           <Card className="relative overflow-hidden bg-gradient-to-br from-gray-800/95 to-gray-900/95 border-gray-700/50 backdrop-blur-xl shadow-2xl shadow-black/50">
           {/* Enhanced Header with Gradient Background */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-blue-800/20 border-b border-gray-700/50">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-purple-500/5"></div>
+          <div className="relative overflow-hidden bg-gradient-to-r from-cyan-600/20 via-blue-600/20 to-purple-800/20 border-b border-gray-700/50">
+            <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 via-transparent to-purple-500/5"></div>
             <div className="relative flex items-center justify-between p-6">
               <div className="flex items-center gap-4">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl blur-lg opacity-30"></div>
-                  <div className="relative p-3 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl border border-blue-400/30">
+                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-600 to-purple-600 rounded-xl blur-lg opacity-30"></div>
+                  <div className="relative p-3 bg-gradient-to-br from-cyan-600 to-purple-600 rounded-xl border border-cyan-400/30">
                     <Film className="h-7 w-7 text-white" />
                   </div>
                 </div>
                 <div>
-                  <h2 className="text-3xl font-bold bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                  <h2 className="text-3xl font-bold bg-gradient-to-r from-white to-cyan-200 bg-clip-text text-transparent">
                     {isEditing ? "Edit Movie" : "Create New Movie"}
                   </h2>
-                  <p className="text-blue-200/80 text-base mt-1">
+                  <p className="text-cyan-200/80 text-base mt-1">
                     {isEditing ? "Update movie information and settings" : "Add a new movie to your cinema collection"}
                   </p>
                 </div>
@@ -234,9 +234,9 @@ export function MovieForm({
               {/* Basic Information */}
               <div className="space-y-4">
                 <div className="relative mb-6">
-                  <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-blue-600/10 to-blue-800/10 rounded-xl border border-blue-500/20">
-                    <div className="p-2 bg-blue-600/20 rounded-lg border border-blue-400/30">
-                      <Film className="h-5 w-5 text-blue-400" />
+                  <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-emerald-600/10 to-teal-800/10 rounded-xl border border-emerald-500/20">
+                    <div className="p-2 bg-emerald-600/20 rounded-lg border border-emerald-400/30">
+                      <Film className="h-5 w-5 text-emerald-400" />
                     </div>
                     <h3 className="text-xl font-semibold text-white">Basic Information</h3>
                   </div>
@@ -250,7 +250,7 @@ export function MovieForm({
                     value={formData.name}
                     onChange={(e) => handleInputChange('name', e.target.value)}
                     placeholder="Enter movie name"
-                    className="bg-gray-700/40 border-gray-600/50 text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 hover:border-gray-500"
+                    className="bg-gray-700/40 border-gray-600/50 text-white placeholder-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 transition-all duration-200 hover:border-gray-500"
                   />
                   {errors.name && (
                     <p className="text-red-400 text-sm mt-1">{errors.name}</p>
@@ -267,7 +267,7 @@ export function MovieForm({
                     onChange={(e) => handleInputChange('duration', parseInt(e.target.value) || 0)}
                     placeholder="90"
                     min="1"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                   />
                   {errors.duration && (
                     <p className="text-red-400 text-sm mt-1">{errors.duration}</p>
@@ -283,7 +283,7 @@ export function MovieForm({
                       type="date"
                       value={formData.from_date ? formatDateForInput(formData.from_date) : ""}
                       onChange={(e) => handleInputChange('from_date', new Date(e.target.value))}
-                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                     />
                     {errors.from_date && (
                       <p className="text-red-400 text-sm mt-1">{errors.from_date}</p>
@@ -298,7 +298,7 @@ export function MovieForm({
                       type="date"
                       value={formData.to_date ? formatDateForInput(formData.to_date) : ""}
                       onChange={(e) => handleInputChange('to_date', new Date(e.target.value))}
-                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                     />
                     {errors.to_date && (
                       <p className="text-red-400 text-sm mt-1">{errors.to_date}</p>
@@ -310,12 +310,12 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Description *
+                    Description
                   </label>
                   <textarea
                     value={formData.content}
                     onChange={(e) => handleInputChange('content', e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700/40 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all duration-200 hover:border-gray-500 min-h-[120px] resize-none"
+                    className="w-full px-4 py-3 bg-gray-700/40 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all duration-200 hover:border-gray-500 min-h-[120px] resize-none"
                     placeholder="Enter a compelling movie description..."
                   />
                   {errors.content && (
@@ -325,13 +325,13 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Director *
+                    Director
                   </label>
                   <Input
                     value={formData.director}
                     onChange={(e) => handleInputChange('director', e.target.value)}
                     placeholder="Enter director name"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                   />
                   {errors.director && (
                     <p className="text-red-400 text-sm mt-1">{errors.director}</p>
@@ -349,7 +349,7 @@ export function MovieForm({
                       onChange={(e) => handleInputChange('limited_age', e.target.value)}
                       placeholder="18+, 13A, etc."
                       maxLength={3}
-                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                     />
                     {errors.limited_age && (
                       <p className="text-red-400 text-sm mt-1">{errors.limited_age}</p>
@@ -358,13 +358,13 @@ export function MovieForm({
 
                   <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Nation *
+                      Nation
                     </label>
                     <Input
                       value={formData.nation}
                       onChange={(e) => handleInputChange('nation', e.target.value)}
                       placeholder="Enter country"
-                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                      className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                     />
                     {errors.nation && (
                       <p className="text-red-400 text-sm mt-1">{errors.nation}</p>
@@ -374,13 +374,13 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Production Company *
+                    Production Company
                   </label>
                   <Input
                     value={formData.production_company}
                     onChange={(e) => handleInputChange('production_company', e.target.value)}
                     placeholder="Enter production company"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                   />
                   {errors.production_company && (
                     <p className="text-red-400 text-sm mt-1">{errors.production_company}</p>
@@ -391,9 +391,9 @@ export function MovieForm({
               {/* Media & Marketing */}
               <div className="space-y-4">
                 <div className="relative mb-6">
-                  <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-green-600/10 to-green-800/10 rounded-xl border border-green-500/20">
-                    <div className="p-2 bg-green-600/20 rounded-lg border border-green-400/30">
-                      <Image className="h-5 w-5 text-green-400" />
+                  <div className="flex items-center gap-3 p-4 bg-gradient-to-r from-violet-600/10 to-purple-800/10 rounded-xl border border-violet-500/20">
+                    <div className="p-2 bg-violet-600/20 rounded-lg border border-violet-400/30">
+                      <Image className="h-5 w-5 text-violet-400" />
                     </div>
                     <h3 className="text-xl font-semibold text-white">Media & Marketing</h3>
                   </div>
@@ -401,13 +401,13 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Thumbnail URL *
+                    Thumbnail URL
                   </label>
                   <Input
                     value={formData.thumbnail}
                     onChange={(e) => handleInputChange('thumbnail', e.target.value)}
                     placeholder="https://example.com/thumbnail.jpg"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                   />
                   {errors.thumbnail && (
                     <p className="text-red-400 text-sm mt-1">{errors.thumbnail}</p>
@@ -416,13 +416,13 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Banner URL *
+                    Banner URL
                   </label>
                   <Input
                     value={formData.banner}
                     onChange={(e) => handleInputChange('banner', e.target.value)}
                     placeholder="https://example.com/banner.jpg"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                   />
                   {errors.banner && (
                     <p className="text-red-400 text-sm mt-1">{errors.banner}</p>
@@ -431,13 +431,13 @@ export function MovieForm({
 
                 <div>
                   <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Trailer URL *
+                    Trailer URL
                   </label>
                   <Input
                     value={formData.trailer}
                     onChange={(e) => handleInputChange('trailer', e.target.value)}
                     placeholder="https://example.com/trailer.mp4"
-                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-blue-500"
+                    className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
                   />
                   {errors.trailer && (
                     <p className="text-red-400 text-sm mt-1">{errors.trailer}</p>
@@ -507,7 +507,7 @@ export function MovieForm({
                   <Button
                     type="submit"
                     disabled={loading}
-                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 px-8 py-3"
+                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold shadow-lg shadow-cyan-500/25 hover:shadow-cyan-500/40 transition-all duration-300 px-8 py-3"
                   >
                     {loading ? (
                       <>

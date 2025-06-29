@@ -1,5 +1,8 @@
 "use client";
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 import { useEffect, useState } from "react";
 import { useHoldTimer } from "../useHoldTimer";
 import PageLayout from '@/components/common/PageLayout';

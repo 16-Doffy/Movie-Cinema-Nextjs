@@ -1,4 +1,3 @@
-// eslint-disable-next-line import/no-anonymous-default-export
 export default {
   container:
     "linear-gradient(to right, #fa474b 0%, #29161c 100%) p-6 rounded-lg shadow-md item-center",

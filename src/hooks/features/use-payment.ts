@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { EmployeeBookingCartItem, EmployeeBookingSchedule } from "@/constants/employee-booking";
+import {
+  EmployeeBookingCartItem,
+  EmployeeBookingSchedule,
+} from "@/constants/employee-booking";
 import { ordersApi } from "@/api";
 
 export function usePayment() {
@@ -8,6 +11,8 @@ export function usePayment() {
   const processPayment = async (
     cart: EmployeeBookingCartItem[],
     selectedSchedule: EmployeeBookingSchedule,
+    customerId: string | null,
+    paymentMethodId: string,
     onSuccess: () => void,
     onError: (error: string) => void
   ) => {
@@ -29,12 +34,14 @@ export function usePayment() {
         }));
 
       // Calculate total price
-      const totalPrice = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+      const totalPrice = cart.reduce(
+        (total, item) => total + item.price * item.quantity,
+        0
+      );
 
       // Create order payload
       const orderData = {
-        payment_method_id: "1", // Cash payment
-        booking_date: new Date().toISOString(),
+        payment_method_id: paymentMethodId,
         total_prices: totalPrice.toString(),
         promotion_id: 1, // Default promotion
         schedule_id: selectedSchedule.id,
@@ -45,13 +52,34 @@ export function usePayment() {
             product_id: item.id as number,
             quantity: item.quantity,
           })),
+        ...(customerId && { customer_id: customerId }), // Only include if provided
       };
 
-      await ordersApi.createOrder(orderData);
-      onSuccess();
+      const orderResponse = await ordersApi.createOrder(orderData);
+
+      // Handle payment URL redirection for online payments
+      if (orderResponse.payUrl && paymentMethodId !== "1") {
+        console.log("Redirecting to payment URL:", orderResponse.payUrl);
+        // Show user feedback before redirect
+        // For online payments, redirect to third-party payment URL
+        window.location.href = orderResponse.payUrl;
+      } else {
+        if (paymentMethodId !== "1" && !orderResponse.payUrl) {
+          onError(
+            "Payment URL not provided by the server. Please try again or contact support."
+          );
+          return;
+        }
+        // For cash payments or if no payment URL is provided, complete immediately
+        onSuccess();
+      }
     } catch (error) {
       console.error("Error creating booking:", error);
-      onError(error instanceof Error ? error.message : "Booking failed. Please try again.");
+      onError(
+        error instanceof Error
+          ? error.message
+          : "Booking failed. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -68,12 +96,18 @@ export function usePayment() {
     return {
       tickets: {
         count: tickets.reduce((sum, item) => sum + item.quantity, 0),
-        total: tickets.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        total: tickets.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        ),
         items: tickets,
       },
       products: {
         count: products.reduce((sum, item) => sum + item.quantity, 0),
-        total: products.reduce((sum, item) => sum + item.price * item.quantity, 0),
+        total: products.reduce(
+          (sum, item) => sum + item.price * item.quantity,
+          0
+        ),
         items: products,
       },
       grandTotal: calculateTotal(cart),
@@ -86,4 +120,4 @@ export function usePayment() {
     calculateTotal,
     generateOrderSummary,
   };
-} 
+}

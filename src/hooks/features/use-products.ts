@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import { EmployeeBookingProduct } from "@/constants/employee-booking";
 import { productsApi } from "@/api";
 
-export function useProducts() {
-  const [products, setProducts] = useState<EmployeeBookingProduct[]>([]);
+export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
+  const [products, setProducts] = useState<EmployeeBookingProduct[]>(initialProducts);
   const [loading, setLoading] = useState(false);
 
   const fetchProducts = async () => {
@@ -20,8 +20,11 @@ export function useProducts() {
   };
 
   useEffect(() => {
-    fetchProducts();
-  }, []);
+    // Only fetch if no initial data was provided
+    if (initialProducts.length === 0) {
+      fetchProducts();
+    }
+  }, [initialProducts.length]);
 
   const getBeverages = () => 
     products.filter(
