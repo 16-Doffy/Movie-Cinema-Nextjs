@@ -1,5 +1,5 @@
-import { buildUrl, handleApiError } from "../utils";
-import { fetcher } from "@/lib/api/fetcher";
+import { buildUrl, fetcher, handleApiError } from "../utils";
+
 
 // Based on CreateOrderBillDto from backend
 export interface OrderSeat {

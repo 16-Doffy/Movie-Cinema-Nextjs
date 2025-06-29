@@ -26,25 +26,20 @@ export default function UserMenu() {
     sessionStorage.clear();
     await authApi.logout();
 
-  const logOut = () => {
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
     const logoutUri = "http://localhost:3000";
     const cognitoDomain =
       "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+
     window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
       logoutUri
     )}`;
-    sessionStorage.clear();
-
-    authApi.logout();
-    Cookies.remove("accessToken");
-    Cookies.remove("refreshToken");
   };
 
   if (auth.isLoading) {
     return (
       <div className="flex items-center justify-center w-32 h-10">
-        <div className="animate-spin rounded-full h-6 w-6 border-2 border-red-500 border-t-transparent"></div>
+        <Spinner />
       </div>
     );
   }
@@ -68,7 +63,7 @@ export default function UserMenu() {
           variant="ghost"
           className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
         >
-          <img
+          <Image
             src={picture || "/icon.svg"}
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = "/icon.svg";
@@ -94,40 +89,39 @@ export default function UserMenu() {
             <Link
               href="/admin"
               className="flex items-center space-x-2 hover:text-blue-700"
-            >
+            ><User className="w-4 h-4" />
+            <span>Admin Dashboard</span>
+          </Link>
+        </DropdownMenuItem>
+      ) : (
+        <>
+          <DropdownMenuItem asChild>
+            <Link href="/userprofile" className="flex items-center space-x-2">
               <User className="w-4 h-4" />
-              <span>Admin Dashboard</span>
+              <span>Profile</span>
             </Link>
           </DropdownMenuItem>
-        ) : (
-          <>
-            <DropdownMenuItem asChild>
-              <Link href="/userprofile" className="flex items-center space-x-2">
-                <User className="w-4 h-4" />
-                <span>Profile</span>
-              </Link>
-            </DropdownMenuItem>
 
-            <DropdownMenuItem asChild>
-              <Link
-                href="/booking-history"
-                className="flex items-center space-x-2"
-              >
-                <Ticket className="w-4 h-4" />
-                <span>Booking History</span>
-              </Link>
-            </DropdownMenuItem>
-          </>
-        )}
+          <DropdownMenuItem asChild>
+            <Link
+              href="/booking-history"
+              className="flex items-center space-x-2"
+            >
+              <Ticket className="w-4 h-4" />
+              <span>Booking History</span>
+            </Link>
+          </DropdownMenuItem>
+        </>
+      )}
 
-        <DropdownMenuItem
-          className="text-red-600 hover:text-red-700"
-          onClick={() => logOut()}
-        >
-          <LogOut className="w-4 h-4 mr-2" />
-          Logout
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+      <DropdownMenuItem
+        className="text-red-600 hover:text-red-700"
+        onClick={logOut}
+      >
+        <LogOut className="w-4 h-4 mr-2" />
+        Logout
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+);
 }

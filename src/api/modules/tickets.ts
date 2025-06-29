@@ -1,5 +1,4 @@
-import { buildUrl, handleApiError } from "../utils";
-import { fetcher } from "@/lib/api/fetcher";
+import { buildUrl, fetcher, handleApiError } from "../utils";
 import { Ticket } from "../types";
 
 // Based on backend ticket controller and DTOs

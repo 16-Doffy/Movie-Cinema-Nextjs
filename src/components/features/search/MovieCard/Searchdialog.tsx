@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { Dialog, DialogContent, DialogTrigger } from "@radix-ui/react-dialog";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Search, X } from "lucide-react";
 import { useHotkeys } from "react-hotkeys-hook";
@@ -42,6 +42,7 @@ export function SearchDialog() {
         </button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[600px] bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-0 rounded-xl overflow-hidden border border-border/50 shadow-xl">
+        <DialogTitle className="sr-only">Tìm kiếm</DialogTitle>
         <form onSubmit={handleSubmit} className="relative">
           <div className="flex items-center px-2">
            

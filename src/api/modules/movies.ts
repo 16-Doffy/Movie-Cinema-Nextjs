@@ -1,5 +1,4 @@
-import { buildUrl, handleApiError } from "../utils";
-import { fetcher } from "@/lib/api/fetcher";
+import { buildUrl, fetcher, handleApiError } from "../utils";
 
 // Types based on the backend DTOs
 export interface Movie {
