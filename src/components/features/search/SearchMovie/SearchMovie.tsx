@@ -1,14 +1,13 @@
 "use client";
-
-import { useEffect, useState, useCallback } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { getAllMovies } from "@/api/modules/search";
-import { MovieSearchResult } from "./SearchMovie.types";
-import SearchResults from "../SearchResults/SearchResults";
-
-
-import { useDebounce } from "@/hooks";
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import useSWR from "swr";
+import styles from "./SearchMovie.styles";
 import SearchBar from "../SearchBar";
+import SearchResults from "../SearchResults";
+
+import { fetcher } from "@/api";
+import { useDebounce } from "@/hooks";
 
 
 export default function SearchPage() {
@@ -87,3 +86,6 @@ export default function SearchPage() {
     </div>
   );
 }
+
+//  ? `https://api.themoviedb.org/3/search/movie?api_key=733d08f3b55d5c3b516692a4f30a1ff7&query=${encodeURIComponent(debouncedSearchTerm)}&language=vi-VN`
+//  : `https://api.themoviedb.org/3/movie/popular?api_key=733d08f3b55d5c3b516692a4f30a1ff7&language=vi-VN&region=VN`;

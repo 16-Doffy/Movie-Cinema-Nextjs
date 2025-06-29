@@ -1,6 +1,5 @@
-import type { NextConfig } from "next";
-
-const nextConfig: NextConfig = {
+/** @type {import('next').NextConfig} */
+const nextConfig = {
   images: {
     remotePatterns: [
       {
@@ -34,7 +33,13 @@ const nextConfig: NextConfig = {
         hostname: "benestjs-production.up.railway.app",
         pathname: "/**",
       },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "**",
+      },
     ],
+    domains: ["lh3.googleusercontent.com"],
   },
 };
 
