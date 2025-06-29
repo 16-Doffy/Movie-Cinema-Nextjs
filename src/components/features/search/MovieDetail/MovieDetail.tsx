@@ -68,7 +68,7 @@ const MovieDetail: React.FC<MovieDetailProps> = ({ movieId }) => {
           </div>
         )}
 
-        <Showtime movieId={""} movieTitle={""} />
+        {/* <Showtime movieId={""} movieTitle={""} /> */}
       </div>
     </>
   );

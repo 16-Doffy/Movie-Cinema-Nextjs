@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 import { ConditionalLayout } from "@/components/layout/conditional-layout";
 import { AuthProviderWrapper } from "./auth-provider";
 import AuthHandler from "./AuthHandler";
-import ReactQueryProvider from '@/components/providers/ReactQueryProvider';
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -266,6 +265,7 @@ export const metadata: Metadata = {
     "supported-color-schemes": "dark light",
     referrer: "origin-when-cross-origin",
     "format-detection": "telephone=no, date=no, email=no, address=no",
+    "apple-touch-fullscreen": "yes",
     browsermode: "application",
     nightmode: "enable/disable",
     layoutmode: "fitscreen/standard",
@@ -451,12 +451,10 @@ export default function RootLayout({
         {/* Global subtle bubble pattern background */}
         <div className="fixed inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
 
-        <ReactQueryProvider>
-          <AuthProviderWrapper>
-            <AuthHandler />
-            <ConditionalLayout>{children}</ConditionalLayout>
-          </AuthProviderWrapper>
-        </ReactQueryProvider>
+        <AuthProviderWrapper>
+          <AuthHandler />
+          <ConditionalLayout>{children}</ConditionalLayout>
+        </AuthProviderWrapper>
       </body>
     </html>
   );

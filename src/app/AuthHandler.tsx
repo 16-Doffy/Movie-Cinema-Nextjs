@@ -10,13 +10,7 @@ export default function AuthHandler() {
   useEffect(() => {
     const syncWithBackend = async () => {
       if (!auth.isAuthenticated || !auth.user?.profile) return;
-
-      const hasSynced = sessionStorage.getItem("hasSynced");
-
-      if (hasSynced) return;
-
       await authApi.loginWithOidc(auth.user.profile);
-      sessionStorage.setItem("hasSynced", "true");
     };
 
     syncWithBackend();

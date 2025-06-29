@@ -1,13 +1,6 @@
-export interface MovieItem {
-  id: number;
-  title: string;
-  vote_average?: number;
-  release_date?: string;
-  poster_path?: string;
-  overview?: string;
-}
+import { Movie } from '../SearchMovie/SearchMovie.types';
 
 export interface MovieCardProps {
-  item: MovieItem;
-  showBookingButton?: boolean;
-}
+  movie: Movie;
+  onClick: (movie: Movie) => void;
+} 

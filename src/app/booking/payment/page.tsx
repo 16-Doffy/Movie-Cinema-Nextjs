@@ -11,7 +11,6 @@ import { useHoldTimer } from "../useHoldTimer";
 import PageLayout from '@/components/common/PageLayout';
 import BackButton from '@/components/common/BackButton';
 import PaymentForm from '@/components/features/payment/PaymentForm';
-import Modal from '@/components/ui/Modal/Modal';
 
 const paymentMethods = [
   {
@@ -37,7 +36,6 @@ export default function PaymentPage() {
   const [isPaying, setIsPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { secondsLeft, expired } = useHoldTimer();
-  const [showCashModal, setShowCashModal] = useState(false);
 
   const handlePay = async (formData: any) => {
     setIsPaying(true);
@@ -66,41 +64,8 @@ export default function PaymentPage() {
           onCancel={() => router.push('/booking/confirmation')}
           isLoading={isPaying}
           error={error ?? undefined}
-          onCashSelected={() => setShowCashModal(true)}
         />
       </div>
-      <Modal isOpen={showCashModal} onClose={() => setShowCashModal(false)} title="Thông báo">
-        <div
-          style={{
-            padding: 24,
-            textAlign: "center",
-            background: "#18181b",
-            color: "#fff",
-            borderRadius: 16,
-            minWidth: 320
-          }}
-        >
-          <p style={{ fontSize: 18, marginBottom: 16, color: "#fff" }}>
-            Nếu chọn thanh toán bằng <b>Cash</b> thì quý khách vui lòng mua vé và thanh toán tiền mặt tại quầy.
-          </p>
-          <button
-            style={{
-              padding: '10px 32px',
-              borderRadius: 8,
-              background: '#e11d48',
-              color: '#fff',
-              fontWeight: 600,
-              fontSize: 16,
-              border: 'none',
-              cursor: 'pointer',
-              marginTop: 8
-            }}
-            onClick={() => setShowCashModal(false)}
-          >
-            Đóng
-          </button>
-        </div>
-      </Modal>
     </PageLayout>
   );
 } 

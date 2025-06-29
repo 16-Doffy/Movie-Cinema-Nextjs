@@ -1,2 +1,2 @@
-import SearchBar from './SearchBar';
-export default SearchBar;
+export { default } from './SearchBar';
+export * from './SearchBar.types'; 

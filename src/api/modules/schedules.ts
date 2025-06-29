@@ -1,5 +1,5 @@
-import { fetcher, buildUrl, handleApiError } from "../utils";
-// import { fetcher } from "@/lib/api/fetcher";
+import { buildUrl, handleApiError } from "../utils";
+import { fetcher } from "@/lib/api/fetcher";
 import { Schedule } from "../types";
 
 export interface CreateScheduleDto {
