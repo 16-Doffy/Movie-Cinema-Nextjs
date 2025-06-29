@@ -1,8 +1,8 @@
 export const USER_BOOKING_STEPS = [
   "movie",
-  "seats",
+  "seats", 
   "products",
-  "payment",
+  "payment"
 ] as const;
 
 export type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
@@ -56,4 +56,4 @@ export interface UserBookingCartItem {
   audience_type?: "adult" | "child";
   seat_type_id?: number;
   seat_type?: any;
-}
+} 

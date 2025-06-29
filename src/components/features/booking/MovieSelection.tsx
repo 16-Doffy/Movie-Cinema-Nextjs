@@ -1,4 +1,4 @@
- 
+"use client";
 import { Button } from "@/components/ui/button";
 import { Film, Calendar, ArrowLeft, CheckCircle } from "lucide-react";
 

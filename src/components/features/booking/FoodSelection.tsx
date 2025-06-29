@@ -1,4 +1,5 @@
-import { ArrowLeft, ArrowRight, Plus, Minus } from "lucide-react";
+"use client";
+import { ArrowLeft, ArrowRight, Plus} from "lucide-react";
 
 interface FoodSelectionProps {
   products: any[];

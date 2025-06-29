@@ -4,8 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, MapPin } from "lucide-react";
 
-import { vi } from "date-fns/locale";
 import { format } from "date-fns";
+import { vi } from "date-fns/locale/vi";
 
 interface MovieScheduleContainerProps {
   movies: any[];
@@ -139,4 +139,4 @@ export function MovieScheduleContainer({
       )}
     </div>
   );
-} 
+}

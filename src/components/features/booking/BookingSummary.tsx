@@ -1,3 +1,4 @@
+"use client";
 import { Film, Calendar, MapPin, CreditCard } from "lucide-react";
 import { format } from "date-fns";
 
