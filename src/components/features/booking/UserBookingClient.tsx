@@ -16,6 +16,7 @@ import {
 } from "@/components/features/booking";
 import { Movie } from "@/api/modules/movies";
 import { Product } from "@/api/modules/products";
+import { UserOrphanSeatWarning } from "@/components/features/booking/UserOrphanSeatWarning";
 
 type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
 
@@ -232,13 +233,11 @@ export function UserBookingClient({
 
       {/* Orphan Seat Warning Modal */}
       {orphanWarning && (
-        <OrphanSeatWarning
+        <UserOrphanSeatWarning
           isOpen={true}
           seatId={orphanWarning.seatId}
           orphanSeat={orphanWarning.orphanSeat}
           alternatives={orphanWarning.alternatives}
-          isNearSoldOut={orphanWarning.isNearSoldOut}
-          onConfirm={orphanWarning.onConfirm}
           onClose={closeOrphanWarning}
         />
       )}

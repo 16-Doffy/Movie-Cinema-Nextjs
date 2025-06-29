@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useUserBooking } from "@/hooks/features/use-user-booking";
 import { USER_BOOKING_STEPS } from "@/constants/user-booking";
-import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
+import { UserOrphanSeatWarning } from "@/components/features/booking/UserOrphanSeatWarning";
 import {
   UserBookingHeader,
   UserBookingSteps,
@@ -106,13 +106,11 @@ export function UserBookingFlow({
           </div>
         </div>
         {booking.orphanWarning && (
-          <OrphanSeatWarning
+          <UserOrphanSeatWarning
             isOpen={true}
             seatId={booking.orphanWarning.seatId}
             orphanSeat={booking.orphanWarning.orphanSeat}
             alternatives={booking.orphanWarning.alternatives}
-            isNearSoldOut={booking.orphanWarning.isNearSoldOut}
-            onConfirm={booking.orphanWarning.onConfirm}
             onClose={booking.closeOrphanWarning}
           />
         )}

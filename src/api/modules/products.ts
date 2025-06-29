@@ -1,4 +1,5 @@
 import { buildUrl, handleApiError } from "../utils";
+import Cookies from "js-cookie";
 
 // Based on backend Product entity and DTOs
 export interface Product {
@@ -34,6 +35,8 @@ export const productsApi = {
   // Get all products - GET /products
   async getAllProducts(): Promise<Product[]> {
     try {
+      const accessToken = Cookies.get("accessToken");
+      console.log("accessToken in getAllProducts:", accessToken);
       const res = await fetch(buildUrl("/products"), { credentials: "include" });
       const response = await res.json();
       return response.data || [];
