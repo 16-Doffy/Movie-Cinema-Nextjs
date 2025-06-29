@@ -1,5 +1,6 @@
 'use client';
-import { fetcher } from '@/lib/hook';
+
+import { fetcher } from '@/lib/api/fetcher';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';

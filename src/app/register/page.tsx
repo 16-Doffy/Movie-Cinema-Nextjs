@@ -35,7 +35,7 @@ import {
   Clock,
   Send,
 } from "lucide-react";
-import { authApi, ApiError } from "@/lib/api";
+import { authApi } from "@/api";
 
 export default function RegisterPage() {
   const router = useRouter();
