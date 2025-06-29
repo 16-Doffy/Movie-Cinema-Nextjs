@@ -5,11 +5,13 @@ export interface Ticket {
   purchaseDate: string;
   totalAmount: number;
   seats: Array<{
-    row: string;
-    number: number;
-    type: 'standard' | 'vip' | 'couple';
+    id: string;
+    seat_row: string;
+    seat_column: string;
   }>;
   status: 'active' | 'cancelled';
+  ticketType?: string; 
+  orderDetails?: any[];
 }
 
 export interface TicketCardProps {
