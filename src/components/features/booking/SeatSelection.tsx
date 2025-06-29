@@ -1,6 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRight, Chair } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,38 @@ interface SeatSelectionProps {
   onAddToCart: () => void;
   onBack: () => void;
   onNext: () => void;
+}
+
+// Icon ghế SVG đẹp, nhận props màu
+function SeatIcon({ color, selected, ...props }: { color: string; selected?: boolean; [key: string]: any }) {
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={`transition-all duration-200 ${selected ? 'scale-110 drop-shadow-lg' : ''}`}
+      style={{ filter: selected ? 'brightness(1.2)' : undefined }}
+      {...props}
+    >
+      <rect x="6" y="12" width="20" height="10" rx="4" fill={color} />
+      <rect x="8" y="22" width="4" height="6" rx="2" fill={color} />
+      <rect x="20" y="22" width="4" height="6" rx="2" fill={color} />
+      <rect x="10" y="6" width="12" height="8" rx="4" fill={color} opacity="0.7" />
+      <rect x="14" y="2" width="4" height="6" rx="2" fill={color} opacity="0.5" />
+      <rect x="0" y="0" width="32" height="32" rx="8" fill="transparent" />
+    </svg>
+  );
+}
+
+function getSeatColor(status: string) {
+  switch (status) {
+    case "selected": return "#2563eb"; // blue-600
+    case "held": return "#facc15"; // yellow-400
+    case "occupied": return "#ef4444"; // red-500
+    default: return "#22c55e"; // green-500
+  }
 }
 
 export function SeatSelection({
@@ -44,27 +76,11 @@ export function SeatSelection({
     return "available";
   };
 
-  const getSeatClassName = (seat: any) => {
-    const status = getSeatStatus(seat);
-    const baseClasses = "w-8 h-8 rounded flex items-center justify-center text-xs font-medium cursor-pointer transition-all duration-200";
-    
-    switch (status) {
-      case "selected":
-        return `${baseClasses} bg-blue-500 text-white hover:bg-blue-600`;
-      case "held":
-        return `${baseClasses} bg-yellow-500 text-white hover:bg-yellow-600`;
-      case "occupied":
-        return `${baseClasses} bg-gray-600 text-gray-400 cursor-not-allowed`;
-      default:
-        return `${baseClasses} bg-gray-700 text-white hover:bg-gray-600`;
-    }
-  };
-
   const canProceed = selectedSeats.length > 0;
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="flex flex-col items-center w-full">
+      <div className="flex items-center justify-between w-full max-w-3xl mb-4">
         <h2 className="text-2xl font-bold text-white">Chọn Ghế</h2>
         <div className="flex gap-2">
           <Button variant="outline" onClick={onBack}>
@@ -80,57 +96,54 @@ export function SeatSelection({
         </div>
       </div>
 
-      {/* Seat Legend */}
-      <Card className="bg-gray-800/50">
-        <CardHeader>
-          <CardTitle className="text-white text-lg">Chú thích</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-4">
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-gray-700 rounded"></div>
-              <span className="text-gray-300">Có sẵn</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-blue-500 rounded"></div>
-              <span className="text-gray-300">Đã chọn</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-yellow-500 rounded"></div>
-              <span className="text-gray-300">Đang giữ</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="w-6 h-6 bg-gray-600 rounded"></div>
-              <span className="text-gray-300">Đã bán</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Screen */}
-      <div className="text-center py-4">
-        <div className="w-full h-2 bg-gray-600 rounded-lg mb-4"></div>
-        <p className="text-gray-400 text-sm">Màn hình</p>
+      {/* Legend đẹp */}
+      <div className="flex gap-6 mb-6 bg-gray-800/80 rounded-xl px-8 py-4 shadow-lg">
+        <div className="flex items-center gap-2">
+          <SeatIcon color="#22c55e" />
+          <span className="text-gray-200">Có sẵn</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <SeatIcon color="#2563eb" />
+          <span className="text-gray-200">Đã chọn</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <SeatIcon color="#facc15" />
+          <span className="text-gray-200">Đang giữ</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <SeatIcon color="#ef4444" />
+          <span className="text-gray-200">Đã bán</span>
+        </div>
       </div>
 
-      {/* Seat Grid */}
-      <div className="space-y-4">
+      {/* Màn hình nổi bật */}
+      <div className="w-full flex flex-col items-center mb-8">
+        <div className="w-2/3 md:w-1/2 h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-2"></div>
+        <div className="text-gray-400 text-sm font-bold tracking-widest">MÀN HÌNH</div>
+      </div>
+
+      {/* Seat Grid căn giữa */}
+      <div className="flex flex-col gap-2 items-center w-full">
         {Object.entries(seatsByRow).map(([row, rowSeats]) => (
           <div key={row} className="flex items-center gap-4">
-            <div className="w-8 text-center text-white font-semibold">
+            <div className="w-8 min-w-[2rem] text-right text-white font-semibold">
               {row}
             </div>
             <div className="flex gap-2">
-              {rowSeats.map((seat) => (
-                <div
-                  key={seat.id}
-                  className={getSeatClassName(seat)}
-                  onClick={() => onSeatClick(seat)}
-                  title={`${row}${seat.column} - ${seat.seat_type?.name || 'Standard'}`}
-                >
-                  {seat.column}
-                </div>
-              ))}
+              {(rowSeats as any[])
+                .slice()
+                .sort((a: any, b: any) => Number(a.column) - Number(b.column))
+                .map((seat: any) => (
+                  <button
+                    key={seat.id}
+                    className="focus:outline-none"
+                    onClick={() => getSeatStatus(seat) !== 'occupied' && onSeatClick(seat)}
+                    title={`${row}${seat.column} - ${seat.seat_type?.name || 'Standard'}`}
+                    style={{ cursor: getSeatStatus(seat) === 'occupied' ? 'not-allowed' : 'pointer' }}
+                  >
+                    <SeatIcon color={getSeatColor(getSeatStatus(seat))} selected={getSeatStatus(seat) === 'selected'} />
+                  </button>
+                ))}
             </div>
           </div>
         ))}
@@ -138,16 +151,16 @@ export function SeatSelection({
 
       {/* Selected Seats Summary */}
       {selectedSeats.length > 0 && (
-        <Card className="bg-gray-800/50">
+        <Card className="bg-gray-800/50 mt-8 w-full max-w-2xl">
           <CardHeader>
             <CardTitle className="text-white text-lg">Ghế đã chọn</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {selectedSeats.map((seat) => (
+              {selectedSeats.map((seat: any) => (
                 <div key={seat.id} className="flex items-center justify-between p-2 bg-gray-700/50 rounded">
                   <div className="flex items-center gap-2">
-                    <Chair className="w-4 h-4 text-blue-400" />
+                    <SeatIcon color="#2563eb" selected />
                     <span className="text-white">
                       {seat.row}{seat.column} - {seat.audience_type}
                     </span>
@@ -161,7 +174,7 @@ export function SeatSelection({
                 <div className="flex items-center justify-between">
                   <span className="text-white font-semibold">Tổng:</span>
                   <span className="text-white font-bold">
-                    {selectedSeats.reduce((sum, seat) => sum + seat.price, 0).toLocaleString()} VNĐ
+                    {selectedSeats.reduce((sum: number, seat: any) => sum + seat.price, 0).toLocaleString()} VNĐ
                   </span>
                 </div>
               </div>

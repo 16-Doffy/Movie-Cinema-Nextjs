@@ -1,12 +1,12 @@
-'import { Card } from "@/components/ui/card";' 
+ 
 import { Button } from "@/components/ui/button";
 import { Film, Calendar, ArrowLeft, CheckCircle } from "lucide-react";
 
 interface MovieSelectionProps {
   movies: any[];
   schedules: any[];
-  schedulesTimeout: any[];
-  selectedDate: string;
+  schedulesTimeout: boolean;
+  selectedDate: string | null;
   availableDates: string[];
   selectedMovie: any;
   selectedSchedule: any;
@@ -54,6 +54,8 @@ export const MovieSelection = ({
     });
   };
 
+  const movieList = Array.isArray(movies) ? movies : [];
+
   return (
     <div className="p-8 bg-gradient-to-br from-gray-800/80 to-gray-900/80 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
       <h2 className="text-xl font-bold mb-6 flex items-center gap-3 text-white">
@@ -66,32 +68,36 @@ export const MovieSelection = ({
       <div className="space-y-6">
         {/* Movie Selection */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {movies.map((movie, index) => (
-            <div
-              key={movie.id}
-              className={`p-4 cursor-pointer transition-all duration-300 border-2 rounded-lg ${
-                selectedMovie?.id === movie.id
-                  ? "border-blue-500 ring-2 ring-blue-500 bg-gradient-to-br from-blue-900/30 to-gray-900/60"
-                  : "border-transparent hover:shadow-md bg-gradient-to-br from-gray-800/60 to-gray-900/60"
-              }`}
-              onClick={() => onMovieSelect(movie)}
-            >
-              {/* Only render image if thumbnail or banner exists */}
-              {(movie.thumbnail || movie.banner) && (
-                <img
-                  src={movie.thumbnail || movie.banner}
-                  alt={movie.name}
-                  className="w-full h-48 object-cover rounded-lg mb-4"
-                />
-              )}
-              <h3 className="font-semibold text-lg mb-2 text-white">{movie.name}</h3>
-              <p className="text-gray-400 text-sm mb-2">{movie.nation || ''}</p>
-              <p className="text-gray-500 text-sm">{movie.duration} phút</p>
-              {selectedMovie?.id === movie.id && (
-                <CheckCircle className="h-5 w-5 text-blue-400 mt-2" />
-              )}
-            </div>
-          ))}
+          {movieList.length > 0 ? (
+            movieList.map((movie, index) => (
+              <div
+                key={movie.id}
+                className={`p-4 cursor-pointer transition-all duration-300 border-2 rounded-lg ${
+                  selectedMovie?.id === movie.id
+                    ? "border-blue-500 ring-2 ring-blue-500 bg-gradient-to-br from-blue-900/30 to-gray-900/60"
+                    : "border-transparent hover:shadow-md bg-gradient-to-br from-gray-800/60 to-gray-900/60"
+                }`}
+                onClick={() => onMovieSelect(movie)}
+              >
+                {/* Only render image if thumbnail or banner exists */}
+                {(movie.thumbnail || movie.banner) && (
+                  <img
+                    src={movie.thumbnail || movie.banner}
+                    alt={movie.name}
+                    className="w-full h-48 object-cover rounded-lg mb-4"
+                  />
+                )}
+                <h3 className="font-semibold text-lg mb-2 text-white">{movie.name}</h3>
+                <p className="text-gray-400 text-sm mb-2">{movie.nation || ''}</p>
+                <p className="text-gray-500 text-sm">{movie.duration} phút</p>
+                {selectedMovie?.id === movie.id && (
+                  <CheckCircle className="h-5 w-5 text-blue-400 mt-2" />
+                )}
+              </div>
+            ))
+          ) : (
+            <div className="text-gray-400 col-span-3">Không có phim nào</div>
+          )}
         </div>
 
         {/* Schedule Selection */}

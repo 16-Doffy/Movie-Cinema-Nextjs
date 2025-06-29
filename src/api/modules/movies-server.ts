@@ -1,5 +1,4 @@
 import { buildUrl, handleApiError } from "../utils";
-import { fetcher } from "@/lib/api/fetcher";
 import { Movie, Genre, Actor, Version } from "./movies";
 
 // Server-side API functions (no authentication needed for public endpoints)
@@ -7,10 +6,10 @@ export const movieServerApi = {
   // Get all movies with pagination (server-side)
   async getAllMovies(page: number = 1, limit: number = 100): Promise<Movie[]> {
     try {
-      const response = await fetcher(
-        buildUrl(`/movies?page=${page}&limit=${limit}`)
-      );
-      // Return just the data array, not the pagination wrapper
+      const res = await fetch(buildUrl(`/movies?page=${page}&limit=${limit}`), {
+        credentials: "include",
+      });
+      const response = await res.json();
       return response.data || [];
     } catch (error) {
       handleApiError(error);
@@ -29,7 +28,10 @@ export const movieServerApi = {
     limit: number;
   }> {
     try {
-      return await fetcher(buildUrl(`/movies?page=${page}&limit=${limit}`));
+      const res = await fetch(buildUrl(`/movies?page=${page}&limit=${limit}`), {
+        credentials: "include",
+      });
+      return await res.json();
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -39,7 +41,8 @@ export const movieServerApi = {
   // Get all genres (server-side)
   async getAllGenres(): Promise<Genre[]> {
     try {
-      return await fetcher(buildUrl("/gernes"));
+      const res = await fetch(buildUrl("/gernes"), { credentials: "include" });
+      return await res.json();
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -49,7 +52,8 @@ export const movieServerApi = {
   // Get all actors (server-side)
   async getAllActors(): Promise<Actor[]> {
     try {
-      return await fetcher(buildUrl("/actor"));
+      const res = await fetch(buildUrl("/actor"), { credentials: "include" });
+      return await res.json();
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -59,7 +63,8 @@ export const movieServerApi = {
   // Get movie by ID (server-side)
   async getMovieById(id: number): Promise<Movie> {
     try {
-      return await fetcher(buildUrl(`/movies/${id}`));
+      const res = await fetch(buildUrl(`/movies/${id}`), { credentials: "include" });
+      return await res.json();
     } catch (error) {
       handleApiError(error);
       throw error;

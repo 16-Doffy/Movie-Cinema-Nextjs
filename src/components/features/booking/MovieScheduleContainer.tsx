@@ -3,8 +3,9 @@ import { useState, useMemo } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Calendar, Clock, MapPin } from "lucide-react";
-import { format } from "date-fns";
+
 import { vi } from "date-fns/locale";
+import { format } from "date-fns";
 
 interface MovieScheduleContainerProps {
   movies: any[];

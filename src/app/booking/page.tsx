@@ -1,22 +1,38 @@
-import { Suspense } from "react";
-import { USER_BOOKING_STEPS } from "@/constants/user-booking";
-import {
-  UserBookingClient,
-  UserBookingHeader,
-  UserBookingSteps,
-} from "@/components/features/booking";
 import { movieServerApi } from "@/api/modules/movies-server";
 import { productsApi } from "@/api/modules/products";
-import { Movie } from "@/api/modules/movies";
-import { Product } from "@/api/modules/products";
+import { UserBookingFlow } from "@/components/features/booking";
+import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/types/index";
 
-type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
+// Helper: Map Movie (API) -> EmployeeBookingMovie (logic booking)
+function mapMovieToEmployeeBookingMovie(movie: any): EmployeeBookingMovie {
+  return {
+    id: movie.id,
+    name: movie.name,
+    duration: movie.duration,
+    thumbnail: movie.thumbnail,
+    description: movie.content || movie.description || "",
+    from_date: movie.from_date ? new Date(movie.from_date) : new Date(),
+    to_date: movie.to_date ? new Date(movie.to_date) : new Date(),
+  };
+}
+
+// Helper: Map Product (API) -> EmployeeBookingProduct (logic booking)
+function mapProductToEmployeeBookingProduct(product: any): EmployeeBookingProduct {
+  return {
+    id: product.id,
+    name: product.name,
+    price: String(product.price),
+    category: product.category,
+    type: product.type,
+    discount: product.discount ?? null,
+  };
+}
 
 // Server Component - Great for SEO and initial page load
 export default async function BookingPage() {
   // Server-side data fetching for initial movies and products
-  let initialMovies: Movie[] = [];
-  let initialProducts: Product[] = [];
+  let initialMovies: any[] = [];
+  let initialProducts: any[] = [];
 
   try {
     // Fetch movies and products in parallel for better performance
@@ -25,34 +41,28 @@ export default async function BookingPage() {
       productsApi.getAllProducts(),
     ]);
 
-    if (moviesResponse.status === 'fulfilled') {
+    if (moviesResponse.status === 'fulfilled' && Array.isArray(moviesResponse.value)) {
       initialMovies = moviesResponse.value;
-    } else {
-      console.error('Failed to fetch movies:', moviesResponse.reason);
     }
-
-    if (productsResponse.status === 'fulfilled') {
+    if (productsResponse.status === 'fulfilled' && Array.isArray(productsResponse.value)) {
       initialProducts = productsResponse.value;
-    } else {
-      console.error('Failed to fetch products:', productsResponse.reason);
     }
   } catch (error) {
     console.error('Error fetching initial data:', error);
   }
 
+  // Map Movie[] to EmployeeBookingMovie[]
+  const mappedMovies: EmployeeBookingMovie[] = Array.isArray(initialMovies)
+    ? initialMovies.map(mapMovieToEmployeeBookingMovie)
+    : [];
+
+  // Map Product[] to EmployeeBookingProduct[]
+  const mappedProducts: EmployeeBookingProduct[] = Array.isArray(initialProducts)
+    ? initialProducts.map(mapProductToEmployeeBookingProduct)
+    : [];
+
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-black via-gray-900 to-red-900/20 text-white p-4">
-      <div className="w-full mx-auto space-y-8">
-        {/* Suspense boundary for better loading experience */}
-        <Suspense fallback={<UserBookingLoadingSkeleton />}>
-          {/* Client Component handles all interactivity with initial data */}
-          <UserBookingClient 
-            initialMovies={initialMovies}
-            initialProducts={initialProducts}
-          />
-        </Suspense>
-      </div>
-    </div>
+    <UserBookingFlow initialMovies={mappedMovies} initialProducts={mappedProducts} />
   );
 }
 

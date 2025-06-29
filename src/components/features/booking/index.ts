@@ -1,3 +1,4 @@
+export { UserBookingFlow } from "./UserBookingFlow";
 export { UserBookingClient } from "./UserBookingClient";
 export { UserBookingHeader } from "./UserBookingHeader";
 export { UserBookingSteps } from "./UserBookingSteps";
