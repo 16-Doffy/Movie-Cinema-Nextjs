@@ -1,7 +1,12 @@
-import MovieDetail from "./MovieDetailClient";
+'use client';
 
+import MovieDetail from '@/components/features/search/MovieDetail';
+import { useParams } from 'next/navigation';
 
+export default function MovieDetailPage() {
+  const { id } = useParams();
 
-export default function MoviePage({ params }: { params: { movieId: string } }) {
-  return <MovieDetail movieId={params.movieId} />;
+  if (!id) return <div>ID phim không hợp lệ</div>;
+
+  return <MovieDetail movieId={id} />;
 }

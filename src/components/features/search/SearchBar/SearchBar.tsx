@@ -1,76 +1,66 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { useDebounce } from '@/hooks/useDebounce';
-import { SearchBarProps } from './SearchBar.types';
-import { searchBarStyles } from './SearchBar.styles';
-import { SearchIcon, XIcon } from '@heroicons/react/outline';
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { SearchBarProps } from "./SearchBar.types";
+import styles from "../SearchBar/SearchBar.styles";
+import { Search, X } from "lucide-react";
+import { useHotkeys } from "react-hotkeys-hook";
 
-const SearchBar: React.FC<SearchBarProps> = ({
+export default function SearchBar({
+  initialValue = "",
   onSearch,
-  initialQuery = '',
-  placeholder = 'Search...',
-  isLoading = false,
-  minLength = 2,
-  debounceTime = 300
-}) => {
-  const [query, setQuery] = useState(initialQuery);
-  const [error, setError] = useState<string | null>(null);
-  
-  const debouncedQuery = useDebounce(query, debounceTime);
-  
-  const handleSearch = useCallback(() => {
-    if (query.length < minLength) {
-      setError(`Search query must be at least ${minLength} characters`);
-      return;
-    }
-    setError(null);
-    onSearch(query);
-  }, [query, minLength, onSearch]);
-  
-  useEffect(() => {
-    if (debouncedQuery) {
-      handleSearch();
-    }
-  }, [debouncedQuery, handleSearch]);
-  
-  const handleClear = () => {
-    setQuery('');
-    setError(null);
-  };
-  
-  return (
-    <div className={searchBarStyles.container}>
-      <div className={searchBarStyles.icon}>
-        <SearchIcon className="h-5 w-5" />
-      </div>
-      
-      <input
-        type="text"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder={placeholder}
-        className={searchBarStyles.input}
-        disabled={isLoading}
-      />
-      
-      {query && (
-        <button
-          onClick={handleClear}
-          className={searchBarStyles.clearButton}
-          disabled={isLoading}
-        >
-          <XIcon className="h-5 w-5" />
-        </button>
-      )}
-      
-      {isLoading && (
-        <div className={searchBarStyles.loading}>
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-gray-300 border-t-primary" />
-        </div>
-      )}
-      
-      {error && <p className={searchBarStyles.error}>{error}</p>}
-    </div>
-  );
-};
+}: SearchBarProps) {
+  const [query, setQuery] = useState(initialValue);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-export default SearchBar; 
+  // Focus input khi component mount
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  // Hotkey để focus vào search input
+  useHotkeys("ctrl+k, cmd+k", () => {
+    inputRef.current?.focus();
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSearch(query.trim());
+  };
+
+  const handleClear = () => {
+    setQuery("");
+    onSearch("");
+    inputRef.current?.focus();
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="relative w-full">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+        <input
+          ref={inputRef}
+          type="text"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Tìm kiếm phim, diễn viên, đạo diễn..."
+          className="w-full pl-10 pr-10 py-3 text-lg rounded-lg border border-input bg-background shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted"
+          >
+            <X className="h-5 w-5 text-muted-foreground" />
+          </button>
+        )}
+      </div>
+      <div className="mt-2 text-sm text-muted-foreground flex items-center justify-between">
+        <span>Nhấn Enter để tìm kiếm</span>
+        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+          <span className="text-xs">&#9830;TXciné</span>
+        </kbd>
+      </div>
+    </form>
+  );
+}

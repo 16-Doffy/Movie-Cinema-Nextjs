@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-anonymous-default-export
 export default {
   container: "bg-gradient-to-l from-red-500 to-black py-10",
   loading: "text-white text-center py-20",

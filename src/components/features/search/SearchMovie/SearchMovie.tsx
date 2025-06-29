@@ -1,63 +1,89 @@
-import React, { useState } from 'react';
-import { SearchMovieProps, Movie } from './SearchMovie.types';
-import { searchMovieStyles } from './SearchMovie.styles';
+"use client";
 
-import Spinner from '@/components/ui/Spinner';
-import Alert from '@/components/ui/Alert';
-import { MagnifyingGlassIcon, StarIcon } from '@heroicons/react/24/outline';
-import { Input } from '@/components/ui';
+import { useEffect, useState, useCallback } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { getAllMovies } from "@/api/modules/search";
+import { MovieSearchResult } from "./SearchMovie.types";
+import SearchResults from "../SearchResults/SearchResults";
 
-const SearchMovie: React.FC<SearchMovieProps> = ({
-  onSearch,
-  onMovieSelect,
-  isLoading,
-  error
-}) => {
-  const [query, setQuery] = useState('');
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSearch(query);
+import { useDebounce } from "@/hooks";
+import SearchBar from "../SearchBar";
+
+
+export default function SearchPage() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const query = searchParams.get("q") || "";
+  
+  const [allMovies, setAllMovies] = useState<MovieSearchResult[]>([]);
+  const [filtered, setFiltered] = useState<MovieSearchResult[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState(query);
+  
+  const debouncedSearch = useDebounce(searchInput, 300);
+
+  const filterMovies = useCallback((query: string, movies: MovieSearchResult[]) => {
+    if (!query) return movies;
+    
+    const lowerQuery = query.toLowerCase();
+    return movies.filter((movie) => {
+      const name = movie.name?.toLowerCase() || "";
+      const director = movie.director?.toLowerCase() || "";
+      const actors = movie.actors?.join(" ").toLowerCase() || "";
+      const genre = movie.genre?.join(" ").toLowerCase() || "";
+      
+      return (
+        name.includes(lowerQuery) || 
+        director.includes(lowerQuery) ||
+        actors.includes(lowerQuery) ||
+        genre.includes(lowerQuery)
+      );
+    });
+  }, []);
+
+  useEffect(() => {
+    const fetchMovies = async () => {
+      try {
+        setLoading(true);
+        const movies = await getAllMovies();
+        setAllMovies(movies);
+        setFiltered(filterMovies(query, movies));
+      } catch (error) {
+        setError("Không thể tải danh sách phim");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMovies();
+  }, [query, filterMovies]);
+
+  useEffect(() => {
+    if (debouncedSearch !== query) {
+      router.replace(`/search?q=${encodeURIComponent(debouncedSearch)}`);
+    }
+  }, [debouncedSearch, query, router]);
+
+  const handleSearch = (query: string) => {
+    setSearchInput(query);
   };
 
   return (
-    <div className={searchMovieStyles.container}>
-      <form onSubmit={handleSearch} className={searchMovieStyles.searchBox}>
-        <Input
-          type="text"
-          placeholder="Search for movies..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className={searchMovieStyles.input}
+    <div className="flex flex-col p-4 md:p-8 mx-auto bg-background min-h-screen">
+      <div className="max-w-4xl w-full mx-auto mb-8">
+        <SearchBar 
+          initialValue={query}
+          onSearch={handleSearch}
         />
-        <button
-          type="submit"
-          className={searchMovieStyles.searchIcon}
-          disabled={isLoading}
-        >
-          <MagnifyingGlassIcon className="h-5 w-5" />
-        </button>
-      </form>
-
-      {isLoading && (
-        <div className={searchMovieStyles.loading}>
-          <Spinner size="lg" />
-        </div>
-      )}
-
-      {error && (
-        <div className={searchMovieStyles.error}>
-          <Alert variant="error" message={error} />
-        </div>
-      )}
-
-      {!isLoading && !error && (
-        <div className={searchMovieStyles.results}>
-          {/* Movie results will be rendered here */}
-        </div>
-      )}
+      </div>
+      
+      <SearchResults 
+        movies={filtered} 
+        query={query} 
+        loading={loading} 
+        error={error} 
+      />
     </div>
   );
-};
-
-export default SearchMovie; 
+}

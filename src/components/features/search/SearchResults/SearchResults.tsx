@@ -1,104 +1,76 @@
-import React, { useState } from 'react';
-import Image from 'next/image';
-import { SearchResultsProps, SearchResult } from './SearchResults.types';
-import { searchResultsStyles } from './SearchResults.styles';
+'use client';
+import { SearchResultsProps } from './SearchResults.types';
+import MovieCard from '../MovieCard/MovieCard';
+import styles from './SearchResults.styles';
+import { Loader2 } from 'lucide-react';
 
-const SearchResults: React.FC<SearchResultsProps> = ({
-  results,
-  isLoading = false,
-  error,
-  onResultClick,
-  resultsPerPage = 10,
-  showPagination = true
-}) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  
-  const totalPages = Math.ceil(results.length / resultsPerPage);
-  const startIndex = (currentPage - 1) * resultsPerPage;
-  const endIndex = startIndex + resultsPerPage;
-  const currentResults = results.slice(startIndex, endIndex);
-  
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-  };
-  
-  if (isLoading) {
+const SearchResults = ({ 
+  movies = [], 
+  query, 
+  loading, 
+  error, 
+}: SearchResultsProps) => {
+  if (loading) {
     return (
-      <div className={searchResultsStyles.loading}>
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-gray-300 border-t-primary" />
+      <div className="flex flex-col items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="mt-4 text-muted-foreground">Đang tải kết quả...</p>
       </div>
     );
   }
-  
+
   if (error) {
-    return <div className={searchResultsStyles.error}>{error}</div>;
-  }
-  
-  if (results.length === 0) {
-    return <div className={searchResultsStyles.empty}>No results found</div>;
-  }
-  
-  return (
-    <div className={searchResultsStyles.container}>
-      <div className={searchResultsStyles.list}>
-        {currentResults.map((result) => (
-          <div
-            key={result.id}
-            className={searchResultsStyles.item}
-            onClick={() => onResultClick?.(result)}
-          >
-            <div className={searchResultsStyles.itemContent}>
-              {result.image && (
-                <div className="relative">
-                  <Image
-                    src={result.image}
-                    alt={result.title}
-                    width={64}
-                    height={64}
-                    className={searchResultsStyles.image}
-                  />
-                </div>
-              )}
-              <div className={searchResultsStyles.content}>
-                <h3 className={searchResultsStyles.title}>{result.title}</h3>
-                <p className={searchResultsStyles.description}>
-                  {result.description}
-                </p>
-                {result.price && (
-                  <p className={searchResultsStyles.price}>
-                    ${result.price.toFixed(2)}
-                  </p>
-                )}
-                {result.category && (
-                  <span className={searchResultsStyles.category}>
-                    {result.category}
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        ))}
+    return (
+      <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
+        <h3 className="text-lg font-medium text-destructive">{error}</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Vui lòng thử lại sau hoặc kiểm tra kết nối mạng
+        </p>
       </div>
+    );
+  }
+
+  return (
+    <div className="w-full">
+      <h2 className="text-2xl font-bold mb-6">
+        {query 
+          ? `Kết quả tìm kiếm cho "${query}"` 
+          : 'Danh sách phim hiện có'}
+        <span className="text-muted-foreground ml-2">
+          ({movies.length} kết quả)
+        </span>
+      </h2>
       
-      {showPagination && totalPages > 1 && (
-        <div className={searchResultsStyles.pagination}>
-          {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-            <button
-              key={page}
-              onClick={() => handlePageChange(page)}
-              className={`${searchResultsStyles.pageButton} ${
-                page === currentPage
-                  ? searchResultsStyles.activePage
-                  : searchResultsStyles.inactivePage
-              }`}
-            >
-              {page}
-            </button>
+      {movies.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+          {movies.map(movie => (
+            <MovieCard 
+              key={movie.id} 
+              movie={movie}
+            />
           ))}
+        </div>
+      ) : query ? (
+        <div className="text-center py-12">
+          <h3 className="text-xl font-medium mb-2">
+            Không tìm thấy phim phù hợp với "{query}"
+          </h3>
+          <p className="text-muted-foreground">
+            Thử với từ khóa khác hoặc kiểm tra chính tả
+          </p>
+        </div>
+      ) : (
+        <div className="text-center py-12">
+          <h3 className="text-xl font-medium mb-2">
+            Hiện không có phim nào
+          </h3>
+          <p className="text-muted-foreground">
+            Vui lòng quay lại sau
+          </p>
         </div>
       )}
     </div>
   );
 };
 
-export default SearchResults; 
+export default SearchResults;
