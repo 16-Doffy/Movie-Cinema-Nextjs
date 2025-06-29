@@ -3,6 +3,9 @@ import { productsApi } from "@/api/modules/products";
 import { UserBookingFlow } from "@/components/features/booking";
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/types/index";
 
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
 // Helper: Map Movie (API) -> EmployeeBookingMovie (logic booking)
 function mapMovieToEmployeeBookingMovie(movie: any): EmployeeBookingMovie {
   return {

@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+// Force dynamic rendering
+export const dynamic = 'force-dynamic';
+
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";

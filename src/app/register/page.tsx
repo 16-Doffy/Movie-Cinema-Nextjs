@@ -183,7 +183,6 @@ export default function RegisterPage() {
 
     try {
       // Format data for API (exclude confirm_password)
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { confirm_password: _confirmPassword, ...apiData } = formData;
       const finalApiData = {
         ...apiData,

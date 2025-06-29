@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { UserProfileProps } from './UserProfile.types';
 import { userProfileStyles } from './UserProfile.styles';
 
-import Select from '@/components/ui/Select';
+
 import Alert from '@/components/ui/Alert';
 import Avatar from '@/components/ui/Avatar';
 import { Button, Input } from '@/components/ui';
 import Checkbox from '@/components/ui/Checkbox';
+import { Select } from '@/components/ui/Select';
 
 
 const UserProfile: React.FC<UserProfileProps> = ({
