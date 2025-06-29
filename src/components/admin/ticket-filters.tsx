@@ -2,8 +2,7 @@ import { TicketFilter } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { Search, Filter, X, Calendar, Users, Film, Sparkles, SlidersHorizontal } from "lucide-react";
-import { FEATURED_MOVIES } from "@/constants";
+import { Search, Filter, X, Calendar, Sparkles, SlidersHorizontal } from "lucide-react";
 
 interface TicketFiltersProps {
   filters: TicketFilter;
@@ -72,7 +71,7 @@ export function TicketFilters({ filters, onFiltersChange, onClearFilters }: Tick
           <div className="relative">
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
             <Input
-              placeholder="Search by name, email, ticket ID, seat number..."
+              placeholder="Search by movie title, ticket ID, seat number, theater name..."
               value={filters.searchTerm || ''}
               onChange={(e) => handleFilterChange('searchTerm', e.target.value)}
               className="pl-12 pr-4 py-3 text-base border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm transition-all duration-300 hover:border-primary/30"
@@ -89,7 +88,7 @@ export function TicketFilters({ filters, onFiltersChange, onClearFilters }: Tick
         </div>
 
         {/* Enhanced Filter Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Status Filter */}
           <div className="space-y-3 group">
             <label className="text-sm font-semibold text-foreground flex items-center gap-2">
@@ -107,64 +106,6 @@ export function TicketFilters({ filters, onFiltersChange, onClearFilters }: Tick
                 <option value="">All Statuses</option>
                 <option value="valid">✅ Valid</option>
                 <option value="used">👥 Used</option>
-                <option value="cancelled">❌ Cancelled</option>
-                <option value="expired">⏰ Expired</option>
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <svg className="h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          {/* Movie Filter */}
-          <div className="space-y-3 group">
-            <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-gradient-to-br from-purple-100 to-purple-200">
-                <Film className="h-4 w-4 text-purple-600" />
-              </div>
-              Movie
-            </label>
-            <div className="relative">
-              <select
-                value={filters.movieId || ''}
-                onChange={(e) => handleFilterChange('movieId', e.target.value || undefined)}
-                className="w-full px-4 py-3 border-2 border-border/50 rounded-lg bg-background/50 backdrop-blur-sm text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300 hover:border-primary/30 appearance-none cursor-pointer"
-              >
-                <option value="">All Movies</option>
-                {FEATURED_MOVIES.map((movie) => (
-                  <option key={movie.id} value={movie.id}>
-                    🎬 {movie.title}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <svg className="h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          {/* Membership Filter */}
-          <div className="space-y-3 group">
-            <label className="text-sm font-semibold text-foreground flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-gradient-to-br from-blue-100 to-blue-200">
-                <Users className="h-4 w-4 text-blue-600" />
-              </div>
-              Membership
-            </label>
-            <div className="relative">
-              <select
-                value={filters.membershipType || ''}
-                onChange={(e) => handleFilterChange('membershipType', e.target.value || undefined)}
-                className="w-full px-4 py-3 border-2 border-border/50 rounded-lg bg-background/50 backdrop-blur-sm text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300 hover:border-primary/30 appearance-none cursor-pointer"
-              >
-                <option value="">All Types</option>
-                <option value="basic">🔵 Basic</option>
-                <option value="premium">🟣 Premium</option>
-                <option value="vip">⭐ VIP</option>
               </select>
               <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                 <svg className="h-4 w-4 text-muted-foreground" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -253,32 +194,6 @@ export function TicketFilters({ filters, onFiltersChange, onClearFilters }: Tick
                 </div>
               )}
               
-              {filters.membershipType && (
-                <div className="flex items-center gap-2 bg-gradient-to-r from-blue-100 to-blue-200 text-blue-800 px-4 py-2 rounded-full text-sm font-medium border border-blue-300 shadow-sm hover:shadow-md transition-all duration-300">
-                  <span className="font-semibold">Membership:</span>
-                  <span>{filters.membershipType}</span>
-                  <button
-                    onClick={() => handleFilterChange('membershipType', undefined)}
-                    className="ml-1 hover:bg-blue-300 rounded-full p-1 transition-colors duration-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
-              
-              {filters.movieId && (
-                <div className="flex items-center gap-2 bg-gradient-to-r from-purple-100 to-purple-200 text-purple-800 px-4 py-2 rounded-full text-sm font-medium border border-purple-300 shadow-sm hover:shadow-md transition-all duration-300">
-                  <span className="font-semibold">Movie:</span>
-                  <span>{FEATURED_MOVIES.find(m => m.id.toString() === filters.movieId?.toString())?.title || 'Unknown'}</span>
-                  <button
-                    onClick={() => handleFilterChange('movieId', undefined)}
-                    className="ml-1 hover:bg-purple-300 rounded-full p-1 transition-colors duration-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
-              
               {filters.searchTerm && (
                 <div className="flex items-center gap-2 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 px-4 py-2 rounded-full text-sm font-medium border border-gray-300 shadow-sm hover:shadow-md transition-all duration-300">
                   <span className="font-semibold">Search:</span>
@@ -339,14 +254,6 @@ export function TicketFilters({ filters, onFiltersChange, onClearFilters }: Tick
             <Button
               variant="outline"
               size="sm"
-              onClick={() => handleFilterChange('membershipType', 'vip')}
-              className="bg-yellow-50 border-yellow-200 text-yellow-700 hover:bg-yellow-100 hover:border-yellow-300 transition-all duration-300"
-            >
-              VIP Members
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
               onClick={() => {
                 const today = new Date();
                 const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
@@ -356,6 +263,19 @@ export function TicketFilters({ filters, onFiltersChange, onClearFilters }: Tick
               className="bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100 hover:border-purple-300 transition-all duration-300"
             >
               Last 7 Days
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const today = new Date();
+                const monthAgo = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+                handleFilterChange('dateFrom', monthAgo);
+                handleFilterChange('dateTo', today);
+              }}
+              className="bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 transition-all duration-300"
+            >
+              Last 30 Days
             </Button>
           </div>
         </div>

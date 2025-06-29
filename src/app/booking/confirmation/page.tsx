@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,18 @@ export default function BookingConfirmationPage() {
   const [error, setError] = useState<string | null>(null);
   const { secondsLeft, expired } = useHoldTimer();
 
-  // Mock booking details - In real app, this would come from your state management or API
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hasReloaded = localStorage.getItem('booking_confirmation_reloaded');
+      if (!hasReloaded) {
+        localStorage.setItem('booking_confirmation_reloaded', 'true');
+        window.location.reload();
+      } else {
+        localStorage.removeItem('booking_confirmation_reloaded');
+      }
+    }
+  }, []);
+
   const bookingDetails = {
     movieName: "The Dark Knight",
     screen: "Screen 1",
@@ -44,7 +55,6 @@ export default function BookingConfirmationPage() {
     phoneNumber: "+1234567890",
   };
 
-  // Mapping sang đúng kiểu BookingDetails cho BookingConfirmation
   const mappedBooking = {
     bookingId: "ABC123",
     movieTitle: bookingDetails.movieName,
@@ -64,10 +74,8 @@ export default function BookingConfirmationPage() {
     setError(null);
 
     try {
-      // Simulate API call
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
-      // Redirect to payment page
       router.push("/booking/payment");
     } catch (err) {
       setError("Booking failed. Please try again later.");
@@ -79,7 +87,7 @@ export default function BookingConfirmationPage() {
   return (
     <PageLayout>
       <div className="px-4 pt-6">
-        <BackButton href="/seat" label="Back to Booking" />
+        <BackButton href="/booking/food" label="Back to Booking" />
       </div>
       <div className="w-full max-w-3xl mx-auto px-4">
         <BookingConfirmation
@@ -89,7 +97,6 @@ export default function BookingConfirmationPage() {
           isLoading={isSubmitting}
           error={error ?? undefined}
         />
-        {/* Nút xác nhận và logic giữ ghế */}
         <div className="mt-6 flex flex-col items-center">
           <Button
             onClick={handleConfirmBooking}

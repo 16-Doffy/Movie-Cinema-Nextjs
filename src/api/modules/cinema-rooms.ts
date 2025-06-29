@@ -1,5 +1,6 @@
-import { buildUrl, fetcher, handleApiError } from '../utils';
-import { CinemaRoom } from '../types';
+import { fetcher, buildUrl, handleApiError } from "../utils";
+// import { fetcher } from "@/lib/api/fetcher";
+import { CinemaRoom } from "../types";
 
 /**
  * API module để quản lý phòng chiếu phim
@@ -11,9 +12,10 @@ export const cinemaRoomsApi = {
    */
   getAll: async (): Promise<CinemaRoom[]> => {
     try {
-      return await fetcher(buildUrl('/cinema-rooms'));
+      return await fetcher(buildUrl("/cinema-rooms"));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -22,11 +24,12 @@ export const cinemaRoomsApi = {
    * @param id ID của phòng chiếu
    * @returns Thông tin phòng chiếu
    */
-  getById: async (id: string): Promise<CinemaRoom> => {
+  getById: async (id: string): Promise<CinemaRoom | undefined> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}`));
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 
@@ -35,15 +38,16 @@ export const cinemaRoomsApi = {
    * @param data Thông tin phòng chiếu cần tạo
    * @returns Thông tin phòng chiếu đã tạo
    */
-  create: async (data: Omit<CinemaRoom, 'id'>): Promise<CinemaRoom> => {
+  create: async (data: Omit<CinemaRoom, "id">): Promise<CinemaRoom> => {
     try {
-      return await fetcher(buildUrl('/cinema-rooms'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      return await fetcher(buildUrl("/cinema-rooms"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
@@ -53,11 +57,14 @@ export const cinemaRoomsApi = {
    * @param data Thông tin cần cập nhật
    * @returns Thông tin phòng chiếu sau khi cập nhật
    */
-  update: async (id: string, data: Partial<CinemaRoom>): Promise<CinemaRoom> => {
+  update: async (
+    id: string,
+    data: Partial<CinemaRoom>
+  ): Promise<CinemaRoom> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
     } catch (error) {
@@ -70,13 +77,14 @@ export const cinemaRoomsApi = {
    * @param id ID của phòng chiếu cần xóa
    * @returns Thông báo kết quả
    */
-  delete: async (id: string): Promise<{ message: string }> => {
+  delete: async (id: string): Promise<{ message: string } | undefined> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
-        method: 'DELETE',
+        method: "DELETE",
       });
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 
@@ -85,7 +93,9 @@ export const cinemaRoomsApi = {
    * @param id ID của phòng chiếu
    * @returns Thông tin sơ đồ ghế
    */
-  getSeatMap: async (id: string): Promise<{
+  getSeatMap: async (
+    id: string
+  ): Promise<{
     rows: number;
     columns: number;
     seats: Array<{
@@ -94,13 +104,14 @@ export const cinemaRoomsApi = {
       column: number;
       name: string;
       type: string;
-      status: 'active' | 'maintenance' | 'inactive';
+      status: "active" | "maintenance" | "inactive";
     }>;
-  }> => {
+  } | undefined> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}/seat-map`));
     } catch (error) {
       handleApiError(error);
+      return undefined;
     }
   },
 };

@@ -1,2 +1,3 @@
 export { default } from './UserProfile';
-export * from './UserProfile.types'; 
+export * from './UserProfile.types';
+
