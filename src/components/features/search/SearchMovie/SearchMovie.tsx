@@ -1,55 +1,69 @@
-"use client";
-
 import { useEffect, useState, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { getAllMovies } from "@/api/modules/search";
 import { MovieSearchResult } from "./SearchMovie.types";
 import SearchResults from "../SearchResults/SearchResults";
-
-
 import { useDebounce } from "@/hooks";
 import SearchBar from "../SearchBar";
-
-
+import styles from "../SearchMovie/SearchMovie.styles";
 export default function SearchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get("q") || "";
-  
   const [allMovies, setAllMovies] = useState<MovieSearchResult[]>([]);
   const [filtered, setFiltered] = useState<MovieSearchResult[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(query);
-  
-  const debouncedSearch = useDebounce(searchInput, 300);
+  const debouncedSearch = useDebounce(searchInput, 2000);
 
-  const filterMovies = useCallback((query: string, movies: MovieSearchResult[]) => {
-    if (!query) return movies;
-    
-    const lowerQuery = query.toLowerCase();
-    return movies.filter((movie) => {
-      const name = movie.name?.toLowerCase() || "";
-      const director = movie.director?.toLowerCase() || "";
-      const actors = movie.actors?.join(" ").toLowerCase() || "";
-      const genre = movie.genre?.join(" ").toLowerCase() || "";
-      
-      return (
-        name.includes(lowerQuery) || 
-        director.includes(lowerQuery) ||
-        actors.includes(lowerQuery) ||
-        genre.includes(lowerQuery)
-      );
+  const sortMovies = useCallback((movies: MovieSearchResult[]) => {
+    return [...movies].sort((a, b) => {
+      const aHasBanner = a.banner && a.banner !== "N/A";
+      const bHasBanner = b.banner && b.banner !== "N/A";
+
+      const aIsInRange = a.id >= 1 && a.id <= 5;
+      const bIsInRange = b.id >= 1 && b.id <= 5;
+
+      if (aIsInRange && !bIsInRange) return -1;
+      if (!aIsInRange && bIsInRange) return 1;
+      return 0;
     });
   }, []);
+
+  const filterMovies = useCallback(
+    (query: string, movies: MovieSearchResult[]) => {
+      if (!query) return sortMovies(movies);
+
+      const lowerQuery = query.toLowerCase();
+      const filtered = movies.filter((movie) => {
+        const name = movie.name?.toLowerCase() || "";
+        const director = movie.director?.toLowerCase() || "";
+        const actors = movie.actors?.join(" ").toLowerCase() || "";
+        const genre = movie.genre?.join(" ").toLowerCase() || "";
+
+        return (
+          name.includes(lowerQuery) ||
+          director.includes(lowerQuery) ||
+          actors.includes(lowerQuery) ||
+          genre.includes(lowerQuery)
+        );
+      });
+
+      return sortMovies(filtered);
+    },
+    [sortMovies]
+  );
 
   useEffect(() => {
     const fetchMovies = async () => {
       try {
         setLoading(true);
         const movies = await getAllMovies();
-        setAllMovies(movies);
-        setFiltered(filterMovies(query, movies));
+        if (movies.length > 0) {
+          const sortedAndFilteredMovies = filterMovies(query, movies);
+          setFiltered(sortMovies(sortedAndFilteredMovies));
+        }
       } catch (error) {
         setError("Không thể tải danh sách phim");
       } finally {
@@ -70,19 +84,16 @@ export default function SearchPage() {
   };
 
   return (
-    <div className="flex flex-col p-4 md:p-8 mx-auto bg-background min-h-screen">
-      <div className="max-w-4xl w-full mx-auto mb-8">
-        <SearchBar 
-          initialValue={query}
-          onSearch={handleSearch}
-        />
+    <div className={styles.container}>
+      <div className={styles.containSearchBar}>
+        <SearchBar initialValue={query} onSearchAction={handleSearch} />
       </div>
-      
-      <SearchResults 
-        movies={filtered} 
-        query={query} 
-        loading={loading} 
-        error={error} 
+
+      <SearchResults
+        movies={filtered}
+        query={query}
+        loading={loading}
+        error={error}
       />
     </div>
   );

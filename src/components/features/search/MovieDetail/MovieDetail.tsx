@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { getMovieDetails } from "@/api/modules/search";
 import type { Movie } from "../MovieCard/MovieCard.types";
-
+import Link from "next/link";
+import styles from '../MovieDetail/MovieDetail.styles'
 const MovieDetail = ({ movieId }: { movieId: string }) => {
   const [movie, setMovie] = useState<Movie | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,22 +28,22 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
   if (!movie) return <NotFoundState />;
 
   return (
-    <div className="p-6 bg-gradient-to-r to-slate-500 from-white ">
-      <div className="flex flex-col md:flex-row gap-8">
-        <div className="flex-shrink-0">
+    <div className={styles.container}>
+      <div className={styles.body}>
+        <div className={styles.imgHeader}>
           <Image
             src={movie.thumbnail || "/default-movie.jpg"}
             width={300}
             height={450}
             alt={movie.name}
-            className="rounded-lg shadow-md"
+            className={styles.img}
           />
         </div>
-        
-        <div className="flex-1 text-black">
-          <h1 className="text-3xl font-bold mb-4 ">{movie.name}</h1>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6 text-xl">
+
+        <div className={styles.body2}>
+          <h1 className={styles.nameMovie}> {movie.name}</h1>
+
+          <div className={styles.gridBody}>
             <MovieInfoSection
               title="Thông tin phim"
               items={[
@@ -50,28 +51,40 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
                 { label: "Diễn viên", value: movie.actors, isList: true },
                 { label: "Thể loại", value: movie.gernes, isList: true },
                 { label: "Quốc gia", value: movie.nation },
-                { label: "Hãng sản xuất", value: movie.production_company }
+                { label: "Hãng sản xuất", value: movie.production_company },
               ]}
             />
-            
-            <MovieInfoSection 
+
+            <MovieInfoSection
               title="Thông tin chiếu"
               items={[
                 { label: "Thời lượng", value: `${movie.duration} phút` },
                 { label: "Ngày chiếu", value: formatDate(movie.from_date) },
                 { label: "Đến ngày", value: formatDate(movie.to_date) },
-                { label: "Độ tuổi", value: movie.limited_age ? `${movie.limited_age}+` : "All" },
-                { label: "Phiên bản", value: movie.versions, isList: true }
+                {
+                  label: "Độ tuổi",
+                  value: movie.limited_age ? `${movie.limited_age}+` : "All",
+                },
+                { label: "Phiên bản", value: movie.versions, isList: true },
               ]}
             />
           </div>
+          <div className={styles.containerContent}>
+            {movie.content && (
+              <div className={styles.headerContent}>
+                <h3 className={styles.contentTitle}>Nội dung</h3>
+                <p className={styles.contentTitle2}>
+                  {movie.content}
+                </p>
+              </div>
+            )}
 
-          {movie.content && (
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold mb-2 k">Nội dung</h3>
-              <p className=" text-lg font-sans text-red-600">{movie.content}</p>
-            </div>
-          )}
+            <span className={styles.book}>
+              <Link href="/booking" className="">
+                <p className="animate-bounce">&#9759; </p>Đặt vé ngay
+              </Link>
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -92,9 +105,9 @@ const NotFoundState = () => (
   </div>
 );
 
-const MovieInfoSection = ({ 
-  title, 
-  items 
+const MovieInfoSection = ({
+  title,
+  items,
 }: {
   title: string;
   items: Array<{
@@ -122,12 +135,16 @@ const MovieInfoSection = ({
   </div>
 );
 
-const ListItems = ({ items }: { items?: Array<{ id: number; name: string }> }) => {
+const ListItems = ({
+  items,
+}: {
+  items?: Array<{ id: number; name: string }>;
+}) => {
   if (!items || items.length === 0) return <span>N/A</span>;
-  
+
   return (
     <div className="flex flex-wrap gap-1">
-      {items.map(item => (
+      {items.map((item) => (
         <span key={item.id} className="bg-gray-100 px-2 py-1 rounded text-sm">
           {item.name}
         </span>
