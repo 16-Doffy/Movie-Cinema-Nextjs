@@ -37,7 +37,6 @@ import { Movie } from "@/api/modules/movies";
 import { CinemaRoom } from "@/api/modules/cinema-rooms";
 import { CinemaRoom as CinemaRoomType } from "@/api/types";
 
-// Debounce hook
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
   useEffect(() => {

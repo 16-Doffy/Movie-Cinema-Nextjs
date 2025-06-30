@@ -1,20 +1,16 @@
 import { Suspense } from "react";
-import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
-import {
-  EmployeeBookingClient,
-  EmployeeBookingHeader,
-  EmployeeBookingSteps,
-} from "@/components/admin/employee-booking";
+import { EmployeeBookingClient } from "@/components/admin/employee-booking";
 import { movieServerApi } from "@/api/modules/movies-server";
 import { productsApi } from "@/api/modules/products";
 import { Movie } from "@/api/modules/movies";
 import { Product } from "@/api/modules/products";
-
-type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
-
-// Server Component - Great for SEO and initial page load
+import { Metadata } from "next";
+// Metadata for the page
+export const metadata: Metadata = {
+  title: "Employee Booking | Admin",
+  description: "Manage employee bookings, movies, and products.",
+};
 export default async function EmployeeBookingPage() {
-  // Server-side data fetching for initial movies and products
   let initialMovies: Movie[] = [];
   let initialProducts: Product[] = [];
 
@@ -25,19 +21,19 @@ export default async function EmployeeBookingPage() {
       productsApi.getAllProducts(),
     ]);
 
-    if (moviesResponse.status === 'fulfilled') {
+    if (moviesResponse.status === "fulfilled") {
       initialMovies = moviesResponse.value;
     } else {
-      console.error('Failed to fetch movies:', moviesResponse.reason);
+      console.error("Failed to fetch movies:", moviesResponse.reason);
     }
 
-    if (productsResponse.status === 'fulfilled') {
+    if (productsResponse.status === "fulfilled") {
       initialProducts = productsResponse.value;
     } else {
-      console.error('Failed to fetch products:', productsResponse.reason);
+      console.error("Failed to fetch products:", productsResponse.reason);
     }
   } catch (error) {
-    console.error('Error fetching initial data:', error);
+    console.error("Error fetching initial data:", error);
   }
 
   return (
@@ -46,7 +42,7 @@ export default async function EmployeeBookingPage() {
         {/* Suspense boundary for better loading experience */}
         <Suspense fallback={<EmployeeBookingLoadingSkeleton />}>
           {/* Client Component handles all interactivity with initial data */}
-          <EmployeeBookingClient 
+          <EmployeeBookingClient
             initialMovies={initialMovies}
             initialProducts={initialProducts}
           />
