@@ -27,7 +27,7 @@ export default function UserMenu() {
     await authApi.logout();
 
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-    const logoutUri = "https://tixine.vercel.app/";
+    const logoutUri = "http://localhost:3000/";
     const cognitoDomain =
       "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 
