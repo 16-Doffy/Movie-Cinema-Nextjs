@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic';
 import { useEffect, useState } from "react";
 import PageLayout from '@/components/common/PageLayout';
 import BookingSuccess from '@/components/features/booking/BookingSuccess/BookingSuccess';
+import { useSearchParams } from 'next/navigation';
 
 interface TicketInfo {
   ticketId: string;
@@ -18,6 +19,8 @@ interface TicketInfo {
 
 export default function BookingSuccessPage() {
   const [ticket, setTicket] = useState<TicketInfo | null>(null);
+  const searchParams = useSearchParams();
+  const totalFromUrl = searchParams.get('total');
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -26,9 +29,12 @@ export default function BookingSuccessPage() {
     }
   }, []);
 
+  // Ưu tiên lấy giá từ URL nếu có, nếu không thì lấy từ ticket, nếu không có thì là 0
+  const price = totalFromUrl ? Number(totalFromUrl) : (ticket?.price ?? 0);
+
   return (
     <PageLayout>
-      <BookingSuccess ticket={ticket} backHref="/" homeHref="/" />
+      <BookingSuccess ticket={ticket ? { ...ticket, price } : null} backHref="/" homeHref="/" />
     </PageLayout>
   );
 } 
