@@ -1,4 +1,4 @@
-export default {
+const styles = {
   container:
     "linear-gradient(to right, #fa474b 0%, #29161c 100%) p-6 rounded-lg shadow-md item-center",
   title: "text-2xl font-bold mb-6 text-center text-white",
@@ -15,5 +15,5 @@ export default {
   bookButton:
     "w-100 text-center  flex justify-center py-3 px-auto bg-slate-900 text-white font-bold rounded hover:bg-blue-900",
     buttonTicket: " text-center",
-
 };
+export default styles;

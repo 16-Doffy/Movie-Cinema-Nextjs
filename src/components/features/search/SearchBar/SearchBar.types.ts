@@ -1,5 +1,5 @@
 
 export interface SearchBarProps {
   initialValue?: string;
-  onSearch: (query: string) => void; 
+  onSearchAction: (query: string) => void; 
 }

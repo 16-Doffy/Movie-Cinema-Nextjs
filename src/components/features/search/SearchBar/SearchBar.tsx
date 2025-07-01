@@ -7,7 +7,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 
 export default function SearchBar({
   initialValue = "",
-  onSearch,
+  onSearchAction,
 }: SearchBarProps) {
   const [query, setQuery] = useState(initialValue);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -17,47 +17,48 @@ export default function SearchBar({
     inputRef.current?.focus();
   }, []);
 
-  // Hotkey để focus vào search input
   useHotkeys("ctrl+k, cmd+k", () => {
     inputRef.current?.focus();
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch(query.trim());
+    onSearchAction(query.trim());
   };
 
   const handleClear = () => {
     setQuery("");
-    onSearch("");
+    onSearchAction("");
     inputRef.current?.focus();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="relative w-full">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+    <form onSubmit={handleSubmit} className={styles.formContainer}>
+      <div className={styles.body}>
+        <Search className={styles.searchIcon} />
+
         <input
           ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm kiếm phim, diễn viên, đạo diễn..."
-          className="w-full pl-10 pr-10 py-3 text-lg rounded-lg border border-input bg-background shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+          placeholder="Tìm kiếm phim..."
+          className={styles.input}
         />
+
         {query && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-muted"
+            className={styles.buttonIconX}
           >
-            <X className="h-5 w-5 text-muted-foreground" />
+            <X className={styles.iconX} />
           </button>
         )}
       </div>
-      <div className="mt-2 text-sm text-muted-foreground flex items-center justify-between">
+      <div className={styles.buttonEnter}>
         <span>Nhấn Enter để tìm kiếm</span>
-        <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground opacity-100">
+        <kbd className={styles.kbdBrand}>
           <span className="text-xs">&#9830;TXciné</span>
         </kbd>
       </div>

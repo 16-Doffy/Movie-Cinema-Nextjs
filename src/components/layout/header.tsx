@@ -4,8 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Menu, X, Search, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useAuth } from "react-oidc-context";
 import UserMenu from "./login";
 import { SearchDialog } from "../features/search/MovieCard/Searchdialog";
@@ -85,8 +84,7 @@ export function Header() {
           {/* Enhanced Actions */}
           <div className="flex items-center space-x-5">
              <SearchDialog />
-            <div className=" sm:flex items-center space-x-3">
-             
+            <div className="sm:flex items-center space-x-3">
               <UserMenu />
             </div>
           </div>
@@ -130,27 +128,6 @@ export function Header() {
             {/* Enhanced Auth Section */}
             <div className="pt-6 border-t border-primary/20 flex flex-col space-y-4 relative">
               <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
-
-              {/* <Link href="/login" className="w-full">
-                <Button
-                  variant="outline"
-                  className="w-full rounded-2xl py-4 border-primary/50 glass-effect-strong hover:border-primary/70 hover:bg-primary/15 text-foreground hover:text-primary transition-all duration-300 hover:shadow-xl hover:shadow-primary/20 font-medium text-lg group relative overflow-hidden"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <span className="relative z-10">Sign In</span>
-                </Button>
-              </Link>
-
-              <Link href="/register" className="w-full">
-                <Button
-                  className="w-full rounded-2xl py-4 bg-gradient-to-r from-primary via-primary/90 to-primary/80 hover:from-primary/90 hover:via-primary/80 hover:to-primary/70 shadow-xl hover:shadow-2xl hover:shadow-primary/30 transition-all duration-300 font-medium text-lg group relative overflow-hidden hover:scale-[1.02]"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                  <span className="relative z-10">Register</span>
-                </Button>
-              </Link> */}
               <UserMenu />
             </div>
           </div>

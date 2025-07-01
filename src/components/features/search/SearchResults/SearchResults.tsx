@@ -12,18 +12,18 @@ const SearchResults = ({
 }: SearchResultsProps) => {
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="mt-4 text-muted-foreground">Đang tải kết quả...</p>
+      <div className={styles.containerLoading}>
+        <Loader2 className={styles.loading2} />
+        <p className={styles.loadingResult}>Đang tải kết quả...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-6 text-center">
-        <h3 className="text-lg font-medium text-destructive">{error}</h3>
-        <p className="mt-2 text-sm text-muted-foreground">
+      <div className={styles.containerError}>
+        <h3 className={styles.error}>{error}</h3>
+        <p className={styles.errorResult}>
           Vui lòng thử lại sau hoặc kiểm tra kết nối mạng
         </p>
       </div>
@@ -31,18 +31,18 @@ const SearchResults = ({
   }
 
   return (
-    <div className="w-full">
-      <h2 className="text-2xl font-bold mb-6">
+    <div className={styles.Container}>
+      <h2 className={styles.Containerh2}>
         {query 
           ? `Kết quả tìm kiếm cho "${query}"` 
           : 'Danh sách phim hiện có'}
-        <span className="text-muted-foreground ml-2">
+        <span className={styles.ContainerResult}>
           ({movies.length} kết quả)
         </span>
       </h2>
       
       {movies.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className={styles.movieGrid}>
           {movies.map(movie => (
             <MovieCard 
               key={movie.id} 
@@ -51,20 +51,20 @@ const SearchResults = ({
           ))}
         </div>
       ) : query ? (
-        <div className="text-center py-12">
-          <h3 className="text-xl font-medium mb-2">
+        <div className={styles.containerNotify}>
+          <h3 className={styles.h3}>
             Không tìm thấy phim phù hợp với "{query}"
           </h3>
-          <p className="text-muted-foreground">
+          <p className={styles.p}>
             Thử với từ khóa khác hoặc kiểm tra chính tả
           </p>
         </div>
       ) : (
-        <div className="text-center py-12">
-          <h3 className="text-xl font-medium mb-2">
+        <div className={styles.notifyError}>
+          <h3 className={styles.not1}>
             Hiện không có phim nào
           </h3>
-          <p className="text-muted-foreground">
+          <p className={styles.not2}>
             Vui lòng quay lại sau
           </p>
         </div>

@@ -1,4 +1,5 @@
 export interface MovieSearchResult {
+  genre: any;
   id: number;
   name: string;
   content: string;
@@ -27,11 +28,11 @@ export interface MovieSearchResult {
   }[];
 }
 
-// Định nghĩa SearchParams
+
 export interface SearchParams {
   query?: string;
   genre?: number;
   from_date?: string;
   to_date?: string;
-  limit_age?: number; // 👈 chuyển từ string sang number để dùng an toàn
+  limit_age?: number; 
 }

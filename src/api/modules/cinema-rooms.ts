@@ -1,4 +1,4 @@
-import { fetcher } from "@/lib/api/fetcher";
+import { fetcher } from "@/api/utils";
 
 const BASE_URL = "https://benestjs-production.up.railway.app";
 
