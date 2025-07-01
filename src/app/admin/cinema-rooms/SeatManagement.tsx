@@ -38,7 +38,7 @@ export default function SeatManagement() {
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRoom, setSelectedRoom] = useState<string>("all");
-  
+
   // Modal states
   const [showBulkForm, setShowBulkForm] = useState(false);
   const [showSeatForm, setShowSeatForm] = useState(false);
@@ -547,8 +547,8 @@ export default function SeatManagement() {
             >
               {seatTypes.map((type) => (
                 <option key={type.id} value={type.id}>
-                  {type.seat_type_name} - {type.seat_type_price.toLocaleString()}{" "}
-                  VND
+                  {type.seat_type_name} -{" "}
+                  {type.seat_type_price.toLocaleString()} VND
                 </option>
               ))}
             </select>
@@ -557,7 +557,9 @@ export default function SeatManagement() {
           <div className="bg-muted/50 p-4 rounded-lg">
             <p className="text-sm text-muted-foreground">
               This will create{" "}
-              <strong>{bulkFormData.seat_rows * bulkFormData.seat_column}</strong>{" "}
+              <strong>
+                {bulkFormData.seat_rows * bulkFormData.seat_column}
+              </strong>{" "}
               seats ({bulkFormData.seat_rows} rows × {bulkFormData.seat_column}{" "}
               columns)
             </p>
@@ -683,8 +685,8 @@ export default function SeatManagement() {
             >
               {seatTypes.map((type) => (
                 <option key={type.id} value={type.id}>
-                  {type.seat_type_name} - {type.seat_type_price.toLocaleString()}{" "}
-                  VND
+                  {type.seat_type_name} -{" "}
+                  {type.seat_type_price.toLocaleString()} VND
                 </option>
               ))}
             </select>

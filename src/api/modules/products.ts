@@ -33,34 +33,24 @@ export interface UpdateProductDto {
 
 export const productsApi = {
   // Get all products - GET /products
-  // async getAllProducts(): Promise<Product[]> {
-  //   try {
-  //     const accessToken = Cookies.get("accessToken");
-  //     console.log("accessToken in getAllProducts:", accessToken);
-  //     const res = await fetch(buildUrl("/products"), { credentials: "include" });
-  //     const response = await res.json();
-  //     return response.data || [];
-  //   } catch (error) {
-  //     handleApiError(error);
-  //     throw error;
-  //   }
-   async getAllProducts(): Promise<Product[]> {
+  async getAllProducts(): Promise<Product[]> {
     try {
-      return await fetcher(buildUrl("/products"));
+      const data = await fetcher(buildUrl("/products"));
+      return data || [];
     } catch (error) {
+      console.error("Failed to fetch products:", error);
       handleApiError(error);
       throw error;
     }
-
   },
 
   // Get product by ID - GET /products/:id
   async getProductById(id: number): Promise<Product> {
     try {
-      const res = await fetch(buildUrl(`/products/${id}`), { credentials: "include" });
-      const response = await res.json();
-      return response.data || {};
+      const data = await fetcher(buildUrl(`/products/${id}`));
+      return data || {};
     } catch (error) {
+      console.error(`Failed to fetch product ${id}:`, error);
       handleApiError(error);
       throw error;
     }
@@ -69,17 +59,16 @@ export const productsApi = {
   // Create new product (admin/employee only) - POST /products
   async createProduct(productData: CreateProductDto): Promise<Product> {
     try {
-      const res = await fetch(buildUrl("/products"), {
+      const data = await fetcher(buildUrl("/products"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(productData),
-        credentials: "include",
       });
-      const response = await res.json();
-      return response.data || {};
+      return data || {};
     } catch (error) {
+      console.error("Failed to create product:", error);
       handleApiError(error);
       throw error;
     }
@@ -91,17 +80,16 @@ export const productsApi = {
     productData: UpdateProductDto
   ): Promise<Product> {
     try {
-      const res = await fetch(buildUrl(`/products/${id}`), {
+      const data = await fetcher(buildUrl(`/products/${id}`), {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(productData),
-        credentials: "include",
       });
-      const response = await res.json();
-      return response.data || {};
+      return data || {};
     } catch (error) {
+      console.error(`Failed to update product ${id}:`, error);
       handleApiError(error);
       throw error;
     }
@@ -110,13 +98,12 @@ export const productsApi = {
   // Delete product (admin/employee only) - DELETE /products/:id
   async deleteProduct(id: number): Promise<{ message: string }> {
     try {
-      const res = await fetch(buildUrl(`/products/${id}`), {
+      const data = await fetcher(buildUrl(`/products/${id}`), {
         method: "DELETE",
-        credentials: "include",
       });
-      const response = await res.json();
-      return response.data || { message: "Product deletion failed" };
+      return data || { message: "Product deletion failed" };
     } catch (error) {
+      console.error(`Failed to delete product ${id}:`, error);
       handleApiError(error);
       throw error;
     }
