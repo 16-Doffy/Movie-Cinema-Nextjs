@@ -1,4 +1,7 @@
-import { TicketInformation } from "@/components/tickets/TicketInformation";
+"use client";
+
+import React from "react";
+import TicketCard from "@/components/features/tickets/TicketCard/indexInfor";
 
 interface TicketPageProps {
   params: {
@@ -21,7 +24,6 @@ export default function TicketPage({ params }: TicketPageProps) {
   };
 
   return (
-    // <div className="min-h-screen bg-background py-12">
     <div className="min-h-screen bg-background py-8 md:py-12">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold text-center mb-2 text-foreground">
