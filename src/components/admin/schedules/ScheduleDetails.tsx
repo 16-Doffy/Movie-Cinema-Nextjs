@@ -10,13 +10,10 @@ import {
   MapPin,
   Film,
   Monitor,
-  Globe,
   Timer,
   Info,
-  Users,
 } from "lucide-react";
 import { Schedule } from "@/api/types";
-import { formatDate, formatTime } from "@/lib/utils";
 
 interface ScheduleDetailsProps {
   schedule: Schedule;

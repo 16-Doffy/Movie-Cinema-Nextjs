@@ -29,6 +29,10 @@ export function formatDate(date: Date | string | number): string {
   }
 }
 
+export function formatVND(amount: number): string {
+  return amount.toLocaleString("vi-VN") + " đ";
+}
+
 export function formatTime(date: Date | string | number): string {
   try {
     const validDate = new Date(date);
