@@ -1,17 +1,15 @@
 "use client";
 
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
-// import { toast } from 'react-hot-toast';
+import {  Film, Sparkles, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-
 import { Sidebar } from '@/components/layout/Sidebar'; 
-// import { TicketInformation } from '@/components/tickets/TicketInformation'; // cua ticket information component
 import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
-import { FilterDropdown } from "@/components/ui/Dropdown";
+// import { FilterDropdown } from "@/components/ui/Dropdown";
 import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
+import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
+import Button from "@/components/common/Button"; // Import Button component
 
 
 const formatDate = (isoString: string): string => {
@@ -19,29 +17,80 @@ const formatDate = (isoString: string): string => {
 };
 
 export default function BookingHistoryPage() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [filterStatus, setFilterStatus] = useState('All');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
-  const accessToken = ""; // test access token, replace with actual token logic
+  const accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiZTBkMWYxMDMtOGY5Mi00Nzk4LWI2N2UtMWJiM2JlYTA3NjUyIiwidXNlcm5hbWUiOiJzaHUxMjMiLCJyb2xlX2lkIjoyLCJpYXQiOjE3NTA5MjUyNTIsImV4cCI6MTc1MDkzNjA1Mn0.qP6-zKtPaHd2zF8hqCWLzeAO8O8ZTQKi9XSGu8xiHBA"; // test access token, replace with actual token logic
   const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
-  // const [tickets, setTickets] = useState<OrderHistory[]>([]);
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
+  const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
+
 
   const sidebarLinks = [
   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
-  { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },
+  // { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
 ];
 
-  const filteredTickets = ticketHistory.filter(ticket =>
-      filterStatus === 'All' ? true : ticket.status === filterStatus
-  );
+  
   const handleClick = (id:string ) => {
-    router.push(`/tickets/${id}`); //path to ticket/id 
+    router.push(`/tickets/${id}`); //padth to ticket/id 
   };
   const hadTicket = ticketHistory.length;
+
+//   useEffect(() => {
+//   const testTickets = [
+//     {
+//       id: 1,
+//       rawDate: "2025-03-23T21:15:00.000Z",
+//       date: "2025-03-23 21:15",
+//       price: 12999,
+//       score: 12,
+//       status: 'pending',
+//       promotion: "Spring Sale 20%",
+//       movieName: "Avengers: Secret Wars",
+//     },
+//     {
+//       id: 2,
+//       rawDate: "2025-04-12T18:45:00.000Z",
+//       date: "2025-04-12 18:45",
+//       price: 10500,
+//       score: 10,
+//       status: 'success',
+//       promotion: "",
+//       movieName: "Dune: Part Three",
+//     },
+//     {
+//       id: 3,
+//       rawDate: "2025-05-01T14:30:00.000Z",
+//       date: "2025-05-01 14:30",
+//       price: 15000,
+//       score: 15,
+//       status: 'success',
+//       promotion: "Member Discount",
+//       movieName: "The Batman: Gotham's Legacy",
+//     },
+//   ];
+
+//   const mapped = testTickets.map((t) => ({
+//     ...t,
+//     status: t.status.trim() === 'success' ? 'success' : 'pending' as 'pending' | 'success',
+//   }));
+
+//   setTicketHistory(mapped);
+// }, []);
+
   
 
+const filteredTickets = ticketHistory.filter((ticket) => {
+  
+  const isExpired = ticket.status === 'success' ;
+
+  return activeTab === 'upcoming'
+    ? ticket.status === 'pending' 
+    : isExpired;
+});
+  
+// use for real api call
   useEffect(() => {
   if (typeof window === "undefined") return;
 
@@ -68,6 +117,8 @@ export default function BookingHistoryPage() {
 }, []);
   
   return (
+
+    
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
@@ -88,15 +139,24 @@ export default function BookingHistoryPage() {
 
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
         {/* Back Button */}
-        <div className="mb-4 md:mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
-          >
-            <ArrowLeft className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Home
-          </Link>
-        </div>
+        {/* <div className="mb-4 md:mb-8">
+          <BackButton href="/" label="Go Back" />
+        </div> */}
+        <button 
+          onClick={() => setIsSidebarOpen(true)} 
+          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
+        >
+          ☰ Menu
+        </button>
+        {/* <Button
+          onClick={() => setIsSidebarOpen(true)}
+          size="order"
+        >
+          ☰ Menu
+        </Button> */}
+                    
+        {/* Sidebar */}          
+        <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  />
 
         {/* Logo Section */}
         <div className="text-center mb-6 md:mb-8">
@@ -109,42 +169,60 @@ export default function BookingHistoryPage() {
               className="object-contain md:w-[60px] md:h-[60px]"
             />
           </div>
+          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
+            User Score:
+          </h4> 
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
           </h1>
-          <p className="text-sm md:text-base text-muted-foreground">
-            View your TixCiné booking history
-          </p>
+           
+            
+          <div className="flex justify-center mb-6 md:mb-8 ">
+            <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
+                  <div className="w-1/2">
+                  <Button
+                    onClick={() => setActiveTab('upcoming')}                    
+                    size="order"
+                    highlighted={activeTab === 'upcoming'}
+                  >
+                    Upcoming
+                  </Button>
+                  </div>
+                  <div className="w-1/2">
+                  <Button
+                    onClick={() => setActiveTab('expired')}                    
+                    size="order"
+                    highlighted={activeTab === 'expired'}
+                  >
+                    Expired
+                  </Button>
+                  </div>
+                </div>  
+            </div>     
         </div>
+        {/* <button 
+          onClick={() => setIsSidebarOpen(true)} 
+          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
+        >
+          ☰
+        </button> */}
 
-        <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
-          {/* Sidebar */}
-          <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} />
+        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
+          
 
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
-            <div className="max-w-2xl mx-auto">
-              <div className="flex items-center gap-4 mb-8">
-                <button 
-                  onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-                  className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
-                >
-                  ☰
-                </button>
-              </div>
+            <div className="w-full bg-primary rounded-lg">              
               {/* ticket history section */}
 
-              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-medium font-semibold text-foreground">Ticket Purchase History</h2>
-                    <FilterDropdown
-                      filterStatus={filterStatus}
-                      setFilterStatus={setFilterStatus}
-                    />
-                </div>
+              {/* Ticket History Section - Mobile Focused with Tabs */}
+              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 ">
+                {/* Tabs for Upcoming & Expired */}
+                
 
+                {/* Ticket List */}
                 {hadTicket === 0 ? (
-                  <div className="text-center text-white-500">
+                  <div className="text-center text-muted-foreground">
                     You have not purchased any tickets yet.
                   </div>
                 ) : (
@@ -153,7 +231,7 @@ export default function BookingHistoryPage() {
                       <TicketCard
                         key={ticket.id}
                         ticket={ticket}
-                        onClick={(id) => handleClick(id)}
+                        onClick={() => handleClick(ticket.id.toString())}
                       />
                     ))}
                   </div>

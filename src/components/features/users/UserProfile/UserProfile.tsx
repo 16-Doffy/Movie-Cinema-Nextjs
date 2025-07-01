@@ -84,11 +84,6 @@ const UserProfile: React.FC = () => {
       const updateData = {
         fullName: profile.fullName,
         email: profile.email,
-        phone: profile.phone,
-        birthDate: profile.birthDate,
-        gender: profile.gender,
-        address: profile.address,
-        identityCard: profile.identityCard
       };
 
       const response = await fetch('https://benestjs-production.up.railway.app/profile', {
@@ -182,7 +177,8 @@ const UserProfile: React.FC = () => {
                   type="text"
                   name="username"
                   value={profile.username}
-                  disabled
+                  disabled={!isEditing}
+                  onChange={handleChange}
                   className={styles.input}
                 />
               </div>

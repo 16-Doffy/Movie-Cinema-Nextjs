@@ -20,4 +20,7 @@ export const ticketCardStyles = {
     cancelled: 'text-red-600',
     refunded: 'text-yellow-600'
   },
+  textInfo: 'font-medium text-lg text-foreground',
+  textTitle: 'text-sm text-muted-foreground',
+  OrderContainer: 'border p-5 rounded-md shadow-sm bg-background cursor-pointer',
 }; 

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { Promotion } from "../../../types/index";
-import { usePromotions } from "../../../hooks/usePromotions";
+// import { usePromotions } from "../../../hooks/usePromotions";
 import PromotionsGrid from "../../../components/promotion/PromotionsGrid";
 import PromotionForm from "../../../components/promotion/PromotionForm";
 import Modal from "../../../components/promotion/PromotionModal";
