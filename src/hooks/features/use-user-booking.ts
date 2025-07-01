@@ -108,38 +108,50 @@ export function useUserBooking(
         seat_type_id: seat.seat_type.id,
       };
       seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
-    }
-    // Check orphan seat rule
-    if (
-      !seat.seat_type ||
-      typeof seat.seat_type.seat_type_price === "undefined"
-    ) {
-      console.error("Seat is missing pricing information:", seat);
-      return;
-    }
+    } else {
+      // Check orphan seat rule
+      if (
+        !seat.seat_type ||
+        typeof seat.seat_type.seat_type_price === "undefined"
+      ) {
+        console.error("Seat is missing pricing information:", seat);
+        return;
+      }
 
-    const orphanCheck = seats.checkOrphanSeatRule(seat);
+      const orphanCheck = seats.checkOrphanSeatRule(seat);
 
-    if (orphanCheck.hasOrphan && !orphanCheck.isNearSoldOut) {
-      flow.showOrphanWarning({
-        seatId: `${seat.row}${seat.column}`,
-        orphanSeat: orphanCheck.orphanSeat || "",
-        alternatives: orphanCheck.alternatives,
-        isNearSoldOut: orphanCheck.isNearSoldOut,
-        onConfirm: () => {}, // Empty function instead of undefined
-      });
-      return;
+      if (orphanCheck.hasOrphan && !orphanCheck.isNearSoldOut) {
+        flow.showOrphanWarning({
+          seatId: `${seat.row}${seat.column}`,
+          orphanSeat: orphanCheck.orphanSeat || "",
+          alternatives: orphanCheck.alternatives,
+          isNearSoldOut: orphanCheck.isNearSoldOut,
+          onConfirm: () => {
+            const newSeat = {
+              id: seat.id,
+              row: seat.row,
+              column: seat.column,
+              audience_type: "adult" as const,
+              price: parseInt(seat.seat_type!.seat_type_price, 10),
+              seat_type_id: seat.seat_type!.id,
+            };
+            seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
+            flow.closeOrphanWarning();
+          },
+        });
+        return;
+      }
+
+      const newSeat = {
+        id: seat.id,
+        row: seat.row,
+        column: seat.column,
+        audience_type: "adult" as const,
+        price: parseInt(seat.seat_type.seat_type_price, 10),
+        seat_type_id: seat.seat_type.id,
+      };
+      seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
     }
-
-    const newSeat = {
-      id: seat.id,
-      row: seat.row,
-      column: seat.column,
-      audience_type: "adult" as const,
-      price: parseInt(seat.seat_type.seat_type_price, 10),
-      seat_type_id: seat.seat_type.id,
-    };
-    seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
   };
 
   // Add seats to cart and proceed to next step
