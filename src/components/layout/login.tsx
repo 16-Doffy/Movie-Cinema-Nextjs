@@ -27,7 +27,7 @@ export default function UserMenu() {
     await authApi.logout();
 
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-    const logoutUri = "https://tixine.vercel.app/";
+    const logoutUri = "http://localhost:3000";
     const cognitoDomain =
       "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 
@@ -89,39 +89,40 @@ export default function UserMenu() {
             <Link
               href="/admin"
               className="flex items-center space-x-2 hover:text-blue-700"
-            ><User className="w-4 h-4" />
-            <span>Admin Dashboard</span>
-          </Link>
-        </DropdownMenuItem>
-      ) : (
-        <>
-          <DropdownMenuItem asChild>
-            <Link href="/userprofile" className="flex items-center space-x-2">
-              <User className="w-4 h-4" />
-              <span>Profile</span>
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem asChild>
-            <Link
-              href="/booking-history"
-              className="flex items-center space-x-2"
             >
-              <Ticket className="w-4 h-4" />
-              <span>Booking History</span>
+              <User className="w-4 h-4" />
+              <span>Admin Dashboard</span>
             </Link>
           </DropdownMenuItem>
-        </>
-      )}
+        ) : (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/userprofile" className="flex items-center space-x-2">
+                <User className="w-4 h-4" />
+                <span>Profile</span>
+              </Link>
+            </DropdownMenuItem>
 
-      <DropdownMenuItem
-        className="text-red-600 hover:text-red-700"
-        onClick={logOut}
-      >
-        <LogOut className="w-4 h-4 mr-2" />
-        Logout
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+            <DropdownMenuItem asChild>
+              <Link
+                href="/booking-history"
+                className="flex items-center space-x-2"
+              >
+                <Ticket className="w-4 h-4" />
+                <span>Booking History</span>
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+
+        <DropdownMenuItem
+          className="text-red-600 hover:text-red-700"
+          onClick={logOut}
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Logout
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }

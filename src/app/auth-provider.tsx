@@ -7,7 +7,7 @@ const oidcConfig = {
   authority:
     "https://cognito-idp.ap-southeast-2.amazonaws.com/ap-southeast-2_oknP9GL6G",
   client_id: "7q6v2g032v96m0ft5tt3sdpjb2",
-  redirect_uri: "https://tixine.vercel.app/",
+  redirect_uri: "http://localhost:3000",
   response_type: "code",
   scope: "profile openid email",
 };
