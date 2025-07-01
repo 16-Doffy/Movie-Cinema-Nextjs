@@ -7,7 +7,7 @@ import { Calendar, Ticket, DollarSign, Building, Download } from "lucide-react";
 import * as htmlToImage from "html-to-image";
 import { saveAs } from "file-saver";
 import { motion, AnimatePresence } from "framer-motion";
-import { moviesApi } from "../../../../api/modules/movies";
+import { movieApi } from "../../../../api/modules/movies";
 
 // QR Code component (memoized)
 const TicketCardQRCode = memo(
@@ -65,7 +65,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   useEffect(() => {
     const movieId = orderState.order?.orderDetails?.[0]?.movie?.id;
     if (movieId) {
-      moviesApi.getById(movieId.toString()).then((data) => {
+      movieApi.getMovieById(movieId.toString()).then((data) => {
         setMovie(data);
       });
     }

@@ -1,5 +1,5 @@
-import { buildUrl } from '../utils';
-import { fetcher } from '@/lib/api/fetcher';
+import { buildUrl, fetcher } from '../utils';
+
 // Định nghĩa kiểu dữ liệu cho response của order
 export interface OrderResponse {
   id: number;
