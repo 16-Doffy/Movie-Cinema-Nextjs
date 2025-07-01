@@ -29,7 +29,17 @@ import { formatDate, formatTime } from "@/lib/utils";
 import { movieServerApi } from "@/api/modules/movies-server";
 import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
 import { Movie } from "@/api/modules/movies";
-import { CinemaRoom } from "@/api/types";
+import { CinemaRoom } from "@/api/modules/cinema-rooms";
+import { CinemaRoom as CinemaRoomType } from "@/api/types";
+
+function useDebounce<T>(value: T, delay: number): T {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
+  }, [value, delay]);
+  return debouncedValue;
+}
 
 export default function ScheduleManagementClient() {
   const {

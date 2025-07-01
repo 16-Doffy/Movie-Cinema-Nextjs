@@ -126,7 +126,7 @@ export function useUserBooking(
         orphanSeat: orphanCheck.orphanSeat || "",
         alternatives: orphanCheck.alternatives,
         isNearSoldOut: orphanCheck.isNearSoldOut,
-        onConfirm: undefined, // Không cho override
+        onConfirm: () => {}, // Empty function instead of undefined
       });
       return;
     }
@@ -180,16 +180,25 @@ export function useUserBooking(
           seats.updateHeldSeats(seats.heldSeats, "remove");
         }
 
-        const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
-        const message = customerId
-          ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
-          : `Booking successful! ${paymentMethodName} payment completed.`;
+        // Save ticket info to localStorage for success page
+        const ticketInfo = {
+          ticketId: Date.now().toString(),
+          movieName: movies.selectedMovie?.name || "Unknown Movie",
+          showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
+          theater: `Room ${schedules.selectedSchedule?.cinema_room_id || "Unknown"}`,
+          seats: cart.cart
+            .filter((item) => item.type === "ticket")
+            .map((item) => item.name),
+          price: cart.getTotalPrice(),
+        };
+        localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
 
-        alert(message);
-        resetBooking();
+        // Redirect to success page
+        window.location.href = "/booking/success";
       },
       (error: string) => {
-        alert(`Payment failed: ${error}`);
+        // Redirect to failure page
+        window.location.href = "/booking/failure";
       }
     );
   };

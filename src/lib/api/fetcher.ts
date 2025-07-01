@@ -1,34 +1,92 @@
-// // src/lib/api/fetcher.ts
-// import Cookies from "js-cookie";
-// import { authApi } from "@/api";
+// src/api/utils.ts
 
-// export const fetcher = async (...args: Parameters<typeof fetch>) => {
-//   const [resource, config = {}] = args;
+export const BASE_URL = "https://benestjs-production.up.railway.app";
 
-//   let accessToken = Cookies.get("accessToken") ?? "";
+export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
-//   // Đảm bảo headers tồn tại
-//   config.headers ??= {};
-//   (
-//     config.headers as Record<string, string>
-//   ).Authorization = `Bearer ${accessToken}`;
+import Cookies from "js-cookie";
+import { authApi } from "@/api";
 
-//   let response = await fetch(resource, config);
+/**
+ * Fetcher thông minh hỗ trợ auth, refresh token và build URL
+ * @param endpoint - URL hoặc endpoint (sẽ tự build nếu là string bắt đầu bằng "/")
+ * @param init - Fetch config
+ * @param options - Tùy chọn (auth: true/false)
+ * 
+ * 
+ * Cách dùng sau khi tích hợp:
+  Authenticated API: (có token)
+  const user = await fetcher("/users/me"); // tự buil URL + gắn token
 
-//   if (response.status === 401) {
-//     // Token hết hạn, thử refresh
-//     const newToken = await authApi.refreshToken();
-//     accessToken = newToken ?? "";
+  Public API: (ko cần token)
+  const data = await fetcher("/public/movies", {method, header, body}, { auth: false }); // chỉ build URL, không gắn token
+ * 
+ */
+export const fetcher = async (
+  endpoint: string | RequestInfo,
+  init: RequestInit = {},
+  options: { auth?: boolean } = { auth: true }
+) => {
+  try {
+    const config = { ...init };
+    const url =
+      typeof endpoint === "string" && endpoint.startsWith("/")
+        ? buildUrl(endpoint)
+        : endpoint;
 
-//     if (accessToken) {
-//       (
-//         config.headers as Record<string, string>
-//       ).Authorization = `Bearer ${accessToken}`;
-//       response = await fetch(resource, config); // Gửi lại
-//     }
-//   }
+    // Nếu cần token
+    if (options.auth) {
+      let accessToken = Cookies.get("accessToken") ?? "";
 
-//   if (!response.ok) throw new Error("Fetch failed");
+      config.headers = {
+        ...(config.headers || {}),
+        Authorization: `Bearer ${accessToken}`,
+      };
 
-//   return response.json();
-// };
+      let response = await fetch(url, config);
+
+      // Token hết hạn, thử refresh
+      if (response.status === 401) {
+        const newToken = await authApi.refreshToken();
+        accessToken = newToken ?? "";
+
+        if (!accessToken) {
+          window.location.href = "/";
+          return;
+        }
+
+        config.headers = {
+          ...(config.headers || {}),
+          Authorization: `Bearer ${accessToken}`,
+        };
+
+        response = await fetch(url, config);
+      }
+
+      if (!response.ok) {
+        throw new Error(`❌ API Error ${response.status}`);
+      }
+
+      return response.json();
+    }
+
+    // Không cần token (public API)
+    const response = await fetch(url, config);
+
+    if (!response.ok) {
+      throw new Error(`❌ Public API Error ${response.status}`);
+    }
+
+    return response.json();
+  } catch (err) {
+    handleApiError(err);
+  }
+};
+export const handleApiError = (error: unknown) => {
+  console.error("API Error:", error);
+  // Re-throw the error to preserve the message
+  if (error instanceof Error) {
+    throw error;
+  }
+  throw new Error("An unknown error occurred");
+};

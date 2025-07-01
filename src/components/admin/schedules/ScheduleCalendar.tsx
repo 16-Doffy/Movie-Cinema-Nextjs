@@ -3,16 +3,12 @@
 import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-// Removed complex Select imports to avoid conflicts - using simple HTML select instead
 import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
   Film,
-  Clock,
-  MapPin,
   Edit,
   Trash2,
   Eye,
@@ -102,28 +98,6 @@ export default function ScheduleCalendar({
       });
   };
 
-  // Get schedules for a specific time period on a specific day
-  const getSchedulesForTimePeriod = (
-    date: Date,
-    startHour: number,
-    endHour: number
-  ) => {
-    return getSchedulesForDay(date).filter((schedule) => {
-      const scheduleDate = new Date(schedule.start_movie_time);
-      const scheduleHour = scheduleDate.getHours();
-      return scheduleHour >= startHour && scheduleHour < endHour;
-    });
-  };
-
-  // Generate 4-hour time periods
-  const timePeriods = [
-    { start: 6, end: 10, label: "Morning (6 AM - 10 AM)" },
-    { start: 10, end: 14, label: "Midday (10 AM - 2 PM)" },
-    { start: 14, end: 18, label: "Afternoon (2 PM - 6 PM)" },
-    { start: 18, end: 22, label: "Evening (6 PM - 10 PM)" },
-    { start: 22, end: 26, label: "Night (10 PM - 2 AM)" },
-  ];
-
   const navigateMonth = (direction: "prev" | "next") => {
     setCurrentDate(
       new Date(
@@ -172,14 +146,6 @@ export default function ScheduleCalendar({
   ];
 
   const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-  // Format hour for display (12-hour format)
-  const formatHour = (hour: number) => {
-    if (hour === 0) return "12 AM";
-    if (hour < 12) return `${hour} AM`;
-    if (hour === 12) return "12 PM";
-    return `${hour - 12} PM`;
-  };
 
   return (
     <div className="space-y-6">

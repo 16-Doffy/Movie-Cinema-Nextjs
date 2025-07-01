@@ -4,7 +4,6 @@
 export const dynamic = 'force-dynamic';
 
 import { useEffect, useState } from "react";
-import { useHoldTimer } from "../useHoldTimer";
 import PageLayout from '@/components/common/PageLayout';
 import BookingSuccess from '@/components/features/booking/BookingSuccess/BookingSuccess';
 
@@ -19,15 +18,13 @@ interface TicketInfo {
 
 export default function BookingSuccessPage() {
   const [ticket, setTicket] = useState<TicketInfo | null>(null);
-  const { resetHold } = useHoldTimer();
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const data = localStorage.getItem("latest_ticket");
       if (data) setTicket(JSON.parse(data));
-      resetHold();
     }
-  }, [resetHold]);
+  }, []);
 
   return (
     <PageLayout>

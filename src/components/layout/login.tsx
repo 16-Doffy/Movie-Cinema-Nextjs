@@ -63,7 +63,7 @@ export default function UserMenu() {
           variant="ghost"
           className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
         >
-          <img
+          <Image
             src={picture || "/icon.svg"}
             onError={(e) => {
               (e.currentTarget as HTMLImageElement).src = "/icon.svg";
@@ -89,39 +89,40 @@ export default function UserMenu() {
             <Link
               href="/admin"
               className="flex items-center space-x-2 hover:text-blue-700"
-            ><User className="w-4 h-4" />
-            <span>Admin Dashboard</span>
-          </Link>
-        </DropdownMenuItem>
-      ) : (
-        <>
-          <DropdownMenuItem asChild>
-            <Link href="/userprofile" className="flex items-center space-x-2">
-              <User className="w-4 h-4" />
-              <span>Profile</span>
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem asChild>
-            <Link
-              href="/booking-history"
-              className="flex items-center space-x-2"
             >
-              <Ticket className="w-4 h-4" />
-              <span>Booking History</span>
+              <User className="w-4 h-4" />
+              <span>Admin Dashboard</span>
             </Link>
           </DropdownMenuItem>
-        </>
-      )}
+        ) : (
+          <>
+            <DropdownMenuItem asChild>
+              <Link href="/userprofile" className="flex items-center space-x-2">
+                <User className="w-4 h-4" />
+                <span>Profile</span>
+              </Link>
+            </DropdownMenuItem>
 
-      <DropdownMenuItem
-        className="text-red-600 hover:text-red-700"
-        onClick={logOut}
-      >
-        <LogOut className="w-4 h-4 mr-2" />
-        Logout
-      </DropdownMenuItem>
-    </DropdownMenuContent>
-  </DropdownMenu>
-);
+            <DropdownMenuItem asChild>
+              <Link
+                href="/booking-history"
+                className="flex items-center space-x-2"
+              >
+                <Ticket className="w-4 h-4" />
+                <span>Booking History</span>
+              </Link>
+            </DropdownMenuItem>
+          </>
+        )}
+
+        <DropdownMenuItem
+          className="text-red-600 hover:text-red-700"
+          onClick={logOut}
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Logout
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }

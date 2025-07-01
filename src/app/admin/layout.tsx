@@ -9,8 +9,6 @@ import {
   X,
   ChevronRight,
   Bell,
-  LogOut,
-  User,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
