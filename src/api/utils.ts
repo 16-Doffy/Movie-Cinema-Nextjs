@@ -1,12 +1,11 @@
-import Cookies from "js-cookie";
-import { authApi } from "@/api";
-// import { handleApiError } from "@/api/utils";
+// src/api/utils.ts
 
-// Base URL từ file utils
 export const BASE_URL = "https://benestjs-production.up.railway.app";
 
-// Hàm build URL đầy đủ
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
+
+import Cookies from "js-cookie";
+import { authApi } from "@/api";
 
 /**
  * Fetcher thông minh hỗ trợ auth, refresh token và build URL

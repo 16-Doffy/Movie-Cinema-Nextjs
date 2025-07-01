@@ -35,7 +35,7 @@ import {
   Clock,
   Send,
 } from "lucide-react";
-import { authApi, ApiError } from "@/lib/api";
+import { authApi } from "@/api";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -183,7 +183,6 @@ export default function RegisterPage() {
 
     try {
       // Format data for API (exclude confirm_password)
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { confirm_password: _confirmPassword, ...apiData } = formData;
       const finalApiData = {
         ...apiData,

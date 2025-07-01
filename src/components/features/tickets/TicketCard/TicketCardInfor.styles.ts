@@ -1,23 +1,47 @@
+// Biến màu
+const primaryColor = "#ff1667"; // đỏ tươi
+const secondaryColor = "#ff1667"; // dùng chung màu đỏ cho icon/text download
+const bgDark = "#18171c";
+
 export const ticketCardStyles = {
-  container: 'bg-[#18171c] rounded-2xl shadow-2xl border border-[#ff1667] overflow-hidden',
-  header: 'relative p-8 bg-primary hover:bg-primary/90 to-accent/20 border-b border-border',
-  title: 'text-5xl font-extrabold tracking-tight text-[#18171c] text-left',
-  content: 'p-10',
-  info: 'space-y-8',
-  infoItem: 'flex items-center space-x-4',
-  label: 'text-base text-zinc-400',
-  value: 'font-extrabold text-2xl text-white',
-  icon: 'w-7 h-7 text-[#ff1667]',
-  seats: 'mt-4',
-  seatList: 'flex flex-wrap gap-2',
-  seat: 'px-2 py-1 bg-gray-100 rounded text-sm',
-  footer: 'pt-8 mt-8 border-t border-zinc-700 flex justify-end',
-  actions: 'flex justify-end',
-  button: 'w-full sm:w-auto px-6 bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl font-semibold text-lg shadow-md transition-colors',
-  qrCode: 'min-w-[120px] mt-2 flex justify-end',
-  status: {
-    active: 'text-green-600',
-    cancelled: 'text-red-600',
-    refunded: 'text-yellow-600'
-  },
-}; 
+  // Bỏ border đỏ ở đây:
+  container: "bg-[#18171c] rounded-2xl shadow-2xl overflow-hidden",
+  grid: "grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 min-h-[600px]",
+  // Banner
+  banner: `relative w-full h-full min-h-[320px] md:min-h-0 rounded-xl md:rounded-3xl overflow-hidden shadow-xl bg-black flex-1 flex`,
+  bannerOverlay: "absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-transparent",
+  bannerTitleWrap: "absolute top-0 left-0 w-full p-2 sm:p-4 flex justify-center items-start z-10",
+  bannerTitle: "text-lg sm:text-2xl md:text-3xl font-extrabold text-white drop-shadow-lg text-center",
+  // Section
+  section: `relative bg-gradient-to-br from-zinc-900 to-zinc-800 rounded-2xl shadow-2xl border-l-4 border-[${primaryColor}] px-8 py-8 hover:scale-[1.01] transition-transform`,
+  sectionTitle: `text-2xl font-extrabold text-[${primaryColor}] tracking-wide`,
+  // Info
+  infoItem: "flex items-center gap-4 mb-2",
+  label: "font-semibold text-zinc-200",
+  value: `font-extrabold text-xl text-[${primaryColor}] ml-2`,
+  // Icon
+  icon: `w-6 h-6 text-[${primaryColor}]`,
+  iconMargin: "mr-3",
+  // Divider
+  divider: `w-full border-[${primaryColor}] border-t-2 my-6`,
+  // QR
+  qrCode: `flex items-center justify-center bg-white p-4 shadow-2xl border-4 border-[${secondaryColor}] transition-transform duration-200 hover:scale-105 cursor-pointer min-w-[100px] min-h-[100px]`,
+  qrText: "mt-2 text-xs text-[${primaryColor}] font-semibold",
+  // Ticket Detail
+  ticketDetailCard: `bg-gradient-to-br from-zinc-800 to-zinc-900 border-l-4 border-[${primaryColor}] rounded-xl p-4 shadow flex flex-col gap-2 hover:scale-[1.02] transition-transform`,
+  ticketDetailTitle: `text-xl font-bold text-[${secondaryColor}] mb-4 flex items-center`,
+  // Extra
+  extraCard: `flex items-center justify-between bg-gradient-to-br from-zinc-800 to-zinc-900 border-l-4 border-[${primaryColor}] rounded-xl px-4 py-3 shadow hover:scale-[1.02] transition-transform`,
+  extraTitle: `text-xl font-bold text-[${secondaryColor}] mb-4 flex items-center`,
+  extraName: "font-semibold text-foreground",
+  extraType: "ml-2 text-sm text-muted-foreground",
+  extraQty: "ml-2 text-sm text-muted-foreground",
+  extraPrice: `font-bold text-[${secondaryColor}]`,
+  // Footer
+  footer: "w-full flex justify-center mb-8",
+  footerButton: "flex items-center gap-2 px-8 py-3 bg-[#ff1667] hover:bg-[#e0145c] text-white rounded-2xl font-bold text-lg shadow-lg transition-colors duration-200 border-none outline-none focus:ring-2 focus:ring-[#ff1667]/50", // Đảm bảo có border-none
+  // New styles
+  price: "font-extrabold text-xl ml-2 text-[#ff1667]", 
+  downloadIcon: "w-6 h-6 mr-1 text-black", 
+  downloadText: "text-black font-bold",  
+};

@@ -3,8 +3,9 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Calendar, CheckCircle, Clock, Film } from "lucide-react";
-import { formatDate, formatTimeUTC } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/types";
+import Image from "next/image";
 
 interface MovieSelectionClientProps {
   movies: EmployeeBookingMovie[];
@@ -67,7 +68,7 @@ export function MovieSelectionClient({
             <div className="flex items-start gap-4">
               <div className="relative w-16 h-22 bg-gradient-to-br from-gray-700 to-gray-800 rounded-lg flex items-center justify-center overflow-hidden flex-shrink-0">
                 <div className="absolute inset-0 bg-gradient-to-t from-red-900/20 to-transparent"></div>
-                <img src={movie.thumbnail} alt="Movie Thumbnail" />
+                <Image src={movie.thumbnail} alt="Movie Thumbnail" />
                 {selectedMovie?.id === movie.id && (
                   <div className="absolute inset-0 bg-red-500/20 backdrop-blur-sm flex items-center justify-center">
                     <CheckCircle className="h-5 w-5 text-red-400" />
@@ -119,12 +120,6 @@ export function MovieSelectionClient({
               {/* Date Picker */}
               {availableDates.length > 0 && (
                 <div className="mb-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Calendar className="h-3.5 w-3.5 text-gray-400" />
-                    <span className="text-xs text-gray-400 font-medium">
-                      Choose Date
-                    </span>
-                  </div>
                   <div className="flex gap-2 overflow-x-auto pb-2">
                     {availableDates.map((date) => (
                       <button
@@ -192,7 +187,7 @@ export function MovieSelectionClient({
                           {formatDate(new Date(schedule.start_movie_time))}
                         </p>
                         <p className="font-bold text-white text-sm">
-                          {formatTimeUTC(new Date(schedule.start_movie_time))}
+                          {formatTime(new Date(schedule.start_movie_time))}
                         </p>
                         {selectedSchedule?.id === schedule.id && (
                           <CheckCircle className="h-3 w-3 text-amber-400 mx-auto mt-1" />

@@ -1,41 +1,100 @@
-"use client";
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
-import useSWR from "swr";
-import styles from "./SearchMovie.styles";
-import SearchBar from "../SearchBar";
-import SearchResults from "../SearchResults";
-
-import { fetcher } from "@/api";
+import { useEffect, useState, useCallback } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import { getAllMovies } from "@/api/modules/search";
+import { MovieSearchResult } from "./SearchMovie.types";
+import SearchResults from "../SearchResults/SearchResults";
 import { useDebounce } from "@/hooks";
-
-export default function SearchMovie() {
+import SearchBar from "../SearchBar";
+import styles from "../SearchMovie/SearchMovie.styles";
+export default function SearchPage() {
   const searchParams = useSearchParams();
-  const [searchTerm, setSearchTerm] = useState(searchParams.get("q") || "");
-  const debouncedSearchTerm = useDebounce(searchTerm, 1000);
+  const router = useRouter();
+  const query = searchParams.get("q") || "";
+  const [allMovies, setAllMovies] = useState<MovieSearchResult[]>([]);
+  const [filtered, setFiltered] = useState<MovieSearchResult[]>([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState(query);
+  const debouncedSearch = useDebounce(searchInput, 2000);
 
-  const url = debouncedSearchTerm
-    ? `https://api.themoviedb.org/3/search/movie?api_key=733d08f3b55d5c3b516692a4f30a1ff7&query=${debouncedSearchTerm}` //chỉ tìm kiếm theo tiêu đề phim (title) hoặc từ khóa gần đúng trong title.
-    : `https://api.themoviedb.org/3/movie/popular?api_key=733d08f3b55d5c3b516692a4f30a1ff7`;
+  const sortMovies = useCallback((movies: MovieSearchResult[]) => {
+    return [...movies].sort((a, b) => {
+      const aHasBanner = a.banner && a.banner !== "N/A";
+      const bHasBanner = b.banner && b.banner !== "N/A";
 
-  const { data, error, isLoading } = useSWR(url, fetcher); //fetch trực tiếp api
-  const movies = data?.results || [];
+      const aIsInRange = a.id >= 1 && a.id <= 5;
+      const bIsInRange = b.id >= 1 && b.id <= 5;
+
+      if (aIsInRange && !bIsInRange) return -1;
+      if (!aIsInRange && bIsInRange) return 1;
+      return 0;
+    });
+  }, []);
+
+  const filterMovies = useCallback(
+    (query: string, movies: MovieSearchResult[]) => {
+      if (!query) return sortMovies(movies);
+
+      const lowerQuery = query.toLowerCase();
+      const filtered = movies.filter((movie) => {
+        const name = movie.name?.toLowerCase() || "";
+        const director = movie.director?.toLowerCase() || "";
+        const actors = movie.actors?.join(" ").toLowerCase() || "";
+        const genre = movie.genre?.join(" ").toLowerCase() || "";
+
+        return (
+          name.includes(lowerQuery) ||
+          director.includes(lowerQuery) ||
+          actors.includes(lowerQuery) ||
+          genre.includes(lowerQuery)
+        );
+      });
+
+      return sortMovies(filtered);
+    },
+    [sortMovies]
+  );
+
+  useEffect(() => {
+    const fetchMovies = async () => {
+      try {
+        setLoading(true);
+        const movies = await getAllMovies();
+        if (movies.length > 0) {
+          const sortedAndFilteredMovies = filterMovies(query, movies);
+          setFiltered(sortMovies(sortedAndFilteredMovies));
+        }
+      } catch (error) {
+        setError("Không thể tải danh sách phim");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMovies();
+  }, [query, filterMovies]);
+
+  useEffect(() => {
+    if (debouncedSearch !== query) {
+      router.replace(`/search?q=${encodeURIComponent(debouncedSearch)}`);
+    }
+  }, [debouncedSearch, query, router]);
+
+  const handleSearch = (query: string) => {
+    setSearchInput(query);
+  };
 
   return (
     <div className={styles.container}>
-      <div className={styles.searchContainer}>
-        <SearchBar initialValue={searchTerm} onSearch={setSearchTerm} />
+      <div className={styles.containSearchBar}>
+        <SearchBar initialValue={query} onSearchAction={handleSearch} />
       </div>
 
       <SearchResults
-        movies={movies}
-        query={searchTerm}
-        loading={isLoading}
-        error={error?.message}
+        movies={filtered}
+        query={query}
+        loading={loading}
+        error={error}
       />
     </div>
   );
 }
-
-//  ? `https://api.themoviedb.org/3/search/movie?api_key=733d08f3b55d5c3b516692a4f30a1ff7&query=${encodeURIComponent(debouncedSearchTerm)}&language=vi-VN`
-//  : `https://api.themoviedb.org/3/movie/popular?api_key=733d08f3b55d5c3b516692a4f30a1ff7&language=vi-VN&region=VN`;

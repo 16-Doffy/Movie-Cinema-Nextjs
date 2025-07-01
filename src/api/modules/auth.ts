@@ -102,8 +102,7 @@ export const authApi = {
       );
 
       if (!res.ok) {
-        const errorText = await res.text();
-        console.error(`❌ Refresh failed: ${res.status} - ${errorText}`);
+        const errorText = await res.text();console.error(`❌ Refresh failed: ${res.status} - ${errorText}`);
         throw new Error(AUTH_ERRORS.REFRESH_FAILED);
       }
 

@@ -7,6 +7,7 @@
 
 //   let accessToken = Cookies.get("accessToken") ?? "";
 
+//   // Đảm bảo headers tồn tại
 //   config.headers ??= {};
 //   (
 //     config.headers as Record<string, string>
@@ -15,6 +16,7 @@
 //   let response = await fetch(resource, config);
 
 //   if (response.status === 401) {
+//     // Token hết hạn, thử refresh
 //     const newToken = await authApi.refreshToken();
 //     accessToken = newToken ?? "";
 
@@ -22,13 +24,9 @@
 //       (
 //         config.headers as Record<string, string>
 //       ).Authorization = `Bearer ${accessToken}`;
-//       response = await fetch(resource, config);
+//       response = await fetch(resource, config); // Gửi lại
 //     }
 //   }
-//   // if (!accessToken) {
-//   //   window.location.href = "/";
-//   //   return;
-//   // }
 
 //   if (!response.ok) throw new Error("Fetch failed");
 

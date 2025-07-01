@@ -1,27 +1,24 @@
 "use client";
-import React, { useRef, useState } from "react";
-import * as htmlToImage from "html-to-image";
-import { saveAs } from "file-saver";
+import React, { memo, useRef, useState, useEffect } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { getOrderByOrderId, OrderResponse } from "../../../../api/modules/order";
 import { TicketCardProps } from "./TicketCardInfor.types";
 import { ticketCardStyles } from "./TicketCardInfor.styles";
-import { Ticket, Calendar, MapPin, DollarSign, Armchair } from "lucide-react";
-import { QRCodeSVG } from "qrcode.react";
+import { Calendar, Ticket, DollarSign, Building, Download } from "lucide-react";
+import * as htmlToImage from "html-to-image";
+import { saveAs } from "file-saver";
 import { motion, AnimatePresence } from "framer-motion";
+import { moviesApi } from "../../../../api/modules/movies";
 
-// TicketCardHeader nội bộ
-const TicketCardHeader: React.FC<{ movieName: string; className?: string }> = ({ movieName, className }) => (
-  <div>
-    <div className="absolute inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
-    <div className="relative flex justify-between items-start">
-      <div className="space-y-2">
-        <h2 className={`text-3xl sm:text-4xl font-bold tracking-tight text-foreground break-words whitespace-normal text-center md:text-left ${className}`}>{movieName}</h2>
-      </div>
-    </div>
+// QR Code component (memoized)
+const TicketCardQRCode = memo(({ ticketId, onShowModal }: { ticketId: string; onShowModal: () => void }) => (
+  <div className={ticketCardStyles.qrCode} onClick={onShowModal}>
+    <QRCodeSVG value={ticketId} size={80} bgColor="#fff" fgColor="#dd0953" level="H" includeMargin />
   </div>
-);
+));
 
-// QRCodeModal nội bộ
-const QRCodeModal: React.FC<{ ticketId: string; onClose: () => void }> = ({ ticketId, onClose }) => (
+// Modal QR
+const QRCodeModal = ({ ticketId, onClose }: { ticketId: string; onClose: () => void }) => (
   <AnimatePresence>
     <motion.div
       className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
@@ -38,184 +35,229 @@ const QRCodeModal: React.FC<{ ticketId: string; onClose: () => void }> = ({ tick
         transition={{ duration: 0.3, ease: "easeOut" }}
         onClick={e => e.stopPropagation()}
       >
-        <QRCodeSVG
-          value={ticketId}
-          size={256}
-          bgColor="#ffffff"
-          fgColor="#000000"
-          level="H"
-          includeMargin={true}
-          imageSettings={{
-            src: "/icon.svg",
-            height: 48,
-            width: 48,
-            excavate: true,
-          }}
-        />
+        <QRCodeSVG value={ticketId} size={260} bgColor="#fff" fgColor="#dd0953" level="H" includeMargin />
       </motion.div>
     </motion.div>
   </AnimatePresence>
-);
-
-// TicketCardQRCode nội bộ
-const TicketCardQRCode: React.FC<{ ticketId: string; onShowModal: () => void }> = ({ ticketId, onShowModal }) => (
-  <div className="min-w-[96px] mt-4 cursor-pointer" onClick={onShowModal}>
-    <QRCodeSVG
-      value={ticketId}
-      size={100}
-      bgColor="#ffffff"
-      fgColor="#000000"
-      level="H"
-      includeMargin={true}
-      imageSettings={{
-        src: "/icon.svg",
-        height: 32,
-        width: 32,
-        excavate: true,
-      }}
-    />
-  </div>
-);
-
-// TicketCardDetails nội bộ
-const TicketCardDetails: React.FC<{
-  ticketId: string;
-  showTime: string;
-  theater: string;
-  seats: string[];
-  price: number;
-  renderQRCode?: () => React.ReactNode;
-}> = ({ ticketId, showTime, theater, seats, price, renderQRCode }) => (
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-    {/* Left Column */}
-    <div className="space-y-6">
-      {/* Ticket ID */}
-      <div className="flex items-center space-x-4">
-        <Ticket className="w-6 h-6 text-[#ff1667]" />
-        <div>
-          <p className="text-sm text-muted-foreground">Ticket ID</p>
-          <p className="font-medium text-lg text-foreground">{ticketId}</p>
-        </div>
-      </div>
-      {/* ShowTime */}
-      <div className="flex items-center space-x-4">
-        <Calendar className="w-6 h-6 text-[#ff1667]" />
-        <div>
-          <p className="text-sm text-muted-foreground">Date & Time</p>
-          <p className="font-medium text-lg text-foreground">{showTime}</p>
-        </div>
-      </div>
-      {/* Theater */}
-      <div className="flex items-center space-x-4">
-        <MapPin className="w-6 h-6 text-[#ff1667]" />
-        <div>
-          <p className="text-sm text-muted-foreground">Theater</p>
-          <p className="font-medium text-lg text-foreground">{theater}</p>
-        </div>
-      </div>
-    </div>
-    {/* Right Column */}
-    <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="space-y-6">
-          {/* Seats */}
-          <div className="flex items-center space-x-4">
-            <Armchair className="w-7 h-7 text-[#ff1667]" />
-            <div>
-              <p className="text-sm text-muted-foreground">Seats</p>
-              <p className="font-medium text-lg text-foreground">{seats.join(", ")}</p>
-            </div>
-          </div>
-          {/* Price */}
-          <div className="flex items-center space-x-4">
-            <DollarSign className="w-6 h-6 text-[#ff1667]" />
-            <div>
-              <p className="text-sm text-muted-foreground">Price</p>
-              <p className="font-medium text-lg text-foreground">${price.toFixed(2)}</p>
-            </div>
-          </div>
-        </div>
-        {/* QR code */}
-        {renderQRCode && renderQRCode()}
-      </div>
-    </div>
-  </div>
-);
-
-// TicketCardActions nội bộ
-const TicketCardActions: React.FC<{
-  onDownload: () => void;
-  buttonRef: React.RefObject<HTMLDivElement | null>;
-  className?: string;
-  buttonClass?: string;
-}> = ({ onDownload, buttonRef, className, buttonClass }) => (
-  <div
-    ref={buttonRef}
-    className={className || "flex flex-col sm:flex-row justify-end sm:space-x-4 space-y-2 sm:space-y-0 pt-8 mt-8 border-t border-border"}
-  >
-    <button
-      onClick={onDownload}
-      className={
-        buttonClass ||
-        "w-full sm:w-auto px-8 py-3 bg-[#ff1667] hover:bg-[#e0145c] text-white rounded-2xl font-bold text-lg shadow-lg transition-colors duration-200 border-none outline-none focus:ring-2 focus:ring-[#ff1667]/50"
-      }
-      type="button"
-    >
-      Download Ticket
-    </button>
-  </div>
 );
 
 const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   const ticketRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLDivElement>(null);
   const [showQRModal, setShowQRModal] = useState(false);
+  const [orderState, setOrderState] = useState<{ loading: boolean; error: string | null; order: OrderResponse | null }>({
+    loading: false,
+    error: null,
+    order: null,
+  });
+  const [movie, setMovie] = useState<any>(null);
+
+  useEffect(() => {
+    let ignore = false;
+    setOrderState({ loading: true, error: null, order: null });
+    getOrderByOrderId(ticket.id)
+      .then(data => !ignore && setOrderState({ loading: false, error: null, order: data || null }))
+      .catch(() => !ignore && setOrderState({ loading: false, error: "Không thể tải thông tin order", order: null }));
+    return () => { ignore = true; };
+  }, [ticket.id]);
+
+  useEffect(() => {
+    const movieId = orderState.order?.orderDetails?.[0]?.movie?.id;
+    if (movieId) {
+      moviesApi.getById(movieId.toString()).then((data) => {
+        setMovie(data);
+      });
+    }
+  }, [orderState.order]);
 
   const handleDownload = async () => {
     if (!ticketRef.current) return;
-    if (buttonRef.current) {
-      buttonRef.current.style.display = "none";
-    }
+    if (buttonRef.current) buttonRef.current.style.display = "none";
     try {
       const dataUrl = await htmlToImage.toPng(ticketRef.current);
       saveAs(dataUrl, `ticket-${ticket.id}.png`);
     } catch (error) {
-      console.error("Download failed:", error);
+      // Có thể log nếu cần
     } finally {
-      if (buttonRef.current) {
-        buttonRef.current.style.display = "";
-      }
+      if (buttonRef.current) buttonRef.current.style.display = "";
     }
   };
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
-      <div ref={ticketRef} className={ticketCardStyles.container}>
-        {/* Header Section */}
-        <div className={ticketCardStyles.header}>
-          <TicketCardHeader movieName={ticket.movieTitle} />
+      {orderState.loading ? (
+        <div className="flex justify-center items-center min-h-[500px]">
+          <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-[#ff1667] border-solid"></div>
         </div>
-        {/* Content Section */}
-        <div className={ticketCardStyles.content}>
-          <TicketCardDetails
-            ticketId={ticket.id}
-            showTime={ticket.showtime}
-            theater={ticket.purchaseDate}
-            seats={ticket.seats.map(seat => `${seat.row}${seat.number}`)}
-            price={ticket.totalAmount}
-            renderQRCode={() => (
-              <TicketCardQRCode ticketId={ticket.id} onShowModal={() => setShowQRModal(true)} />
-            )}
-          />
-          {/* Action Button */}
-          <TicketCardActions onDownload={handleDownload} buttonRef={buttonRef} className={ticketCardStyles.footer} buttonClass={ticketCardStyles.button} />
+      ) : (
+        <div ref={ticketRef} className={ticketCardStyles.container}>
+          <div className={ticketCardStyles.grid}>
+            {/* Banner full bên trái */}
+            <div className="flex flex-1 flex-col justify-center">
+              {movie?.banner && (
+                <div className={ticketCardStyles.banner}>
+                  <img
+                    src={movie.banner}
+                    alt={movie.name}
+                    className="absolute inset-0 w-full h-full object-cover object-center"
+                  />
+                  <div className={ticketCardStyles.bannerOverlay} />
+                  <div className={ticketCardStyles.bannerTitleWrap}>
+                    <h2 className={ticketCardStyles.bannerTitle}>{movie.name}</h2>
+                  </div>
+                </div>
+              )}
+            </div>
+            {/* Các section bên phải */}
+            <div className="flex flex-col gap-4 md:gap-8 mt-2 md:mt-0">
+              {/* Order Info */}
+              {orderState.loading && (
+                <div className="text-center text-sm text-muted-foreground">
+                  Đang tải thông tin order...
+                </div>
+              )}
+              {orderState.error && (
+                <div className="text-center text-red-500">{orderState.error}</div>
+              )}
+              {orderState.order && (
+                <section className={ticketCardStyles.section}>
+                  <div className="flex items-center mb-6">
+                    <Calendar className={`${ticketCardStyles.icon} ${ticketCardStyles.iconMargin}`} />
+                    <h3 className={ticketCardStyles.sectionTitle}>Thông tin đơn hàng</h3>
+                  </div>
+                  <div className="flex flex-col md:flex-row gap-8 items-start">
+                    {/* Thông tin bên trái */}
+                    <div className="flex flex-col gap-6 flex-1">
+                      <div className={ticketCardStyles.infoItem}>
+                        <Calendar className={ticketCardStyles.icon} />
+                        <span className={ticketCardStyles.label}>Ngày đặt:</span>
+                        <span className="ml-2 font-medium text-zinc-100">
+                          {new Date(orderState.order.order_date).toLocaleString("vi-VN", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                          })}
+                        </span>
+                      </div>
+                      <div className={ticketCardStyles.infoItem}>
+                        <DollarSign className={ticketCardStyles.icon} />
+                        <span className={ticketCardStyles.label}>Tổng tiền:</span>
+                        <span className={ticketCardStyles.price}>
+                          {Number(orderState.order.total_prices).toLocaleString("vi-VN")} VND
+                        </span>
+                      </div>
+                      <div className={ticketCardStyles.infoItem}>
+                        <Building className={ticketCardStyles.icon} />
+                        <span className={ticketCardStyles.label}>Thanh toán:</span>
+                        <span className="ml-2 font-medium text-zinc-100">
+                          {orderState.order.transaction?.PaymentMethod?.method_name}
+                        </span>
+                      </div>
+                    </div>
+                    {/* QR code bên phải */}
+                    <div className="flex flex-col items-center justify-center min-w-[160px]">
+                      <TicketCardQRCode
+                        ticketId={orderState.order.qr_code || ticket.id}
+                        onShowModal={() => setShowQRModal(true)}
+                      />
+                      <span className={ticketCardStyles.qrText}>Quét để kiểm tra vé</span>
+                    </div>
+                  </div>
+                </section>
+              )}
+
+              {/* Ticket Details */}
+              <section>
+                <div className={ticketCardStyles.ticketDetailTitle}>
+                  <Ticket className={ticketCardStyles.icon + " mr-2"} />
+                  Chi tiết vé
+                </div>
+                <div className="grid grid-cols-1 gap-6">
+                  {(orderState.order?.orderDetails || ticket.orderDetails || []).map((detail, idx) => (
+                    <div key={detail.id || idx} className={ticketCardStyles.ticketDetailCard}>
+                      <div className={ticketCardStyles.infoItem}>
+                        <Ticket className={ticketCardStyles.icon} />
+                        <span className="font-semibold text-zinc-200">{detail.ticketType?.ticket_name}</span>
+                      </div>
+                      <div className={ticketCardStyles.infoItem}>
+                        <Calendar className={ticketCardStyles.icon} />
+                        <span className="text-zinc-100">
+                          {detail.start_movie_time
+                            ? new Date(detail.start_movie_time).toLocaleString("vi-VN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                              })
+                            : ""}
+                        </span>
+                      </div>
+                      <div className={ticketCardStyles.infoItem}>
+                        <Building className={ticketCardStyles.icon} />
+                        <span className="text-zinc-100">
+                          Ghế: <span className="font-bold">{detail.seat?.seat_row}{detail.seat?.seat_column}</span>
+                        </span>
+                      </div>
+                      <div className={ticketCardStyles.infoItem}>
+                        <DollarSign className={ticketCardStyles.icon} />
+                        <span className="text-zinc-100 font-bold">
+                          {parseFloat(detail.total_each_ticket).toLocaleString("vi-VN")} VND
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Extra */}
+              {orderState.order?.orderExtras && orderState.order.orderExtras.length > 0 && (
+                <section>
+                  <div className={ticketCardStyles.extraTitle}>
+                    <DollarSign className={ticketCardStyles.icon + " mr-2"} />
+                    Đồ ăn & Thức uống
+                  </div>
+                  <ul className="grid grid-cols-1 gap-4">
+                    {orderState.order.orderExtras.map((extra: any) => (
+                      <li key={extra.id} className={ticketCardStyles.extraCard}>
+                        <div>
+                          <span className={ticketCardStyles.extraName}>{extra.product.name}</span>
+                          <span className={ticketCardStyles.extraType}>({extra.product.type})</span>
+                          <span className={ticketCardStyles.extraQty}>x{extra.quantity}</span>
+                        </div>
+                        <div className={ticketCardStyles.extraPrice}>
+                          {(Number(extra.unit_price) * extra.quantity).toLocaleString("vi-VN")} VND
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          </div>
+          {/* Divider */}
+          <hr className={ticketCardStyles.divider} />
+          {/* Footer Download button */}
+          <div ref={buttonRef} className={ticketCardStyles.footer}>
+            <button
+              onClick={handleDownload}
+              className={ticketCardStyles.footerButton}
+              type="button"
+            >
+              <Download className={ticketCardStyles.downloadIcon} />
+              <span className={ticketCardStyles.downloadText}>Tải vé</span>
+            </button>
+          </div>
+          {/* QR Modal */}
+          {showQRModal && (
+            <QRCodeModal ticketId={orderState.order?.qr_code || ticket.id} onClose={() => setShowQRModal(false)} />
+          )}
         </div>
-      </div>
-      {showQRModal && (
-        <QRCodeModal ticketId={ticket.id} onClose={() => setShowQRModal(false)} />
       )}
     </div>
   );
 };
 
-export default TicketCard; 
+export default TicketCard;

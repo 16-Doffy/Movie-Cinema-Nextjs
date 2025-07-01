@@ -1,6 +1,5 @@
-import { fetcher, buildUrl, handleApiError } from '../utils';
-// import { fetcher } from '@/lib/api/fetcher';
-import { Ticket } from '../types';
+import { buildUrl, fetcher, handleApiError } from "../utils";
+import { Ticket } from "../types";
 
 // Based on backend ticket controller and DTOs
 export interface TicketMarkUsedDto {
@@ -11,8 +10,6 @@ export interface BackendTicket {
   id: string;
   status: boolean; // paid status
   is_used: boolean;
-  barcode?: string;
-  qr_code?: string;
   seat?: {
     id: string;
     seat_row: string;
@@ -44,7 +41,7 @@ export const ticketsApi = {
    */
   getAll: async (): Promise<BackendTicket[]> => {
     try {
-      return await fetcher(buildUrl('/ticket'));
+      return await fetcher(buildUrl("/ticket"));
     } catch (error) {
       handleApiError(error);
       throw error;
