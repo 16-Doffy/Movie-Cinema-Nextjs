@@ -31,7 +31,6 @@ export default function LoginPage() {
       birthdate: profile.birthdate,
       gender: profile.gender,
       picture: profile.picture || null,
-      role: profile["custom:role_id"] || "no",
     };
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-6">

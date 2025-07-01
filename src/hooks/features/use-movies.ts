@@ -1,40 +1,59 @@
-import { useState, useEffect } from 'react';
-import { Movie } from '@/types';
-import { FEATURED_MOVIES } from '@/constants';
+import { useState, useEffect } from "react";
+import { EmployeeBookingMovie } from "@/constants/employee-booking";
+import { movieApi } from "@/api";
 
-export function useMovies() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+// Helper function to check if a movie is currently active
+export const isMovieActive = (movie: EmployeeBookingMovie): boolean => {
+  const now = new Date();
+  const fromDate = new Date(movie.from_date);
+  const toDate = new Date(movie.to_date);
+  
+  // Movie should have started (from_date <= now) and not ended (to_date >= now)
+  return fromDate <= now && toDate >= now;
+};
+
+export function useMovies(initialMovies: EmployeeBookingMovie[] = []) {
+  const [movies, setMovies] = useState<EmployeeBookingMovie[]>(initialMovies);
+  const [selectedMovie, setSelectedMovie] = useState<EmployeeBookingMovie | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const fetchMovies = async () => {
+    try {
+      setLoading(true);
+      // Fetch all movies with high limit for employee booking
+      const data = await movieApi.getAllMovies(1, 1000);
+      
+      // Filter movies to only show currently active ones
+      const allMovies = data as EmployeeBookingMovie[];
+      const activeMovies = allMovies.filter(isMovieActive);
+      
+      console.log(`Found ${allMovies.length} total movies, ${activeMovies.length} currently active`);
+      setMovies(activeMovies);
+    } catch (error) {
+      console.error("Error fetching movies:", error);
+      setMovies([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Simulate API call
-    const fetchMovies = async () => {
-      try {
-        setLoading(true);
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        setMovies(FEATURED_MOVIES);
-      } catch {
-        setError('Failed to fetch movies');
-      } finally {
-        setLoading(false);
-      }
-    };
+    // Only fetch if no initial data was provided
+    if (initialMovies.length === 0) {
+      fetchMovies();
+    }
+  }, [initialMovies.length]);
 
-    fetchMovies();
-  }, []);
-
-  const getFeaturedMovie = () => movies[0];
-  const getRegularMovies = () => movies.slice(1);
-  const getComingSoonMovies = () => movies.slice(3);
+  const resetMovie = () => {
+    setSelectedMovie(null);
+  };
 
   return {
     movies,
+    selectedMovie,
+    setSelectedMovie,
     loading,
-    error,
-    getFeaturedMovie,
-    getRegularMovies,
-    getComingSoonMovies,
+    fetchMovies,
+    resetMovie,
   };
 }

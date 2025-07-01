@@ -1,17 +1,24 @@
 export const userProfileStyles = {
-  container: "min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12",
-  wrapper: "flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]",
-  sidebar: "glass-effect-ultra border-b md:border-r border-primary/20 w-full md:w-64 flex-shrink-0 md:min-h-full",
-  sidebarContent: "p-4 h-full",
-  sidebarTitle: "text-xl font-semibold mb-6 text-foreground",
-  nav: "space-y-4",
-  navLink: "block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground",
-  navLinkActive: "bg-primary/20",
-  mainContent: "flex-1 p-4 md:p-6",
-  form: "p-4 md:p-8 rounded-lg glass-effect-ultra border border-primary/20 shadow-2xl shadow-primary/10",
-  grid: "grid grid-cols-1 md:grid-cols-2 gap-6",
-  fullWidth: "col-span-1 md:col-span-2",
-  label: "block text-sm font-medium text-foreground mb-2",
-  input: "w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300",
-  button: "w-full h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra border border-primary/30 hover:border-primary/50 focus:border-primary text-foreground transition-all duration-300 bg-primary/20"
-};
+  container: 'bg-white rounded-lg shadow',
+  header: 'px-6 py-4 border-b border-gray-200',
+  title: 'text-lg font-medium text-gray-900',
+  content: 'p-6',
+  avatar: {
+    container: 'flex items-center space-x-4',
+    image: 'h-16 w-16 rounded-full',
+    info: 'flex-1 min-w-0',
+    name: 'text-lg font-medium text-gray-900 truncate',
+    email: 'text-sm text-gray-500'
+  },
+  form: 'mt-6 space-y-6',
+  formGroup: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
+  label: 'block text-sm font-medium text-gray-700',
+  input: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm',
+  select: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm',
+  checkbox: 'h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500',
+  checkboxLabel: 'ml-2 block text-sm text-gray-900',
+  checkboxGroup: 'flex items-center',
+  error: 'mt-2 text-sm text-red-600',
+  actions: 'mt-6 flex justify-end',
+  submitButton: 'inline-flex justify-center rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2'
+}; 

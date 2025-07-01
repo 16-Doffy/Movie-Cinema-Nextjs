@@ -1,3 +1,7 @@
+import BookingHistoryClient from './BookingHistoryClient';
+
+// Force dynamic rendering to avoid NextRouter error
+export const dynamic = 'force-dynamic';
 "use client";
 
 import Image from 'next/image';
@@ -17,6 +21,7 @@ const formatDate = (isoString: string): string => {
 };
 
 export default function BookingHistoryPage() {
+  return <BookingHistoryClient />;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
   const accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiZTBkMWYxMDMtOGY5Mi00Nzk4LWI2N2UtMWJiM2JlYTA3NjUyIiwidXNlcm5hbWUiOiJzaHUxMjMiLCJyb2xlX2lkIjoyLCJpYXQiOjE3NTA5MjUyNTIsImV4cCI6MTc1MDkzNjA1Mn0.qP6-zKtPaHd2zF8hqCWLzeAO8O8ZTQKi9XSGu8xiHBA"; // test access token, replace with actual token logic

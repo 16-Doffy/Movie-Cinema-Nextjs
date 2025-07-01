@@ -2,26 +2,22 @@
 
 import { useState, useMemo } from "react";
 import { Promotion } from "../../../types/index";
-// import { usePromotions } from "../../../hooks/usePromotions";
+import { usePromotions } from "../../../hooks/features/usePromotions";
 import PromotionsGrid from "../../../components/promotion/PromotionsGrid";
 import PromotionForm from "../../../components/promotion/PromotionForm";
 import Modal from "../../../components/promotion/PromotionModal";
 import PromotionFilters from "../../../components/promotion/PromotionFilters";
 import { Pagination } from "../../../components/ui/pagination";
 import { Tag, Plus } from "lucide-react";
-import {
-  createPromotion,
-  updatePromotion,
-  deletePromotion,
-} from "../../../services/promotionService";
 
 export default function PromotionsManagementPage() {
-  const { promotions, loading, error, refetch } = usePromotions();
+  const { promotions, loading, error } = usePromotions();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(
     null
   );
 
+  // Filter states
   const [searchTerm, setSearchTerm] = useState("");
   const [showAllPromos, setShowAllPromos] = useState(false);
   const today = new Date().toISOString().split("T")[0];
@@ -31,25 +27,23 @@ export default function PromotionsManagementPage() {
   const [startDateFilter, setStartDateFilter] = useState(today);
   const [endDateFilter, setEndDateFilter] = useState(sixMonthsFromNow);
 
+  // Pagination states
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
-  // Update your filteredPromotions useMemo in PromotionsManagementPage
+  // Filter promotions based on search term and date range
   const filteredPromotions = useMemo(() => {
     return promotions.filter((promotion) => {
       const matchesSearch =
         promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
         promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        promotion.discount.toString().includes(searchTerm.toLowerCase());
+        promotion.discount_level.toString().includes(searchTerm.toLowerCase());
 
-      if (showAllPromos) return matchesSearch;
-
-      // Handle permanent promotions (null start_time or end_time)
-      if (!promotion.start_time || !promotion.end_time) {
-        return matchesSearch; // Always show permanent promotions when not showing all
+      // If showing all promos, skip date filtering
+      if (showAllPromos) {
+        return matchesSearch;
       }
 
-      // Handle regular promotions with date filtering
       const promotionStartDate = new Date(promotion.start_time)
         .toISOString()
         .split("T")[0];
@@ -58,18 +52,21 @@ export default function PromotionsManagementPage() {
         .split("T")[0];
 
       const matchesDateRange =
-        promotionEndDate >= startDateFilter &&
-        promotionStartDate <= endDateFilter;
+        promotionStartDate >= startDateFilter &&
+        promotionEndDate <= endDateFilter;
 
       return matchesSearch && matchesDateRange;
     });
   }, [promotions, searchTerm, showAllPromos, startDateFilter, endDateFilter]);
 
+  // Calculate total pages
   const totalPages = Math.ceil(filteredPromotions.length / itemsPerPage);
 
+  // Paginated promotions
   const paginatedPromotions = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    return filteredPromotions.slice(startIndex, startIndex + itemsPerPage);
+    const endIndex = startIndex + itemsPerPage;
+    return filteredPromotions.slice(startIndex, endIndex);
   }, [filteredPromotions, currentPage, itemsPerPage]);
 
   const handleEdit = (promotion: Promotion) => {
@@ -77,32 +74,16 @@ export default function PromotionsManagementPage() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (promotionId: string) => {
     if (!window.confirm("Are you sure you want to delete this promotion?"))
       return;
-    try {
-      await deletePromotion(id);
-      await refetch();
-      alert("Promotion deleted successfully");
-    } catch (err) {
-      alert("Error: " + (err as Error).message);
-    }
+    // Add delete logic here
   };
 
   const handleSubmit = async (formData: Promotion) => {
-    try {
-      if (editingPromotion) {
-        await updatePromotion(formData);
-      } else {
-        await createPromotion(formData);
-      }
-      await refetch();
-      alert("Promotion saved successfully");
-      setIsModalOpen(false);
-      setEditingPromotion(null);
-    } catch (err) {
-      alert("Error: " + (err as Error).message);
-    }
+    // Add submit logic here
+    setIsModalOpen(false);
+    setEditingPromotion(null);
   };
 
   const handleCreateNew = () => {
@@ -119,22 +100,25 @@ export default function PromotionsManagementPage() {
   };
 
   const handlePageChange = (page: number) => {
+    // Add boundary checks
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
+      // Scroll to top when page changes
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   const handleItemsPerPageChange = (newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset to first page when changing items per page
   };
 
   const handleShowAllPromosChange = (value: boolean) => {
     setShowAllPromos(value);
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset to first page when toggling show all
   };
 
+  // Reset to page 1 if current page exceeds total pages after filtering
   const safePage = Math.min(currentPage, Math.max(1, totalPages));
   if (safePage !== currentPage && totalPages > 0) {
     setCurrentPage(safePage);
@@ -146,59 +130,13 @@ export default function PromotionsManagementPage() {
       (startDateFilter !== today || endDateFilter !== sixMonthsFromNow)) ||
     showAllPromos;
 
-  const handleRenderPromotion = () => {
-    if (filteredPromotions.length > 0) {
-      return (
-        <>
-          <PromotionsGrid
-            promotions={paginatedPromotions}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-          {totalPages > 1 && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={filteredPromotions.length}
-              itemsPerPage={itemsPerPage}
-              onPageChange={handlePageChange}
-              onItemsPerPageChange={handleItemsPerPageChange}
-            />
-          )}
-        </>
-      );
-    } else {
-      return (
-        <div className="glass-effect rounded-xl p-12 text-center animate-fade-in">
-          <Tag className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
-          <h3 className="text-xl font-medium text-foreground mb-2">
-            {isFiltersActive ? "No promotions found" : "No promotions yet"}
-          </h3>
-          <p className="text-muted-foreground mb-6">
-            {isFiltersActive
-              ? "Try adjusting your search terms or filters"
-              : "Create your first promotion to get started"}
-          </p>
-          {!isFiltersActive && (
-            <button
-              onClick={handleCreateNew}
-              className="bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:opacity-90 transition-all duration-300 hover-lift font-semibold flex items-center space-x-2 mx-auto"
-            >
-              <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span>Create Promotion</span>
-            </button>
-          )}
-        </div>
-      );
-    }
-  };
-
   return (
     <div className="min-h-screen relative overflow-hidden">
       <div className="absolute inset-0 bg-bubble-pattern animate-bubble-shift opacity-40"></div>
       <div className="absolute inset-0 bg-stars-pattern animate-pulse-slow opacity-20"></div>
 
       <div className="relative z-10 p-8 space-y-8">
+        {/* Header */}
         <div className="glass-effect-ultra rounded-2xl p-4 sm:p-6 lg:p-8 animate-fade-in-up">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
             <div className="flex-1 min-w-0">
@@ -231,18 +169,7 @@ export default function PromotionsManagementPage() {
           </div>
         </div>
 
-        {error && (
-          <div
-            className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative animate-fade-in"
-            role="alert"
-          >
-            <strong className="font-bold">Error:</strong>
-            <span className="block sm:inline ml-2">
-              {error || "Failed to load promotions."}
-            </span>
-          </div>
-        )}
-
+        {/* Filters Component */}
         <PromotionFilters
           searchTerm={searchTerm}
           onSearchChange={setSearchTerm}
@@ -255,36 +182,72 @@ export default function PromotionsManagementPage() {
           onShowAllPromosChange={handleShowAllPromosChange}
         />
 
+        {/* Promotions Content */}
         <div className="space-y-6">
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(6)].map(() => {
-                const key = crypto.randomUUID();
-                return (
-                  <div
-                    key={key}
-                    className="glass-effect rounded-xl p-6 animate-shimmer"
-                  >
-                    <div className="space-y-4">
-                      <div className="h-6 bg-muted rounded animate-pulse"></div>
-                      <div className="h-4 bg-muted rounded animate-pulse"></div>
-                      <div className="h-4 bg-muted rounded animate-pulse w-3/4"></div>
-                    </div>
+              {[...Array(6)].map((_, i) => (
+                <div
+                  key={i}
+                  className="glass-effect rounded-xl p-6 animate-shimmer"
+                >
+                  <div className="space-y-4">
+                    <div className="h-6 bg-muted rounded animate-pulse"></div>
+                    <div className="h-4 bg-muted rounded animate-pulse"></div>
+                    <div className="h-4 bg-muted rounded animate-pulse w-3/4"></div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
+          ) : filteredPromotions.length > 0 ? (
+            <>
+              <PromotionsGrid
+                promotions={paginatedPromotions}
+                onEdit={handleEdit}
+                onDelete={handleDelete}
+              />
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <Pagination
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  totalItems={filteredPromotions.length}
+                  itemsPerPage={itemsPerPage}
+                  onPageChange={handlePageChange}
+                  onItemsPerPageChange={handleItemsPerPageChange}
+                />
+              )}
+            </>
           ) : (
-            handleRenderPromotion()
+            <div className="glass-effect rounded-xl p-12 text-center animate-fade-in">
+              <Tag className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
+              <h3 className="text-xl font-medium text-foreground mb-2">
+                {isFiltersActive ? "No promotions found" : "No promotions yet"}
+              </h3>
+              <p className="text-muted-foreground mb-6">
+                {isFiltersActive
+                  ? "Try adjusting your search terms or filters"
+                  : "Create your first promotion to get started"}
+              </p>
+              {!isFiltersActive && (
+                <button
+                  onClick={handleCreateNew}
+                  className="bg-primary text-primary-foreground px-6 py-3 rounded-lg hover:opacity-90 transition-all duration-300 hover-lift font-semibold flex items-center space-x-2 mx-auto"
+                >
+                  <Plus className="w-5 h-5" />
+                  <span>Create Promotion</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
 
+        {/* Modal */}
         <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
           <PromotionForm
             initialData={editingPromotion || undefined}
             onSubmit={handleSubmit}
             onCancel={() => setIsModalOpen(false)}
-            maxHeight="60vh"
           />
         </Modal>
       </div>

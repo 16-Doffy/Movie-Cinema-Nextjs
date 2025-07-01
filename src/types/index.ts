@@ -1,17 +1,48 @@
 export interface Movie {
-  id: string | number;
-  title: string;
-  posterUrl: string;
-  rating?: string;
-  genre?: string;
-  duration?: string;
-  description?: string;
-  releaseDate?: string;
-  director?: string;
-  cast?: string[];
-  trailerUrl?: string;
-  isComingSoon?: boolean;
-  isFeatured?: boolean;
+  id: number;
+  name: string;
+  duration: number;
+  thumbnail: string;
+}
+
+export interface CinemaRoom {
+  id: number;
+  name: string;
+}
+
+export interface Schedule {
+  show_date: string;
+  movie: Movie;
+  cinemaRoom: CinemaRoom;
+}
+
+export interface Seat {
+  id: string;
+  row: string;
+  column: string;
+}
+
+export interface SeatType {
+  id: number;
+  name: string;
+}
+
+export interface TicketType {
+  id: number;
+  name: string;
+}
+
+export interface Ticket {
+  id: string;
+  movieTitle: string;
+  theaterName: string;
+  showtime: Date;
+  seatNumber: string;
+  status: "valid" | "used";
+  issuedAt?: Date;
+  validUntil: Date;
+  seatType?: SeatType;
+  ticketType?: TicketType;
 }
 
 export interface User {
@@ -58,27 +89,6 @@ export interface Feature {
   description: string;
 }
 
-// New types for admin functionality
-export interface Ticket {
-  id: string;
-  bookingId: string;
-  userId: string;
-  movieId: string | number;
-  movieTitle: string;
-  theaterName: string;
-  showtime: Date;
-  seatNumber: string;
-  price: number;
-  barcode: string;
-  qrCode: string;
-  status: "valid" | "used" | "cancelled" | "expired";
-  issuedAt: Date;
-  validUntil: Date;
-  memberName: string;
-  memberEmail: string;
-  membershipType: "basic" | "premium" | "vip";
-}
-
 export interface AdminUser {
   id: string;
   email: string;
@@ -91,11 +101,8 @@ export interface AdminUser {
 
 export interface TicketFilter {
   status?: Ticket["status"];
-  movieId?: string | number;
-  theaterId?: string;
   dateFrom?: Date;
   dateTo?: Date;
-  membershipType?: User["membershipType"];
   searchTerm?: string;
 }
 
@@ -107,13 +114,76 @@ export interface PrintTicketData {
 }
 
 export interface Promotion {
-  id: number;
   title: string;
   detail: string;
-  code: string;
-  discount: number | string;
+  discount_level: number;
   start_time: number | string;
   end_time: number | string;
-  exchange: number;
-  is_active: boolean;
+  promotion_id: string;
+}
+
+// Employee Booking Interfaces
+export interface EmployeeBookingMovie {
+  id: number;
+  name: string;
+  duration: number;
+  thumbnail: string;
+  description?: string;
+  from_date: Date;
+  to_date: Date;
+}
+
+export interface EmployeeBookingSchedule {
+  id: number;
+  start_movie_time: string;
+  end_movie_time: string;
+  is_deleted?: boolean;
+  movie: EmployeeBookingMovie;
+  cinema_room_id: number;
+  version?: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface EmployeeBookingSeatType {
+  id: number;
+  seat_type_name: string;
+  seat_type_price: string;
+  seat_type_description?: string;
+}
+
+export interface EmployeeBookingSeat {
+  id: string;
+  row: string;
+  column: string;
+  status: "available" | "occupied" | "reserved";
+  seat_type?: EmployeeBookingSeatType;
+}
+
+export interface EmployeeBookingProduct {
+  id: number;
+  name: string;
+  price: string;
+  category: string;
+  type: string;
+  discount?: number | null;
+}
+
+export interface EmployeeBookingSelectedSeat {
+  id: string;
+  row: string;
+  column: string;
+  audience_type: "adult" | "student" | "child";
+  price: number;
+  seat_type_id: number;
+}
+
+export interface EmployeeBookingCartItem {
+  type: "ticket" | "product";
+  id: string | number;
+  name: string;
+  quantity: number;
+  price: number;
+  audience_type?: "adult" | "student" | "child";
 }

@@ -4,10 +4,11 @@ import * as htmlToImage from "html-to-image";
 import { saveAs } from "file-saver";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, MapPin, Ticket, DollarSign } from "lucide-react";
+import { Calendar, MapPin, Ticket, DollarSign, Star, Tag } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { SeatType, TicketType } from "@/types";
 
 interface TicketInformationProps {
   ticketId: string;
@@ -16,9 +17,8 @@ interface TicketInformationProps {
   theater: string;
   seats: string[];
   price: number;
-  version: string;
-  status: string;
-  score: number;
+  seatType?: SeatType;
+  ticketType?: TicketType;
 }
 
 export function TicketInformation({
@@ -28,9 +28,8 @@ export function TicketInformation({
   theater,
   seats,
   price,
-  version,// them 3 phan cua ticket history
-  status,
-  score
+  seatType,
+  ticketType,
 }: TicketInformationProps) {
   const ticketRef = useRef<HTMLDivElement>(null);
 
@@ -79,7 +78,9 @@ export function TicketInformation({
                 <Ticket className="w-6 h-6 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Ticket ID</p>
-                  <p className="font-medium text-lg text-foreground">{ticketId}</p>
+                  <p className="font-medium text-lg text-foreground">
+                    {ticketId}
+                  </p>
                 </div>
               </div>
               {/* ShowTime */}
@@ -87,7 +88,9 @@ export function TicketInformation({
                 <Calendar className="w-6 h-6 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Date & Time</p>
-                  <p className="font-medium text-lg text-foreground">{showTime}</p>
+                  <p className="font-medium text-lg text-foreground">
+                    {showTime}
+                  </p>
                 </div>
               </div>
               {/* Theater */}
@@ -95,7 +98,9 @@ export function TicketInformation({
                 <MapPin className="w-6 h-6 text-primary" />
                 <div>
                   <p className="text-sm text-muted-foreground">Theater</p>
-                  <p className="font-medium text-lg text-foreground">{theater}</p>
+                  <p className="font-medium text-lg text-foreground">
+                    {theater}
+                  </p>
                 </div>
               </div>
             </div>
@@ -109,22 +114,49 @@ export function TicketInformation({
                     <Ticket className="w-6 h-6 text-primary" />
                     <div>
                       <p className="text-sm text-muted-foreground">Seats</p>
-                      <p className="font-medium text-lg text-foreground">{seats.join(", ")}</p>
+                      <p className="font-medium text-lg text-foreground">
+                        {seats.join(", ")}
+                      </p>
+                      {seatType && (
+                        <p className="text-sm text-muted-foreground">
+                          {seatType.name}
+                        </p>
+                      )}
                     </div>
                   </div>
+
+                  {/* Ticket Type */}
+                  {ticketType && (
+                    <div className="flex items-center space-x-4">
+                      <Tag className="w-6 h-6 text-primary" />
+                      <div>
+                        <p className="text-sm text-muted-foreground">
+                          Ticket Type
+                        </p>
+                        <p className="font-medium text-lg text-foreground">
+                          {ticketType.name}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Price */}
                   <div className="flex items-center space-x-4">
                     <DollarSign className="w-6 h-6 text-primary" />
                     <div>
                       <p className="text-sm text-muted-foreground">Price</p>
-                      <p className="font-medium text-lg text-foreground">${price.toFixed(2)}</p>
+                      <p className="font-medium text-lg text-foreground">
+                        ${price.toFixed(2)}
+                      </p>
                     </div>
                   </div>
                 </div>
 
                 {/* QR Code */}
-                <div className="min-w-[96px] mt-4 cursor-pointer" onClick={() => setShowQRModal(true)}>
+                <div
+                  className="min-w-[96px] mt-4 cursor-pointer"
+                  onClick={() => setShowQRModal(true)}
+                >
                   <QRCodeSVG
                     value={ticketId}
                     size={100}
@@ -140,7 +172,6 @@ export function TicketInformation({
                     }}
                   />
                 </div>
-
               </div>
             </div>
           </div>
@@ -158,45 +189,42 @@ export function TicketInformation({
             </Button>
           </div>
         </div>
-
       </Card>
       <AnimatePresence>
-  {showQRModal && (
-    <motion.div
-      className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-      onClick={() => setShowQRModal(false)}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      <motion.div
-        className="bg-white p-6 rounded-xl shadow-xl"
-        initial={{ scale: 0.5, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        exit={{ scale: 0.5, opacity: 0 }}
-        transition={{ duration: 0.3, ease: "easeOut" }}
-        onClick={(e) => e.stopPropagation()} // ngăn chặn tắt khi click vào bên trong
-      >
-        <QRCodeSVG
-          value={ticketId}
-          size={256}
-          bgColor="#ffffff"
-          fgColor="#000000"
-          level="H"
-          includeMargin={true}
-          imageSettings={{
-            src: "/icon.svg",
-            height: 48,
-            width: 48,
-            excavate: true,
-          }}
-        />
-      </motion.div>
-    </motion.div>
-  )}
-</AnimatePresence>
-
-
+        {showQRModal && (
+          <motion.div
+            className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+            onClick={() => setShowQRModal(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <motion.div
+              className="bg-white p-6 rounded-xl shadow-xl"
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.5, opacity: 0 }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
+              onClick={(e) => e.stopPropagation()} // ngăn chặn tắt khi click vào bên trong
+            >
+              <QRCodeSVG
+                value={ticketId}
+                size={256}
+                bgColor="#ffffff"
+                fgColor="#000000"
+                level="H"
+                includeMargin={true}
+                imageSettings={{
+                  src: "/icon.svg",
+                  height: 48,
+                  width: 48,
+                  excavate: true,
+                }}
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
-} 
+}
