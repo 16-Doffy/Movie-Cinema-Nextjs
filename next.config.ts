@@ -22,6 +22,16 @@ const nextConfig = {
         hostname: "lh3.googleusercontent.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "iguov8nhvyobj.vcdn.cloud",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "m.media-amazon.com",
+        pathname: "**",
+      },
     ],
     domains: ["lh3.googleusercontent.com"],
   },
