@@ -11,8 +11,9 @@ import {
   Plus,
   Minus,
   Trash2,
+  TrendingUp,
 } from "lucide-react";
-import { formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatTime, formatVND } from "@/lib/utils";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
@@ -20,9 +21,9 @@ import type {
   EmployeeBookingSelectedSeat,
 } from "@/types";
 
-interface OrderSummaryItem extends EmployeeBookingCartItem {
-  isTemporary?: boolean;
-}
+// interface OrderSummaryItem extends EmployeeBookingCartItem {
+//   isTemporary?: boolean;
+// }
 
 interface OrderSummaryProps {
   selectedMovie: EmployeeBookingMovie | null;
@@ -66,8 +67,6 @@ export const OrderSummary = ({
   customerId,
   selectedPaymentMethod,
   onPayment,
-  onCustomerIdChange,
-  onPaymentMethodChange,
   updateCartQuantity,
 }: OrderSummaryProps) => {
   // Get combined order items for display (cart + currently selected seats)
@@ -132,7 +131,10 @@ export const OrderSummary = ({
   };
 
   const orderItems = getOrderSummaryItems();
-
+  const totalAmount = orderItems.all.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
   return (
     <Card className="p-6 bg-gradient-to-br from-gray-800/90 to-gray-900/90 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl sticky top-6">
       {/* Header */}
@@ -216,9 +218,7 @@ export const OrderSummary = ({
                   <div className="p-2 bg-amber-500/20 rounded-lg">
                     <Ticket className="h-5 w-5 text-amber-400" />
                   </div>
-                  <h4 className="font-bold text-amber-300 text-sm">
-                    Seats
-                  </h4>
+                  <h4 className="font-bold text-amber-300 text-sm">Seats</h4>
                 </div>
                 <span className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-full border border-amber-500/30">
                   {orderItems.tickets.reduce(
@@ -263,13 +263,9 @@ export const OrderSummary = ({
                             : "text-amber-400"
                         }`}
                       >
-                        {(item.price * item.quantity).toLocaleString(
-                          "vi-VN"
-                        )}
+                        {(item.price * item.quantity).toLocaleString("vi-VN")}
                       </p>
-                      <span className="text-orange-200 text-sm">
-                        VND
-                      </span>
+                      <span className="text-orange-200 text-sm">VND</span>
                     </div>
                   </div>
                 ))}
@@ -311,10 +307,10 @@ export const OrderSummary = ({
                         <p className="text-white text-sm font-medium leading-tight flex-1">
                           {item.name}
                         </p>
-                      <div className="text-right">
-                        <p className="font-bold text-orange-400 text-sm">
-                          {(item.price * item.quantity).toLocaleString(
-                            "vi-VN"
+                        <div className="text-right">
+                          <p className="font-bold text-orange-400 text-sm">
+                            {(item.price * item.quantity).toLocaleString(
+                              "vi-VN"
                             )}{" "}
                             <span className="text-orange-200 text-xs">VND</span>
                           </p>
@@ -323,12 +319,18 @@ export const OrderSummary = ({
                           </p>
                         </div>
                       </div>
-                      
+
                       {/* Quantity controls */}
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <Button
-                            onClick={() => updateCartQuantity && updateCartQuantity(item.id, Math.max(0, item.quantity - 1))}
+                            onClick={() =>
+                              updateCartQuantity &&
+                              updateCartQuantity(
+                                item.id,
+                                Math.max(0, item.quantity - 1)
+                              )
+                            }
                             variant="outline"
                             size="sm"
                             className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
@@ -340,13 +342,16 @@ export const OrderSummary = ({
                               <Minus className="h-3 w-3" />
                             )}
                           </Button>
-                          
+
                           <div className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded border border-orange-500/30 min-w-[2.5rem] text-center font-medium">
                             {item.quantity}
                           </div>
-                          
+
                           <Button
-                            onClick={() => updateCartQuantity && updateCartQuantity(item.id, item.quantity + 1)}
+                            onClick={() =>
+                              updateCartQuantity &&
+                              updateCartQuantity(item.id, item.quantity + 1)
+                            }
                             variant="outline"
                             size="sm"
                             className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
@@ -354,9 +359,11 @@ export const OrderSummary = ({
                             <Plus className="h-3 w-3" />
                           </Button>
                         </div>
-                        
+
                         <Button
-                          onClick={() => updateCartQuantity && updateCartQuantity(item.id, 0)}
+                          onClick={() =>
+                            updateCartQuantity && updateCartQuantity(item.id, 0)
+                          }
                           variant="outline"
                           size="sm"
                           className="h-7 px-2 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300"
@@ -374,69 +381,77 @@ export const OrderSummary = ({
 
         {/* Enhanced Total Section */}
         {orderItems.all.length > 0 && (
-          <div className="border-t border-gray-700/50 pt-4">
-            <div className="space-y-3">
+          <div className="relative animate-slide-up animation-delay-600">
+            <div className="glass-effect p-5 bg-gradient-to-br from-gray-800/50 to-gray-900/50 rounded-xl border border-gray-600/50 backdrop-blur-sm">
               {/* Subtotals */}
-              <div className="space-y-2">
+              <div className="space-y-3 mb-4">
                 {orderItems.tickets.length > 0 && (
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-300">
-                      Tickets (
-                      {orderItems.tickets.reduce(
-                        (sum, item) => sum + item.quantity,
-                        0
-                      )}
-                      )
-                    </span>
-                    <span className="text-amber-400 font-medium">
-                      {orderItems.tickets
-                        .reduce(
+                  <div className="flex justify-between items-center p-3 glass-effect rounded-lg border border-amber-500/20 bg-gradient-to-r from-amber-500/5 to-orange-500/5">
+                    <div className="flex items-center gap-2">
+                      <Ticket className="h-4 w-4 text-amber-400" />
+                      <span className="text-amber-300 font-medium">
+                        Tickets (
+                        {orderItems.tickets.reduce(
+                          (sum, item) => sum + item.quantity,
+                          0
+                        )}
+                        )
+                      </span>
+                    </div>
+                    <span className="text-amber-400 font-bold">
+                      {formatVND(
+                        orderItems.tickets.reduce(
                           (sum, item) => sum + item.price * item.quantity,
                           0
                         )
-                        .toLocaleString("vi-VN")}{" "}
-                      VND
+                      )}
                     </span>
                   </div>
                 )}
+
                 {orderItems.products.length > 0 && (
-                  <div className="flex justify-between items-center text-sm">
-                    <span className="text-gray-300">
-                      F&B (
-                      {orderItems.products.reduce(
-                        (sum, item) => sum + item.quantity,
-                        0
-                      )}
-                      )
-                    </span>
-                    <span className="text-orange-400 font-medium">
-                      {orderItems.products
-                        .reduce(
+                  <div className="flex justify-between items-center p-3 glass-effect rounded-lg border border-orange-500/20 bg-gradient-to-r from-orange-500/5 to-red-500/5">
+                    <div className="flex items-center gap-2">
+                      <ShoppingCart className="h-4 w-4 text-orange-400" />
+                      <span className="text-orange-300 font-medium">
+                        F&B (
+                        {orderItems.products.reduce(
+                          (sum, item) => sum + item.quantity,
+                          0
+                        )}
+                        )
+                      </span>
+                    </div>
+                    <span className="text-orange-400 font-bold">
+                      {formatVND(
+                        orderItems.products.reduce(
                           (sum, item) => sum + item.price * item.quantity,
                           0
                         )
-                        .toLocaleString("vi-VN")}{" "}
-                      VND
+                      )}
                     </span>
                   </div>
                 )}
               </div>
 
-              {/* Grand Total */}
-              <div className="p-3 bg-gradient-to-r from-red-500/20 to-red-700/20 rounded-xl border border-red-500/30 backdrop-blur-sm">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-2 text-red-300 font-bold text-xl">
-                    Total
+              {/* Enhanced Grand Total */}
+              <div className="relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 via-red-600/15 to-red-700/10 animate-pulse"></div>
+                <div className="relative p-4 glass-effect bg-gradient-to-br from-red-500/20 to-red-700/20 rounded-xl border border-red-500/40 shadow-2xl shadow-red-500/20">
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-3">
+                      <div>
+                        <p className="text-red-300 font-bold text-sm">
+                          Total Amount
+                        </p>
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-2xl font-bold text-red-300">
+                        {formatVND(totalAmount)}
+                      </span>
+                    </div>
                   </div>
-                  <span className="text-lg font-semibold text-red-300">
-                    {orderItems.all
-                      .reduce(
-                        (sum, item) => sum + item.price * item.quantity,
-                        0
-                      )
-                      .toLocaleString("vi-VN")}{" "}
-                    VND
-                  </span>
                 </div>
               </div>
             </div>
@@ -444,21 +459,32 @@ export const OrderSummary = ({
         )}
 
         {/* Enhanced Empty State */}
-        {orderItems.all.length === 0 &&
-          !selectedMovie &&
-          !selectedSchedule && (
-            <div className="text-center py-8">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-2xl mb-4">
-                <Ticket className="h-8 w-8 text-gray-500" />
+        {orderItems.all.length === 0 && !selectedMovie && !selectedSchedule && (
+          <div className="text-center py-12 animate-fade-in">
+            <div className="relative mb-6">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-3xl shadow-2xl">
+                <Ticket className="h-10 w-10 text-gray-500" />
               </div>
-              <p className="text-gray-400 text-base font-medium mb-2">
-                No items selected
-              </p>
-              <p className="text-gray-500 text-sm">
-                Start by choosing a movie and schedule
-              </p>
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-amber-500/10 rounded-3xl blur-xl"></div>
             </div>
-          )}
+            <h4 className="text-gray-300 text-xl font-bold mb-3">
+              Your Order is Empty
+            </h4>
+            <p className="text-gray-400 text-base font-medium mb-2">
+              Ready to start your cinema experience?
+            </p>
+            <p className="text-gray-500 text-sm max-w-sm mx-auto">
+              Begin by selecting a movie and showtime to continue with your
+              booking
+            </p>
+            <div className="flex items-center justify-center gap-2 mt-4">
+              <TrendingUp className="h-4 w-4 text-amber-400" />
+              <span className="text-amber-400 text-sm font-medium">
+                Let's get started!
+              </span>
+            </div>
+          </div>
+        )}
 
         {/* Navigation Buttons - Step specific */}
         {step && (
@@ -546,7 +572,10 @@ export const OrderSummary = ({
                   Back to Products
                 </Button>
                 <Button
-                  onClick={() => onPayment && onPayment(customerId || null, selectedPaymentMethod || "1")}
+                  onClick={() =>
+                    onPayment &&
+                    onPayment(customerId || null, selectedPaymentMethod || "1")
+                  }
                   disabled={loading || cart.length === 0}
                   className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
                 >
@@ -558,20 +587,22 @@ export const OrderSummary = ({
                   ) : (
                     <div className="flex items-center justify-center gap-2">
                       <CheckCircle className="h-5 w-5" />
-                      Complete Payment ({orderItems.all
+                      Complete Payment (
+                      {orderItems.all
                         .reduce(
                           (sum, item) => sum + item.price * item.quantity,
                           0
                         )
-                        .toLocaleString("vi-VN")} VND)
+                        .toLocaleString("vi-VN")}{" "}
+                      VND)
                     </div>
                   )}
                 </Button>
               </div>
             )}
-            </div>
-          )}
+          </div>
+        )}
       </div>
     </Card>
   );
-}; 
+};

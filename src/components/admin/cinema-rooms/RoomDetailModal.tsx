@@ -20,13 +20,15 @@ import {
   CheckCircle,
   MousePointer,
   Move,
+  Maximize2,
+  Minimize2,
+  Palette,
 } from "lucide-react";
 import {
   CinemaRoom,
   Seat,
   SeatType,
   seatsApi,
-  CreateSeatDto,
   seatTypesApi,
 } from "@/api/modules/cinema-rooms";
 
@@ -69,10 +71,10 @@ export default function RoomDetailModal({
   const [selectedSeatType, setSelectedSeatType] = useState(1);
   const [dragArea, setDragArea] = useState<DragArea | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [mode, setMode] = useState<"select" | "drag">("drag");
   const [seatTypes, setSeatTypes] = useState<SeatType[]>([]);
   const [seatTypesLoading, setSeatTypesLoading] = useState(true);
   const [seatTypesError, setSeatTypesError] = useState<string | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Canvas refs for drawing
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -162,15 +164,13 @@ export default function RoomDetailModal({
 
   // Handle mouse events for dragging
   const handleMouseDown = (row: number, col: number) => {
-    if (mode === "drag") {
-      setIsDragging(true);
-      dragStartRef.current = { row, col };
-      setDragArea({ startRow: row, startCol: col, endRow: row, endCol: col });
-    }
+    setIsDragging(true);
+    dragStartRef.current = { row, col };
+    setDragArea({ startRow: row, startCol: col, endRow: row, endCol: col });
   };
 
   const handleMouseMove = (row: number, col: number) => {
-    if (isDragging && dragStartRef.current && mode === "drag") {
+    if (isDragging && dragStartRef.current) {
       setDragArea({
         startRow: Math.min(dragStartRef.current.row, row),
         startCol: Math.min(dragStartRef.current.col, col),
@@ -181,7 +181,7 @@ export default function RoomDetailModal({
   };
 
   const handleMouseUp = () => {
-    if (mode === "drag" && isDragging && dragArea) {
+    if (isDragging && dragArea) {
       // Apply selection to layout
       setSeatLayout((prev) => {
         const newLayout = [...prev];
@@ -198,31 +198,32 @@ export default function RoomDetailModal({
         }
         return newLayout;
       });
+      setIsDragging(false);
+      setDragArea(null);
+      dragStartRef.current = null;
     }
-    setIsDragging(false);
-    setDragArea(null);
-    dragStartRef.current = null;
   };
 
-  // Handle individual cell click
   const handleCellClick = (row: number, col: number) => {
-    if (mode === "select") {
+    // Single click to toggle seat (only when not dragging)
+    if (!isDragging) {
       setSeatLayout((prev) => {
         const newLayout = [...prev];
         const cell = newLayout[row][col];
-
-        if (cell.exists) return prev; // Can't modify existing seats
-
-        if (cell.type === "seat") {
-          // Remove seat
-          newLayout[row][col] = { ...cell, type: "empty", seatType: undefined };
-        } else {
-          // Add seat
-          newLayout[row][col] = {
-            ...cell,
-            type: "seat",
-            seatType: seatTypes.find((st) => st.id === selectedSeatType),
-          };
+        if (!cell.exists) {
+          if (cell.type === "seat") {
+            newLayout[row][col] = {
+              ...cell,
+              type: "empty",
+              seatType: undefined,
+            };
+          } else {
+            newLayout[row][col] = {
+              ...cell,
+              type: "seat",
+              seatType: seatTypes.find((st) => st.id === selectedSeatType),
+            };
+          }
         }
         return newLayout;
       });
@@ -259,20 +260,15 @@ export default function RoomDetailModal({
     return selectedSeats;
   };
 
-  // Create seats using individual API calls
+  // Create seats
   const handleCreateSeats = async () => {
-    if (!room) return;
-
-    const selectedSeats = getSelectedSeats();
-    if (selectedSeats.length === 0) {
-      setError("No new seats selected");
-      return;
-    }
+    if (!room || getSelectedSeats().length === 0) return;
 
     try {
       setLoading(true);
 
       // Create each seat individually
+      const selectedSeats = getSelectedSeats();
       const createPromises = selectedSeats.map(async (seat) => {
         const seatData = {
           id: `${seat.row}${seat.col}`,
@@ -328,14 +324,14 @@ export default function RoomDetailModal({
     }
   };
 
-  // Get cell styling
+  // Get cell styling with enhanced animations
   const getCellStyle = (
     cell: SeatLayoutCell,
     rowIndex: number,
     colIndex: number
   ) => {
     let baseStyle =
-      "w-8 h-8 border border-border/30 flex items-center justify-center text-xs font-medium cursor-pointer transition-all relative ";
+      "w-8 h-8 border border-border/30 flex items-center justify-center text-xs font-medium cursor-pointer transition-all duration-300 relative hover:scale-110 ";
 
     // Check if in drag area
     const inDragArea =
@@ -347,33 +343,35 @@ export default function RoomDetailModal({
 
     if (cell.type === "seat") {
       if (cell.exists) {
-        // Existing seat
+        // Existing seat with enhanced gradients
         const typeColors = {
-          1: "bg-blue-500 text-white border-blue-600", // Standard
-          2: "bg-purple-500 text-white border-purple-600", // VIP
-          3: "bg-amber-500 text-white border-amber-600", // Premium
+          1: "bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-600 shadow-lg shadow-blue-500/30", // Standard
+          2: "bg-gradient-to-br from-purple-500 to-purple-600 text-white border-purple-600 shadow-lg shadow-purple-500/30", // VIP
+          3: "bg-gradient-to-br from-amber-500 to-amber-600 text-white border-amber-600 shadow-lg shadow-amber-500/30", // Premium
         };
         baseStyle +=
           typeColors[cell.seatType?.id as keyof typeof typeColors] ||
-          "bg-gray-500 text-white";
+          "bg-gradient-to-br from-gray-500 to-gray-600 text-white shadow-lg";
       } else {
-        // New seat to be created
+        // New seat to be created with softer gradients
         const typeColors = {
-          1: "bg-blue-300 text-blue-800 border-blue-400", // Standard
-          2: "bg-purple-300 text-purple-800 border-purple-400", // VIP
-          3: "bg-amber-300 text-amber-800 border-amber-400", // Premium
+          1: "bg-gradient-to-br from-blue-300 to-blue-400 text-blue-800 border-blue-400 hover:from-blue-400 hover:to-blue-500", // Standard
+          2: "bg-gradient-to-br from-purple-300 to-purple-400 text-purple-800 border-purple-400 hover:from-purple-400 hover:to-purple-500", // VIP
+          3: "bg-gradient-to-br from-amber-300 to-amber-400 text-amber-800 border-amber-400 hover:from-amber-400 hover:to-amber-500", // Premium
         };
         baseStyle +=
           typeColors[cell.seatType?.id as keyof typeof typeColors] ||
-          "bg-gray-300 text-gray-800";
+          "bg-gradient-to-br from-gray-300 to-gray-400 text-gray-800";
       }
     } else {
-      // Empty cell
-      baseStyle += "bg-gray-50 hover:bg-gray-100 border-gray-200";
+      // Empty cell with glass effect
+      baseStyle +=
+        "bg-gray-50/80 hover:bg-gray-100/80 border-gray-200 backdrop-blur-sm";
     }
 
-    if (inDragArea && mode === "drag" && !cell.exists) {
-      baseStyle += " ring-2 ring-primary ring-opacity-50 bg-primary/10";
+    if (inDragArea && isDragging && !cell.exists) {
+      baseStyle +=
+        " ring-2 ring-primary ring-opacity-50 bg-primary/20 animate-pulse";
     }
 
     return baseStyle;
@@ -381,13 +379,13 @@ export default function RoomDetailModal({
 
   const getSeatTypeColor = (seatType: SeatType) => {
     const colors = {
-      1: "bg-blue-500/20 text-blue-300 border-blue-500/30",
-      2: "bg-purple-500/20 text-purple-300 border-purple-500/30",
-      3: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+      1: "bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-300 border-blue-500/30",
+      2: "bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-300 border-purple-500/30",
+      3: "bg-gradient-to-r from-amber-500/20 to-amber-600/20 text-amber-300 border-amber-500/30",
     };
     return (
       colors[seatType.id as keyof typeof colors] ||
-      "bg-gray-500/20 text-gray-300 border-gray-500/30"
+      "bg-gradient-to-r from-gray-500/20 to-gray-600/20 text-gray-300 border-gray-500/30"
     );
   };
 
@@ -395,13 +393,21 @@ export default function RoomDetailModal({
 
   if (seatTypesLoading) {
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md mx-auto relative overflow-hidden">
-          <CardHeader>
-            <CardTitle>Loading seat types...</CardTitle>
+      <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-fade-in">
+        <Card className="w-full max-w-md mx-auto relative overflow-hidden glass-effect border border-primary/20 shadow-2xl shadow-primary/10">
+          <CardHeader className="bg-gradient-to-r from-primary/10 via-transparent to-primary/10">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-primary/20">
+                <Building2 className="h-5 w-5 text-primary" />
+              </div>
+              Loading seat types...
+            </CardTitle>
           </CardHeader>
           <CardContent className="flex items-center justify-center py-8">
-            <Spinner />
+            <div className="flex flex-col items-center gap-4">
+              <Spinner />
+              <p className="text-sm text-muted-foreground">Please wait...</p>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -410,14 +416,24 @@ export default function RoomDetailModal({
 
   if (seatTypesError) {
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md mx-auto relative overflow-hidden">
-          <CardHeader>
-            <CardTitle>Error</CardTitle>
+      <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-fade-in">
+        <Card className="w-full max-w-md mx-auto relative overflow-hidden glass-effect border border-red-500/30 shadow-2xl shadow-red-500/10">
+          <CardHeader className="bg-gradient-to-r from-red-500/10 via-transparent to-red-500/10">
+            <CardTitle className="flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-red-500/20">
+                <AlertCircle className="h-5 w-5 text-red-400" />
+              </div>
+              Error Loading Data
+            </CardTitle>
           </CardHeader>
           <CardContent className="flex items-center justify-center py-8">
-            <AlertCircle className="h-6 w-6 text-red-500 mr-2" />
-            <span className="text-red-500">{seatTypesError}</span>
+            <div className="flex flex-col items-center gap-4 text-center">
+              <AlertCircle className="h-8 w-8 text-red-500" />
+              <span className="text-red-500">{seatTypesError}</span>
+              <Button onClick={onClose} variant="outline" className="mt-2">
+                Close
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -428,55 +444,112 @@ export default function RoomDetailModal({
   const existingSeatsCount = seats.filter((s) => !s.is_deleted).length;
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <Card className="w-full max-w-6xl max-h-[90vh] overflow-hidden">
-        {/* Header */}
-        <CardHeader className="bg-gradient-to-r from-red-600/10 via-rose-600/10 to-red-600/10 border-b">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-red-600/20">
-                <Building2 className="h-6 w-6 text-red-400" />
+    <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-fade-in">
+      {/* Enhanced Background Elements */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-20 left-10 w-72 h-72 bg-primary/5 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-20 right-10 w-96 h-96 bg-amber-500/5 rounded-full blur-3xl animate-pulse animation-delay-2000" />
+        <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl animate-pulse animation-delay-4000" />
+      </div>
+
+      <Card
+        className={`w-full ${
+          isFullscreen ? "max-w-none h-[95vh]" : "max-w-7xl max-h-[90vh]"
+        } overflow-hidden glass-effect border border-primary/20 shadow-2xl shadow-primary/5 backdrop-blur-xl animate-scale-in transition-all duration-500`}
+      >
+        {/* Enhanced Header */}
+        <CardHeader className="bg-gradient-to-r from-red-600/10 via-rose-600/10 to-red-600/10 border-b border-border/50 relative overflow-hidden">
+          {/* Header Background Pattern */}
+          <div className="absolute inset-0 opacity-5">
+            {/* <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml,%3Csvg width=\"20\" height=\"20\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cdefs%3E%3Cpattern id=\"grid\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\"%3E%3Cpath d=\"M 20 0 L 0 0 0 20\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"0.5\"/%3E%3C/pattern%3E%3C/defs%3E%3Crect width=\"100%25\" height=\"100%25\" fill=\"url(%23grid)\"/%3E%3C/svg%3E')]" /> */}
+          </div>
+
+          <div className="flex items-center justify-between relative z-10">
+            <div className="flex items-center gap-4">
+              <div className="p-3 rounded-xl bg-gradient-to-br from-red-600/20 to-rose-600/20 backdrop-blur-sm border border-red-500/30">
+                <Building2 className="h-7 w-7 text-red-400" />
               </div>
               <div>
-                <CardTitle className="text-2xl">
+                <CardTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">
                   {room.cinema_room_name}
                 </CardTitle>
-                <p className="text-sm text-muted-foreground">
-                  Room ID: {room.id} • Seat Management & Layout Designer
-                </p>
+                <div className="flex items-center gap-4 mt-1">
+                  <Badge
+                    variant="outline"
+                    className="bg-background/50 border-border/50"
+                  >
+                    Room ID: {room.id}
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="bg-background/50 border-border/50"
+                  >
+                    Seat Management & Layout Designer
+                  </Badge>
+                </div>
               </div>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              disabled={loading}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsFullscreen(!isFullscreen)}
+                className="text-muted-foreground hover:text-foreground glass-effect border border-border/30 hover:border-border/50"
+              >
+                {isFullscreen ? (
+                  <Minimize2 className="h-4 w-4" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" />
+                )}
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                disabled={loading}
+                className="text-muted-foreground hover:text-foreground glass-effect border border-border/30 hover:border-border/50"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
         </CardHeader>
 
-        <CardContent className="p-6 overflow-y-auto max-h-[calc(90vh-120px)]">
-          {/* Error Display */}
+        <CardContent className="p-6 overflow-y-auto max-h-[calc(90vh-120px)] space-y-6">
+          {/* Enhanced Error Display */}
           {error && (
-            <div className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200 flex items-center gap-3">
-              <AlertCircle className="h-5 w-5 text-red-600" />
-              <p className="text-red-800">{error}</p>
+            <div className="mb-6 p-4 rounded-xl bg-gradient-to-r from-red-500/10 to-red-600/10 border border-red-500/30 flex items-center gap-3 glass-effect backdrop-blur-sm animate-shake">
+              <div className="p-2 rounded-lg bg-red-500/20">
+                <AlertCircle className="h-5 w-5 text-red-400" />
+              </div>
+              <div>
+                <h4 className="font-medium text-red-300">Error</h4>
+                <p className="text-red-200 text-sm">{error}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setError(null)}
+                className="ml-auto text-red-400 hover:text-red-300"
+              >
+                <X className="h-4 w-4" />
+              </Button>
             </div>
           )}
 
-          {/* Stats & Controls */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-6">
-            {/* Stats */}
-            <Card>
+          {/* Enhanced Stats Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Card className="glass-effect border border-blue-500/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <Armchair className="h-5 w-5 text-blue-500" />
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/20 group-hover:from-blue-500/30 group-hover:to-blue-600/30 transition-all duration-300">
+                    <Armchair className="h-5 w-5 text-blue-400" />
+                  </div>
                   <div>
-                    <p className="text-lg font-bold">{existingSeatsCount}</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-2xl font-bold text-blue-400">
+                      {existingSeatsCount}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-medium">
                       Existing Seats
                     </p>
                   </div>
@@ -484,27 +557,35 @@ export default function RoomDetailModal({
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glass-effect border border-green-500/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <Grid3X3 className="h-5 w-5 text-green-500" />
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-green-500/20 to-green-600/20 group-hover:from-green-500/30 group-hover:to-green-600/30 transition-all duration-300">
+                    <Grid3X3 className="h-5 w-5 text-green-400" />
+                  </div>
                   <div>
-                    <p className="text-lg font-bold">{selectedSeats.length}</p>
-                    <p className="text-xs text-muted-foreground">New Seats</p>
+                    <p className="text-2xl font-bold text-green-400">
+                      {selectedSeats.length}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      New Seats
+                    </p>
                   </div>
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glass-effect border border-purple-500/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <Users className="h-5 w-5 text-purple-500" />
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-purple-500/20 to-purple-600/20 group-hover:from-purple-500/30 group-hover:to-purple-600/30 transition-all duration-300">
+                    <Users className="h-5 w-5 text-purple-400" />
+                  </div>
                   <div>
-                    <p className="text-lg font-bold">
+                    <p className="text-2xl font-bold text-purple-400">
                       {existingSeatsCount + selectedSeats.length}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-muted-foreground font-medium">
                       Total Capacity
                     </p>
                   </div>
@@ -512,32 +593,42 @@ export default function RoomDetailModal({
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="glass-effect border border-orange-500/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
-                  <Monitor className="h-5 w-5 text-orange-500" />
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-orange-500/20 to-orange-600/20 group-hover:from-orange-500/30 group-hover:to-orange-600/30 transition-all duration-300">
+                    <Monitor className="h-5 w-5 text-orange-400" />
+                  </div>
                   <div>
-                    <p className="text-lg font-bold">
+                    <p className="text-2xl font-bold text-orange-400">
                       {layoutRows}×{layoutCols}
                     </p>
-                    <p className="text-xs text-muted-foreground">Grid Size</p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      Grid Size
+                    </p>
                   </div>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Control Panel */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          {/* Enhanced Control Panel */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Layout Controls */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Layout Controls</CardTitle>
+            <Card className="glass-effect border border-primary/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300">
+              <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-primary/20">
+                    <Grid3X3 className="h-4 w-4 text-primary" />
+                  </div>
+                  Layout Controls
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                       Rows
                     </label>
                     <Input
@@ -548,11 +639,12 @@ export default function RoomDetailModal({
                       onChange={(e) =>
                         setLayoutRows(parseInt(e.target.value) || 8)
                       }
-                      className="w-full"
+                      className="glass-effect border border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-500"></div>
                       Columns
                     </label>
                     <Input
@@ -563,42 +655,35 @@ export default function RoomDetailModal({
                       onChange={(e) =>
                         setLayoutCols(parseInt(e.target.value) || 12)
                       }
-                      className="w-full"
+                      className="glass-effect border border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                     />
                   </div>
                 </div>
 
-                <div className="flex gap-2">
-                  <Button
-                    variant={mode === "drag" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMode("drag")}
-                    className="flex-1"
-                  >
-                    <Move className="h-4 w-4 mr-2" />
-                    Drag Mode
-                  </Button>
-                  <Button
-                    variant={mode === "select" ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setMode("select")}
-                    className="flex-1"
-                  >
-                    <MousePointer className="h-4 w-4 mr-2" />
-                    Click Mode
-                  </Button>
+                <div className="flex items-center gap-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                  <Move className="h-4 w-4 text-primary" />
+                  <span className="text-sm text-muted-foreground">
+                    Drag to select multiple seats • Click to toggle individual
+                    seats
+                  </span>
                 </div>
               </CardContent>
             </Card>
 
             {/* Seat Type Selection */}
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg">Seat Type & Actions</CardTitle>
+            <Card className="glass-effect border border-primary/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300">
+              <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <div className="p-2 rounded-lg bg-primary/20">
+                    <Palette className="h-4 w-4 text-primary" />
+                  </div>
+                  Seat Type & Actions
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium mb-2">
+                <div className="space-y-2">
+                  <label className="block text-sm font-medium flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full bg-purple-500"></div>
                     Seat Type
                   </label>
                   <select
@@ -606,7 +691,7 @@ export default function RoomDetailModal({
                     onChange={(e) =>
                       setSelectedSeatType(parseInt(e.target.value))
                     }
-                    className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
+                    className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background/50 text-foreground glass-effect focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                   >
                     {seatTypes.map((type) => (
                       <option key={type.id} value={type.id}>
@@ -623,7 +708,7 @@ export default function RoomDetailModal({
                     size="sm"
                     onClick={clearLayout}
                     disabled={loading}
-                    className="flex-1"
+                    className="flex-1 glass-effect border border-border/50 hover:border-amber-500/50 hover:text-amber-400 transition-all duration-300"
                   >
                     <RotateCcw className="h-4 w-4 mr-2" />
                     Clear
@@ -631,10 +716,13 @@ export default function RoomDetailModal({
                   <Button
                     onClick={handleCreateSeats}
                     disabled={loading || selectedSeats.length === 0}
-                    className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                    className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-105"
                   >
                     {loading ? (
-                      <Spinner />
+                      <div className="flex items-center gap-2">
+                        <Spinner />
+                        <span>Creating...</span>
+                      </div>
                     ) : (
                       <>
                         <Save className="h-4 w-4 mr-2" />
@@ -648,139 +736,146 @@ export default function RoomDetailModal({
             </Card>
           </div>
 
-          {/* Legend */}
-          <div className="mb-4">
-            <h3 className="text-sm font-medium mb-2">Legend:</h3>
-            <div className="flex flex-wrap gap-4 text-xs">
-              {seatTypes.map((type) => (
-                <div key={type.id} className="flex items-center gap-2">
-                  <div
-                    className={`w-4 h-4 rounded border ${getSeatTypeColor(
-                      type
-                    )}`}
-                  />
-                  <span>{type.seat_type_name} (existing)</span>
-                </div>
-              ))}
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded border bg-blue-300 border-blue-400" />
-                <span>New seat (to be created)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded border bg-gray-50 border-gray-200" />
-                <span>Empty position</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Instructions */}
-          <div className="mb-4 p-3 rounded-lg bg-blue-50 border border-blue-200">
-            <p className="text-sm text-blue-800">
-              <strong>Instructions:</strong>{" "}
-              {mode === "drag"
-                ? "Click and drag to select multiple seat positions, then click 'Create Seats' to create only the selected seats."
-                : "Click individual cells to add/remove specific seat positions."}{" "}
-              Only selected positions will be created as seats.
-            </p>
-          </div>
-
-          {/* Seat Layout */}
-          <Card>
-            <CardHeader className="pb-3">
+          {/* Enhanced Seat Layout */}
+          <Card className="glass-effect border border-primary/20 backdrop-blur-xl">
+            <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
               <CardTitle className="text-lg flex items-center gap-2">
-                <Monitor className="h-5 w-5" />
+                <div className="p-2 rounded-lg bg-primary/20">
+                  <Monitor className="h-5 w-5 text-primary" />
+                </div>
                 Cinema Screen Layout
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {/* Screen indicator */}
-              <div className="mb-6">
-                <div className="w-full h-8 bg-gradient-to-r from-gray-300 via-gray-200 to-gray-300 rounded-lg flex items-center justify-center">
-                  <span className="text-sm font-medium text-gray-600">
-                    SCREEN
-                  </span>
+              {/* Enhanced Screen indicator */}
+              <div className="mb-8">
+                <div className="w-full h-12 bg-gradient-to-r from-gray-800 via-gray-600 to-gray-800 rounded-xl flex items-center justify-center shadow-2xl shadow-gray-900/50 border border-gray-500/30">
+                  <div className="flex items-center gap-3">
+                    <Monitor className="h-5 w-5 text-gray-300" />
+                    <span className="text-lg font-bold text-gray-200 tracking-wider">
+                      SCREEN
+                    </span>
+                    <Monitor className="h-5 w-5 text-gray-300" />
+                  </div>
+                </div>
+                <div className="mt-2 text-center">
+                  <Badge variant="outline" className="bg-background/50">
+                    Front of Cinema
+                  </Badge>
                 </div>
               </div>
 
-              {/* Seat Grid */}
-              <div
-                ref={canvasRef}
-                className="inline-block border border-border rounded-lg p-4 bg-gray-50 mx-auto"
-                onMouseLeave={handleMouseUp}
-              >
+              {/* Enhanced Seat Grid */}
+              <div className="flex justify-center">
                 <div
-                  className="grid gap-1"
-                  style={{ gridTemplateColumns: `repeat(${layoutCols}, 1fr)` }}
+                  ref={canvasRef}
+                  className="inline-block border-2 border-border/30 rounded-xl p-6 bg-gradient-to-br from-background/80 to-background/60 backdrop-blur-sm shadow-2xl"
+                  onMouseLeave={handleMouseUp}
                 >
-                  {seatLayout.map((row, rowIndex) =>
-                    row.map((cell, colIndex) => (
-                      <div
-                        key={`${rowIndex}-${colIndex}`}
-                        className={getCellStyle(cell, rowIndex, colIndex)}
-                        onMouseDown={() => handleMouseDown(rowIndex, colIndex)}
-                        onMouseMove={() => handleMouseMove(rowIndex, colIndex)}
-                        onMouseUp={handleMouseUp}
-                        onClick={() => handleCellClick(rowIndex, colIndex)}
-                        title={
-                          cell.type === "seat"
-                            ? `${cell.id} (${cell.seatType?.seat_type_name})`
-                            : `${cell.id} - Empty`
-                        }
-                      >
-                        {cell.type === "seat" && (
-                          <>
-                            <span className="text-[10px] font-bold">
-                              {cell.id}
-                            </span>
-                            {cell.exists && (
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleDeleteSeat(cell.id);
-                                }}
-                                className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600"
-                                title="Delete seat"
-                              >
-                                <Trash2 className="h-2 w-2" />
-                              </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    ))
-                  )}
+                  <div
+                    className="grid gap-1"
+                    style={{
+                      gridTemplateColumns: `repeat(${layoutCols}, 1fr)`,
+                    }}
+                  >
+                    {seatLayout.map((row, rowIndex) =>
+                      row.map((cell, colIndex) => (
+                        <div
+                          key={`${rowIndex}-${colIndex}`}
+                          className={getCellStyle(cell, rowIndex, colIndex)}
+                          onMouseDown={() =>
+                            handleMouseDown(rowIndex, colIndex)
+                          }
+                          onMouseMove={() =>
+                            handleMouseMove(rowIndex, colIndex)
+                          }
+                          onMouseUp={handleMouseUp}
+                          onClick={() => handleCellClick(rowIndex, colIndex)}
+                          title={
+                            cell.type === "seat"
+                              ? `${cell.id} (${cell.seatType?.seat_type_name})`
+                              : `${cell.id} - Empty`
+                          }
+                        >
+                          {cell.type === "seat" && (
+                            <>
+                              <span className="text-[10px] font-bold z-10 relative">
+                                {cell.id}
+                              </span>
+                              {cell.exists && (
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleDeleteSeat(cell.id);
+                                  }}
+                                  className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 text-white rounded-full flex items-center justify-center hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg z-20"
+                                  title="Delete seat"
+                                >
+                                  <Trash2 className="h-2 w-2" />
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               </div>
 
-              {/* Row labels */}
-              <div className="mt-4 text-center">
+              {/* Enhanced Row labels */}
+              <div className="mt-6 text-center space-y-2">
+                <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+                  <Badge variant="outline" className="bg-background/50">
+                    Rows: A-{String.fromCharCode(64 + layoutRows)}
+                  </Badge>
+                  <Badge variant="outline" className="bg-background/50">
+                    Columns: 1-{layoutCols}
+                  </Badge>
+                </div>
                 <p className="text-xs text-muted-foreground">
-                  Rows: A-{String.fromCharCode(64 + layoutRows)} • Columns: 1-
-                  {layoutCols}
+                  Hover over seats to see details • Click to select/deselect •
+                  Drag to select multiple
                 </p>
               </div>
             </CardContent>
           </Card>
 
-          {/* Summary */}
+          {/* Enhanced Summary */}
           {selectedSeats.length > 0 && (
-            <Card className="mt-6">
-              <CardHeader className="pb-3">
+            <Card className="glass-effect border border-green-500/30 backdrop-blur-xl shadow-xl shadow-green-500/10 animate-slide-up">
+              <CardHeader className="pb-3 bg-gradient-to-r from-green-500/10 via-transparent to-green-500/10">
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  <div className="p-2 rounded-lg bg-green-500/20">
+                    <CheckCircle className="h-5 w-5 text-green-400" />
+                  </div>
                   Creation Summary
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                  <div>
-                    <p className="font-medium">Total New Seats:</p>
-                    <p className="text-lg font-bold text-green-600">
-                      {selectedSeats.length}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-sm">
+                  <div className="text-center">
+                    <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20 mb-2">
+                      <p className="text-2xl font-bold text-green-400">
+                        {selectedSeats.length}
+                      </p>
+                    </div>
+                    <p className="font-medium text-muted-foreground">
+                      Total New Seats
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 mb-2">
+                      <p className="text-2xl font-bold text-blue-400">
+                        {existingSeatsCount + selectedSeats.length}
+                      </p>
+                    </div>
+                    <p className="font-medium text-muted-foreground">
+                      Room Capacity
                     </p>
                   </div>
                   <div>
-                    <p className="font-medium">Seat Types:</p>
+                    <p className="font-medium mb-2">Seat Types:</p>
                     <div className="space-y-1">
                       {seatTypes.map((type) => {
                         const count = selectedSeats.filter(
@@ -788,25 +883,33 @@ export default function RoomDetailModal({
                         ).length;
                         return (
                           count > 0 && (
-                            <p key={type.id} className="text-xs">
-                              {type.seat_type_name}: {count}
-                            </p>
+                            <div
+                              key={type.id}
+                              className="flex items-center gap-2"
+                            >
+                              <div
+                                className={`w-3 h-3 rounded ${getSeatTypeColor(
+                                  type
+                                )}`}
+                              />
+                              <span className="text-xs">
+                                {type.seat_type_name}: {count}
+                              </span>
+                            </div>
                           )
                         );
                       })}
                     </div>
                   </div>
                   <div>
-                    <p className="font-medium">Selected Positions:</p>
-                    <p className="text-sm">
-                      {selectedSeats.map((s) => `${s.row}${s.col}`).join(", ")}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="font-medium">Room Capacity:</p>
-                    <p className="text-lg font-bold text-blue-600">
-                      {existingSeatsCount + selectedSeats.length}
-                    </p>
+                    <p className="font-medium mb-2">Selected Positions:</p>
+                    <div className="max-h-20 overflow-y-auto">
+                      <p className="text-xs text-muted-foreground">
+                        {selectedSeats
+                          .map((s) => `${s.row}${s.col}`)
+                          .join(", ")}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </CardContent>

@@ -59,16 +59,22 @@ export const MovieSelection = ({
       </h2>
       <div className="space-y-4">
         {movies.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-2xl mb-4">
-              <Film className="h-8 w-8 text-gray-500" />
+          <div className="text-center py-16">
+            <div className="relative mb-6">
+              <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-br from-gray-700/30 to-gray-800/30 rounded-3xl shadow-2xl">
+                <Film className="h-12 w-12 text-gray-500" />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-amber-500/10 rounded-3xl blur-xl"></div>
             </div>
+            <h3 className="text-2xl font-bold text-gray-300 mb-3">
+              No Movies Available
+            </h3>
             <p className="text-gray-400 text-lg font-medium mb-2">
-              No movies currently showing
+              All movies are currently not showing
             </p>
-            <p className="text-gray-500 text-sm">
-              All movies are either not yet started or have ended their
-              screening period
+            <p className="text-gray-500 max-w-md mx-auto">
+              Movies may be outside their screening period or temporarily
+              unavailable. Please check back later.
             </p>
           </div>
         ) : (
