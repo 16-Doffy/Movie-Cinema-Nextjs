@@ -32,7 +32,11 @@ const nextConfig = {
         hostname: "m.media-amazon.com",
         pathname: "**",
       },
-      
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        pathname: "**",
+      },
     ],
     domains: ["lh3.googleusercontent.com"],
   },
