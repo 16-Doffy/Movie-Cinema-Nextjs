@@ -43,8 +43,8 @@ export default function PromotionsManagementPage() {
   const filteredPromotions = useMemo(() => {
     return promotions.filter((promotion) => {
       const matchesSearch =
-        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ??
+        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ??
         promotion.discount.toString().includes(searchTerm.toLowerCase());
 
       if (showAllPromos) return matchesSearch;

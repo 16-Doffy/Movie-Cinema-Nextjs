@@ -1,164 +1,102 @@
-import { buildUrl, fetcher, handleApiError } from '../utils';
+import { fetcher, buildUrl, handleApiError } from '../utils';
+// import { fetcher } from '@/lib/api/fetcher';
 import { Ticket } from '../types';
 
-/**
- * Yêu cầu đặt vé
- */
-interface BookingRequest {
-  scheduleId: string;
-  seatIds: string[];
-  promotionCode?: string;
+// Based on backend ticket controller and DTOs
+export interface TicketMarkUsedDto {
+  ticketIds: string[];
+}
+
+export interface BackendTicket {
+  id: string;
+  status: boolean; // paid status
+  is_used: boolean;
+  barcode?: string;
+  qr_code?: string;
+  seat?: {
+    id: string;
+    seat_row: string;
+    seat_column: string;
+  };
+  seat_type?: {
+    id: number;
+    name: string;
+  };
+  schedule?: {
+    start_movie_time: string;
+    end_movie_time: string;
+    movie?: {
+      name: string;
+    };
+    cinemaRoom?: {
+      name: string;
+    };
+  };
 }
 
 /**
- * Phản hồi từ yêu cầu đặt vé
- */
-interface BookingResponse extends Ticket {
-  totalAmount: number;
-  discountAmount: number;
-  finalAmount: number;
-}
-
-/**
- * API module để quản lý vé xem phim
+ * API module để quản lý vé xem phim - Based on backend controller
  */
 export const ticketsApi = {
   /**
-   * Lấy danh sách tất cả vé
+   * Lấy danh sách tất cả vé (admin/employee only) - GET /ticket
    * @returns Danh sách vé
    */
-  getAll: async (): Promise<Ticket[] | undefined> => {
+  getAll: async (): Promise<BackendTicket[]> => {
     try {
-      return await fetcher(buildUrl('/tickets'));
+      return await fetcher(buildUrl('/ticket'));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
   /**
-   * Lấy thông tin chi tiết của một vé
+   * Lấy thông tin chi tiết của một vé - GET /ticket/:id
    * @param id ID của vé
    * @returns Thông tin vé
    */
-  getById: async (id: string): Promise<Ticket | undefined> => {
+  getById: async (id: string): Promise<BackendTicket> => {
     try {
-      return await fetcher(buildUrl(`/tickets/${id}`));
+      return await fetcher(buildUrl(`/ticket/${id}`));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
   /**
-   * Lấy danh sách vé của một người dùng
+   * Lấy danh sách vé của một người dùng - GET /ticket/user/:id
    * @param userId ID của người dùng
    * @returns Danh sách vé
    */
-  getUserTickets: async (userId: string): Promise<Ticket[] | undefined> => {
+  getUserTickets: async (userId: string): Promise<BackendTicket[]> => {
     try {
-      return await fetcher(buildUrl(`/users/${userId}/tickets`));
+      return await fetcher(buildUrl(`/ticket/user/${userId}`));
     } catch (error) {
       handleApiError(error);
+      throw error;
     }
   },
 
-  /**
-   * Đặt vé xem phim
-   * @param data Thông tin đặt vé
-   * @returns Thông tin vé đã đặt
-   */
-  book: async (data: BookingRequest): Promise<BookingResponse | undefined> => {
-    try {
-      return await fetcher(buildUrl('/tickets/book'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
+  // Note: Booking tickets is handled through orders API, not tickets API
+  // The ticket controller only handles reading tickets, not creating them
 
-  /**
-   * Hủy vé
-   * @param id ID của vé cần hủy
-   * @returns Thông báo kết quả
-   */
-  cancel: async (id: string): Promise<{ message: string } | undefined> => {
-    try {
-      return await fetcher(buildUrl(`/tickets/${id}/cancel`), {
-        method: 'POST'
-      });
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
-
-  /**
-   * Xác thực vé thông qua mã QR
-   * @param qrCode Mã QR của vé
-   * @returns Kết quả xác thực
-   */
-  validateTicket: async (qrCode: string): Promise<{
-    valid: boolean;
-    ticket?: Ticket;
-    message: string;
-  }> => {
-    if (!qrCode?.trim()) {
-      return {
-        valid: false,
-        message: 'Mã QR không hợp lệ'
-      };
-    }
-
-    try {
-      return await fetcher(buildUrl('/tickets/validate'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ qrCode })
-      });
-    } catch (error) {
-      handleApiError(error);
-      return {
-        valid: false,
-        message: 'Có lỗi xảy ra khi xác thực vé'
-      };
-    }
-  },
-
-  /**
-   * Lấy lịch sử đặt vé của người dùng
-   * @param userId ID của người dùng
-   * @param params Tham số lọc và phân trang
-   * @returns Danh sách vé và thông tin phân trang
-   */
-  getBookingHistory: async (userId: string, params?: {
-    status?: 'pending' | 'confirmed' | 'cancelled';
-    startDate?: string;
-    endDate?: string;
-    page?: number;
-    limit?: number;
-  }): Promise<{
-    tickets: Ticket[];
-    total: number;
-    page: number;
-    totalPages: number;
-  }> => {
-    try {
-      const queryParams = new URLSearchParams();
-      if (params) {
-        Object.entries(params).forEach(([key, value]) => {
-          if (value) queryParams.append(key, value.toString());
-        });
-      }
-      return await fetcher(buildUrl(`/users/${userId}/booking-history?${queryParams}`));
-    } catch (error) {
-      handleApiError(error);
-      return {
-        tickets: [],
-        total: 0,
-        page: 1,
-        totalPages: 0
-      };
-    }
-  }
+  // /**
+  //  * Mark tickets as used (admin/employee only) - PATCH /ticket/tickets/mark-used
+  //  * @param ticketIds Array of ticket IDs to mark as used
+  //  * @returns Result message
+  //  */
+  // markTicketsAsUsed: async (ticketIds: string[]): Promise<{ message: string }> => {
+  //   try {
+  //     return await fetcher(buildUrl('/ticket/tickets/mark-used'), {
+  //       method: 'PATCH',
+  //       headers: { 'Content-Type': 'application/json' },
+  //       body: JSON.stringify({ ticketIds })
+  //     });
+  //   } catch (error) {
+  //     handleApiError(error);
+  //     throw error;
+  //   }
+  // },
 };

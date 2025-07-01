@@ -1,30 +1,49 @@
 // search/MovieDetail/MovieDetail.types.ts
+export interface Actor {
+  id: number;
+  name: string;
+}
+
+export interface Genre {
+  id: number;
+  genre_name: string;
+}
+
+export interface Version {
+  id: number;
+  name: string;
+}
+
 export interface Movie {
   id: number;
-  title: string;
-  poster_path: string;
-  original_title: string;
-  vote_average: number;
-  release_date: string;
-  overview: string;
-  backdrop_path: string;
-  genres: {
-    id: number;
-    name: string;
-  }[];
+  name: string;
+  content: string;
+  director: string;
+  duration: number;
+  from_date: string;
+  limited_age: number;
+  trailer: string;
+  nation: string;
+  to_date: string;
+  production_company: string;
+  thumbnail: string;
+  banner: string;
+  is_deleted: boolean;
+  actors: Actor[];
+  gernes: Genre[]; // Note: Typo in API ("gernes" instead of "genres")
+  versions: Version[];
 }
 
 export interface Cast {
   id: number;
   name: string;
-  profile_path: string | null;
-  character: string;
+  character?: string;
+  image?: string;
 }
 
 export interface Video {
   id: string;
   key: string;
   name: string;
-  site: string;
   type: string;
 }

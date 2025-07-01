@@ -201,9 +201,9 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
         <div className="relative text-center space-y-4">
           <h4 className="font-bold text-foreground flex items-center justify-center gap-2">
             <div className="h-1 w-8 bg-gradient-to-r from-primary to-secondary rounded-full"></div>
-            <Sparkles className="h-4 w-4 text-primary" />
+            {/* <Sparkles className="h-4 w-4 text-primary" />
             Ticket Validation
-            <Sparkles className="h-4 w-4 text-primary" />
+            <Sparkles className="h-4 w-4 text-primary" /> */}
             <div className="h-1 w-8 bg-gradient-to-r from-secondary to-primary rounded-full"></div>
           </h4>
 

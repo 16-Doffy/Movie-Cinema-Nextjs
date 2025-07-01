@@ -1,6 +1,6 @@
 // hooks/usePromotions.ts
 import { useEffect, useState } from "react";
-import { Promotion } from "../../types";
+import { Promotion } from "../types/index";
 
 const API_BASE = "https://benestjs-production.up.railway.app/promotion";
 

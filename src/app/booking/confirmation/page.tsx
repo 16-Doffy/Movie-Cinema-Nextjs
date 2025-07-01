@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,18 @@ export default function BookingConfirmationPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { secondsLeft, expired } = useHoldTimer();
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const hasReloaded = localStorage.getItem('booking_confirmation_reloaded');
+      if (!hasReloaded) {
+        localStorage.setItem('booking_confirmation_reloaded', 'true');
+        window.location.reload();
+      } else {
+        localStorage.removeItem('booking_confirmation_reloaded');
+      }
+    }
+  }, []);
 
   const bookingDetails = {
     movieName: "The Dark Knight",
@@ -75,7 +87,7 @@ export default function BookingConfirmationPage() {
   return (
     <PageLayout>
       <div className="px-4 pt-6">
-        <BackButton href="/seat" label="Back to Booking" />
+        <BackButton href="/booking/food" label="Back to Booking" />
       </div>
       <div className="w-full max-w-3xl mx-auto px-4">
         <BookingConfirmation
@@ -85,7 +97,6 @@ export default function BookingConfirmationPage() {
           isLoading={isSubmitting}
           error={error ?? undefined}
         />
-        {/* Nút xác nhận và logic giữ ghế */}
         <div className="mt-6 flex flex-col items-center">
           <Button
             onClick={handleConfirmBooking}

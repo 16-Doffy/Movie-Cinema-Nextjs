@@ -12,4 +12,5 @@ export interface PaymentFormProps {
   onCancel: () => void;
   isLoading?: boolean;
   error?: string;
+  onCashSelected?: () => void;
 } 
