@@ -2,9 +2,9 @@ import Image from "next/image";
 import { useState } from "react";
 import MovieDetail from "../MovieDetail";
 import type { Movie } from "../MovieCard/MovieCard.types";
-
+import styles from '../MovieCard/MovieCard.styles'
 interface MovieCardProps {
-  movie?: Movie;
+  movie?: Movie; 
 }
 
 const MovieCard = ({ movie }: MovieCardProps) => {
@@ -40,39 +40,44 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   };
 
   // Format display text safely
-  const formatListText = (
-    items: Array<{ name: string }> | undefined,
-    maxItems: number
-  ) => {
-    if (!items || items.length === 0) return "N/A";
-    return (
-      items
-        .slice(0, maxItems)
-        .map((item) => item.name)
-        .join(", ") + (items.length > maxItems ? "..." : "")
-    );
-  };
+const formatListText = (
+  items: Array<{ name?: string; genre_name?: string }> | undefined,
+  maxItems: number
+) => {
+  if (!items || items.length === 0) return "N/A";
+  
+  return (
+    items
+      .slice(0, maxItems)
+      .map((item) => {
+
+        return item.name || item.genre_name || "";
+      })
+      .filter(Boolean) 
+      .join(", ") + (items.length > maxItems ? "..." : "")
+  );
+};
 
   const actorsText = formatListText(movie.actors, 2);
   const genresText = formatListText(movie.gernes, 2);
   const versionsText = movie.versions?.[0]?.name || "N/A";
-
+console.log(movie)
   return (
     <>
-      <div className="group relative rounded-lg overflow-hidden shadow-md hover:shadow-lg transition-shadow duration-300">
-        <div className="relative aspect-[9/13]">
+      <div className={styles.containerPage}>
+        <div className={styles.containerMovie}>
           <Image
             src={validThumbnail}
             alt={movie.name || "Movie poster"}
             fill
             className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            sizes={styles.image}
           />
-          <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center gap-4">
+          <div className={styles.containerButton}>
             {movie.trailer && (
               <button
                 onClick={toggleTrailer}
-                className="flex items-center gap-2 bg-white/90 hover:bg-white text-black px-4 py-2 rounded-full transition-all"
+                className={styles.ButtonTrailer}
               >
                 <PlayIcon />
                 Trailer
@@ -80,36 +85,36 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             )}
             <button
               onClick={toggleDetail}
-              className="bg-primary/90 hover:bg-primary text-white px-4 py-2 rounded-full transition-all"
+              className={styles.ButtonDetails}
             >
               Chi tiết
             </button>
           </div>
         </div>
 
-        <div className="p-4">
-          <h3 className="font-bold text-2xl mb-2 text-pink-400">
+        <div className={styles.body}>
+          <h3 className={styles.nameMovies}>
             {movie.name}
           </h3>
 
-          <div className="text-xl text-red-300-600 space-y-1 mb-3 ">
-            <p> <span className="bg-gradient-to-b font-sans from-red-500 to-white text-transparent bg-clip-text">Diễn viên: </span> {actorsText || "N/A"}</p>
-            <p><span className="bg-gradient-to-b font-sans from-red-700 to-white text-transparent bg-clip-text">Thể loại </span>: {genresText || "Đa thể loại"}
+          <div className={styles.body2}>
+            <p> <span className={styles.dv}>Diễn viên: </span> {actorsText || "N/A"}</p>
+            <p><span className={styles.tl}>Thể loại </span>: {genresText || "N/A"}
             </p>
-            <p> <span className="bg-gradient-to-b font-sans from-red-500 to-white text-transparent bg-clip-text">Phiên bản: </span> {versionsText || "N/A"}</p>
+            <p> <span className={styles.pb}>Phiên bản: </span> {versionsText || "N/A"}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-md ">
+          <div className={styles.nadu}>
             {movie.nation && (
-              <span className=" px-2 py-1 rounded border">{movie.nation}</span>
+              <span className={styles.na}>{movie.nation}</span>
             )}
             {movie.duration && (
-              <span className="border  px-2 py-1 rounded ">
+              <span className={styles.du}>
                 {movie.duration}m
               </span>
             )}
             {movie.from_date && (
-              <span className=" borderpx-2 py-1 rounded border">
+              <span className={styles.date}>
                 {new Date(movie.from_date).toLocaleDateString()}
               </span>
             )}
@@ -119,13 +124,13 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
       {/* Movie Detail Modal */}
       {showDetail && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+        <div className={styles.Modal}>
+          <div className={styles.Modal1}>
             <button
               onClick={toggleDetail}
-              className="absolute top-4 right-4 text-gray-600 hover:text-gray-900 text-2xl z-10"
+              className={styles.Modal2}
             >
-              &times;
+              <p className={styles.Modal3}>&times;</p>
             </button>
             <MovieDetail movieId={movie.id.toString()} />
           </div>
@@ -134,16 +139,16 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
       {/* Trailer Modal */}
       {showTrailer && movie.trailer && (
-        <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
-          <div className="relative w-full max-w-4xl aspect-video bg-black rounded-lg overflow-hidden">
+        <div className={styles.Trailer}>
+          <div className={styles.Trailer1}>
             <button
               onClick={() => setShowTrailer(false)}
-              className="absolute top-4 right-4 text-white hover:text-gray-300 text-2xl z-10"
+              className={styles.Trailer2}
             >
               &times;
             </button>
             <iframe
-              className="absolute inset-0 w-full h-full"
+              className={styles.iframeVideo}
               src={getEmbedUrl(movie.trailer)}
               title={`${movie.name} Trailer`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -157,7 +162,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 };
 
 const PlayIcon = () => (
-  <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+  <svg className="w-6 pt-1 h-5 " fill="currentColor" viewBox="0 0 20 20">
     <path
       fillRule="evenodd"
       d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z"
