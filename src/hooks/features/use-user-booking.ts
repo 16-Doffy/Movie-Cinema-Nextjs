@@ -76,11 +76,14 @@ export function useUserBooking(
     if (seat.status === "occupied") return;
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
+    console.log('handleSeatClick - Seat ID:', seat.id, 'Is selected:', !!isSelected, 'Selected seats:', seats.selectedSeats.map(s => s.id));
+    
     const isHeld =
       seat.status === "reserved" || seats.heldSeats.includes(seat.id);
 
     if (isSelected) {
       // Deselect seat
+      console.log('Deselecting seat:', seat.id);
       seats.setSelectedSeats(
         seats.selectedSeats.filter((s) => s.id !== seat.id)
       );

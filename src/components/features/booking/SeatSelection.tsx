@@ -71,7 +71,9 @@ export function SeatSelection({
 
   const getSeatStatus = (seat: any) => {
     if (seat.status === "occupied") return "occupied";
-    if (selectedSeats.find(s => s.id === seat.id)) return "selected";
+    const isSelected = selectedSeats.find(s => s.id === seat.id);
+    console.log('Seat:', seat.id, 'Selected seats:', selectedSeats.map(s => s.id), 'Is selected:', !!isSelected);
+    if (isSelected) return "selected";
     if (heldSeats.includes(seat.id)) return "held";
     return "available";
   };
