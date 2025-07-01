@@ -25,7 +25,7 @@ export const ticketCardStyles = {
   // Divider
   divider: `w-full border-[${primaryColor}] border-t-2 my-6`,
   // QR
-  qrCode: `flex items-center justify-center bg-white p-4 shadow-2xl border-4 border-[${secondaryColor}] transition-transform duration-200 hover:scale-105 cursor-pointer min-w-[100px] min-h-[100px]`,
+  qrCode: "flex items-center justify-center bg-white p-4 shadow-2xl transition-transform duration-200 hover:scale-105 cursor-pointer min-w-[100px] min-h-[100px]", // Đã bỏ border-4 border-[${secondaryColor}]
   qrText: "mt-2 text-xs text-[${primaryColor}] font-semibold",
   // Ticket Detail
   ticketDetailCard: `bg-gradient-to-br from-zinc-800 to-zinc-900 border-l-4 border-[${primaryColor}] rounded-xl p-4 shadow flex flex-col gap-2 hover:scale-[1.02] transition-transform`,

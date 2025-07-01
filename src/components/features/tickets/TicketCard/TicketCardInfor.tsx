@@ -1,6 +1,5 @@
 "use client";
 import React, { memo, useRef, useState, useEffect } from "react";
-import { QRCodeSVG } from "qrcode.react";
 import { getOrderByOrderId, OrderResponse } from "../../../../api/modules/order";
 import { TicketCardProps } from "./TicketCardInfor.types";
 import { ticketCardStyles } from "./TicketCardInfor.styles";
@@ -11,11 +10,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import { moviesApi } from "../../../../api/modules/movies";
 
 // QR Code component (memoized)
-const TicketCardQRCode = memo(({ ticketId, onShowModal }: { ticketId: string; onShowModal: () => void }) => (
-  <div className={ticketCardStyles.qrCode} onClick={onShowModal}>
-    <QRCodeSVG value={ticketId} size={80} bgColor="#fff" fgColor="#dd0953" level="H" includeMargin />
-  </div>
-));
+const TicketCardQRCode = memo(
+  ({ ticketId, onShowModal }: { ticketId: string; onShowModal: () => void }) => (
+    <div className={ticketCardStyles.qrCode} onClick={onShowModal}>
+      <img src={ticketId} alt="QR code" className="w-20 h-20 object-contain" />
+    </div>
+  )
+);
 
 // Modal QR
 const QRCodeModal = ({ ticketId, onClose }: { ticketId: string; onClose: () => void }) => (
@@ -35,7 +36,7 @@ const QRCodeModal = ({ ticketId, onClose }: { ticketId: string; onClose: () => v
         transition={{ duration: 0.3, ease: "easeOut" }}
         onClick={e => e.stopPropagation()}
       >
-        <QRCodeSVG value={ticketId} size={260} bgColor="#fff" fgColor="#dd0953" level="H" includeMargin />
+        <img src={ticketId} alt="QR code" className="w-64 h-64 object-contain" />
       </motion.div>
     </motion.div>
   </AnimatePresence>
@@ -186,12 +187,12 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                         <span className="text-zinc-100">
                           {detail.start_movie_time
                             ? new Date(detail.start_movie_time).toLocaleString("vi-VN", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                              })
+                              hour: "2-digit",
+                              minute: "2-digit",
+                              day: "2-digit",
+                              month: "2-digit",
+                              year: "numeric",
+                            })
                             : ""}
                         </span>
                       </div>
