@@ -1,4 +1,4 @@
-import { buildUrl, handleApiError } from "../utils";
+import { buildUrl, fetcher, handleApiError } from "../utils";
 import Cookies from "js-cookie";
 
 // Based on backend Product entity and DTOs
@@ -33,17 +33,25 @@ export interface UpdateProductDto {
 
 export const productsApi = {
   // Get all products - GET /products
-  async getAllProducts(): Promise<Product[]> {
+  // async getAllProducts(): Promise<Product[]> {
+  //   try {
+  //     const accessToken = Cookies.get("accessToken");
+  //     console.log("accessToken in getAllProducts:", accessToken);
+  //     const res = await fetch(buildUrl("/products"), { credentials: "include" });
+  //     const response = await res.json();
+  //     return response.data || [];
+  //   } catch (error) {
+  //     handleApiError(error);
+  //     throw error;
+  //   }
+   async getAllProducts(): Promise<Product[]> {
     try {
-      const accessToken = Cookies.get("accessToken");
-      console.log("accessToken in getAllProducts:", accessToken);
-      const res = await fetch(buildUrl("/products"), { credentials: "include" });
-      const response = await res.json();
-      return response.data || [];
+      return await fetcher(buildUrl("/products"));
     } catch (error) {
       handleApiError(error);
       throw error;
     }
+
   },
 
   // Get product by ID - GET /products/:id
