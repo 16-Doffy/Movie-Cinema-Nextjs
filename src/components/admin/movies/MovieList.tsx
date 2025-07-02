@@ -37,6 +37,7 @@ import {
 import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";
 import { VersionManagement } from "./VersionManagement";
+import { ActorManagement } from "./ActorManagement";
 import { formatDate, toDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
 import Image from "next/image";
@@ -118,10 +119,11 @@ interface MovieListProps {
   onSoftDeleteMovie: (id: number) => Promise<boolean>;
   onClearError: () => void;
   onGenresChange: (genres: Genre[]) => void;
+  onActorsChange: (actors: Actor[]) => void;
   onVersionsChange: (versions: Version[]) => void;
 }
 
-type TabType = "movies" | "genres" | "versions";
+type TabType = "movies" | "genres" | "versions" | "actors";
 
 interface DeleteDialogState {
   movie: Movie;
@@ -243,6 +245,7 @@ export function MovieList({
   onSoftDeleteMovie,
   onClearError,
   onGenresChange,
+  onActorsChange,
   onVersionsChange,
 }: MovieListProps) {
   const [activeTab, setActiveTab] = useState<TabType>("movies");
@@ -491,6 +494,13 @@ export function MovieList({
       icon: Tag,
       description: "Manage movie genres",
       count: genres.filter((g) => !g.is_deleted).length,
+    },
+    {
+      id: "actors" as TabType,
+      label: "Actors",
+      icon: Users,
+      description: "Manage movie actors",
+      count: actors.filter((a) => !a.is_deleted).length,
     },
     {
       id: "versions" as TabType,
@@ -1334,6 +1344,11 @@ export function MovieList({
           {/* Genre Management Tab */}
           {activeTab === "genres" && (
             <GenreManagement genres={genres} onGenresChange={onGenresChange} />
+          )}
+
+          {/* Actor Management Tab */}
+          {activeTab === "actors" && (
+            <ActorManagement actors={actors} onActorsChange={onActorsChange} />
           )}
 
           {/* Version Management Tab */}

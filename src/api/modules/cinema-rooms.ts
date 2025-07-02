@@ -33,20 +33,19 @@ export interface UpdateCinemaRoomDto {
   cinema_room_name?: string;
 }
 
-export interface BulkCreateSeatDto {
-  seat_rows: number;
-  seat_column: number;
+export interface SeatSectionDto {
   seat_type_id: number;
+  seat_rows?: number;
+  seat_ids?: string[];
+}
+
+export interface BulkCreateSeatDto {
+  seat_column: number;
+  sections: SeatSectionDto[];
   cinema_room_id: string;
 }
 
-export interface CreateSeatDto {
-  id: string;
-  seat_row: string;
-  seat_column: string;
-  seat_type_id: number;
-  cinema_room_id: string;
-}
+
 
 export interface UpdateSeatDto {
   seat_row?: string;
@@ -124,15 +123,7 @@ export const seatsApi = {
     });
   },
 
-  create: async (data: CreateSeatDto): Promise<Seat> => {
-    return fetcher(`${BASE_URL}/seat`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-  },
+
 
   createBulk: async (data: BulkCreateSeatDto): Promise<Seat[]> => {
     return fetcher(`${BASE_URL}/seat/bulk`, {

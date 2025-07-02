@@ -83,7 +83,11 @@ export const fetcher = async (
   }
 };
 export const handleApiError = (error: unknown) => {
-  console.error("API Error:", error);
+  console.error(
+    "API Error:",
+    error,
+    error instanceof Error ? error.message : "Unknown error"
+  );
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
     throw error;
