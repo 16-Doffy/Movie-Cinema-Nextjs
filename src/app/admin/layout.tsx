@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
+import ReactQueryProvider from "@/components/providers/ReactQueryProvider";
 
 export default function AdminLayout({
   children,
@@ -247,7 +248,9 @@ export default function AdminLayout({
 
         {/* Page content with enhanced styling */}
         <div className="p-2 sm:p-4 lg:p-6">
-          <div className="mx-auto w-full">{children}</div>
+          <div className="mx-auto w-full">
+            <ReactQueryProvider>{children}</ReactQueryProvider>
+          </div>
         </div>
       </div>
     </div>

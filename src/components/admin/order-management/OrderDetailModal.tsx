@@ -1,0 +1,308 @@
+import React from "react";
+import {
+  X,
+  User,
+  Calendar,
+  CreditCard,
+  Film,
+  MapPin,
+  Ticket,
+  ShoppingBag,
+  Tag,
+  QrCode,
+  Receipt,
+} from "lucide-react";
+import { EnhancedOrder } from "@/api/modules/orders";
+import Image from "next/image";
+
+interface OrderDetailModalProps {
+  isOpen: boolean;
+  order: EnhancedOrder | null;
+  onClose: () => void;
+  getStatusColor: (status: string) => string;
+  formatCurrency: (amount: string | number) => string;
+  formatDate: (dateString: string) => string;
+}
+
+const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
+  isOpen,
+  order,
+  onClose,
+  getStatusColor,
+  formatCurrency,
+  formatDate,
+}) => {
+  if (!isOpen || !order) return null;
+
+  const getPaymentMethodIcon = (method: string) => {
+    switch (method?.toLowerCase()) {
+      case "cash":
+        return "💵";
+      case "momo":
+        return "📱";
+      case "paypal":
+        return "🌐";
+      case "visa":
+        return "💳";
+      case "vnpay":
+        return "🏦";
+      case "zalopay":
+        return "⚡";
+      default:
+        return "💳";
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden bg-white dark:bg-gray-900 animate-fade-in-up">
+        {/* Header */}
+        <div className="flex items-center justify-between p-8 border-b border-border/50 bg-gradient-to-r from-primary/10 to-transparent">
+          <div className="flex items-center gap-3">
+            <Receipt className="w-7 h-7 text-blue-500" />
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Order #{order.id}
+              </h2>
+              <p className="text-base text-gray-500 dark:text-gray-400">
+                Order Details and Information
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
+          >
+            <X className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+          </button>
+        </div>
+
+        {/* Content */}
+        <div className="p-8 overflow-y-auto max-h-[calc(90vh-120px)] bg-white dark:bg-gray-900">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Left Column - Order Summary */}
+            <div className="space-y-6">
+              {/* Order Status */}
+              <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                  Order Status
+                </h3>
+                <div className="flex items-center justify-between">
+                  <span
+                    className={`px-4 py-1 rounded-full text-base font-semibold border ${getStatusColor(
+                      order.status
+                    )}`}
+                  >
+                    {order.status.toUpperCase()}
+                  </span>
+                  <div className="text-right">
+                    <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                      {formatCurrency(order.total_prices)}
+                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {formatDate(order.order_date)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Customer Information */}
+              <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <User className="w-5 h-5" /> Customer Information
+                </h3>
+                <div className="space-y-2">
+                  <p className="text-gray-700 dark:text-gray-300">
+                    <span className="font-medium">Username:</span>{" "}
+                    {order.user?.username || "Unknown"}
+                  </p>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    <span className="font-medium">Email:</span>{" "}
+                    {order.user?.email || "N/A"}
+                  </p>
+                  <p className="text-gray-700 dark:text-gray-300">
+                    <span className="font-medium">User ID:</span>{" "}
+                    {order.user?.id || "N/A"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Payment Information */}
+              <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <CreditCard className="w-5 h-5" /> Payment Information
+                </h3>
+                <div className="space-y-2">
+                  <p className="text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                    <span className="font-medium">Method:</span>{" "}
+                    {getPaymentMethodIcon(
+                      order.transaction?.PaymentMethod?.method_name || "Unknown"
+                    )}{" "}
+                    {order.transaction?.PaymentMethod?.method_name ||
+                      "Unknown Payment"}
+                  </p>
+                  {order.transaction && (
+                    <>
+                      <p className="text-gray-700 dark:text-gray-300">
+                        <span className="font-medium">Transaction Code:</span>{" "}
+                        {order.transaction.transaction_code || "N/A"}
+                      </p>
+                      <p className="text-gray-700 dark:text-gray-300">
+                        <span className="font-medium">Transaction Date:</span>{" "}
+                        {formatDate(order.transaction.transaction_date)}
+                      </p>
+                      <p className="text-gray-700 dark:text-gray-300">
+                        <span className="font-medium">Status:</span>{" "}
+                        {order.transaction.status || "N/A"}
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Promotion Information */}
+              {order.promotion && (
+                <div className="glass-effect border border-green-200 dark:border-green-800 shadow-md bg-gradient-to-br from-green-100/30 to-green-200/10 dark:from-green-900/20 dark:to-green-800/10 p-6 rounded-2xl">
+                  <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-3 flex items-center gap-2">
+                    <Tag className="w-5 h-5" /> Promotion Applied
+                  </h3>
+                  <div className="space-y-2">
+                    <p className="text-green-700 dark:text-green-300">
+                      <span className="font-medium">Title:</span>{" "}
+                      {order.promotion.title}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right Column - Order Details */}
+            <div className="space-y-6">
+              {/* Cinema & Movie */}
+              <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <Film className="w-5 h-5" /> Cinema & Movie
+                </h3>
+                <div className="mb-4 p-3 bg-white dark:bg-gray-600 rounded-md">
+                  <p className="font-medium text-gray-900 dark:text-white">
+                    {order.orderDetails[0]?.movie?.name || "Unknown Movie"}
+                  </p>
+                  <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    <MapPin className="w-4 h-4" />
+                    {order.cinemaroom?.name || "Unknown Cinema Room"}
+                  </div>
+                  <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                    <Calendar className="w-4 h-4" />
+                    {order.orderDetails[0]?.start_movie_time &&
+                      formatDate(order.orderDetails[0].start_movie_time)}{" "}
+                    -{" "}
+                    {order.orderDetails[0]?.end_movie_time &&
+                      formatDate(order.orderDetails[0].end_movie_time)}
+                  </div>
+                </div>
+                {/* Seats */}
+                <div className="space-y-2">
+                  <h4 className="font-medium text-gray-900 dark:text-white">
+                    Seats:
+                  </h4>
+                  <div className="grid grid-cols-2 gap-2">
+                    {order.orderDetails.map((detail, index) => (
+                      <div
+                        key={index}
+                        className="bg-white dark:bg-gray-600 p-2 rounded-md border"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Ticket className="w-4 h-4 text-blue-500" />
+                          <span className="font-medium text-gray-900 dark:text-white">
+                            {detail.seat?.seat_row}
+                            {detail.seat?.seat_column}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-600 dark:text-gray-400">
+                          {detail.ticketType?.ticket_name} -{" "}
+                          {formatCurrency(detail.total_each_ticket || "0")}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Products */}
+              {order.orderExtras && order.orderExtras.length > 0 && (
+                <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                    <ShoppingBag className="w-5 h-5" /> Products
+                  </h3>
+                  <div className="space-y-2">
+                    {order.orderExtras.map((extra, index) => (
+                      <div
+                        key={index}
+                        className="bg-white dark:bg-gray-600 p-3 rounded-md border flex items-center justify-between"
+                      >
+                        <div>
+                          <p className="font-medium text-gray-900 dark:text-white">
+                            {extra.product?.name || "Unknown Product"}
+                          </p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                            {extra.product?.type} - Qty: {extra.quantity}
+                          </p>
+                          <p className="text-xs text-gray-500 dark:text-gray-500">
+                            Status: {extra.status}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-medium text-gray-900 dark:text-white">
+                            {formatCurrency(
+                              parseFloat(extra.unit_price || "0") *
+                                extra.quantity
+                            )}
+                          </p>
+                          <p className="text-xs text-gray-600 dark:text-gray-400">
+                            {formatCurrency(extra.unit_price || "0")} each
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* QR Code */}
+              {order.qr_code && (
+                <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl flex flex-col items-center">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                    <QrCode className="w-5 h-5" /> QR Code
+                  </h3>
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="w-40 h-40 flex items-center justify-center bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-primary/20 mb-2">
+                      <Image
+                        src={order.qr_code}
+                        alt="QR Code"
+                        width={224}
+                        height={224}
+                        className="w-56 h-56 md:w-64 md:h-64 object-contain"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end gap-3 p-6 border-t border-border/50 bg-gradient-to-t from-primary/5 to-transparent">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-primary font-semibold rounded-lg transition-colors bg-primary/10 hover:bg-primary/20"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default OrderDetailModal;

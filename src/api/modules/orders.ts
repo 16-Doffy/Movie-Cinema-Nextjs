@@ -87,6 +87,96 @@ export interface QRCodeScanDto {
   qrCode: string;
 }
 
+// Add order status and filtering interfaces
+export type OrderStatus = 'success' | 'failed' | 'pending';
+export type OrderStatusWithAll = 'all' | OrderStatus;
+
+export interface OrderFilters {
+  page?: number;
+  limit?: number;
+  status?: OrderStatusWithAll;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+  paymentMethod?: string;
+}
+
+export interface OrdersResponse {
+  data: EnhancedOrder[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+// Backend response interfaces matching mapToBookingSummaryLite
+export interface BackendOrderDetail {
+  id: number;
+  total_each_ticket: string;
+  ticketId: number;
+  seat: {
+    id: string;
+    seat_row: string;
+    seat_column: string;
+  };
+  ticketType: {
+    ticket_name: string;
+  };
+  start_movie_time: string;
+  end_movie_time: string;
+  movie: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface BackendOrderExtra {
+  id: number;
+  quantity: number;
+  unit_price: string;
+  status: string;
+  product: {
+    id: number;
+    name: string;
+    type: string;
+    price: string;
+  };
+}
+
+export interface BackendTransaction {
+  transaction_code: string;
+  transaction_date: string;
+  status: string;
+  PaymentMethod: {
+    method_name: string;
+  };
+}
+
+export interface EnhancedOrder {
+  id: number;
+  order_date: string;
+  total_prices: string;
+  status: OrderStatus;
+  qr_code?: string;
+  user: {
+    id: string;
+    username: string;
+    email: string;
+  };
+  promotion?: {
+    title: string;
+  };
+  cinemaroom: {
+    id: number;
+    name: string;
+  };
+  orderDetails: BackendOrderDetail[];
+  orderExtras: BackendOrderExtra[];
+  transaction: BackendTransaction;
+}
+
 export const ordersApi = {
   // Get payment methods - returns static payment methods
   async getPaymentMethods(): Promise<PaymentMethod[]> {
@@ -116,20 +206,25 @@ export const ordersApi = {
     }
   },
 
-  // Get order by ID - GET /order/:id
-  async getOrderById(id: number): Promise<Order> {
-    try {
-      return await fetcher(buildUrl(`/order/${id}`));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
 
-  // Get all orders (admin/employee only) - GET /order/all
-  async getAllOrders(): Promise<Order[]> {
+
+  // Get all orders (admin/employee only) - GET /order/all with filters
+  async getAllOrders(filters: OrderFilters = {}): Promise<OrdersResponse> {
     try {
-      return await fetcher(buildUrl("/order/all"));
+      const params = new URLSearchParams();
+      
+      if (filters.page) params.append('page', filters.page.toString());
+      if (filters.limit) params.append('limit', filters.limit.toString());
+      if (filters.status) params.append('status', filters.status);
+      if (filters.search) params.append('search', filters.search);
+      if (filters.startDate) params.append('startDate', filters.startDate);
+      if (filters.endDate) params.append('endDate', filters.endDate);
+      if (filters.sortBy) params.append('sortBy', filters.sortBy);
+      if (filters.sortOrder) params.append('sortOrder', filters.sortOrder);
+      if (filters.paymentMethod) params.append('paymentMethod', filters.paymentMethod);
+
+      const url = params.toString() ? `/order/all?${params.toString()}` : '/order/all';
+      return await fetcher(buildUrl(url));
     } catch (error) {
       handleApiError(error);
       throw error;

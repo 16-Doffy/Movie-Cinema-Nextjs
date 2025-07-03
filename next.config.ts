@@ -143,7 +143,16 @@ const nextConfig: NextConfig = {
         pathname: "**",
       },
     ],
-    domains: ["lh3.googleusercontent.com", "upload.wikimedia.org"],
+    domains: [
+      "lh3.googleusercontent.com",
+      "upload.wikimedia.org",
+      "i.imgur.com",
+      "cdn.discordapp.com",
+      "encrypted-tbn1.gstatic.com",
+      "benestjs-production.up.railway.app",
+      "iguov8nhvyobj.vcdn.cloud",
+      "be-movie-theater.s3.ap-southeast-2.amazonaws.com",
+    ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
     formats: ["image/webp", "image/avif"],

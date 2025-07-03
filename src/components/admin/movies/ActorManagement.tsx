@@ -98,7 +98,7 @@ export function ActorManagement({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-slide-up animation-delay-600">
           {filteredActors.map((actor, index) => (
             <ActorCard
-              key={actor.id}
+                key={actor.id}
               actor={actor}
               index={index}
               onEdit={handleEditClick}
