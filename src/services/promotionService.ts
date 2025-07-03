@@ -1,12 +1,6 @@
 const API_BASE = "https://benestjs-production.up.railway.app/promotion";
 
-const DEFAULT_ACCESS_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiN2IyNTgzOTQtNDhiZS0xMWYwLTkyM2MtYTJhYWNmMWE0YjhjIiwidXNlcm5hbWUiOiJ1c2VyMDIiLCJyb2xlX2lkIjozLCJpYXQiOjE3NTAxMzY1MTQsImV4cCI6MTc1MDE0NzMxNH0.qcJp1IE06_jQ2SG13JYFkkOGk86620w8aCPkcsb918A";
-
-export const createPromotion = async (
-  promotion: any,
-  token: string = DEFAULT_ACCESS_TOKEN
-) => {
+export const createPromotion = async (promotion: any, token: string) => {
   const { id, ...body } = promotion;
   const res = await fetch(API_BASE, {
     method: "POST",
@@ -16,13 +10,29 @@ export const createPromotion = async (
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error("Failed to create");
+
+  if (!res.ok) {
+    let errorMessage = "Failed to create";
+    try {
+      const errorData = await res.json();
+      if (errorData.message) {
+        errorMessage = errorData.message;
+      }
+    } catch (parseError) {
+      // If parsing fails, use the status text or default message
+      console.error(
+        "Error parsing error response in createPromotion:",
+        parseError
+      );
+      errorMessage = res.statusText || "Failed to create";
+    }
+    throw new Error(errorMessage);
+  }
+
+  return res.json();
 };
 
-export const updatePromotion = async (
-  promotion: any,
-  token: string = DEFAULT_ACCESS_TOKEN
-) => {
+export const updatePromotion = async (promotion: any, token: string) => {
   const { id, ...body } = promotion;
   const res = await fetch(`${API_BASE}/${promotion.id}`, {
     method: "PUT",
@@ -32,18 +42,53 @@ export const updatePromotion = async (
     },
     body: JSON.stringify(body),
   });
-  if (!res.ok) throw new Error("Failed to update");
+
+  if (!res.ok) {
+    let errorMessage = "Failed to update";
+    try {
+      const errorData = await res.json();
+      if (errorData.message) {
+        errorMessage = errorData.message;
+      }
+    } catch (parseError) {
+      // If parsing fails, use the status text or default message
+      console.error(
+        "Error parsing error response in updatePromotion:",
+        parseError
+      );
+      errorMessage = res.statusText || "Failed to update";
+    }
+    throw new Error(errorMessage);
+  }
+
+  return res.json();
 };
 
-export const deletePromotion = async (
-  id: number,
-  token: string = DEFAULT_ACCESS_TOKEN
-) => {
+export const deletePromotion = async (id: number, token: string) => {
   const res = await fetch(`${API_BASE}/${id}`, {
-    method: "DELETE",
+    method: "PATCH",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
-  if (!res.ok) throw new Error("Failed to delete");
+
+  if (!res.ok) {
+    let errorMessage = "Failed to delete";
+    try {
+      const errorData = await res.json();
+      if (errorData.message) {
+        errorMessage = errorData.message;
+      }
+    } catch (parseError) {
+      // If parsing fails, use the status text or default message
+      console.error(
+        "Error parsing error response in deletePromotion:",
+        parseError
+      );
+      errorMessage = res.statusText || "Failed to delete";
+    }
+    throw new Error(errorMessage);
+  }
+
+  return res.json();
 };

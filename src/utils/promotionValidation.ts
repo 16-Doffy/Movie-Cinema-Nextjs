@@ -28,8 +28,10 @@ export const validatePromotion = (formData: Promotion): ValidationErrors => {
     errors.detail = "Description must be less than 500 characters";
   }
 
-  // Code validation (optional but should be unique format)
-  if (formData.code) {
+  // Code validation (now required)
+  if (!formData.code || formData.code.trim().length === 0) {
+    errors.code = "Promotion code is required";
+  } else {
     const codeRegex = /^[A-Z0-9]{3,20}$/;
     if (!codeRegex.test(formData.code)) {
       errors.code =
@@ -49,10 +51,18 @@ export const validatePromotion = (formData: Promotion): ValidationErrors => {
     errors.discount = "Discount must be greater than 0";
   }
 
-  // Exchange points validation
-  if (formData.exchange < 0) {
+  // Exchange points validation (now required)
+  if (
+    formData.exchange === undefined ||
+    formData.exchange === null ||
+    (typeof formData.exchange === "string" && formData.exchange === "")
+  ) {
+    errors.exchange = "Exchange points are required";
+  } else if (isNaN(Number(formData.exchange))) {
+    errors.exchange = "Exchange points must be a number";
+  } else if (Number(formData.exchange) < 0) {
     errors.exchange = "Exchange points cannot be negative";
-  } else if (formData.exchange > 10000) {
+  } else if (Number(formData.exchange) > 10000) {
     errors.exchange = "Exchange points cannot exceed 10,000";
   }
 

@@ -1,17 +1,27 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Cookies from "js-cookie";
 import { Promotion } from "../../../types/index";
-import { usePromotions } from "../../../hooks/features/usePromotions";
-import PromotionsGrid from "../../../components/promotion/PromotionsGrid";
-import PromotionForm from "../../../components/promotion/PromotionForm";
 import Modal from "../../../components/promotion/PromotionModal";
+import PromotionForm from "../../../components/promotion/PromotionForm";
 import PromotionFilters from "../../../components/promotion/PromotionFilters";
+import PromotionsGrid from "../../../components/promotion/PromotionsGrid";
 import { Pagination } from "../../../components/ui/pagination";
 import { Tag, Plus } from "lucide-react";
+import { usePromotions } from "../../../hooks/features/usePromotions";
+import {
+  createPromotion,
+  updatePromotion,
+  deletePromotion,
+} from "../../../services/promotionService";
 
 export default function PromotionsManagementPage() {
-  const { promotions, loading, error } = usePromotions();
+  // Get accessToken from cookies
+  const accessToken = Cookies.get("accessToken") ?? "";
+
+  // Pass accessToken to usePromotions
+  const { promotions, loading, error, refetch } = usePromotions(accessToken);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(
     null
@@ -35,9 +45,9 @@ export default function PromotionsManagementPage() {
   const filteredPromotions = useMemo(() => {
     return promotions.filter((promotion) => {
       const matchesSearch =
-        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        promotion.discount_level.toString().includes(searchTerm.toLowerCase());
+        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ??
+        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ??
+        promotion.discount.toString().includes(searchTerm.toLowerCase());
 
       // If showing all promos, skip date filtering
       if (showAllPromos) {
@@ -77,13 +87,29 @@ export default function PromotionsManagementPage() {
   const handleDelete = async (promotionId: string) => {
     if (!window.confirm("Are you sure you want to delete this promotion?"))
       return;
-    // Add delete logic here
+    try {
+      await deletePromotion(id, accessToken);
+      await refetch();
+      alert("Promotion deleted successfully");
+    } catch (err) {
+      alert("Error: " + (err as Error).message);
+    }
   };
 
   const handleSubmit = async (formData: Promotion) => {
-    // Add submit logic here
-    setIsModalOpen(false);
-    setEditingPromotion(null);
+    try {
+      if (editingPromotion) {
+        await updatePromotion(formData, accessToken);
+      } else {
+        await createPromotion(formData, accessToken);
+      }
+      await refetch();
+      alert("Promotion saved successfully");
+      setIsModalOpen(false);
+      setEditingPromotion(null);
+    } catch (err) {
+      alert("Error: " + (err as Error).message);
+    }
   };
 
   const handleCreateNew = () => {
