@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "check": "tsc --noEmit && next build && eslint . --ext .ts,.tsx"
   },
   "dependencies": {
     "@emotion/css": "^11.13.5",
