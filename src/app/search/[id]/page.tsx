@@ -6,7 +6,9 @@ import { useParams } from 'next/navigation';
 export default function MovieDetailPage() {
   const { id } = useParams();
 
-  if (!id) return <div>ID phim không hợp lệ</div>;
+  if (typeof id !== 'string') {
+  return <div>ID phim không hợp lệ</div>;
+}
 
   return <MovieDetail movieId={id} />;
 }
