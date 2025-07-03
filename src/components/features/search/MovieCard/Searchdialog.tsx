@@ -47,7 +47,7 @@ export function SearchDialog() {
             <Input
               ref={inputRef}
               type="search"
-              placeholder="Tìm kiếm phim, diễn viên, đạo diễn..."
+              placeholder="Tìm kiếm phim..."
               className={styles.inputt}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
