@@ -12,7 +12,12 @@ import {
 } from "lucide-react";
 import { Actor } from "@/api/modules/movies";
 import { formatDate } from "@/lib/utils";
-import { getGenderInfo, getNationalityFlag, calculateAge } from "../../../../utils/actorUtils";
+import {
+  getGenderInfo,
+  getNationalityFlag,
+  calculateAge,
+} from "../../../../utils/actorUtils";
+import Image from "next/image";
 
 interface ActorDetailModalProps {
   actor: Actor | null;
@@ -53,7 +58,7 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
             {/* Enhanced Actor Image */}
             {actor.profile_image && (
               <div className="relative w-full h-80 rounded-2xl overflow-hidden glass-effect border border-blue-500/30 shadow-xl">
-                <img
+                <Image
                   src={actor.profile_image}
                   alt={`${actor.name} profile`}
                   className="w-full h-full object-cover"
@@ -84,8 +89,7 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
                   {actor.gender && (
                     <Badge
                       className={
-                        getGenderInfo(actor.gender).color +
-                        " shadow-lg"
+                        getGenderInfo(actor.gender).color + " shadow-lg"
                       }
                     >
                       <span className="mr-1">
@@ -120,13 +124,9 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
                   <div className="flex items-center gap-3">
                     <Globe className="h-4 w-4 text-emerald-400" />
                     <div>
-                      <span className="text-gray-400 text-sm">
-                        Nationality
-                      </span>
+                      <span className="text-gray-400 text-sm">Nationality</span>
                       <p className="text-white font-medium flex items-center gap-2">
-                        <span>
-                          {getNationalityFlag(actor.nationality)}
-                        </span>
+                        <span>{getNationalityFlag(actor.nationality)}</span>
                         {actor.nationality}
                       </p>
                     </div>
@@ -142,8 +142,7 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
                       <p className="text-white font-medium">
                         {formatDate(actor.date_of_birth)}
                         <span className="text-gray-400 ml-2">
-                          ({calculateAge(actor.date_of_birth)}{" "}
-                          years old)
+                          ({calculateAge(actor.date_of_birth)} years old)
                         </span>
                       </p>
                     </div>
@@ -171,4 +170,4 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
       </Card>
     </div>
   );
-} 
+}

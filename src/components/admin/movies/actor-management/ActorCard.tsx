@@ -13,7 +13,12 @@ import {
 } from "lucide-react";
 import { Actor } from "@/api/modules/movies";
 import { formatDate } from "@/lib/utils";
-import { getGenderInfo, getNationalityFlag, calculateAge } from "../../../../utils/actorUtils";
+import {
+  getGenderInfo,
+  getNationalityFlag,
+  calculateAge,
+} from "../../../../utils/actorUtils";
+import Image from "next/image";
 
 interface ActorCardProps {
   actor: Actor;
@@ -32,9 +37,7 @@ export function ActorCard({
 }: ActorCardProps) {
   const genderInfo = getGenderInfo(actor.gender || "");
   const nationalityFlag = getNationalityFlag(actor.nationality || "");
-  const age = actor.date_of_birth
-    ? calculateAge(actor.date_of_birth)
-    : null;
+  const age = actor.date_of_birth ? calculateAge(actor.date_of_birth) : null;
 
   return (
     <Card
@@ -49,7 +52,7 @@ export function ActorCard({
         {/* Enhanced Actor Image */}
         <div className="relative w-full h-64 bg-gradient-to-br from-gray-700/50 to-gray-800/50 overflow-hidden">
           {actor.profile_image && (
-            <img
+            <Image
               src={actor.profile_image}
               alt={`${actor.name} profile`}
               className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
@@ -186,4 +189,4 @@ export function ActorCard({
       </div>
     </Card>
   );
-} 
+}

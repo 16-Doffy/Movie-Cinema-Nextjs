@@ -200,7 +200,7 @@ export default function RoomManagement({
             Rooms
           </h2>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="p-4">
           <div className="overflow-x-auto">
             <table
               className="min-w-full divide-y divide-border"
@@ -213,26 +213,22 @@ export default function RoomManagement({
                     scope="col"
                     className="px-4 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
                   >
-                    Room Name
-                  </th>
-                  <th
-                    scope="col"
-                    className="px-4 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
-                  >
                     ID
                   </th>
                   <th
                     scope="col"
                     className="px-4 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
                   >
-                    Status
+                    Room Name
                   </th>
+
                   <th
                     scope="col"
                     className="px-4 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
                   >
-                    Seats
+                    Status
                   </th>
+
                   <th
                     scope="col"
                     className="px-4 py-2 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider"
@@ -248,17 +244,15 @@ export default function RoomManagement({
                     className={room.is_deleted ? "opacity-60" : ""}
                   >
                     <td className="px-4 py-3 whitespace-nowrap font-medium text-foreground">
-                      {room.cinema_room_name}
+                      {room.id}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                      {room.id}
+                      {room.cinema_room_name}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {getRoomStatusBadge(room)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-muted-foreground">
-                      {room.seats ? room.seats.length : 0}
-                    </td>
+
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex gap-2">
                         <Button

@@ -480,6 +480,37 @@ export function MovieList({
     }
   };
 
+  // Add keyboard navigation for tabs
+  const handleTabKeyDown = useCallback(
+    (event: React.KeyboardEvent, tabId: TabType) => {
+      const tabs = ["movies", "genres", "actors", "versions"] as TabType[];
+      const currentIndex = tabs.indexOf(tabId);
+      let nextIndex = currentIndex;
+
+      switch (event.key) {
+        case "ArrowRight":
+          event.preventDefault();
+          nextIndex = (currentIndex + 1) % tabs.length;
+          setActiveTab(tabs[nextIndex]);
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          nextIndex = currentIndex === 0 ? tabs.length - 1 : currentIndex - 1;
+          setActiveTab(tabs[nextIndex]);
+          break;
+        case "Home":
+          event.preventDefault();
+          setActiveTab(tabs[0]);
+          break;
+        case "End":
+          event.preventDefault();
+          setActiveTab(tabs[tabs.length - 1]);
+          break;
+      }
+    },
+    []
+  );
+
   const tabs = [
     {
       id: "movies" as TabType,
@@ -492,7 +523,7 @@ export function MovieList({
       id: "genres" as TabType,
       label: "Genres",
       icon: Tag,
-      description: "Manage movie genres",
+      description: "Manage movie categories",
       count: genres.filter((g) => !g.is_deleted).length,
     },
     {
@@ -544,67 +575,75 @@ export function MovieList({
             </div>
           </div>
 
-          {/* Tab Navigation with accessibility */}
+          {/* Enhanced Tab Navigation with proper ARIA accessibility */}
           <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200">
             <div className="bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
               <div
                 className="flex"
                 role="tablist"
                 aria-label="Movie management sections"
+                aria-orientation="horizontal"
               >
-                {tabs.map((tab) => {
+                {tabs.map((tab, index) => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
                   return (
                     <button
                       key={tab.id}
+                      id={`tab-${tab.id}`}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative ${
+                      onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
+                      className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                         isActive
                           ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
-                          : "text-muted-foreground"
+                          : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
                       }`}
                       role="tab"
                       aria-selected={isActive}
                       aria-controls={`${tab.id}-panel`}
-                      aria-label={`${tab.label} - ${tab.description} (${tab.count} items)`}
+                      aria-describedby={`${tab.id}-desc`}
+                      tabIndex={isActive ? 0 : -1}
+                      type="button"
                     >
                       <div
-                        className={`p-2 rounded-lg ${
+                        className={`p-2 rounded-lg transition-colors duration-300 ${
                           isActive ? "bg-primary/20" : "bg-accent/50"
                         }`}
                       >
                         <Icon
-                          className={`h-5 w-5 ${
-                            isActive
-                              ? `${
-                                  tab.id === "movies"
-                                    ? "text-primary"
-                                    : tab.id === "genres"
-                                    ? "text-primary"
-                                    : "text-primary"
-                                }`
-                              : "text-muted-foreground"
+                          className={`h-5 w-5 transition-colors duration-300 ${
+                            isActive ? "text-primary" : "text-muted-foreground"
                           }`}
+                          aria-hidden="true"
                         />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold">{tab.label}</span>
                           <Badge
-                            className={`${
+                            className={`text-xs font-medium border transition-colors duration-300 ${
                               isActive
-                                ? "bg-primary text-primary-foreground border-primary"
-                                : "bg-accent text-muted-foreground border-border"
+                                ? "bg-primary/20 text-primary border-primary/30"
+                                : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                             }`}
+                            aria-label={`${
+                              tab.count
+                            } ${tab.label.toLowerCase()}`}
                           >
                             {tab.count}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <p
+                          id={`${tab.id}-desc`}
+                          className="text-sm text-muted-foreground"
+                        >
                           {tab.description}
                         </p>
                       </div>
+                      {/* Visual indicator for active tab */}
+                      {isActive && (
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                      )}
                     </button>
                   );
                 })}
@@ -622,9 +661,15 @@ export function MovieList({
             />
           )}
 
-          {/* Tab Content */}
+          {/* Enhanced Tab Panels with proper ARIA */}
           {activeTab === "movies" && (
-            <>
+            <div
+              role="tabpanel"
+              id="movies-panel"
+              aria-labelledby="tab-movies"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
               {/* Movies Content */}
               {showForm ? (
                 <MovieForm
@@ -645,6 +690,9 @@ export function MovieList({
                   {/* Enhanced Movie Filters and Controls */}
                   <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
                     <div className="p-6">
+                      <h2 className="text-2xl font-bold mb-6 text-foreground">
+                        Movie Collection
+                      </h2>
                       {/* Main Controls Row */}
                       <div className="flex flex-col lg:flex-row gap-4 mb-4">
                         <div className="flex-1">
@@ -666,7 +714,7 @@ export function MovieList({
                             {searchTerm && (
                               <button
                                 onClick={() => handleSearchChange("")}
-                                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors duration-300 hover:glass-effect rounded-full"
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors duration-300 hover:glass-effect rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                                 aria-label="Clear search"
                                 title="Clear search"
                               >
@@ -700,7 +748,7 @@ export function MovieList({
                               }
                               size="sm"
                               onClick={() => setViewMode("grid")}
-                              className={`transition-all duration-300 ${
+                              className={`transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                                 viewMode === "grid"
                                   ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
                                   : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
@@ -717,7 +765,7 @@ export function MovieList({
                               }
                               size="sm"
                               onClick={() => setViewMode("list")}
-                              className={`transition-all duration-300 ${
+                              className={`transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                                 viewMode === "list"
                                   ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
                                   : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
@@ -735,7 +783,7 @@ export function MovieList({
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowFilters(!showFilters)}
-                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300"
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                             aria-expanded={showFilters}
                             aria-controls="advanced-filters"
                             aria-label={`${
@@ -748,18 +796,29 @@ export function MovieList({
                               className={`h-4 w-4 ml-2 transition-transform duration-300 ${
                                 showFilters ? "rotate-180" : ""
                               }`}
+                              aria-hidden="true"
                             />
                           </Button>
 
                           <Button
                             onClick={handleResetFilters}
                             variant="outline"
-                            className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg"
+                            className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                             aria-label="Reset all filters and search"
                             title="Reset all filters and search"
                           >
                             <RotateCcw className="h-4 w-4 mr-2" />
                             Reset
+                          </Button>
+
+                          <Button
+                            onClick={handleCreateClick}
+                            className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                            aria-label="Add new movie"
+                            title="Add new movie"
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Movie
                           </Button>
                         </div>
                       </div>
@@ -1338,25 +1397,64 @@ export function MovieList({
                     )}
                 </>
               )}
-            </>
+            </div>
           )}
 
-          {/* Genre Management Tab */}
+          {/* Genre Management Tab Panel */}
           {activeTab === "genres" && (
-            <GenreManagement genres={genres} onGenresChange={onGenresChange} />
+            <div
+              role="tabpanel"
+              id="genres-panel"
+              aria-labelledby="tab-genres"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
+                Genre Management
+              </h2>
+              <GenreManagement
+                genres={genres}
+                onGenresChange={onGenresChange}
+              />
+            </div>
           )}
 
-          {/* Actor Management Tab */}
+          {/* Actor Management Tab Panel */}
           {activeTab === "actors" && (
-            <ActorManagement actors={actors} onActorsChange={onActorsChange} />
+            <div
+              role="tabpanel"
+              id="actors-panel"
+              aria-labelledby="tab-actors"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
+                Actor Management
+              </h2>
+              <ActorManagement
+                actors={actors}
+                onActorsChange={onActorsChange}
+              />
+            </div>
           )}
 
-          {/* Version Management Tab */}
+          {/* Version Management Tab Panel */}
           {activeTab === "versions" && (
-            <VersionManagement
-              versions={versions}
-              onVersionsChange={onVersionsChange}
-            />
+            <div
+              role="tabpanel"
+              id="versions-panel"
+              aria-labelledby="tab-versions"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
+                Version Management
+              </h2>
+              <VersionManagement
+                versions={versions}
+                onVersionsChange={onVersionsChange}
+              />
+            </div>
           )}
 
           {/* Delete Confirmation Modal */}
@@ -1412,7 +1510,7 @@ export function MovieList({
               <Button
                 onClick={handleCreateClick}
                 type="button"
-                className="w-16 h-16 rounded-full text-white shadow-2xl border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-indigo-500/30 hover:shadow-indigo-500/50"
+                className="w-16 h-16 rounded-full text-white shadow-2xl border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-indigo-500/30 hover:shadow-indigo-500/50 focus:outline-none focus:ring-4 focus:ring-indigo-500/50 focus:ring-offset-2 focus:ring-offset-background"
                 style={{ pointerEvents: "auto" }}
                 aria-label="Add new movie"
                 title="Add new movie"

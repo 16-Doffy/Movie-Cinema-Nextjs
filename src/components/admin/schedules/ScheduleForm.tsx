@@ -59,7 +59,7 @@ export default function ScheduleForm({
     if (formData.movie_id > 0) {
       const selectedMovie = movies.find((m) => m.id === formData.movie_id);
       setVersions(selectedMovie?.versions || []);
-        }
+    }
   }, [formData.movie_id, movies]);
 
   // Initialize versions when editing a schedule
@@ -81,10 +81,16 @@ export default function ScheduleForm({
       setVersions(newVersions);
 
       // Preserve existing version if it's still valid for the new movie, otherwise reset
-      const currentVersionStillValid = newVersions.some(v => v.id === formData.id_Version);
+      const currentVersionStillValid = newVersions.some(
+        (v) => v.id === formData.id_Version
+      );
       const newVersionId = currentVersionStillValid ? formData.id_Version : 0;
 
-      setFormData((prev) => ({ ...prev, movie_id: movieId, id_Version: newVersionId }));
+      setFormData((prev) => ({
+        ...prev,
+        movie_id: movieId,
+        id_Version: newVersionId,
+      }));
 
       // Recalculate end time if start time is already set
       if (formData.start_movie_time && selectedMovie?.duration) {
@@ -114,12 +120,12 @@ export default function ScheduleForm({
           ...prev,
           end_movie_time: endTimeString,
         }));
-        }
-      } else {
-        setVersions([]);
-      setFormData((prev) => ({ ...prev, movie_id: movieId, id_Version: 0 }));
       }
-    };
+    } else {
+      setVersions([]);
+      setFormData((prev) => ({ ...prev, movie_id: movieId, id_Version: 0 }));
+    }
+  };
 
   // Auto-calculate end time based on movie duration + 20 minutes cleanup time
   const handleStartTimeChange = (startTime: string) => {
@@ -182,7 +188,7 @@ export default function ScheduleForm({
           "Selected movie has no versions. Please add versions to this movie first.";
       } else {
         newErrors.id_Version = "Please select a version";
-    }
+      }
     }
 
     if (!formData.start_movie_time) {
@@ -191,9 +197,10 @@ export default function ScheduleForm({
       // Validate that start time is not in the past
       const now = new Date();
       const startTime = new Date(formData.start_movie_time);
-      
+
       if (startTime < now) {
-        newErrors.start_movie_time = "Start time cannot be in the past. Please select a current or future time.";
+        newErrors.start_movie_time =
+          "Start time cannot be in the past. Please select a current or future time.";
       }
     }
 
@@ -201,9 +208,10 @@ export default function ScheduleForm({
       // Validate that end time is not in the past
       const now = new Date();
       const endTime = new Date(formData.end_movie_time);
-      
+
       if (endTime < now) {
-        newErrors.end_movie_time = "End time cannot be in the past. Please select a current or future time.";
+        newErrors.end_movie_time =
+          "End time cannot be in the past. Please select a current or future time.";
       }
     }
 
@@ -220,7 +228,7 @@ export default function ScheduleForm({
 
     try {
       setSubmitLoading(true);
-      
+
       // Prepare different data structures for create vs update
       if (schedule) {
         // Update operation - exclude id_Version as backend doesn't accept it
@@ -234,12 +242,12 @@ export default function ScheduleForm({
       } else {
         // Create operation - include id_Version
         const createData: CreateScheduleDto = {
-      movie_id: Number(formData.movie_id),
-      cinema_room_id: Number(formData.cinema_room_id),
-      id_Version: Number(formData.id_Version),
-      start_movie_time: new Date(formData.start_movie_time),
-      end_movie_time: new Date(formData.end_movie_time),
-    };
+          movie_id: Number(formData.movie_id),
+          cinema_room_id: Number(formData.cinema_room_id),
+          id_Version: Number(formData.id_Version),
+          start_movie_time: new Date(formData.start_movie_time),
+          end_movie_time: new Date(formData.end_movie_time),
+        };
         await onSubmit(createData);
       }
     } catch (error) {
@@ -272,7 +280,7 @@ export default function ScheduleForm({
     formData.movie_id > 0 &&
     formData.cinema_room_id > 0 &&
     formData.id_Version > 0 &&
-    versions.some(v => v.id === formData.id_Version) && // Ensure selected version exists
+    versions.some((v) => v.id === formData.id_Version) && // Ensure selected version exists
     formData.start_movie_time.trim() !== "" &&
     formData.end_movie_time.trim() !== "";
 
@@ -297,7 +305,7 @@ export default function ScheduleForm({
               <div>
                 <CardTitle className="text-2xl text-white">
                   {schedule ? "Edit Schedule" : "Create New Schedule"}
-          </CardTitle>
+                </CardTitle>
                 <p className="text-gray-400 mt-1">
                   {schedule
                     ? "Update schedule information"
@@ -305,14 +313,14 @@ export default function ScheduleForm({
                 </p>
               </div>
             </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onCancel}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onCancel}
               className="text-gray-400 hover:text-white h-8 w-8 p-0"
-          >
+            >
               <X className="h-5 w-5" />
-          </Button>
+            </Button>
           </div>
         </CardHeader>
 
@@ -320,8 +328,8 @@ export default function ScheduleForm({
         <div className="max-h-[calc(95vh-200px)] overflow-y-auto">
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Movie Selection */}
-            <div className="space-y-2">
+              {/* Movie Selection */}
+              <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Film className="h-4 w-4 text-red-400" />
                   <Label className="text-white font-medium">Movie *</Label>
@@ -346,7 +354,7 @@ export default function ScheduleForm({
                     </option>
                   ))}
                 </select>
-              {errors.movie_id && (
+                {errors.movie_id && (
                   <p className="text-red-400 text-sm">{errors.movie_id}</p>
                 )}
                 {moviesWithVersions.length === 0 && (
@@ -369,115 +377,115 @@ export default function ScheduleForm({
                       (includes 20min cleanup){" "}
                     </p>
                   </div>
-              )}
-            </div>
+                )}
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Cinema Room Selection */}
-            <div className="space-y-2">
+                {/* Cinema Room Selection */}
+                <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-rose-400" />
                     <Label className="text-white font-medium">
                       Cinema Room *
                     </Label>
                   </div>
-              <select
+                  <select
                     value={formData.cinema_room_id}
                     onChange={(e) =>
                       handleInputChange(
                         "cinema_room_id",
                         Number(e.target.value)
                       )
-                }
+                    }
                     className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all ${
                       errors.cinema_room_id
                         ? "border-red-500"
                         : "border-gray-600"
-                }`}
-              >
+                    }`}
+                  >
                     <option value={0}>Select a room</option>
-                {cinemaRooms.map((room) => (
-                  <option key={room.id} value={room.id}>
+                    {cinemaRooms.map((room) => (
+                      <option key={room.id} value={room.id}>
                         {room.cinema_room_name}
-                  </option>
-                ))}
-              </select>
-              {errors.cinema_room_id && (
+                      </option>
+                    ))}
+                  </select>
+                  {errors.cinema_room_id && (
                     <p className="text-red-400 text-sm">
                       {errors.cinema_room_id}
                     </p>
-              )}
-            </div>
+                  )}
+                </div>
 
-            {/* Version Selection */}
-            <div className="space-y-2">
+                {/* Version Selection */}
+                <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Monitor className="h-4 w-4 text-green-400" />
                     <Label className="text-white font-medium">Version *</Label>
                   </div>
-              <select
+                  <select
                     value={formData.id_Version}
                     onChange={(e) =>
                       handleInputChange("id_Version", Number(e.target.value))
-                }
-                disabled={!formData.movie_id || versions.length === 0}
+                    }
+                    disabled={!formData.movie_id || versions.length === 0}
                     className={`w-full rounded-lg border bg-gray-700/50 px-3 py-3 text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                       errors.id_Version ? "border-red-500" : "border-gray-600"
-                }`}
-              >
+                    }`}
+                  >
                     <option value={0}>
-                  {!formData.movie_id
-                    ? "Select a movie first"
-                    : versions.length === 0
+                      {!formData.movie_id
+                        ? "Select a movie first"
+                        : versions.length === 0
                         ? "No versions available"
-                    : "Select a version"}
-                </option>
-                {versions.map((version) => (
+                        : "Select a version"}
+                    </option>
+                    {versions.map((version) => (
                       <option key={version.id} value={version.id}>
-                    {version.name}
-                  </option>
-                ))}
-              </select>
-              {errors.id_Version && (
+                        {version.name}
+                      </option>
+                    ))}
+                  </select>
+                  {errors.id_Version && (
                     <p className="text-red-400 text-sm">{errors.id_Version}</p>
-              )}
+                  )}
                 </div>
-            </div>
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Start Time */}
-            <div className="space-y-2">
+                {/* Start Time */}
+                <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-yellow-400" />
                     <Label className="text-white font-medium">
                       Start Time *
                     </Label>
                   </div>
-              <Input
-                type="datetime-local"
-                value={formData.start_movie_time}
+                  <Input
+                    type="datetime-local"
+                    value={formData.start_movie_time}
                     min={getCurrentMinDateTime()}
                     onChange={(e) => handleStartTimeChange(e.target.value)}
                     className={`bg-gray-700/50 border-gray-600 text-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 ${
                       errors.start_movie_time ? "border-red-500" : ""
                     }`}
-              />
-              {errors.start_movie_time && (
+                  />
+                  {errors.start_movie_time && (
                     <p className="text-red-400 text-sm">
-                  {errors.start_movie_time}
-                </p>
-              )}
-            </div>
+                      {errors.start_movie_time}
+                    </p>
+                  )}
+                </div>
 
-            {/* End Time */}
-            <div className="space-y-2">
+                {/* End Time */}
+                <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-orange-400" />
                     <Label className="text-white font-medium">End Time</Label>
                   </div>
-              <Input
-                type="datetime-local"
-                value={formData.end_movie_time}
+                  <Input
+                    type="datetime-local"
+                    value={formData.end_movie_time}
                     readOnly
                     className="bg-gray-600/50 border-gray-500 text-gray-300 cursor-not-allowed"
                   />

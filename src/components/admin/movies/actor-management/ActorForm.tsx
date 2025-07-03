@@ -16,6 +16,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { Gender } from "@/api/modules/actors";
+import Image from "next/image";
 
 interface ActorFormData {
   name: string;
@@ -227,7 +228,7 @@ export function ActorForm({
               />
               {formData.profile_image && (
                 <div className="mt-4 relative w-32 h-32 rounded-xl overflow-hidden glass-effect border border-purple-500/30">
-                  <img
+                  <Image
                     src={formData.profile_image}
                     alt="Profile preview"
                     className="w-full h-full object-cover"
@@ -283,9 +284,7 @@ export function ActorForm({
               ) : (
                 <div className="relative flex items-center justify-center gap-3">
                   <Save className="h-5 w-5" />
-                  <span>
-                    {isCreating ? "Create Actor" : "Update Actor"}
-                  </span>
+                  <span>{isCreating ? "Create Actor" : "Update Actor"}</span>
                   <CheckCircle className="h-5 w-5" />
                 </div>
               )}
@@ -305,4 +304,4 @@ export function ActorForm({
       </div>
     </Card>
   );
-} 
+}
