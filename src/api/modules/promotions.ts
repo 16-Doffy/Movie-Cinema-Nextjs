@@ -1,5 +1,5 @@
 import { buildUrl, fetcher, handleApiError } from "../utils";
-import { Promotion } from "../types";
+import { Promotion } from "../../api/types";
 
 /**
  * API module để quản lý các khuyến mãi
