@@ -1,6 +1,6 @@
 // Biến màu
 const primaryColor = "#ff1667"; // đỏ tươi
-const secondaryColor = "#ff1667"; // dùng chung màu đỏ cho icon/text download
+const secondaryColor = "#ff1667"; 
 const bgDark = "#18171c";
 
 export const ticketCardStyles = {
@@ -23,9 +23,9 @@ export const ticketCardStyles = {
   icon: `w-6 h-6 text-[${primaryColor}]`,
   iconMargin: "mr-3",
   // Divider
-  divider: `w-full border-[${primaryColor}] border-t-2 my-6`,
+  divider: `w-full border-[] border-t-2 my-6`,
   // QR
-  qrCode: "flex items-center justify-center bg-white p-4 shadow-2xl transition-transform duration-200 hover:scale-105 cursor-pointer min-w-[100px] min-h-[100px]", // Đã bỏ border-4 border-[${secondaryColor}]
+  qrCode: "flex items-center justify-center shadow-2xl transition-transform duration-200 hover:scale-105 cursor-pointer min-w-[100px] min-h-[100px] bg-transparent p-0 w-full h-full", 
   qrText: "mt-2 text-xs text-[${primaryColor}] font-semibold",
   // Ticket Detail
   ticketDetailCard: `bg-gradient-to-br from-zinc-800 to-zinc-900 border-l-4 border-[${primaryColor}] rounded-xl p-4 shadow flex flex-col gap-2 hover:scale-[1.02] transition-transform`,
@@ -36,10 +36,10 @@ export const ticketCardStyles = {
   extraName: "font-semibold text-foreground",
   extraType: "ml-2 text-sm text-muted-foreground",
   extraQty: "ml-2 text-sm text-muted-foreground",
-  extraPrice: `font-bold text-[${secondaryColor}]`,
+  extraPrice: `font-bold text-[]`,
   // Footer
   footer: "w-full flex justify-center mb-8",
-  footerButton: "flex items-center gap-2 px-8 py-3 bg-[#ff1667] hover:bg-[#e0145c] text-white rounded-2xl font-bold text-lg shadow-lg transition-colors duration-200 border-none outline-none focus:ring-2 focus:ring-[#ff1667]/50", // Đảm bảo có border-none
+  footerButton: "flex items-center gap-2 px-8 py-3 bg-[#ff1667] hover:bg-[#e0145c] text-white rounded-2xl font-bold text-lg shadow-lg transition-colors duration-200 border-none outline-none focus:ring-2 focus:ring-[#ff1667]/50", 
   // New styles
   price: "font-extrabold text-xl ml-2 text-[#ff1667]", 
   downloadIcon: "w-6 h-6 mr-1 text-black", 

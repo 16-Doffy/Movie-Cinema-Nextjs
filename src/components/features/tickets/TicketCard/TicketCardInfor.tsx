@@ -3,19 +3,33 @@ import React, { memo, useRef, useState, useEffect } from "react";
 import { getOrderByOrderId, OrderResponse } from "../../../../api/modules/order";
 import { TicketCardProps } from "./TicketCardInfor.types";
 import { ticketCardStyles } from "./TicketCardInfor.styles";
-import { Calendar, Ticket, DollarSign, Building, Download } from "lucide-react";
-import * as htmlToImage from "html-to-image";
-import { saveAs } from "file-saver";
+import { Calendar, Ticket, DollarSign, Building, Download, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { moviesApi } from "../../../../api/modules/movies";
 
 // QR Code component (memoized)
 const TicketCardQRCode = memo(
-  ({ ticketId, onShowModal }: { ticketId: string; onShowModal: () => void }) => (
-    <div className={ticketCardStyles.qrCode} onClick={onShowModal}>
-      <img src={ticketId} alt="QR code" className="w-20 h-20 object-contain" />
-    </div>
-  )
+  ({ ticketId, onShowModal }: { ticketId: string; onShowModal: () => void }) => {
+    const [imgError, setImgError] = useState(false);
+
+    return (
+      <div className={ticketCardStyles.qrCode} onClick={onShowModal}>
+        {!imgError ? (
+          <img
+            src={ticketId}
+            alt="QR code"
+            className="w-full h-full object-contain"
+            onError={() => setImgError(true)}
+          />
+        ) : (
+          <div className="w-29 h-29 flex items-center justify-center bg-zinc-800 rounded">
+            <AlertCircle className="w-8 h-8 text-red-500" />
+            <span className="ml-2 text-xs text-red-400">Lỗi QR</span>
+          </div>
+        )}
+      </div>
+    );
+  }
 );
 
 // Modal QR
@@ -44,7 +58,6 @@ const QRCodeModal = ({ ticketId, onClose }: { ticketId: string; onClose: () => v
 
 const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   const ticketRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLDivElement>(null);
   const [showQRModal, setShowQRModal] = useState(false);
   const [orderState, setOrderState] = useState<{ loading: boolean; error: string | null; order: OrderResponse | null }>({
     loading: false,
@@ -52,6 +65,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
     order: null,
   });
   const [movie, setMovie] = useState<any>(null);
+  const [bannerError, setBannerError] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -71,18 +85,21 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
     }
   }, [orderState.order]);
 
-  const handleDownload = async () => {
-    if (!ticketRef.current) return;
-    if (buttonRef.current) buttonRef.current.style.display = "none";
-    try {
-      const dataUrl = await htmlToImage.toPng(ticketRef.current);
-      saveAs(dataUrl, `ticket-${ticket.id}.png`);
-    } catch (error) {
-      // Có thể log nếu cần
-    } finally {
-      if (buttonRef.current) buttonRef.current.style.display = "";
-    }
+  const handleDownload = () => {
+    // Lấy link QR code từ orderState
+    const qrUrl = orderState.order?.qr_code;
+    if (!qrUrl) return;
+
+    // Tạo thẻ a để tải ảnh
+    const link = document.createElement("a");
+    link.href = qrUrl;
+    link.download = `qr-ticket-${ticket.id}.png`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
+
+  const isCash = orderState.order?.transaction?.PaymentMethod?.method_name === "Cash";
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
@@ -97,11 +114,19 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
             <div className="flex flex-1 flex-col justify-center">
               {movie?.banner && (
                 <div className={ticketCardStyles.banner}>
-                  <img
-                    src={movie.banner}
-                    alt={movie.name}
-                    className="absolute inset-0 w-full h-full object-cover object-center"
-                  />
+                  {!bannerError ? (
+                    <img
+                      src={movie.banner}
+                      alt={movie.name}
+                      className="absolute inset-0 w-full h-full object-cover object-center"
+                      onError={() => setBannerError(true)}
+                    />
+                  ) : (
+                    <div className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-zinc-900">
+                      <AlertCircle className="w-16 h-16 text-red-500 mb-2" />
+                      <span className="text-red-400 font-semibold">Không thể tải ảnh</span>
+                    </div>
+                  )}
                   <div className={ticketCardStyles.bannerOverlay} />
                   <div className={ticketCardStyles.bannerTitleWrap}>
                     <h2 className={ticketCardStyles.bannerTitle}>{movie.name}</h2>
@@ -158,13 +183,17 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                       </div>
                     </div>
                     {/* QR code bên phải */}
-                    <div className="flex flex-col items-center justify-center min-w-[160px]">
-                      <TicketCardQRCode
-                        ticketId={orderState.order.qr_code || ticket.id}
-                        onShowModal={() => setShowQRModal(true)}
-                      />
-                      <span className={ticketCardStyles.qrText}>Quét để kiểm tra vé</span>
-                    </div>
+                    {!isCash && (
+                      <div className="flex flex-col items-center justify-center min-w-[160px] w-full md:w-auto ">
+                        <div className="w-32 h-32 flex items-center justify-center">
+                          <TicketCardQRCode
+                            ticketId={orderState.order.qr_code || ticket.id}
+                            onShowModal={() => setShowQRModal(true)}
+                          />
+                        </div>
+                        <span className={ticketCardStyles.qrText + " w-32 text-center"}>Quét để kiểm tra vé</span>
+                      </div>
+                    )}
                   </div>
                 </section>
               )}
@@ -241,16 +270,18 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
           {/* Divider */}
           <hr className={ticketCardStyles.divider} />
           {/* Footer Download button */}
-          <div ref={buttonRef} className={ticketCardStyles.footer}>
-            <button
-              onClick={handleDownload}
-              className={ticketCardStyles.footerButton}
-              type="button"
-            >
-              <Download className={ticketCardStyles.downloadIcon} />
-              <span className={ticketCardStyles.downloadText}>Tải vé</span>
-            </button>
-          </div>
+          {!isCash && (
+            <div className={ticketCardStyles.footer}>
+              <button
+                onClick={handleDownload}
+                className={ticketCardStyles.footerButton}
+                type="button"
+              >
+                <Download className={ticketCardStyles.downloadIcon} />
+                <span className={ticketCardStyles.downloadText}>Tải vé</span>
+              </button>
+            </div>
+          )}
           {/* QR Modal */}
           {showQRModal && (
             <QRCodeModal ticketId={orderState.order?.qr_code || ticket.id} onClose={() => setShowQRModal(false)} />
