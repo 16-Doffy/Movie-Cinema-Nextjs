@@ -88,6 +88,18 @@ export interface QRCodeScanDto {
 }
 
 export const ordersApi = {
+  // Get payment methods - returns static payment methods
+  async getPaymentMethods(): Promise<PaymentMethod[]> {
+    try {
+      // For now, return static payment methods
+      // In the future, this could be an API call to get dynamic payment methods
+      return Promise.resolve(PAYMENT_METHODS);
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
   // Create a new order/booking - POST /order
   async createOrder(orderData: CreateOrderDto): Promise<Order> {
     try {
@@ -143,6 +155,22 @@ export const ordersApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ qrCode }),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Create payment link for online payments - POST /order/create-payment-link
+  async createPaymentLink(paymentData: { payment_method_id: string; [key: string]: any }): Promise<{ paymentUrl?: string; [key: string]: any }> {
+    try {
+      return await fetcher(buildUrl("/order/create-payment-link"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(paymentData),
       });
     } catch (error) {
       handleApiError(error);

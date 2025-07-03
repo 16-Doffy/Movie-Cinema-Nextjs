@@ -3,12 +3,12 @@
 import { useState, useEffect } from "react";
 import { PaymentConfirmation } from "./PaymentConfirmation";
 import { getCinemaRoomMap } from "@/lib/cinema-rooms";
-import { CinemaRoom } from "@/api/types";
+import { CinemaRoom } from "@/api/modules/cinema-rooms";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
-} from "@/types";
+} from "@/api/types";
 
 interface BookingConfirmationContainerProps {
   selectedMovie: EmployeeBookingMovie | null;

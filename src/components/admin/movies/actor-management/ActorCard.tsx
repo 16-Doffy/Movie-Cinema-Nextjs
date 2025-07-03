@@ -55,6 +55,8 @@ export function ActorCard({
             <Image
               src={actor.profile_image}
               alt={`${actor.name} profile`}
+              width={361}
+              height={269}
               className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
               onError={(e) => {
                 e.currentTarget.style.display = "none";

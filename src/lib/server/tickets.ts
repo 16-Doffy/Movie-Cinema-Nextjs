@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { Ticket } from "@/types";
+import { Ticket } from "@/api/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
 
@@ -92,8 +92,10 @@ function transformBackendTickets(data: any[]): Ticket[] {
       // Extract seat type and ticket type
       const seatType = item.seat_type
         ? {
-            id: item.seat_type.id,
+            id: String(item.seat_type.id),
             name: item.seat_type.name,
+            basePrice: item.seat_type.basePrice || 0,
+            description: item.seat_type.description || item.seat_type.name || "Standard",
           }
         : undefined;
 

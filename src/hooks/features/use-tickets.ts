@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { Ticket, TicketFilter } from "@/types";
+import { Ticket, TicketFilter } from "@/api/types";
 import Cookies from "js-cookie";
 
 const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
@@ -81,8 +81,10 @@ export function useTickets() {
             // Extract seat type and ticket type
             const seatType = item.seat_type
               ? {
-                  id: item.seat_type.id,
+                  id: String(item.seat_type.id),
                   name: item.seat_type.name,
+                  basePrice: item.seat_type.basePrice || 0,
+                  description: item.seat_type.description || item.seat_type.name || "Standard",
                 }
               : undefined;
 
@@ -99,12 +101,12 @@ export function useTickets() {
               theaterName,
               showtime,
               seatNumber,
-
-              status: ticketStatus,
+              status: ticketStatus as "valid" | "used",
+              issuedAt: item.created_at ? new Date(item.created_at) : new Date(),
               validUntil,
               seatType,
               ticketType,
-            };
+            } as Ticket;
           })
           .filter((ticket): ticket is Ticket => ticket !== null);
 

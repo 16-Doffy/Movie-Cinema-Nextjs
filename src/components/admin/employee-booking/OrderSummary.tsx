@@ -19,7 +19,7 @@ import type {
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
   EmployeeBookingSelectedSeat,
-} from "@/types";
+} from "@/api/types";
 
 // interface OrderSummaryItem extends EmployeeBookingCartItem {
 //   isTemporary?: boolean;
@@ -606,3 +606,4 @@ export const OrderSummary = ({
     </Card>
   );
 };
+

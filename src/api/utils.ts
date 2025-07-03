@@ -90,7 +90,7 @@ export const handleApiError = (error: unknown) => {
   );
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
-    throw error;
+    return error.message;
   }
-  throw new Error("An unknown error occurred");
+  return new Error("An unknown error occurred");
 };

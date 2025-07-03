@@ -9,7 +9,6 @@ import {
   X as XMarkIcon,
   CheckCircle,
   User,
-  Calendar,
   Globe,
   Camera,
   Info,
@@ -231,6 +230,8 @@ export function ActorForm({
                   <Image
                     src={formData.profile_image}
                     alt="Profile preview"
+                    width={361}
+                    height={269}
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       e.currentTarget.style.display = "none";

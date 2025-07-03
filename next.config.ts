@@ -127,8 +127,23 @@ const nextConfig: NextConfig = {
         hostname: "iguov8nhvyobj.vcdn.cloud",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "encrypted-tbn1.gstatic.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "i.imgur.com",
+        pathname: "**",
+      },
     ],
-    domains: ["lh3.googleusercontent.com"],
+    domains: ["lh3.googleusercontent.com", "upload.wikimedia.org"],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
     formats: ["image/webp", "image/avif"],

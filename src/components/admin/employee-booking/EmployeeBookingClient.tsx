@@ -56,7 +56,7 @@ export function EmployeeBookingClient({
     .map((product) => ({
       id: product.id,
       name: product.name,
-      price: product.price,
+      price: product.price.toString(), // Convert number to string to match EmployeeBookingProduct interface
       category: product.category,
       type: product.type,
       discount: product.discount || null,

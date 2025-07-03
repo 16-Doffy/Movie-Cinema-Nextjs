@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { XCircle } from "lucide-react";
 
 interface ModalProps {

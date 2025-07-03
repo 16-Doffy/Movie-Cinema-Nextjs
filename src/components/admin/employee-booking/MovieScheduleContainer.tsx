@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import { MovieSelection } from "./MovieSelection";
 import { getCinemaRoomMap } from "@/lib/cinema-rooms";
-import { CinemaRoom } from "@/api/types";
-import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/types";
+import { CinemaRoom } from "@/api/modules/cinema-rooms";
+import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/api/types";
 
 interface MovieScheduleContainerProps {
   movies: EmployeeBookingMovie[];

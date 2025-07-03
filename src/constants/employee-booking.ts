@@ -9,7 +9,7 @@ import {
   EmployeeBookingProduct,
   EmployeeBookingSelectedSeat,
   EmployeeBookingCartItem,
-} from "@/types";
+} from "@/api/types";
 
 export type {
   EmployeeBookingMovie,

@@ -17,7 +17,7 @@ import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
-} from "@/types";
+} from "@/api/types";
 
 interface PaymentConfirmationProps {
   selectedMovie: EmployeeBookingMovie | null;
@@ -172,3 +172,4 @@ export const PaymentConfirmation = ({
     </div>
   );
 };
+

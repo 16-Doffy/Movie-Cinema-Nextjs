@@ -13,7 +13,7 @@ import {
   PaymentConfirmation,
   BookingSummary,
 } from "@/components/features/booking";
-import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/types/index";
+import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
 
 type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
 

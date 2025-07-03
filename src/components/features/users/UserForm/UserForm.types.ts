@@ -1,4 +1,4 @@
-import { User } from '@/types/user';
+import { User } from '@/api/types';
 
 export interface UserFormProps {
   user?: User;

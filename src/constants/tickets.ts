@@ -1,4 +1,4 @@
-import { Ticket, Theater } from "@/types";
+import { Ticket, Theater } from "@/api/types";
 
 export const MOCK_THEATERS: Theater[] = [
   {

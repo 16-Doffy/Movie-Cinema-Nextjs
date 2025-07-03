@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArrowLeft, Calendar, CheckCircle, Clock, Film } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
-import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/types";
+import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/api/types";
 import Image from "next/image";
 
 interface MovieSelectionClientProps {
@@ -215,3 +215,4 @@ export function MovieSelectionClient({
     </div>
   );
 }
+

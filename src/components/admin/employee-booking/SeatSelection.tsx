@@ -5,7 +5,7 @@ import type {
   EmployeeBookingSeat,
   EmployeeBookingSelectedSeat,
   EmployeeBookingCartItem,
-} from "@/types";
+} from "@/api/types";
 
 interface SeatSelectionProps {
   seats: EmployeeBookingSeat[];
@@ -208,3 +208,4 @@ export const SeatSelection = ({
     </Card>
   );
 };
+
