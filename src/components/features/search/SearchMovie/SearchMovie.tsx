@@ -7,8 +7,9 @@ import SearchResults from "../SearchResults/SearchResults";
 import { useDebounce } from "@/hooks";
 import SearchBar from "../SearchBar";
 import styles from "../SearchMovie/SearchMovie.styles";
+import { movieApi } from "@/api";
 
-const MOVIES_PER_PAGE = 8; // Số phim mỗi trang
+const MOVIES_PER_PAGE = 8;
 
 export default function SearchPage() {
   const searchParams = useSearchParams();
@@ -19,16 +20,16 @@ export default function SearchPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(query);
-  const [currentPage, setCurrentPage] = useState(1); // Thêm state cho trang hiện tại
+  const [currentPage, setCurrentPage] = useState(1); 
   const debouncedSearch = useDebounce(searchInput, 2000);
 
-  // Tính toán phim hiển thị trên trang hiện tại
+
   const paginatedMovies = useMemo(() => {
     const startIndex = (currentPage - 1) * MOVIES_PER_PAGE;
     return filtered.slice(startIndex, startIndex + MOVIES_PER_PAGE);
   }, [filtered, currentPage]);
 
-  // Tính tổng số trang
+
   const totalPages = Math.ceil(filtered.length / MOVIES_PER_PAGE);
 
   const sortMovies = useCallback((movies: MovieSearchResult[]) => {
@@ -47,8 +48,8 @@ export default function SearchPage() {
 
   const filterMovies = useCallback(
     (query: string, movies: MovieSearchResult[]) => {
-      if (!query) return sortMovies(movies);
-
+      if (!query ) return sortMovies(movies);
+     
       const lowerQuery = query.toLowerCase();
       const filtered = movies.filter((movie) => {
         const name = movie.name?.toLowerCase() || "";
@@ -59,23 +60,27 @@ export default function SearchPage() {
     },
     [sortMovies]
   );
-
+console.log(movieApi)
   useEffect(() => {
-    const fetchMovies = async () => {
-      try {
-        setLoading(true);
-        const movies = await getAllMovies();
-        if (movies.length > 0) {
-          const sortedAndFilteredMovies = filterMovies(query, movies);
-          setFiltered(sortMovies(sortedAndFilteredMovies));
-          setCurrentPage(1); // Reset về trang 1 khi có kết quả tìm kiếm mới
-        }
-      } catch (error) {
-        setError("Không thể tải danh sách phim");
-      } finally {
-        setLoading(false);
-      }
-    };
+const fetchMovies = async () => {
+  try {
+    setLoading(true);
+    const movies = await getAllMovies();
+    const activeMovies = movies.filter(movie => movie.is_deleted !== true);
+
+    if (activeMovies.length > 0) {
+      const sortedAndFilteredMovies = filterMovies(query, activeMovies);
+      setFiltered(sortMovies(sortedAndFilteredMovies));
+      setCurrentPage(1);
+    } else {
+      setFiltered([]);
+    }
+  } catch (error) {
+    setError("Không thể tải danh sách phim");
+  } finally {
+    setLoading(false);
+  }
+};
     fetchMovies();
   }, [query, filterMovies]);
 
@@ -91,7 +96,7 @@ export default function SearchPage() {
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" }); // Cuộn lên đầu trang khi chuyển trang
+    window.scrollTo({ top: 0, behavior: "smooth" }); 
   };
 
   return (
@@ -101,7 +106,7 @@ export default function SearchPage() {
       </div>
 
       <SearchResults
-        movies={paginatedMovies} // Truyền paginatedMovies thay vì filtered
+        movies={paginatedMovies} 
         query={query}
         loading={loading}
         error={error}
