@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from "react";
 import Cookies from "js-cookie";
-import { Promotion } from "../../../types/index";
+import { Promotion } from "../../../api/types"; // Use only this import
 import Modal from "../../../components/promotion/PromotionModal";
 import PromotionForm from "../../../components/promotion/PromotionForm";
 import PromotionFilters from "../../../components/promotion/PromotionFilters";
@@ -51,28 +51,29 @@ export default function PromotionsManagementPage() {
   /**
    * Filtered promotions based on search and date filters
    */
+  /**
+   * Fixed filtering logic for promotions
+   * This will show all promotions that are active or overlap with the date range
+   */
   const filteredPromotions = useMemo(() => {
     return promotions.filter((promotion) => {
       const matchesSearch =
-        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ??
-        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ??
-        promotion.discount.toString().includes(searchTerm.toLowerCase());
+        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase());
 
       // If showing all promos, skip date filtering
       if (showAllPromos) {
         return matchesSearch;
       }
 
-      const promotionStartDate = new Date(promotion.start_time)
-        .toISOString()
-        .split("T")[0];
-      const promotionEndDate = new Date(promotion.end_time)
-        .toISOString()
-        .split("T")[0];
+      const promotionStartDate = new Date(promotion.start_time);
+      const promotionEndDate = new Date(promotion.end_time);
+      const filterStartDate = new Date(startDateFilter);
+      const filterEndDate = new Date(endDateFilter);
 
       const matchesDateRange =
-        promotionStartDate >= startDateFilter &&
-        promotionEndDate <= endDateFilter;
+        promotionStartDate <= filterEndDate &&
+        promotionEndDate >= filterStartDate;
 
       return matchesSearch && matchesDateRange;
     });
@@ -103,7 +104,7 @@ export default function PromotionsManagementPage() {
   /**
    * Handle deleting a promotion
    */
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (promotionId: string) => {
     if (!window.confirm("Are you sure you want to delete this promotion?")) {
       return;
     }
@@ -113,10 +114,10 @@ export default function PromotionsManagementPage() {
       return;
     }
 
-    setActionLoading((prev) => ({ ...prev, delete: id.toString() }));
+    setActionLoading((prev) => ({ ...prev, delete: promotionId }));
 
     try {
-      await promotionsApi.delete(id.toString(), accessToken);
+      await promotionsApi.delete(promotionId, accessToken);
       await refetch();
       alert("Promotion deleted successfully");
     } catch (error) {

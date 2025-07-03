@@ -1,16 +1,28 @@
 import { useState } from "react";
-import { Promotion } from "../../types/index";
+import { Promotion } from "../../api/types";
+import {
+  validatePromotion,
+  hasValidationErrors,
+  ValidationErrors, // Import ValidationErrors from the validation utility
+} from "../../utils/promotionValidation";
+
+// Remove the local ValidationErrors interface since we're importing it
+// interface ValidationErrors {
+//   [key: string]: string;
+// }
 
 interface PromotionFormProps {
   initialData?: Promotion;
   onSubmit: (formData: Promotion) => void;
   onCancel: () => void;
+  maxHeight?: string; // Add this prop
 }
 
 const PromotionForm = ({
   initialData,
   onSubmit,
   onCancel,
+  maxHeight = "calc(100vh - 200px)",
 }: PromotionFormProps) => {
   const now = new Date();
   const defaultStart = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 1 day from now
@@ -31,9 +43,30 @@ const PromotionForm = ({
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
   });
-
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleFieldChange = (field: keyof Promotion, value: any) => {
+    setFormData((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+
+    // Clear error for this field when user starts typing
+    if (errors[field as keyof ValidationErrors]) {
+      setErrors((prev) => ({
+        ...prev,
+        [field]: undefined, // Use undefined instead of empty string
+      }));
+    }
+  };
+
+  let buttonLabel = "";
+  if (isSubmitting) {
+    buttonLabel = initialData ? "Updating..." : "Creating...";
+  } else {
+    buttonLabel = initialData ? "Update" : "Create";
+  }
 
   const handleSubmit = async () => {
     setIsSubmitting(true);
@@ -96,7 +129,7 @@ const PromotionForm = ({
       <div
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
         style={{
-          maxHeight,
+          maxHeight: maxHeight, // Use the prop here
           scrollbarWidth: "none" /* Firefox */,
           msOverflowStyle: "none" /* Internet Explorer 10+ */,
         }}
@@ -288,13 +321,6 @@ const PromotionForm = ({
           className="flex-1 px-6 py-3 border border-border rounded-lg text-foreground hover:bg-accent transition-colors duration-200"
         >
           Cancel
-        </button>
-        <button
-          type="button"
-          onClick={handleSubmit}
-          className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-all duration-300 font-semibold"
-        >
-          {initialData ? "Update" : "Create"}
         </button>
       </div>
     </div>

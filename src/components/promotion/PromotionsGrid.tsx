@@ -1,5 +1,5 @@
 import PromotionCard from "./PromotionCard";
-import { Promotion } from "../../types/index";
+import { Promotion } from "../../api/types";
 
 interface PromotionsGridProps {
   promotions: Promotion[];
@@ -16,7 +16,7 @@ const PromotionsGrid = ({
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {promotions.map((promotion) => (
         <PromotionCard
-          key={promotion.promotion_id}
+          key={promotion.id}
           promotion={promotion}
           onEdit={onEdit}
           onDelete={onDelete}
