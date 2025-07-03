@@ -20,7 +20,7 @@ interface UserProfile {
 export default function ProfilePage() {
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
-      <Toaster position="top-center" />
+      {/* <Toaster position="top-center" /> */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
 

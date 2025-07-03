@@ -76,13 +76,13 @@ export const TicketCard: React.FC<TicketCardClick> = ({
           </div>
           <div className="flex items-center space-x-4">
         <Ticket className="w-6 h-6 text-[#ff1667]" />
-        <div>
+        {/* <div>
           <p className="text-sm text-muted-foreground">Point:</p>
           <p className="font-medium text-lg text-foreground">{ticket.score}</p>
-        </div>
+        </div> */}
       </div>
         </div>
-        {/* QR code */}
+        
         
       </div>
     </div>

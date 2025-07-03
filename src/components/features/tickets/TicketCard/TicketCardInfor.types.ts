@@ -23,3 +23,22 @@ export interface TicketCardProps {
   onCancel?: (ticketId: string) => void;
   onPrint?: (ticketId: string) => void;
 }
+
+
+// phan` cua order history
+export interface OrderHistory {
+  id: number;
+  date: string; 
+  // rawDate: string; // ISO date string
+  price: number;
+  status: 'pending' | 'success';
+  promotion?: string;
+  movieName: string;
+  score: number;
+}
+
+
+export interface TicketCardClick { // ticket is replace with order
+  ticket: OrderHistory;
+  onClick?: (ticketId: string) => void;
+}

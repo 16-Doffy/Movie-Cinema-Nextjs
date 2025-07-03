@@ -1,7 +1,7 @@
-import BookingHistoryClient from './BookingHistoryClient';
+// import BookingHistoryClient from './BookingHistoryClient';
 
 // Force dynamic rendering to avoid NextRouter error
-export const dynamic = 'force-dynamic';
+// export const dynamic = 'force-dynamic';
 "use client";
 
 import Image from 'next/image';
@@ -14,6 +14,9 @@ import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCa
 import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
+import { toast } from 'react-hot-toast';
+import { useAuth } from 'react-oidc-context';
+import Cookies from 'js-cookie';
 
 
 const formatDate = (isoString: string): string => {
@@ -21,10 +24,10 @@ const formatDate = (isoString: string): string => {
 };
 
 export default function BookingHistoryPage() {
-  return <BookingHistoryClient />;
+  // return <BookingHistoryClient />;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
-  const accessToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiZTBkMWYxMDMtOGY5Mi00Nzk4LWI2N2UtMWJiM2JlYTA3NjUyIiwidXNlcm5hbWUiOiJzaHUxMjMiLCJyb2xlX2lkIjoyLCJpYXQiOjE3NTA5MjUyNTIsImV4cCI6MTc1MDkzNjA1Mn0.qP6-zKtPaHd2zF8hqCWLzeAO8O8ZTQKi9XSGu8xiHBA"; // test access token, replace with actual token logic
+  const accessToken = ""; // test access token, replace with actual token logic
   const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
   const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
@@ -33,7 +36,7 @@ export default function BookingHistoryPage() {
   const sidebarLinks = [
   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
-  // { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
+  { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
 ];
 
   
@@ -97,29 +100,53 @@ const filteredTickets = ticketHistory.filter((ticket) => {
   
 // use for real api call
   useEffect(() => {
-  if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
 
-  const token = accessToken;
-  if (!token) return;
+    const token = Cookies.get('accessToken');
+    if (!token) {
+      toast.error('Vui lòng đăng nhập để xem lịch sử vé');
+      return;
+    }
 
-  fetchOrders(token).then((orders) => {
-  const mapped = orders.map((order: any) => {
-    const price = parseFloat(order.total_prices);
-    return {
-      id: order.id,
-      date: formatDate(order.order_date),
-      rawDate: order.order_date,
-      price,
-      score: Math.floor(price / 1000), // 1 point per 1000 units
-      status: order.status,
-      promotion: order.promotion?.title ?? "",
-      movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
+    const fetchOrders = async () => {
+      try {
+        const response = await fetch('https://benestjs-production.up.railway.app/order/all', {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch orders');
+        }
+
+        const data = await response.json();
+
+        const mapped = data.map((order: any) => {
+          const price = parseFloat(order.total_prices);
+          return {
+            id: order.id,
+            date: formatDate(order.order_date),
+            rawDate: order.order_date,
+            price,
+            score: Math.floor(price / 1000), // 1 point per 1000 units
+            status: order.status,
+            promotion: order.promotion?.title ?? "",
+            movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
+          };
+        });
+
+        setTicketHistory(mapped);
+      } catch (error) {
+        console.error('Error fetching orders:', error);
+        toast.error('Không thể tải lịch sử vé');
+      }
     };
-  });
 
-  setTicketHistory(mapped);
-});
-}, []);
+    fetchOrders();
+  }, []);
   
   return (
 
@@ -227,7 +254,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
                 {/* Ticket List */}
                 {hadTicket === 0 ? (
-                  <div className="text-center text-muted-foreground">
+                  <div className="text-center text-muted-foreground text-white">
                     You have not purchased any tickets yet.
                   </div>
                 ) : (

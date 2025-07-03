@@ -127,13 +127,13 @@ const UserProfile: React.FC = () => {
   };
 
   return (
-    <div className={userProfileStyles.container}>
-      <div className={userProfileStyles.header}>
-        <h2 className={userProfileStyles.title}>Profile</h2>
+    <div className={styles.container}>
+      <div className={styles.header}>
+        <h2 className={styles.title}>Profile</h2>
       </div>
 
       {/* Main Content */}
-      <div className={styles.mainContent}>
+      <div className={styles.content}>
         <div className="flex flex-col gap-4 mb-6">
           <div className="flex items-center justify-start">
             <button
@@ -147,7 +147,7 @@ const UserProfile: React.FC = () => {
         </div>
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="space-y-6">
-            <div className={styles.grid}>
+            <div className={styles.form}>
               <div>
                 <label className={styles.label}>Username</label>
                 <input
@@ -172,7 +172,7 @@ const UserProfile: React.FC = () => {
                 />
               </div>
 
-              <div className={styles.fullWidth}>
+              <div className={styles.label}>
                 <label className={styles.label}>Email</label>
                 <input
                   type="email"
@@ -235,7 +235,7 @@ const UserProfile: React.FC = () => {
                 />
               </div>
 
-              <div className={styles.fullWidth}>
+              <div className={styles.label}>
                 <label className={styles.label}>Address</label>
                 <input
                   type="text"
@@ -251,7 +251,7 @@ const UserProfile: React.FC = () => {
             {isEditing && (
               <button
                 type="submit"
-                className={styles.button}
+                className={styles.submitButton}
               >
                 Save Changes
               </button>
