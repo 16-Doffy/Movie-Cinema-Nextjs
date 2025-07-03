@@ -74,21 +74,23 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
         <div className="flex gap-2">
           <button
             onClick={() => onEdit(promotion)}
+            aria-label="Edit Promotion"
             className="p-2 text-muted-foreground hover:text-primary transition-colors duration-200"
           >
             <Edit2 className="w-4 h-4" />
           </button>
           <button
             onClick={() => onDelete(promotion.id)}
+            aria-label="Delete Promotion"
             className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
           >
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
       </div>
-      <h3 className="text-xl font-bold text-foreground mb-2 line-clamp-2">
+      <h2 className="text-xl font-bold text-foreground mb-2 line-clamp-2">
         {promotion.title}
-      </h3>
+      </h2>
       <p className="text-muted-foreground mb-4 line-clamp-3 text-sm">
         {promotion.detail}
       </p>

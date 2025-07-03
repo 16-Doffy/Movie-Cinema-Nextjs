@@ -42,6 +42,8 @@ export default function PromotionFilters({
         <div className="flex items-center bg-background/30 rounded-lg border border-border/50 px-4 py-2">
           <button
             onClick={() => onShowAllPromosChange(!showAllPromos)}
+            aria-label="Toggle Show All Promotions"
+            aria-pressed={showAllPromos}
             className={` glass-effect mr-4 relative inline-flex items-center h-6 w-11 rounded-full transition-colors duration-200 ${
               showAllPromos ? "bg-primary" : "bg-muted"
             }`}
@@ -52,7 +54,7 @@ export default function PromotionFilters({
               }`}
             />
           </button>
-          <div className=" flex-col sm:flex-row sm:items-center sm:space-x-3">
+          <div className=" flex-col sm:flex-row sm:items-center sm:space-x-3" id="show-all-promos-label">
             <div className="text-sm font-medium text-foreground">
               Show All Promotions
             </div>
@@ -67,11 +69,12 @@ export default function PromotionFilters({
       {!showAllPromos && (
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
-            <label className="block text-sm font-medium text-foreground mb-2 flex items-center">
+            <label htmlFor="start-date-filter" className="block text-sm font-medium text-foreground mb-2 flex items-center">
               <Calendar className="w-4 h-4 mr-2" />
               Start Date (From)
             </label>
             <input
+              id="start-date-filter"
               type="date"
               value={startDateFilter}
               onChange={(e) => onStartDateChange(e.target.value)}
@@ -79,11 +82,12 @@ export default function PromotionFilters({
             />
           </div>
           <div className="flex-1">
-            <label className="block text-sm font-medium text-foreground mb-2 flex items-center">
+            <label htmlFor="end-date-filter" className="block text-sm font-medium text-foreground mb-2 flex items-center">
               <Calendar className="w-4 h-4 mr-2" />
               End Date (To)
             </label>
             <input
+              id="end-date-filter"
               type="date"
               value={endDateFilter}
               onChange={(e) => onEndDateChange(e.target.value)}
