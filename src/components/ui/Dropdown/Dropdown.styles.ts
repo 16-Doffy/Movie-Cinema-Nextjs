@@ -26,3 +26,16 @@ export const dropdownStyles = {
   icon: iconStyles,
   wrapper: wrapperStyles
 }; 
+
+// style of the dropdown menu on ticket history page
+
+
+export const dropdownWrapperClass = "relative";
+export const toggleButtonClass =
+  "bg-secondary text-white px-4 py-2 rounded-md";
+export const menuClass =
+  "absolute z-10 mt-2 bg-white border rounded-md shadow-md w-40";
+export const menuItemClass =
+  "px-4 py-2 hover:bg-gray-100 cursor-pointer capitalize";
+
+
