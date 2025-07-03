@@ -1,4 +1,4 @@
-import { Promotion } from "../types/index";
+import { Promotion } from "../api/types";
 
 export interface ValidationErrors {
   title?: string;
@@ -11,64 +11,83 @@ export interface ValidationErrors {
   general?: string;
 }
 
-export const validatePromotion = (formData: Promotion): ValidationErrors => {
-  const errors: ValidationErrors = {};
-
-  // Title validation
-  if (!formData.title || formData.title.trim().length === 0) {
-    errors.title = "Title is required";
-  } else if (formData.title.trim().length < 3) {
-    errors.title = "Title must be at least 3 characters long";
-  } else if (formData.title.trim().length > 100) {
-    errors.title = "Title must be less than 100 characters";
+const validateTitle = (title?: string): string | undefined => {
+  if (!title || title.trim().length === 0) {
+    return "Title is required";
   }
-
-  // Detail validation (optional but with length limit)
-  if (formData.detail && formData.detail.length > 500) {
-    errors.detail = "Description must be less than 500 characters";
+  if (title.trim().length < 3) {
+    return "Title must be at least 3 characters long";
   }
-
-  // Code validation (now required)
-  if (!formData.code || formData.code.trim().length === 0) {
-    errors.code = "Promotion code is required";
-  } else {
-    const codeRegex = /^[A-Z0-9]{3,20}$/;
-    if (!codeRegex.test(formData.code)) {
-      errors.code =
-        "Code must be 3-20 characters long and contain only uppercase letters and numbers";
-    }
+  if (title.trim().length > 100) {
+    return "Title must be less than 100 characters";
   }
+  return undefined;
+};
 
-  // Discount validation
-  const discountNum = Number(formData.discount);
+const validateDetail = (detail?: string): string | undefined => {
+  if (detail && detail.length > 500) {
+    return "Description must be less than 500 characters";
+  }
+  return undefined;
+};
+
+const validateCode = (code?: string): string | undefined => {
+  if (!code || code.trim().length === 0) {
+    return "Promotion code is required";
+  }
+  const codeRegex = /^[A-Z0-9]{3,20}$/;
+  if (!codeRegex.test(code)) {
+    return "Code must be 3-20 characters long and contain only uppercase letters and numbers";
+  }
+  return undefined;
+};
+
+const validateDiscount = (discount: any): string | undefined => {
+  const discountNum = Number(discount);
   if (isNaN(discountNum)) {
-    errors.discount = "Discount must be a valid number";
-  } else if (discountNum < 0) {
-    errors.discount = "Discount cannot be negative";
-  } else if (discountNum > 100) {
-    errors.discount = "Discount cannot exceed 100%";
-  } else if (discountNum === 0) {
-    errors.discount = "Discount must be greater than 0";
+    return "Discount must be a valid number";
   }
+  if (discountNum < 0) {
+    return "Discount cannot be negative";
+  }
+  if (discountNum > 100) {
+    return "Discount cannot exceed 100%";
+  }
+  if (discountNum === 0) {
+    return "Discount must be greater than 0";
+  }
+  return undefined;
+};
 
-  // Exchange points validation (now required)
+const validateExchange = (exchange: any): string | undefined => {
   if (
-    formData.exchange === undefined ||
-    formData.exchange === null ||
-    (typeof formData.exchange === "string" && formData.exchange === "")
+    exchange === undefined ||
+    exchange === null ||
+    (typeof exchange === "string" && exchange === "")
   ) {
-    errors.exchange = "Exchange points are required";
-  } else if (isNaN(Number(formData.exchange))) {
-    errors.exchange = "Exchange points must be a number";
-  } else if (Number(formData.exchange) < 0) {
-    errors.exchange = "Exchange points cannot be negative";
-  } else if (Number(formData.exchange) > 10000) {
-    errors.exchange = "Exchange points cannot exceed 10,000";
+    return "Exchange points are required";
   }
+  if (isNaN(Number(exchange))) {
+    return "Exchange points must be a number";
+  }
+  if (Number(exchange) < 0) {
+    return "Exchange points cannot be negative";
+  }
+  if (Number(exchange) > 10000) {
+    return "Exchange points cannot exceed 10,000";
+  }
+  return undefined;
+};
 
-  // Date validation
-  const startDate = new Date(formData.start_time);
-  const endDate = new Date(formData.end_time);
+const validateDates = (
+  start_time: any,
+  end_time: any,
+  id?: any
+): { start_time?: string; end_time?: string; general?: string } => {
+  const errors: { start_time?: string; end_time?: string; general?: string } =
+    {};
+  const startDate = new Date(start_time);
+  const endDate = new Date(end_time);
   const now = new Date();
 
   if (isNaN(startDate.getTime())) {
@@ -79,30 +98,57 @@ export const validatePromotion = (formData: Promotion): ValidationErrors => {
     errors.end_time = "End date is invalid";
   }
 
-  if (startDate.getTime() && endDate.getTime()) {
+  if (!errors.start_time && !errors.end_time) {
     if (startDate >= endDate) {
       errors.end_time = "End date must be after start date";
     }
 
-    // Optional: Warn if start date is in the past (for new promotions)
-    if (startDate < now && !formData.id) {
+    if (startDate < now && !id) {
       errors.start_time =
         "Start date should be in the future for new promotions";
     }
 
-    // Check minimum duration (e.g., at least 1 hour)
     const duration = endDate.getTime() - startDate.getTime();
     const oneHour = 60 * 60 * 1000;
     if (duration < oneHour) {
       errors.general = "Promotion must run for at least 1 hour";
     }
 
-    // Check maximum duration (e.g., no more than 1 year)
     const oneYear = 365 * 24 * 60 * 60 * 1000;
     if (duration > oneYear) {
       errors.general = "Promotion cannot run for more than 1 year";
     }
   }
+
+  return errors;
+};
+
+export const validatePromotion = (formData: Promotion): ValidationErrors => {
+  const errors: ValidationErrors = {};
+
+  const titleError = validateTitle(formData.title);
+  if (titleError) errors.title = titleError;
+
+  const detailError = validateDetail(formData.detail);
+  if (detailError) errors.detail = detailError;
+
+  const codeError = validateCode(formData.code);
+  if (codeError) errors.code = codeError;
+
+  const discountError = validateDiscount(formData.discount);
+  if (discountError) errors.discount = discountError;
+
+  const exchangeError = validateExchange(formData.exchange);
+  if (exchangeError) errors.exchange = exchangeError;
+
+  const dateErrors = validateDates(
+    formData.start_time,
+    formData.end_time,
+    formData.id
+  );
+  if (dateErrors.start_time) errors.start_time = dateErrors.start_time;
+  if (dateErrors.end_time) errors.end_time = dateErrors.end_time;
+  if (dateErrors.general) errors.general = dateErrors.general;
 
   return errors;
 };
@@ -115,7 +161,7 @@ export const hasValidationErrors = (errors: ValidationErrors): boolean => {
 export const getFirstError = (errors: ValidationErrors): string | null => {
   const errorKeys = Object.keys(errors);
   if (errorKeys.length === 0) return null;
-  return errors[errorKeys[0] as keyof ValidationErrors] || null;
+  return errors[errorKeys[0] as keyof ValidationErrors] ?? null;
 };
 
 // Helper function to format error messages for display
