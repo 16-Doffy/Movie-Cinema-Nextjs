@@ -49,15 +49,15 @@ export interface Seat {
 }
 
 export interface Promotion {
-  id: string;
+  id: number;
+  title: string;
+  detail: string;
   code: string;
-  description: string;
-  discountPercent: number;
-  startDate: string;
-  endDate: string;
-  status: "active" | "inactive" | "expired";
-  minPurchaseAmount?: number;
-  maxDiscountAmount?: number;
+  discount: number | string;
+  start_time: number | string;
+  end_time: number | string;
+  exchange: number;
+  is_active: boolean;
 }
 
 export interface CinemaRoom {
