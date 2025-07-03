@@ -38,8 +38,6 @@ export interface Ticket {
   theaterName: string;
   showtime: Date;
   seatNumber: string;
-  barcode: string;
-  qrCode: string;
   status: "valid" | "used";
   issuedAt?: Date;
   validUntil: Date;
@@ -116,15 +114,12 @@ export interface PrintTicketData {
 }
 
 export interface Promotion {
-  id: number;
   title: string;
   detail: string;
-  code: string;
-  discount: number | string;
+  discount_level: number;
   start_time: number | string;
   end_time: number | string;
-  exchange: number;
-  is_active: boolean;
+  promotion_id: string;
 }
 
 // Employee Booking Interfaces
@@ -134,14 +129,18 @@ export interface EmployeeBookingMovie {
   duration: number;
   thumbnail: string;
   description?: string;
+  from_date: Date;
+  to_date: Date;
 }
 
 export interface EmployeeBookingSchedule {
   id: number;
   start_movie_time: string;
   end_movie_time: string;
+  is_deleted?: boolean;
   movie: EmployeeBookingMovie;
-  cinemaRoom: {
+  cinema_room_id: number;
+  version?: {
     id: number;
     name: string;
   };

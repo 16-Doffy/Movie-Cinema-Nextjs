@@ -1,12 +1,11 @@
-import Cookies from "js-cookie";
-import { authApi } from "@/api";
-// import { handleApiError } from "@/api/utils";
+// src/api/utils.ts
 
-// Base URL từ file utils
 export const BASE_URL = "https://benestjs-production.up.railway.app";
 
-// Hàm build URL đầy đủ
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
+
+import Cookies from "js-cookie";
+import { authApi } from "@/api";
 
 /**
  * Fetcher thông minh hỗ trợ auth, refresh token và build URL
@@ -17,10 +16,10 @@ export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
  * 
  * Cách dùng sau khi tích hợp:
   Authenticated API: (có token)
-  const user = await fetcher("/users/me"); // tự build URL + gắn token
+  const user = await fetcher("/users/me"); // tự buil URL + gắn token
 
-   Public API: (ko cần token)
-  const data = await fetcher("/public/movies", {body}, { auth: false }); // chỉ build URL, không gắn token
+  Public API: (ko cần token)
+  const data = await fetcher("/public/movies", {method, header, body}, { auth: false }); // chỉ build URL, không gắn token
  * 
  */
 export const fetcher = async (
@@ -48,20 +47,27 @@ export const fetcher = async (
 
       // Token hết hạn, thử refresh
       if (response.status === 401) {
-        const newToken = await authApi.refreshToken();
-        accessToken = newToken ?? "";
+        try {
+          const newToken = await authApi.refreshToken();
+          accessToken = newToken ?? "";
 
-        if (!accessToken) {
+          if (!accessToken) {
+            // Thay vì hard redirect, có thể emit event hoặc throw error
+            throw new Error("Unable to refresh token");
+          }
+
+          config.headers = {
+            ...(config.headers || {}),
+            Authorization: `Bearer ${accessToken}`,
+          };
+
+          response = await fetch(url, config);
+        } catch (refreshError) {
+          console.error("❌ Token refresh failed:", refreshError);
+          // Có thể redirect hoặc throw error tùy context
           window.location.href = "/";
           return;
         }
-
-        config.headers = {
-          ...(config.headers || {}),
-          Authorization: `Bearer ${accessToken}`,
-        };
-
-        response = await fetch(url, config);
       }
 
       if (!response.ok) {

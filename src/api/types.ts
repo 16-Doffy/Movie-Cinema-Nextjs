@@ -61,18 +61,25 @@ export interface Promotion {
 }
 
 export interface CinemaRoom {
-  id: string;
-  name: string;
-  capacity: number;
-  status: "active" | "maintenance" | "inactive";
-  seats: Seat[];
+  id: number;
+  cinema_room_name: string;
+  is_deleted: boolean;
+  seats?: Seat[];
 }
 
 export interface Schedule {
-  startTime: Date;
-  endTime: Date;
-  movie: Movie;
-  cinemaRoom: CinemaRoom;
+  id: number;
+  cinema_room_id: number;
+  start_movie_time: Date;
+  end_movie_time: Date;
+  movie: {
+    id: number;
+    name: string;
+  };
+  version?: {
+    id: number;
+    name: string;
+  } | null;
 }
 
 // export interface Schedule {
@@ -133,8 +140,6 @@ export interface Ticket {
   showtime: Date;
   seatNumber: string;
   price: number;
-  barcode: string;
-  qrCode: string;
   status: "valid" | "used";
   issuedAt: Date;
   validUntil: Date;

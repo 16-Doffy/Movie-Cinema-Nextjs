@@ -1,16 +1,18 @@
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
-  ArrowLeft,
-  Calendar,
   CheckCircle,
   CreditCard,
-  Film,
-  MapPin,
-  Ticket,
-  AlertTriangle,
+  User,
+  Star,
+  Receipt,
+  Zap,
+  Shield,
+  Award,
+  Crown,
+  Lock,
 } from "lucide-react";
-import { formatDate, formatTime } from "@/lib/utils";
+import { PaymentMethodSelect } from "./PaymentMethodSelect";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
@@ -23,147 +25,150 @@ interface PaymentConfirmationProps {
   cart: EmployeeBookingCartItem[];
   loading: boolean;
   totalPrice: number;
+  customerId: string;
+  selectedPaymentMethod: string;
+  getCinemaRoomName: (roomId: number) => string;
   onBack: () => void;
-  onPayment: () => void;
+  onPayment: (customerId: string | null, paymentMethodId: string) => void;
+  onCustomerIdChange: (customerId: string) => void;
+  onPaymentMethodChange: (paymentMethodId: string) => void;
 }
 
 export const PaymentConfirmation = ({
-  selectedMovie,
-  selectedSchedule,
-  cart,
-  loading,
-  totalPrice,
-  onBack,
-  onPayment,
+  customerId,
+  selectedPaymentMethod,
+  onCustomerIdChange,
+  onPaymentMethodChange,
 }: PaymentConfirmationProps) => {
   return (
-    <Card className="p-6 bg-gradient-to-br from-gray-800/80 to-gray-900/80 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
-      {/* Compact Header */}
-      <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-br from-green-500/20 to-green-700/20 rounded-full mb-3">
-          <CheckCircle className="h-6 w-6 text-green-400" />
-        </div>
-        <h2 className="text-xl font-bold text-white mb-1">Confirm Booking</h2>
-        <p className="text-gray-400 text-sm">
-          Review details before completing
-        </p>
+    <div className="relative">
+      {/* Enhanced Background Elements */}
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-20 left-20 w-96 h-96 bg-green-500/5 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-20 right-20 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl animate-pulse animation-delay-2000" />
+        <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl animate-pulse animation-delay-4000" />
       </div>
 
-      <div className="space-y-4">
-        {/* Compact Booking Summary */}
-        <div className="p-4 bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-xl border border-gray-600/50">
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Film className="h-4 w-4 text-blue-400" />
-                <span className="text-blue-300 font-medium">Movie</span>
-              </div>
-              <p className="text-white font-semibold">{selectedMovie?.name}</p>
-              <p className="text-gray-400 text-xs">
-                {selectedMovie?.duration} min
-              </p>
+      <Card className="relative p-8 glass-effect border border-green-500/20 backdrop-blur-xl shadow-2xl shadow-green-500/10 rounded-3xl w-full max-w-none overflow-hidden animate-fade-in">
+        {/* Enhanced Header with Advanced Animation */}
+        <div className="relative text-center mb-10">
+          <div className="relative z-10">
+            <div className="relative inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500/30 to-emerald-600/30 rounded-full mb-6 animate-bounce-slow border border-green-400/40 shadow-2xl shadow-green-500/25">
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/20 to-emerald-600/20 rounded-full animate-ping"></div>
+              <div className="absolute inset-2 bg-gradient-to-br from-green-400/30 to-emerald-500/30 rounded-full animate-pulse"></div>
+              <CheckCircle className="h-10 w-10 text-green-400 relative z-10 drop-shadow-lg" />
             </div>
 
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Calendar className="h-4 w-4 text-green-400" />
-                <span className="text-green-300 font-medium">Schedule</span>
+            <h2 className="text-4xl font-bold mb-3 bg-gradient-to-r from-white via-green-100 to-emerald-200 bg-clip-text text-transparent">
+              Payment Confirmation
+            </h2>
+            <div className="flex items-center justify-center gap-3">
+              <div className="flex items-center gap-2 glass-effect px-4 py-2 rounded-xl border border-green-500/30">
+                <Receipt className="h-4 w-4 text-green-400" />
+                <span className="text-green-300 text-sm font-medium">
+                  Secure Checkout
+                </span>
               </div>
-              <p className="text-white font-semibold">
-                {selectedSchedule &&
-                  formatDate(new Date(selectedSchedule.start_movie_time))}
-              </p>
-              <p className="text-gray-400 text-xs">
-                {selectedSchedule &&
-                  formatTime(new Date(selectedSchedule.start_movie_time))}
-              </p>
-            </div>
-            {/* 
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <MapPin className="h-4 w-4 text-purple-400" />
-                <span className="text-purple-300 font-medium">Room</span>
-              </div>
-              <p className="text-white font-semibold">
-                {selectedSchedule?.cinemaRoom?.name || "Cinema Hall"}
-              </p>
-            </div> */}
-
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <Ticket className="h-4 w-4 text-amber-400" />
-                <span className="text-amber-300 font-medium">Seats</span>
-              </div>
-              <div className="flex flex-wrap gap-1">
-                {cart
-                  .filter((item) => item.type === "ticket")
-                  .slice(0, 3)
-                  .map((seat, index) => (
-                    <span
-                      key={index}
-                      className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded border border-amber-500/30"
-                    >
-                      {seat.name}
-                    </span>
-                  ))}
-                {cart.filter((item) => item.type === "ticket").length > 3 && (
-                  <span className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded border border-amber-500/30">
-                    +{cart.filter((item) => item.type === "ticket").length - 3}
-                  </span>
-                )}
+              <div className="flex items-center gap-2 glass-effect px-4 py-2 rounded-xl border border-amber-500/30">
+                <Shield className="h-4 w-4 text-amber-400" />
+                <span className="text-amber-300 text-sm font-medium">
+                  Protected
+                </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Compact Payment Method */}
-        <div className="p-4 bg-gradient-to-r from-blue-500/10 to-blue-700/10 border border-blue-500/30 rounded-xl">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <CreditCard className="h-5 w-5 text-blue-400" />
-              <div>
-                <p className="text-blue-300 font-semibold text-sm">
-                  Cash Payment
-                </p>
-                <p className="text-blue-200 text-xs">At Counter</p>
+        <div className="space-y-8">
+          {/* Enhanced Customer ID Section */}
+          <Card className="p-6 glass-effect border border-purple-500/30 backdrop-blur-xl shadow-xl shadow-purple-500/10 rounded-2xl hover:glass-effect-strong transition-all duration-500 animate-slide-up animation-delay-400">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-purple-600/20 to-purple-700/20 border border-purple-500/30 shadow-lg shadow-purple-500/25">
+                  <User className="h-6 w-6 text-purple-400" />
+                </div>
+                <div>
+                  <h3 className="text-purple-300 font-bold text-xl">
+                    Member Benefits
+                  </h3>
+                  <p className="text-purple-200/80 text-sm">
+                    Earn points and enjoy exclusive rewards
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Star className="h-5 w-5 text-yellow-400 animate-pulse" />
+                <Crown className="h-5 w-5 text-purple-400 animate-bounce-slow" />
               </div>
             </div>
-            <div className="flex items-center gap-2 px-2 py-1 bg-green-500/20 text-green-300 text-xs rounded-full border border-green-500/30">
-              <div className="w-1.5 h-1.5 bg-green-400 rounded-full"></div>
-              Ready
+
+            <div className="space-y-4">
+              <Input
+                type="text"
+                placeholder="Enter customer ID to earn member points and unlock rewards..."
+                value={customerId}
+                onChange={(e) => onCustomerIdChange(e.target.value)}
+                className="glass-effect bg-gray-800/50 border-purple-500/30 text-white placeholder-gray-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 py-3 text-lg rounded-xl"
+              />
+
+              <div className="glass-effect p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-green-500/20 rounded-lg">
+                    <Star className="h-5 w-5 text-green-400" />
+                  </div>
+                  <div>
+                    <p className="text-green-300 font-semibold">
+                      Member Benefits Active!
+                    </p>
+                  </div>
+                  <Award className="h-6 w-6 text-yellow-400 animate-pulse ml-auto" />
+                </div>
+              </div>
+            </div>
+          </Card>
+
+          {/* Enhanced Payment Method Selection */}
+          <Card className="p-6 glass-effect border border-blue-500/30 backdrop-blur-xl shadow-xl shadow-blue-500/10 rounded-2xl hover:glass-effect-strong transition-all duration-500 animate-slide-up animation-delay-600">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-blue-600/20 to-blue-700/20 border border-blue-500/30 shadow-lg shadow-blue-500/25">
+                  <CreditCard className="h-6 w-6 text-blue-400" />
+                </div>
+                <div>
+                  <h3 className="text-blue-300 font-bold text-xl">
+                    Payment Method
+                  </h3>
+                  <p className="text-blue-200/80 text-sm">
+                    Secure and fast payment processing
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Zap className="h-5 w-5 text-blue-400 animate-pulse" />
+                <Lock className="h-5 w-5 text-green-400" />
+              </div>
+            </div>
+
+            <div className="glass-effect p-4 rounded-xl border border-blue-500/20">
+              <PaymentMethodSelect
+                selectedPaymentMethod={selectedPaymentMethod}
+                onPaymentMethodChange={onPaymentMethodChange}
+              />
+            </div>
+          </Card>
+          {/* Enhanced Security Notice */}
+          <div className="glass-effect p-4 rounded-xl border border-green-500/20 bg-gradient-to-r from-green-500/10 to-emerald-600/10 animate-slide-up animation-delay-800">
+            <div className="flex items-center justify-center gap-3 text-green-300">
+              <Shield className="h-5 w-5 text-green-400" />
+              <Lock className="h-4 w-4 text-green-400" />
+              <span className="font-medium">
+                Your booking information is secure and encrypted
+              </span>
+              <CheckCircle className="h-4 w-4 text-green-400" />
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Compact Action Buttons */}
-      <div className="flex gap-3 mt-6">
-        <Button
-          onClick={onBack}
-          variant="outline"
-          className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:text-white py-2 text-sm"
-        >
-          <ArrowLeft className="h-4 w-4 mr-1" />
-          Back
-        </Button>
-        <Button
-          onClick={onPayment}
-          disabled={loading || cart.length === 0}
-          className="flex-2 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold py-2 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100 text-sm"
-        >
-          {loading ? (
-            <div className="flex items-center justify-center gap-2">
-              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-              Processing...
-            </div>
-          ) : (
-            <div className="flex items-center justify-center gap-2">
-              <CheckCircle className="h-4 w-4" />
-              Complete ({totalPrice.toLocaleString("vi-VN")} VND)
-            </div>
-          )}
-        </Button>
-      </div>
-    </Card>
+      </Card>
+    </div>
   );
 };

@@ -2,7 +2,15 @@
 
 import { useState, useEffect } from "react";
 import { MovieList } from "@/components/admin/movies/MovieList";
-import { Movie, Genre, Actor, Version, CreateMovieDto, UpdateMovieDto, movieApi } from "@/api/modules/movies";
+import {
+  Movie,
+  Genre,
+  Actor,
+  Version,
+  CreateMovieDto,
+  UpdateMovieDto,
+  movieApi,
+} from "@/api/modules/movies";
 
 interface MovieManagementClientProps {
   initialMovies: Movie[];
@@ -32,7 +40,7 @@ export function MovieManagementClient({
           movieApi.getAllGenres(),
           movieApi.getAllVersions(),
         ]);
-        
+
         setGenres(allGenres);
         setVersions(allVersions);
       } catch (err) {
@@ -49,7 +57,8 @@ export function MovieManagementClient({
     try {
       setLoading(true);
       setError(null);
-      const moviesData = await movieApi.getAllMovies();
+      // Fetch all movies with a high limit to get all data
+      const moviesData = await movieApi.getAllMovies(1, 1000);
       setMovies(moviesData);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch movies");
@@ -147,4 +156,4 @@ export function MovieManagementClient({
       onVersionsChange={setVersions}
     />
   );
-} 
+}

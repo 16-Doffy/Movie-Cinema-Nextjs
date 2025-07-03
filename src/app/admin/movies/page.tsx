@@ -1,12 +1,14 @@
 import { MovieManagementClient } from "./MovieManagementClient";
 import { movieServerApi } from "@/api/modules/movies-server";
-
-// Server Component - fetches data on the server
+import { Metadata } from "next";
+export const metadata: Metadata = {
+  title: "Movies Management | Admin",
+  description: "Manage movies, genres, actors, and versions.",
+};
 export default async function AdminMoviesPage() {
   try {
-    // Fetch initial data on the server (public endpoints only)
     const [moviesData, genresData, actorsData] = await Promise.all([
-      movieServerApi.getAllMovies(),
+      movieServerApi.getAllMovies(1, 1000), // Fetch all movies with high limit
       movieServerApi.getAllGenres(),
       movieServerApi.getAllActors(),
     ]);

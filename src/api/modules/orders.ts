@@ -1,12 +1,12 @@
-import { fetcher, buildUrl, handleApiError } from "../utils";
-// import { fetcher } from "@/lib/api/fetcher";
+import { buildUrl, fetcher, handleApiError } from "../utils";
+
 
 // Based on CreateOrderBillDto from backend
 export interface OrderSeat {
   id: string;
   seat_row: string;
   seat_column: string;
-  audience_type: 'adult' | 'student' | 'child';
+  audience_type: "adult" | "student" | "child";
 }
 
 export interface OrderProduct {
@@ -16,17 +16,17 @@ export interface OrderProduct {
 
 export interface CreateOrderDto {
   payment_method_id: string;
-  booking_date: Date;
   total_prices: string;
   promotion_id?: number; // Optional in backend
   schedule_id: number;
   seats: OrderSeat[];
   products?: OrderProduct[]; // Optional in backend
+  customer_id?: string; // Optional - for member score functionality
 }
 
 export interface Order {
   id: number;
-  booking_date: string;
+  customer_id: string;
   total_prices: string;
   payment_method_id: string;
   promotion_id?: number;
@@ -35,7 +35,53 @@ export interface Order {
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
+  payUrl?: string; // For third-party payment redirects
 }
+
+export interface PaymentMethod {
+  id: string;
+  name: string;
+  type: "cash" | "online";
+  logo?: string;
+}
+
+export const PAYMENT_METHODS: PaymentMethod[] = [
+  {
+    id: "1",
+    name: "Cash",
+    type: "cash",
+  },
+  {
+    id: "2",
+    name: "MoMo",
+    type: "online",
+    logo: "https://raw.githubusercontent.com/vitoo16/IMAGESFAKEDATA/refs/heads/main/MoMo%20Logo.webp",
+  },
+  {
+    id: "3",
+    name: "PayPal",
+    type: "online",
+    logo: "https://raw.githubusercontent.com/vitoo16/IMAGESFAKEDATA/refs/heads/main/transparent-hd-paypal-logo-701751694777788ilpzr3lary.png",
+  },
+  {
+    id: "4",
+    name: "Visa",
+    type: "online",
+    logo: "https://raw.githubusercontent.com/vitoo16/IMAGESFAKEDATA/refs/heads/main/Visa_Inc._logo.svg.png",
+  },
+  {
+    id: "5",
+    name: "VNPay",
+    type: "online",
+    logo: "https://raw.githubusercontent.com/vitoo16/IMAGESFAKEDATA/refs/heads/main/Icon-VNPAY-QR.webp",
+  },
+  {
+    id: "6",
+    name: "ZaloPay",
+    type: "online",
+    logo: "https://raw.githubusercontent.com/vitoo16/IMAGESFAKEDATA/refs/heads/main/Logo-ZaloPay-Square.webp",
+  },
+];
 
 export interface QRCodeScanDto {
   qrCode: string;
@@ -103,49 +149,4 @@ export const ordersApi = {
       throw error;
     }
   },
-
-  // Get payment methods - GET /payment-methods
-  async getPaymentMethods(): Promise<{ id: string; name: string }[]> {
-    try {
-      const apiResult = await fetcher('/payment-methods');
-      const defaultMethods = [
-        { id: '1', name: 'Cash' },
-        { id: '2', name: 'MoMo' },
-        { id: '3', name: 'Paypal' },
-        { id: '4', name: 'Visa' },
-        { id: '5', name: 'VNPay' },
-        { id: '6', name: 'ZaloPay' },
-      ];
-      const merged = [...apiResult];
-      defaultMethods.forEach(method => {
-        if (!merged.find(m => m.name === method.name)) {
-          merged.push(method);
-        }
-      });
-      return merged;
-    } catch {
-      return [
-        { id: '1', name: 'Cash' },
-        { id: '2', name: 'MoMo' },
-        { id: '3', name: 'Paypal' },
-        { id: '4', name: 'Visa' },
-        { id: '5', name: 'VNPay' },
-        { id: '6', name: 'ZaloPay' },
-      ];
-    }
-  },
-
-  // Create payment link - POST /order/payment-link
-  async createPaymentLink(data: { payment_method_id: string; [key: string]: any }): Promise<{ paymentUrl: string }> {
-    try {
-      return await fetcher('/order/payment-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      });
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-}; 
+};

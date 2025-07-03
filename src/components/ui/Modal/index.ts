@@ -1,2 +1,2 @@
 export { default } from './Modal';
-export * from './Modal.types';
+export * from './Modal.types'; 

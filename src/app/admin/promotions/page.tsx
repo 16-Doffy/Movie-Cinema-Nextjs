@@ -58,14 +58,11 @@ export default function PromotionsManagementPage() {
         promotion.detail.toLowerCase().includes(searchTerm.toLowerCase()) ??
         promotion.discount.toString().includes(searchTerm.toLowerCase());
 
-      if (showAllPromos) return matchesSearch;
-
-      // Handle permanent promotions (null start_time or end_time)
-      if (!promotion.start_time || !promotion.end_time) {
-        return matchesSearch; // Always show permanent promotions when not showing all
+      // If showing all promos, skip date filtering
+      if (showAllPromos) {
+        return matchesSearch;
       }
 
-      // Handle regular promotions with date filtering
       const promotionStartDate = new Date(promotion.start_time)
         .toISOString()
         .split("T")[0];
@@ -74,8 +71,8 @@ export default function PromotionsManagementPage() {
         .split("T")[0];
 
       const matchesDateRange =
-        promotionEndDate >= startDateFilter &&
-        promotionStartDate <= endDateFilter;
+        promotionStartDate >= startDateFilter &&
+        promotionEndDate <= endDateFilter;
 
       return matchesSearch && matchesDateRange;
     });
@@ -86,7 +83,8 @@ export default function PromotionsManagementPage() {
    */
   const paginatedPromotions = useMemo(() => {
     const startIndex = (currentPage - 1) * itemsPerPage;
-    return filteredPromotions.slice(startIndex, startIndex + itemsPerPage);
+    const endIndex = startIndex + itemsPerPage;
+    return filteredPromotions.slice(startIndex, endIndex);
   }, [filteredPromotions, currentPage, itemsPerPage]);
 
   /**
@@ -206,8 +204,10 @@ export default function PromotionsManagementPage() {
    * Handle page change
    */
   const handlePageChange = (page: number) => {
+    // Add boundary checks
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
+      // Scroll to top when page changes
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
@@ -217,7 +217,7 @@ export default function PromotionsManagementPage() {
    */
   const handleItemsPerPageChange = (newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset to first page when changing items per page
   };
 
   /**
@@ -225,7 +225,7 @@ export default function PromotionsManagementPage() {
    */
   const handleShowAllPromosChange = (value: boolean) => {
     setShowAllPromos(value);
-    setCurrentPage(1);
+    setCurrentPage(1); // Reset to first page when toggling show all
   };
 
   /**

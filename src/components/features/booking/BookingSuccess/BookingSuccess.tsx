@@ -47,7 +47,7 @@ const BookingSuccess: React.FC<BookingSuccessProps> = ({ ticket, backHref = '/',
                 <div className={bookingSuccessStyles.movieName}>{ticket.movieName}</div>
                 <div className={bookingSuccessStyles.infoText}>{ticket.showTime} - {ticket.theater}</div>
                 <div className={bookingSuccessStyles.infoText}>Seats: {ticket.seats.join(", ")}</div>
-                <div className={bookingSuccessStyles.price}>Price: ${ticket.price}</div>
+                <div className={bookingSuccessStyles.price}>Giá: {ticket.price.toLocaleString()} VNĐ</div>
               </div>
             ) : null}
             <p className={bookingSuccessStyles.infoText + " mb-4"}>

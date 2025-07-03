@@ -18,7 +18,7 @@ const TOKEN_KEYS = {
 
 export const authApi = {
   /**
-   * Gửi thông tin người dùng OIDC (AWS Cognito) về backend để nhận token BE.
+   * Gửi thông tin user về backend để nhận token BE.
    * Lưu access & refresh token vào cookie.
    */
   loginWithOidc: async (profile: any) => {
@@ -91,19 +91,17 @@ export const authApi = {
     }
 
     try {
-      const res = await fetch(buildUrl("/auth/refreshToken"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ refreshToken: storedRefreshToken }),
-      });
+      // fetcher đã return JSON data, không phải raw response
+      const data = await fetcher(
+        buildUrl("/auth/refreshToken"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ refreshToken: storedRefreshToken }),
+        },
+        { auth: false }
+      );
 
-      if (!res.ok) {
-        const errorText = await res.text();
-        console.error(`❌ Refresh failed: ${res.status} - ${errorText}`);
-        throw new Error(AUTH_ERRORS.REFRESH_FAILED);
-      }
-
-      const data = await res.json();
       const newAccessToken = data.access_token;
 
       if (!newAccessToken) {
@@ -120,6 +118,9 @@ export const authApi = {
       return newAccessToken;
     } catch (err) {
       console.error("❌ Failed to refresh token:", err);
+      // Clear tokens khi refresh thất bại
+      Cookies.remove(TOKEN_KEYS.ACCESS);
+      Cookies.remove(TOKEN_KEYS.REFRESH);
       handleApiError(err);
     }
   },

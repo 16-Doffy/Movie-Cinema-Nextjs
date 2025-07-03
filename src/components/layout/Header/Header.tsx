@@ -1,10 +1,13 @@
-import React, { useState } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { useRouter } from 'next/router';
-import { HeaderProps } from './Header.types';
-import { headerStyles } from './Header.styles';
-import { Bars3Icon as MenuIcon, XMarkIcon as XIcon } from '@heroicons/react/24/outline';
+import React, { useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/router";
+import { HeaderProps } from "./Header.types";
+import { headerStyles } from "./Header.styles";
+import {
+  Bars3Icon as MenuIcon,
+  XMarkIcon as XIcon,
+} from "@heroicons/react/24/outline";
 
 const Header: React.FC<HeaderProps> = ({
   user,
@@ -12,17 +15,17 @@ const Header: React.FC<HeaderProps> = ({
   onLogout,
   onProfileClick,
   onLoginClick,
-  onRegisterClick
+  onRegisterClick,
 }) => {
   const router = useRouter();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
   const navigation = [
-    { name: 'Home', href: '/' },
-    { name: 'Flights', href: '/flights' },
-    { name: 'Bookings', href: '/bookings' },
-    { name: 'About', href: '/about' }
+    { name: "Home", href: "/" },
+    { name: "Flights", href: "/flights" },
+    { name: "Bookings", href: "/bookings" },
+    { name: "About", href: "/about" },
   ];
 
   const toggleMobileMenu = () => {
@@ -50,7 +53,9 @@ const Header: React.FC<HeaderProps> = ({
                 key={item.name}
                 href={item.href}
                 className={`${headerStyles.menuItem} ${
-                  router.pathname === item.href ? headerStyles.activeMenuItem : ''
+                  router.pathname === item.href
+                    ? headerStyles.activeMenuItem
+                    : ""
                 }`}
               >
                 {item.name}
@@ -89,7 +94,7 @@ const Header: React.FC<HeaderProps> = ({
                     >
                       Your Profile
                     </button>
-                    {user?.role === 'admin' && (
+                    {user?.role === "admin" && (
                       <Link href="/admin" className={headerStyles.userMenuItem}>
                         Admin Dashboard
                       </Link>
@@ -153,4 +158,4 @@ const Header: React.FC<HeaderProps> = ({
   );
 };
 
-export default Header; 
+export default Header;

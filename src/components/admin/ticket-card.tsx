@@ -12,13 +12,13 @@ import {
   Eye,
   Edit,
   Trash2,
-  QrCode,
   BarChart3,
   Clock,
   DollarSign,
   Star,
   Tag,
   Armchair,
+  CheckCircle,
 } from "lucide-react";
 import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
 import {
@@ -30,13 +30,12 @@ import {
 interface TicketCardProps {
   ticket: Ticket;
   onPrint: (ticket: Ticket) => void;
-  onStatusChange: (ticketId: string, status: Ticket["status"]) => void;
+  onStatusChange?: (ticketId: string, status: Ticket["status"]) => void;
 }
 
 export function TicketCard({
   ticket,
   onPrint,
-
   onStatusChange,
 }: TicketCardProps) {
   const statusColor =
@@ -203,77 +202,6 @@ export function TicketCard({
           </div>
         </div>
 
-        {/* Enhanced Barcode & QR Code Section */}
-        <div className="bg-gradient-to-r from-muted/50 via-muted/30 to-muted/50 rounded-xl p-4 space-y-4 border border-border/50">
-          <div className="text-center">
-            <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center justify-center gap-2">
-              <div className="h-1 w-8 bg-gradient-to-r from-primary to-secondary rounded-full" />
-              Ticket Validation
-              <div className="h-1 w-8 bg-gradient-to-r from-secondary to-primary rounded-full" />
-            </h4>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-background/50 rounded-lg p-3 border border-border/30">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-foreground flex items-center gap-1">
-                  <BarChart3 className="h-3 w-3" />
-                  Barcode
-                </span>
-              </div>
-              <div className="bg-black/90 rounded p-2">
-                <div className="flex justify-center space-x-px mb-1">
-                  {(ticket.barcode || "").split("").map((digit, index) => (
-                    <div
-                      key={index}
-                      className="bg-white"
-                      style={{
-                        width: "2px",
-                        height: "20px",
-                        backgroundColor:
-                          parseInt(digit) % 2 === 0 ? "black" : "white",
-                      }}
-                    />
-                  ))}
-                </div>
-                <code className="text-xs text-white font-mono block text-center">
-                  {ticket.barcode || "N/A"}
-                </code>
-              </div>
-            </div>
-
-            <div className="bg-background/50 rounded-lg p-3 border border-border/30">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium text-foreground flex items-center gap-1">
-                  <QrCode className="h-3 w-3" />
-                  QR Code
-                </span>
-              </div>
-              <div className="bg-black/90 rounded p-2 flex flex-col items-center">
-                <QrCode className="h-12 w-12 text-white mb-1" />
-                <code className="text-xs text-white font-mono text-center break-all">
-                  {(ticket.qrCode || "").slice(0, 20)}...
-                </code>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Enhanced Status Change Buttons */}
-        {ticket.status === "valid" && (
-          <div className="flex gap-2 flex-wrap">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onStatusChange(ticket.id, "used")}
-              className="text-xs bg-green-50 border-green-200 text-green-700 hover:bg-green-100 hover:border-green-300 transition-all duration-300"
-            >
-              <div className="h-2 w-2 rounded-full bg-green-500 mr-2" />
-              Mark as Used
-            </Button>
-          </div>
-        )}
-
         {/* Enhanced Action Buttons */}
         <div className="flex items-center justify-between pt-4 border-t border-border/50">
           <div className="flex gap-2">
@@ -292,7 +220,10 @@ export function TicketCard({
       <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/30  ml-3 mb-3">
         <div className="flex items-center gap-1">
           <Clock className="h-3 w-3" />
-          <span>Valid until: {formatDate(ticket.validUntil)} {formatTime(ticket.validUntil)}</span>
+          <span>
+            Valid until: {formatDate(ticket.validUntil)}{" "}
+            {formatTime(ticket.validUntil)}
+          </span>
         </div>
         {/* <div className="flex items-center gap-1"></div> */}
       </div>

@@ -1,23 +1,16 @@
 import { useState } from "react";
 import { Promotion } from "../../types/index";
-import {
-  validatePromotion,
-  hasValidationErrors,
-  ValidationErrors,
-} from "../../utils/promotionValidation";
 
 interface PromotionFormProps {
   initialData?: Promotion;
   onSubmit: (formData: Promotion) => void;
   onCancel: () => void;
-  maxHeight?: string;
 }
 
 const PromotionForm = ({
   initialData,
   onSubmit,
   onCancel,
-  maxHeight = "80vh",
 }: PromotionFormProps) => {
   const now = new Date();
   const defaultStart = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 1 day from now
@@ -92,24 +85,6 @@ const PromotionForm = ({
     }
     setIsSubmitting(false);
   };
-
-  const handleFieldChange = (
-    field: keyof Promotion,
-    value: string | number | boolean | Date
-  ) => {
-    setFormData({ ...formData, [field]: value });
-
-    if (errors[field as keyof ValidationErrors]) {
-      setErrors({ ...errors, [field]: undefined });
-    }
-  };
-
-  let buttonLabel = "Create";
-  if (isSubmitting) {
-    buttonLabel = "Processing...";
-  } else if (initialData) {
-    buttonLabel = "Update";
-  }
 
   return (
     <div className="flex flex-col h-full">
@@ -310,10 +285,16 @@ const PromotionForm = ({
         <button
           type="button"
           onClick={onCancel}
-          disabled={isSubmitting}
-          className="flex-1 px-6 py-3 bg-muted text-foreground rounded-lg hover:opacity-80 focus:ring-2 focus:ring-ring focus:outline-none transition-all duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 px-6 py-3 border border-border rounded-lg text-foreground hover:bg-accent transition-colors duration-200"
         >
           Cancel
+        </button>
+        <button
+          type="button"
+          onClick={handleSubmit}
+          className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:opacity-90 transition-all duration-300 font-semibold"
+        >
+          {initialData ? "Update" : "Create"}
         </button>
       </div>
     </div>

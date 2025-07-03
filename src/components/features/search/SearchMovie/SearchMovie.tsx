@@ -1,90 +1,159 @@
-/* eslint-disable react-hooks/exhaustive-deps */
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { getAllMovies } from "@/api/modules/search";
 import { MovieSearchResult } from "./SearchMovie.types";
-import MovieCard from "../MovieCard/MovieCard";
+import SearchResults from "../SearchResults/SearchResults";
 import { useDebounce } from "@/hooks";
+import SearchBar from "../SearchBar";
+import styles from "../SearchMovie/SearchMovie.styles";
 
+const MOVIES_PER_PAGE = 8; // Số phim mỗi trang
 
 export default function SearchPage() {
-  const [query, setQuery] = useState<string>("");
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const query = searchParams.get("q") || "";
   const [allMovies, setAllMovies] = useState<MovieSearchResult[]>([]);
   const [filtered, setFiltered] = useState<MovieSearchResult[]>([]);
-  const debouncedQuery = useDebounce(query, 1500); 
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
+  const [searchInput, setSearchInput] = useState(query);
+  const [currentPage, setCurrentPage] = useState(1); // Thêm state cho trang hiện tại
+  const debouncedSearch = useDebounce(searchInput, 2000);
+
+  // Tính toán phim hiển thị trên trang hiện tại
+  const paginatedMovies = useMemo(() => {
+    const startIndex = (currentPage - 1) * MOVIES_PER_PAGE;
+    return filtered.slice(startIndex, startIndex + MOVIES_PER_PAGE);
+  }, [filtered, currentPage]);
+
+  // Tính tổng số trang
+  const totalPages = Math.ceil(filtered.length / MOVIES_PER_PAGE);
+
+  const sortMovies = useCallback((movies: MovieSearchResult[]) => {
+    return [...movies].sort((a, b) => {
+      const aHasBanner = a.banner && a.banner !== "N/A";
+      const bHasBanner = b.banner && b.banner !== "N/A";
+
+      const aIsInRange = a.id >= 1 && a.id <= 5;
+      const bIsInRange = b.id >= 1 && b.id <= 5;
+
+      if (aIsInRange && !bIsInRange) return -1;
+      if (!aIsInRange && bIsInRange) return 1;
+      return 0;
+    });
+  }, []);
+
+  const filterMovies = useCallback(
+    (query: string, movies: MovieSearchResult[]) => {
+      if (!query) return sortMovies(movies);
+
+      const lowerQuery = query.toLowerCase();
+      const filtered = movies.filter((movie) => {
+        const name = movie.name?.toLowerCase() || "";
+        return name.includes(lowerQuery);
+      });
+
+      return sortMovies(filtered);
+    },
+    [sortMovies]
+  );
 
   useEffect(() => {
     const fetchMovies = async () => {
-      const movies = await getAllMovies();
-      console.log("All movies from API:", movies);
-      setAllMovies(movies);
-      setFiltered(movies.slice(0, 15));
+      try {
+        setLoading(true);
+        const movies = await getAllMovies();
+        if (movies.length > 0) {
+          const sortedAndFilteredMovies = filterMovies(query, movies);
+          setFiltered(sortMovies(sortedAndFilteredMovies));
+          setCurrentPage(1); // Reset về trang 1 khi có kết quả tìm kiếm mới
+        }
+      } catch (error) {
+        setError("Không thể tải danh sách phim");
+      } finally {
+        setLoading(false);
+      }
     };
     fetchMovies();
-  }, []);
+  }, [query, filterMovies]);
 
   useEffect(() => {
-    if (debouncedQuery) {
-      handleSearch();
-    } else {
-      setFiltered(allMovies.slice(0, 15)); // Hiển thị tất cả phim nếu không có truy vấn
+    if (debouncedSearch !== query) {
+      router.replace(`/search?q=${encodeURIComponent(debouncedSearch)}`);
     }
-    console.log("Debounced Query:", debouncedQuery);
-  }, [debouncedQuery, allMovies]);
+  }, [debouncedSearch, query, router]);
 
-  const handleSearch = () => {
-    const result = allMovies.filter((movie) => {
-      const lowerQuery = debouncedQuery.toLowerCase();
-      const name = movie.name?.toLowerCase() || "";
-      const director = movie.director?.toLowerCase() || "";
-      return name.includes(lowerQuery) || director.includes(lowerQuery);
-    });
+  const handleSearch = (query: string) => {
+    setSearchInput(query);
+  };
 
-    // Đảo ngược thứ tự các phim
-    const sortedResult = result.reverse();
-    setFiltered(sortedResult.slice(0, 5));
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" }); // Cuộn lên đầu trang khi chuyển trang
   };
 
   return (
-    <div className="grid grid-cols-1 p-2 mx-auto bg-slate-900">
-      <div className="flex w-full h-auto justify-center">
-        <input
-          type="text"
-          placeholder="Nhập tên phim..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="w-70 p-1 rounded border text-white border-red-500 hover:bg-slate-900"
-        />
+    <div className={styles.container}>
+      <div className={styles.containSearchBar}>
+        <SearchBar initialValue={query} onSearchAction={handleSearch} />
+      </div>
 
-        <button onClick={handleSearch}>
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth="1.5"
-            stroke="currentColor"
-            className="size-6"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="m15.75 15.75-2.489-2.489m0 0a3.375 3.375 0 1 0-4.773-4.773 3.375 3.375 0 0 0 4.774 4.774ZM21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-            />
-          </svg>
-        </button>
-      </div>
-      <h1 className="flex px-8 text-3xl font-sans text-white hover:text-red-500">
-        List Film
-      </h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-4 mt-4 p-2 ">
-        {filtered.length > 0 ? (
-          filtered.map((movie) => <MovieCard key={movie.id} movie={movie} />)
-        ) : (
-          <p className="text-center col-span-full text-white text-4xl font-sans bg-red-600 w-100 mx-auto">
-            No found movie!!!!
-          </p>
-        )}
-      </div>
+      <SearchResults
+        movies={paginatedMovies} // Truyền paginatedMovies thay vì filtered
+        query={query}
+        loading={loading}
+        error={error}
+      />
+
+      {/* Thêm Pagination */}
+      {filtered.length > MOVIES_PER_PAGE && (
+        <div className="flex justify-center mt-8 mb-12">
+          <div className="flex items-center space-x-2">
+            {/* Nút Previous */}
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className={`px-4 py-2 border rounded-md ${
+                currentPage === 1
+                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                  : "bg-white text-gray-700 hover:bg-gray-50"
+              }`}
+            >
+              Previous
+            </button>
+
+            {/* Các số trang */}
+            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+              <button
+                key={page}
+                onClick={() => handlePageChange(page)}
+                className={`px-4 py-2 border rounded-md ${
+                  currentPage === page
+                    ? "bg-blue-500 text-white hover:bg-blue-600"
+                    : "bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            {/* Nút Next */}
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className={`px-4 py-2 border rounded-md ${
+                currentPage === totalPages
+                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
+                  : "bg-white text-white hover:bg-gray-800"
+              }`}
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

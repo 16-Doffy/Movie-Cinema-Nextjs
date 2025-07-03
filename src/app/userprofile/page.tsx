@@ -1,66 +1,32 @@
 "use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Film, Sparkles, Star, Pencil } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import UserProfile, { UserProfileData } from '@/components/features/users/UserProfile';
+import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
+
+interface UserProfile {
+  username: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  birthDate: string;
+  gender: string;
+  address: string;
+  identityCard: string;
+}
 
 export default function ProfilePage() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [isEditing, setIsEditing] = useState(false);
-  const [profile, setProfile] = useState<UserProfileData>({
-    username: 'pipikay123',
-    fullName: 'PiPiKay',
-    email: 'ppk0101@gmail.com',
-    phone: '+84 555-123-4567',
-    birthDate: '01-01-2003',
-    gender: 'Male',
-    address: '123 Nguyen Hue Street, Tien Giang, Vietnam',
-    identityCard: '123456789'
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    console.log('Profile updated:', profile);
-    toast.success('Change information successfully', {
-      duration: 1500,
-      position: 'top-center',
-    });
-    setIsEditing(false);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setProfile(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
-      {/* Enhanced Background Patterns */}
+      {/* <Toaster position="top-center" /> */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
 
-      {/* Floating Elements - Hidden on mobile */}
-      <div className="hidden md:block">
-        <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
-          <Film className="h-16 w-16" />
-        </div>
-        <div className="absolute bottom-32 left-16 glass-effect rounded-full p-3 text-muted-foreground/30 animate-bubble-float animation-delay-300">
-          <Star className="h-12 w-12" />
-        </div>
-        <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
-          <Sparkles className="h-10 w-10" />
-        </div>
-      </div>
-
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
         {/* Back Button */}
-        <div className="mb-4 md:mb-8">
+        {/* <div className="mb-4 md:mb-8">// old one
           <Link
             href="/"
             className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
@@ -68,9 +34,12 @@ export default function ProfilePage() {
             <ArrowLeft className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2 group-hover:-translate-x-1 transition-transform" />
             Back to Home
           </Link>
+        </div> */}
+        <div className="mb-4 md:mb-8">
+          <BackButton href="/" label="Go Back" />
         </div>
+        
 
-        {/* Logo Section */}
         <div className="text-center mb-6 md:mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
             <Image
@@ -89,21 +58,7 @@ export default function ProfilePage() {
           </p>
         </div>
 
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
-        >
-          ☰
-        </button>
-
-        <UserProfile
-          profile={profile}
-          isEditing={isEditing}
-          isSidebarOpen={isSidebarOpen}
-          onSubmit={handleSubmit}
-          onChange={handleChange}
-          onEditClick={() => setIsEditing(!isEditing)}
-        />
+        <UserProfile />
       </div>
     </div>
   );
