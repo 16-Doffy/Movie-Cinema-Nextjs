@@ -127,6 +127,12 @@ const nextConfig: NextConfig = {
         hostname: "iguov8nhvyobj.vcdn.cloud",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+        pathname: "**",
+      },
+      
     ],
     domains: ["lh3.googleusercontent.com"],
     // Optimize image loading
@@ -264,3 +270,4 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+

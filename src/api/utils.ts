@@ -47,20 +47,27 @@ export const fetcher = async (
 
       // Token hết hạn, thử refresh
       if (response.status === 401) {
-        const newToken = await authApi.refreshToken();
-        accessToken = newToken ?? "";
+        try {
+          const newToken = await authApi.refreshToken();
+          accessToken = newToken ?? "";
 
-        if (!accessToken) {
+          if (!accessToken) {
+            // Thay vì hard redirect, có thể emit event hoặc throw error
+            throw new Error("Unable to refresh token");
+          }
+
+          config.headers = {
+            ...(config.headers || {}),
+            Authorization: `Bearer ${accessToken}`,
+          };
+
+          response = await fetch(url, config);
+        } catch (refreshError) {
+          console.error("❌ Token refresh failed:", refreshError);
+          // Có thể redirect hoặc throw error tùy context
           window.location.href = "/";
           return;
         }
-
-        config.headers = {
-          ...(config.headers || {}),
-          Authorization: `Bearer ${accessToken}`,
-        };
-
-        response = await fetch(url, config);
       }
 
       if (!response.ok) {
