@@ -12,7 +12,7 @@ export const TicketCard: React.FC<TicketCardClick> = ({
 }) => {
   return (
     <div
-      className={style.OrderContainer}
+      className={style.container}
       onClick={() => onClick?.(ticket.id.toString())}
     >
       {/* <div className={movieTitle}>{ticket.movieTitle}</div> */}
