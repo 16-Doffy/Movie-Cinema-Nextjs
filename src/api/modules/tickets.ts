@@ -90,8 +90,8 @@ export const ticketsApi = {
         page: data?.page || 1,
         pageSize: data?.pageSize || 10,
         totalPages: data?.totalPages || 0,
-        totalValid: data?.totalValid || 0,
-        totalUsed: data?.totalUsed || 0,
+        totalValid: data?.totalAvailable || 0, // Map backend totalAvailable to frontend totalValid
+        totalUsed: data?.totalUsedActive || 0, // Map backend totalUsedActive to frontend totalUsed
         totalRevenue: data?.totalRevenue,
       };
 
@@ -157,8 +157,8 @@ export const ticketsApi = {
         page: data?.page || 1,
         pageSize: data?.pageSize || 10,
         totalPages: data?.totalPages || 0,
-        totalValid: data?.totalValid || 0,
-        totalUsed: data?.totalUsed || 0,
+        totalValid: data?.totalAvailable || 0, // Map backend totalAvailable to frontend totalValid
+        totalUsed: data?.totalUsedActive || 0, // Map backend totalUsedActive to frontend totalUsed
         totalRevenue: data?.totalRevenue,
       };
     } catch (error) {

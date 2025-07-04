@@ -4,9 +4,9 @@ import { useState, useMemo } from "react";
 import { Ticket, TicketFilter } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
-import { TicketCard } from "@/components/admin/ticket-card";
-import { TicketFilters } from "@/components/admin/ticket-filters";
-import { PrintTicket } from "@/components/admin/print-ticket";
+import { TicketCard } from "@/components/admin/ticketmanagement/ticket-card";
+import { TicketFilters } from "@/components/admin/ticketmanagement/ticket-filters";
+import { PrintTicket } from "@/components/admin/ticketmanagement/print-ticket";
 import { useTickets } from "@/hooks/features/use-tickets";
 import { BackendTicket } from "@/api/modules/tickets";
 import {
@@ -26,6 +26,7 @@ import {
   logAdminAction,
   AdminError,
 } from "@/lib/admin-utils";
+import Modal from "@/components/ui/Modal/Modal";
 
 interface TicketManagementClientProps {
   initialTickets: Ticket[];
@@ -101,14 +102,17 @@ export default function TicketManagementClient({
   // Calculate stats from real backend totals or fallback to current page data
   const stats = useMemo(() => {
     // Use real totals from backend if available
-    if (ticketsResponse?.totalValid !== undefined && ticketsResponse?.totalUsed !== undefined) {
+    if (
+      ticketsResponse?.totalValid !== undefined &&
+      ticketsResponse?.totalUsed !== undefined
+    ) {
       return {
         valid: ticketsResponse.totalValid,
         used: ticketsResponse.totalUsed,
         total: ticketsResponse.total || transformedTickets.length,
       };
     }
-    
+
     // Fallback to calculating from current page data
     return transformedTickets.reduce(
       (acc, ticket) => {
@@ -390,8 +394,13 @@ export default function TicketManagementClient({
               tickets
               {ticketsResponse?.totalValid !== undefined && (
                 <>
-                  {" "}• Valid: <span className="text-green-400 font-bold">{stats.valid}</span> • 
-                  Used: <span className="text-blue-400 font-bold">{stats.used}</span>
+                  {" "}
+                  • Valid:{" "}
+                  <span className="text-green-400 font-bold">
+                    {stats.valid}
+                  </span>{" "}
+                  • Used:{" "}
+                  <span className="text-blue-400 font-bold">{stats.used}</span>
                 </>
               )}
             </span>
@@ -465,7 +474,45 @@ export default function TicketManagementClient({
 
       {/* Print Modal */}
       {showPrintModal && selectedTicket && (
-        <PrintTicket ticket={selectedTicket} />
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-background rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto shadow-2xl border border-border/50">
+            <div className="flex items-center justify-between p-6 border-b border-border/50 bg-gradient-to-r from-card via-card to-card/95">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-secondary/20">
+                  <Printer className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    Print Ticket
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Preview and print ticket
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3">
+                <Button
+                  onClick={handlePrint}
+                  className="print:hidden bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                >
+                  <Printer className="h-4 w-4 mr-2" />
+                  Print Ticket
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowPrintModal(false)}
+                  className="print:hidden hover:bg-muted transition-all duration-300"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="p-6">
+              <PrintTicket ticket={selectedTicket} />
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
