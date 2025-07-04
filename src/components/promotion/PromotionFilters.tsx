@@ -22,7 +22,7 @@ export default function PromotionFilters({
   onResetFilters,
   showAllPromos,
   onShowAllPromosChange,
-}: PromotionFiltersProps) {
+}: Readonly<PromotionFiltersProps>) {
   return (
     <div className="glass-effect rounded-xl p-6 animate-fade-in-up space-y-4">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
@@ -54,7 +54,10 @@ export default function PromotionFilters({
               }`}
             />
           </button>
-          <div className=" flex-col sm:flex-row sm:items-center sm:space-x-3" id="show-all-promos-label">
+          <div
+            className=" flex-col sm:flex-row sm:items-center sm:space-x-3"
+            id="show-all-promos-label"
+          >
             <div className="text-sm font-medium text-foreground">
               Show All Promotions
             </div>
@@ -69,7 +72,10 @@ export default function PromotionFilters({
       {!showAllPromos && (
         <div className="flex flex-col sm:flex-row gap-4">
           <div className="flex-1">
-            <label htmlFor="start-date-filter" className="block text-sm font-medium text-foreground mb-2 flex items-center">
+            <label
+              htmlFor="start-date-filter"
+              className="block text-sm font-medium text-foreground mb-2 flex items-center"
+            >
               <Calendar className="w-4 h-4 mr-2" />
               Start Date (From)
             </label>
@@ -82,7 +88,10 @@ export default function PromotionFilters({
             />
           </div>
           <div className="flex-1">
-            <label htmlFor="end-date-filter" className="block text-sm font-medium text-foreground mb-2 flex items-center">
+            <label
+              htmlFor="end-date-filter"
+              className="block text-sm font-medium text-foreground mb-2 flex items-center"
+            >
               <Calendar className="w-4 h-4 mr-2" />
               End Date (To)
             </label>

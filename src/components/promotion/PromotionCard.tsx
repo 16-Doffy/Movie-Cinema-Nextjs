@@ -1,11 +1,10 @@
-import { Promotion } from "../../types/index";
+import { Promotion } from "../../api/types";
 import {
   CheckCircle,
   Clock,
   XCircle,
   Trash2,
   Edit2,
-  Percent,
   Calendar,
 } from "lucide-react";
 
@@ -25,11 +24,17 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
     return { status: "active", color: "text-green-600", icon: CheckCircle };
   };
 
-  const {
-    status,
-    color,
-    icon: StatusIcon,
-  } = getStatus(promotion.start_time, promotion.end_time);
+  // Convert times to numbers if they're strings
+  const startTime =
+    typeof promotion.start_time === "string"
+      ? new Date(promotion.start_time).getTime()
+      : promotion.start_time;
+  const endTime =
+    typeof promotion.end_time === "string"
+      ? new Date(promotion.end_time).getTime()
+      : promotion.end_time;
+
+  const { status, color, icon: StatusIcon } = getStatus(startTime, endTime);
 
   return (
     <div className="glass-effect rounded-xl p-6 hover-lift animate-fade-in hover:glass-effect-neon transition-all duration-300">
@@ -49,7 +54,7 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
             <Edit2 className="w-4 h-4" />
           </button>
           <button
-            onClick={() => onDelete(promotion.id)}
+            onClick={() => onDelete(promotion.id.toString())}
             aria-label="Delete Promotion"
             className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
           >
@@ -65,10 +70,9 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
       </p>
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <Percent className="w-4 h-4 text-primary" />
           <span className="text-sm text-foreground">
             <span className="font-semibold text-primary text-lg">
-              {promotion.discount_level}%
+              {promotion.discount}%
             </span>{" "}
             off
           </span>

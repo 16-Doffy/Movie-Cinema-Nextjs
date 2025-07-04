@@ -65,7 +65,7 @@ fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4
   iframeVideo: `absolute inset-0 w-full h-full`,
 
   // search dialog--------------------------------
-  ButtonContainer:`" hidden sm:flex items-center justify-center h-12 w-12 rounded-2xl glass-effect-neon hover:glass-effect-ultra hover:text-primary transition-all duration-500 ease-in-out text-muted-foreground hover:shadow-xl shadow-primary/10 group relative overflow-hidden"`,
+  ButtonContainer:`" hidden sm:flex items-center justify-center h-12 w-12 rounded-2xl  transition-all duration-500 ease-in-out text-muted-foreground hover:shadow-xl  group relative overflow-hidden"`,
   buttonmid:`hidden absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity  duration-500 ease-in-out`,
   seachAtHome:`"h-5 w-5 relative group-hover:scale-110 transition-all  duration-500 ease-linear"`,
   dialogContentHeader:`"sm:max-w-[600px] bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 p-0 rounded-xl overflow-hidden border border-border/50 shadow-xl"`,
