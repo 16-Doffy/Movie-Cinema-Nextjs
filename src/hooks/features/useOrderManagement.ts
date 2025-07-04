@@ -186,26 +186,20 @@ export const useOrderManagement = () => {
     refetch();
   }, [refetch]);
 
-  // Statistics calculations - Note: These are calculated from current page data only
-  // For real statistics across all orders, you would need separate API endpoints
+  // Statistics calculations - Now using real totals from backend response
   const statistics = {
     totalOrders: state.totalItems, // This is the real total from server
-    successOrders: state.orders.filter((order) => order.status === "success")
-      .length, // Current page only
-    pendingOrders: state.orders.filter((order) => order.status === "pending")
-      .length, // Current page only
-    failedOrders: state.orders.filter((order) => order.status === "failed")
-      .length, // Current page only
-    totalRevenue: state.orders
-      .filter((order) => order.status === "success")
-      .reduce((sum, order) => sum + parseFloat(order.total_prices || "0"), 0), // Current page only
+    successOrders: ordersResponse?.totalSuccess || 0, // Real total from backend
+    pendingOrders: ordersResponse?.totalPending || 0, // Real total from backend
+    failedOrders: ordersResponse?.totalFailed || 0, // Real total from backend
+    totalRevenue: ordersResponse?.revenue || 0, // Real total from backend
   };
 
   // Helper functions
   const getStatusColor = (status: string): string => {
     switch (status) {
       case "success":
-        return "bg-green-100 text-green-800 border-green-200";
+        return "bg-emerald-100 text-emerald-800 border-emerald-200";
       case "pending":
         return "bg-yellow-100 text-yellow-800 border-yellow-200";
       case "failed":

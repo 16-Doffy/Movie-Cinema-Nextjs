@@ -16,8 +16,8 @@ import {
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  BarChart3,
   TrendingUp,
+  DollarSign,
 } from "lucide-react";
 import OrderTable from "./OrderTable";
 
@@ -126,60 +126,46 @@ const OrderManagement: React.FC = () => {
         </div>
 
         {/* Enhanced Filters Card */}
-        <Card className="glass-effect-strong border border-blue-500/20 shadow-xl shadow-blue-500/5 backdrop-blur-xl animate-fade-in animation-delay-600">
-          <CardHeader className="pb-4">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-gradient-to-br from-blue-500/20 to-indigo-600/20 rounded-xl shadow-lg">
-                <BarChart3 className="h-6 w-6 text-blue-400" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-blue-300">
-                  Advanced Filters
-                </h3>
-                <p className="text-blue-200/80 text-sm">
-                  Filter and search through your orders
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-              <div className="flex-1">
-                <OrderFilters
-                  searchTerm={searchTerm}
-                  statusFilter={statusFilter}
-                  startDate={startDate}
-                  endDate={endDate}
-                  paymentMethodFilter={paymentMethodFilter}
-                  onSearchChange={setSearchTerm}
-                  onStatusChange={setStatusFilter}
-                  onDateRangeChange={setDateFilter}
-                  onPaymentMethodChange={setPaymentMethodFilter}
-                  onClearFilters={clearFilters}
-                />
-              </div>
-              <div className="flex-shrink-0">
-                <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
-              </div>
-            </div>
-          </CardHeader>
-        </Card>
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex-1">
+            <OrderFilters
+              searchTerm={searchTerm}
+              statusFilter={statusFilter}
+              startDate={startDate}
+              endDate={endDate}
+              paymentMethodFilter={paymentMethodFilter}
+              onSearchChange={setSearchTerm}
+              onStatusChange={setStatusFilter}
+              onDateRangeChange={setDateFilter}
+              onPaymentMethodChange={setPaymentMethodFilter}
+              onClearFilters={clearFilters}
+            />
+          </div>
+          <div className="flex-shrink-0">
+            <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
+          </div>
+        </div>
 
         {/* Results Info */}
         {orders.length > 0 && (
-          <div className="flex items-center justify-between text-sm animate-slide-up animation-delay-800">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-blue-400" />
-              <span className="text-gray-400">
-                Showing{" "}
-                <span className="text-blue-400 font-bold">{orders.length}</span>{" "}
-                of <span className="text-white font-bold">{totalItems}</span>{" "}
-                orders
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-gray-400">
-                Page {currentPage} of {totalPages}
-              </span>
+          <div className="flex flex-col gap-2 animate-slide-up animation-delay-800">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-blue-400" />
+                <span className="text-gray-400">
+                  Showing{" "}
+                  <span className="text-blue-400 font-bold">
+                    {orders.length}
+                  </span>{" "}
+                  of <span className="text-white font-bold">{totalItems}</span>{" "}
+                  orders
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">
+                  Page {currentPage} of {totalPages}
+                </span>
+              </div>
             </div>
           </div>
         )}
@@ -215,7 +201,6 @@ const OrderManagement: React.FC = () => {
                 <OrderTable
                   orders={orders}
                   onViewDetails={viewOrderDetail}
-                  getStatusColor={getStatusColor}
                   formatCurrency={formatCurrency}
                   formatDate={formatDate}
                   sortBy={sortBy}

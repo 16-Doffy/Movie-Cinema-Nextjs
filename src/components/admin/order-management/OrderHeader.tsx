@@ -17,7 +17,7 @@ interface OrderHeaderProps {
     successOrders: number;
     pendingOrders: number;
     failedOrders: number;
-    totalRevenue: number;
+    totalRevenue: number; // Now comes as number from backend
   };
   onRefresh: () => void;
   loading: boolean;

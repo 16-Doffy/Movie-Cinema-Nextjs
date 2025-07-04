@@ -22,7 +22,6 @@ import {
 interface OrderTableProps {
   orders: EnhancedOrder[];
   onViewDetails: (order: EnhancedOrder) => void;
-  getStatusColor: (status: string) => string;
   formatCurrency: (amount: string | number) => string;
   formatDate: (dateString: string) => string;
   sortBy: string;
@@ -35,14 +34,12 @@ const OrderTableRow = memo(
   ({
     order,
     onViewDetails,
-    getStatusColor,
     formatCurrency,
     formatDate,
     index,
   }: {
     order: EnhancedOrder;
     onViewDetails: (order: EnhancedOrder) => void;
-    getStatusColor: (status: string) => string;
     formatCurrency: (amount: string | number) => string;
     formatDate: (dateString: string) => string;
     index: number;
@@ -52,7 +49,7 @@ const OrderTableRow = memo(
     // Get status-specific styling
     const getStatusStyling = (status: string) => {
       switch (status.toLowerCase()) {
-        case "completed":
+        case "success":
           return {
             bg: "bg-gradient-to-r from-green-500/15 to-emerald-500/15",
             border: "border-green-500/40",
@@ -66,7 +63,7 @@ const OrderTableRow = memo(
             text: "text-yellow-300",
             glow: "shadow-yellow-500/20",
           };
-        case "cancelled":
+        case "failed":
           return {
             bg: "bg-gradient-to-r from-red-500/15 to-red-600/15",
             border: "border-red-500/40",
@@ -191,10 +188,10 @@ const OrderTableRow = memo(
         </td>
 
         {/* Actions */}
-        <td className="px-6 py-4 whitespace-nowrap">
+        <td className="px-4 py-4 whitespace-nowrap">
           <button
             onClick={handleViewDetails}
-            className="group/btn relative overflow-hidden px-6 py-3 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
+            className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
             <div className="relative flex items-center gap-2">
@@ -214,7 +211,6 @@ OrderTableRow.displayName = "OrderTableRow";
 const OrderTable: React.FC<OrderTableProps> = ({
   orders,
   onViewDetails,
-  getStatusColor,
   formatCurrency,
   formatDate,
   sortBy,
@@ -277,16 +273,8 @@ const OrderTable: React.FC<OrderTableProps> = ({
                 Order Management Table
               </h3>
               <p className="text-sm text-gray-400">
-                Showing {orders.length} orders • Click headers to sort
+                Showing {orders.length} orders •
               </p>
-            </div>
-            <div className="ml-auto flex items-center gap-2">
-              <div className="flex items-center gap-1 glass-effect px-3 py-1 rounded-lg border border-blue-500/30">
-                <Star className="h-4 w-4 text-blue-400" />
-                <span className="text-blue-300 text-sm font-medium">
-                  Premium View
-                </span>
-              </div>
             </div>
           </div>
         </div>
@@ -305,7 +293,7 @@ const OrderTable: React.FC<OrderTableProps> = ({
                     onClick={sortProps.orderId.onClick}
                   >
                     <Hash className="h-4 w-4" />
-                    <span>Order ID</span>
+                    <span>ID</span>
                     {sortProps.orderId.icon}
                   </div>
                 </th>
@@ -373,7 +361,6 @@ const OrderTable: React.FC<OrderTableProps> = ({
                   key={order.id}
                   order={order}
                   onViewDetails={onViewDetails}
-                  getStatusColor={getStatusColor}
                   formatCurrency={formatCurrency}
                   formatDate={formatDate}
                   index={index}

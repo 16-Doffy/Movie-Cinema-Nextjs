@@ -1,4 +1,5 @@
 import { buildUrl, fetcher, handleApiError } from "../utils";
+import { Booking } from "../types";
 
 
 // Based on CreateOrderBillDto from backend
@@ -109,6 +110,11 @@ export interface OrdersResponse {
   page: number;
   pageSize: number;
   totalPages: number;
+  // Real totals from backend
+  totalSuccess: number;
+  totalFailed: number;
+  totalPending: number;
+  revenue: number;
 }
 
 // Backend response interfaces matching mapToBookingSummaryLite
@@ -191,7 +197,7 @@ export const ordersApi = {
   },
 
   // Create a new order/booking - POST /order
-  async createOrder(orderData: CreateOrderDto): Promise<Order> {
+  async createOrder(orderData: CreateOrderDto): Promise<Booking> {
     try {
       return await fetcher(buildUrl("/order"), {
         method: "POST",
@@ -205,8 +211,6 @@ export const ordersApi = {
       throw error;
     }
   },
-
-
 
   // Get all orders (admin/employee only) - GET /order/all with filters
   async getAllOrders(filters: OrderFilters = {}): Promise<OrdersResponse> {
@@ -224,7 +228,31 @@ export const ordersApi = {
       if (filters.paymentMethod) params.append('paymentMethod', filters.paymentMethod);
 
       const url = params.toString() ? `/order/all?${params.toString()}` : '/order/all';
-      return await fetcher(buildUrl(url));
+      const data = await fetcher(buildUrl(url));
+      
+      // Ensure we always return a valid response structure with real totals
+      return {
+        data: Array.isArray(data?.data) ? data.data : [],
+        total: data?.total || 0,
+        page: data?.page || 1,
+        pageSize: data?.pageSize || 10,
+        totalPages: data?.totalPages || 0,
+        // Real totals from backend
+        totalSuccess: data?.totalSuccess || 0,
+        totalFailed: data?.totalFailed || 0,
+        totalPending: data?.totalPending || 0,
+        revenue: data?.revenue || 0,
+      };
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get order by ID - GET /order/:id
+  async getOrderById(id: string): Promise<Booking> {
+    try {
+      return await fetcher(buildUrl(`/order/${id}`));
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -232,7 +260,7 @@ export const ordersApi = {
   },
 
   // Get orders by user ID - GET /order/getorderbyUserID/:id
-  async getOrdersByUserId(userId: number): Promise<Order[]> {
+  async getOrdersByUserId(userId: string): Promise<Booking[]> {
     try {
       return await fetcher(buildUrl(`/order/getorderbyUserID/${userId}`));
     } catch (error) {
