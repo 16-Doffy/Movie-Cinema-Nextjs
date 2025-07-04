@@ -1,5 +1,4 @@
-import { buildUrl, fetcher } from '../utils';
-
+import { buildUrl, fetcher } from "../utils";
 // Định nghĩa kiểu dữ liệu cho response của order
 export interface OrderResponse {
   id: number;
@@ -73,11 +72,13 @@ export interface OrderResponse {
  * @param id Order ID
  * @returns OrderResponse hoặc undefined nếu lỗi
  */
-export const getOrderByOrderId = async (id: string | number): Promise<OrderResponse | undefined> => {
+export const getOrderByOrderId = async (
+  id: string | number
+): Promise<OrderResponse | undefined> => {
   try {
     return await fetcher(buildUrl(`/order/${id}`));
   } catch (error) {
-    console.error('Error fetching order:', error);
+    console.error("Error fetching order:", error);
     return undefined;
   }
 };

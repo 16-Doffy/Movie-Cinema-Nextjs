@@ -1,23 +1,40 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@radix-ui/react-dialog";
-import { Input } from "@/components/ui/input";
 import { Search, X } from "lucide-react";
 import { useHotkeys } from "react-hotkeys-hook";
-import styles from "../MovieCard/MovieCard.styles";
-export function SearchDialog() {
-  const [query, setQuery] = useState("");
+
+const mockMovies = [
+  "Inception",
+  "Interstellar",
+  "The Dark Knight",
+  "Avatar",
+  "Avengers: Endgame",
+  "Tenet",
+  "The Matrix",
+  "John Wick",
+];
+
+export default function Searchdialog() {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  // Hotkey để mở search (Cmd/Ctrl + Shift + k)
-  useHotkeys("ctrl+shift + k, cmd+k", () => {
-    setOpen(true);
-    setTimeout(() => inputRef.current?.focus(), 0);
-  });
+  /* ⌘/Ctrl + K mở ô search */
+  useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
+
+  /* focus khi open */
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+    else setQuery("");
+  }, [open]);
+
+  const filtered =
+    query.length > 0
+      ? mockMovies.filter((t) => t.toLowerCase().includes(query.toLowerCase()))
+      : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,50 +44,74 @@ export function SearchDialog() {
     }
   };
 
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => inputRef.current?.focus(), 0);
-    }
-  }, [open]);
-
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <button className={styles.ButtonContainer}>
-          <div className={styles.buttonmid}></div>
-          <Search className={styles.seachAtHome} />
+    <div className="relative flex items-center">
+      {/* Nút kính lúp – ẩn đi khi ô input mở */}
+      {!open && (
+        <button
+          onClick={() => setOpen(true)}
+          className="p-2 text-muted-foreground hover:text-primary transition"
+        >
+          <Search className="w-5 h-5" />
         </button>
-      </DialogTrigger>
-      <DialogContent className={styles.dialogContentHeader}>
-        <form onSubmit={handleSubmit} className={styles.formm}>
-          <div className={styles.bodyForm}>
-            <Input
-              ref={inputRef}
-              type="search"
-              placeholder="Tìm kiếm phim, diễn viên, đạo diễn..."
-              className={styles.inputt}
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              autoFocus
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className={styles.Qbutton}
-              >
-                <X className={styles.iconXclose} />
-              </button>
-            )}
-          </div>
-          <div className={styles.notify}>
-            <span>Nhấn Enter để tìm kiếm</span>
-            <kbd className={styles.containLogo}>
-              <span className="text-xs">&#9830;TXciné</span>
-            </kbd>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+      )}
+
+      {/* Khung input trượt ra bên trái */}
+      <form
+        onSubmit={handleSubmit}
+        className={`flex items-center gap-2 border bg-background rounded-full pl-3 pr-1 transition-all duration-300 overflow-hidden
+          ${
+            open
+              ? "w-64 sm:w-80 opacity-100"
+              : "w-0 opacity-0 pointer-events-none"
+          }
+        `}
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          placeholder="Search movies..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground text-sm"
+        />
+
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            className="p-1 text-muted-foreground hover:text-destructive"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="p-1 text-muted-foreground hover:text-destructive"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      </form>
+
+      {/* Dropdown gợi ý */}
+      {open && filtered.length > 0 && (
+        <ul className="absolute top-full mt-2 w-64 sm:w-80 max-h-60 overflow-y-auto bg-background border border-border rounded-lg shadow-lg animate-fade-in z-20">
+          {filtered.map((title) => (
+            <li
+              key={title}
+              onClick={() => {
+                router.push(`/search?q=${encodeURIComponent(title)}`);
+                setOpen(false);
+              }}
+              className="px-3 py-2 text-sm hover:bg-primary/10 cursor-pointer"
+            >
+              {title}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

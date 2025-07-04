@@ -17,7 +17,7 @@ export default function SearchBar({
     inputRef.current?.focus();
   }, []);
 
-  useHotkeys("ctrl+k, cmd+k", () => {
+  useHotkeys("ctrl+shift+k, cmd+k", () => {
     inputRef.current?.focus();
   });
 
@@ -46,7 +46,7 @@ export default function SearchBar({
           className={styles.input}
         />
 
-        {query && (
+        {query && ( //chỉ xuất hiện khi user nhập
           <button
             type="button"
             onClick={handleClear}

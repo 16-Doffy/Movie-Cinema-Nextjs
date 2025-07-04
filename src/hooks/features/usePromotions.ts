@@ -1,36 +1,55 @@
-// hooks/usePromotions.ts
-import { useEffect, useState } from "react";
-import { Promotion } from "../../api/types";
+import { useEffect, useState, useCallback } from "react";
+import { Promotion } from "../../types/index";
+import { promotionsApi } from "../../api/modules/promotions";
 
-const API_BASE = "https://benestjs-production.up.railway.app/promotion";
-
-const DEFAULT_ACCESS_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiN2IyNTgzOTQtNDhiZS0xMWYwLTkyM2MtYTJhYWNmMWE0YjhjIiwidXNlcm5hbWUiOiJ1c2VyMDIiLCJyb2xlX2lkIjozLCJpYXQiOjE3NTAxMzY1MTQsImV4cCI6MTc1MDE0NzMxNH0.qcJp1IE06_jQ2SG13JYFkkOGk86620w8aCPkcsb918A";
-
-export const usePromotions = (accessToken: string = DEFAULT_ACCESS_TOKEN) => {
+/**
+ * Custom hook để quản lý state của promotions (optimized version)
+ * @param accessToken - Token xác thực
+ * @returns Object chứa promotions data, loading state, error, và refetch function
+ */
+export const usePromotions = (accessToken: string) => {
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchPromotions = async () => {
+  /**
+   * Fetch tất cả promotions từ API
+   */
+  const fetchPromotions = useCallback(async () => {
+    if (!accessToken) {
+      setError("Access token is required");
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
-      const response = await fetch(API_BASE, {
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      });
-      if (!response.ok) throw new Error("Failed to fetch promotions");
-      const data: Promotion[] = await response.json();
+      setError(null);
+      const data = await promotionsApi.getAll(accessToken);
       setPromotions(data);
     } catch (err: any) {
-      setError(err.message);
+      console.error("Error fetching promotions:", err);
+      setError(err.message ?? "Failed to fetch promotions");
+      setPromotions([]); // Reset to empty array on error
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    fetchPromotions();
   }, [accessToken]);
 
-  return { promotions, loading, error, refetch: fetchPromotions };
+  // Effect để fetch promotions khi accessToken thay đổi
+  useEffect(() => {
+    fetchPromotions();
+  }, [fetchPromotions]);
+
+  return {
+    // Data
+    promotions,
+
+    // States
+    loading,
+    error,
+
+    // Actions
+    refetch: fetchPromotions,
+  };
 };
