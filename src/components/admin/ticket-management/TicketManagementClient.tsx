@@ -26,7 +26,6 @@ import {
   logAdminAction,
   AdminError,
 } from "@/lib/admin-utils";
-import Modal from "@/components/ui/Modal/Modal";
 
 interface TicketManagementClientProps {
   initialTickets: Ticket[];

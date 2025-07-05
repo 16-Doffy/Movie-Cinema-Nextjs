@@ -112,6 +112,7 @@ export function MovieManagementClient({
       setLoading(true);
       setError(null);
       await movieApi.deleteMovie(id);
+
       await refreshMovies(); // Refresh the list
       return true;
     } catch (err) {

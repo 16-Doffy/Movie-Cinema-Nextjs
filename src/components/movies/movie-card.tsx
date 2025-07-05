@@ -37,7 +37,8 @@ export function MovieCard({
       <Card
         className={cn(
           "overflow-hidden h-full transition-all duration-300 border-white/10 glass-effect ",
-          isHovered && "shadow-xl shadow-primary/20 border-primary/20 scale-[1.02] glass-effect-strong",
+          isHovered &&
+            "shadow-xl shadow-primary/20 border-primary/20 scale-[1.02] glass-effect-strong",
           featured && "md:flex md:flex-row"
         )}
         onMouseEnter={() => setIsHovered(true)}
@@ -46,7 +47,8 @@ export function MovieCard({
         <div
           className={cn(
             "relative aspect-[2/3] w-full overflow-hidden rounded-t-lg",
-            featured && "md:w-2/5 md:aspect-auto md:rounded-l-lg md:rounded-tr-none"
+            featured &&
+              "md:w-2/5 md:aspect-auto md:rounded-l-lg md:rounded-tr-none"
           )}
         >
           <Image
@@ -80,10 +82,12 @@ export function MovieCard({
 
         <div className={cn("flex flex-col h-full", featured && "md:w-3/5")}>
           <CardContent className="p-5 flex-grow">
-            <h3 className={cn(
-              "font-bold text-lg line-clamp-1 transition-colors",
-              isHovered ? "text-primary" : "text-foreground"
-            )}>
+            <h3
+              className={cn(
+                "font-bold text-lg line-clamp-1 transition-colors",
+                isHovered ? "text-primary" : "text-foreground"
+              )}
+            >
               {movie.name}
             </h3>
             <div className="flex items-center gap-2 text-sm text-muted-foreground mt-2">

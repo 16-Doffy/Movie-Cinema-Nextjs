@@ -142,6 +142,11 @@ const nextConfig: NextConfig = {
         hostname: "i.imgur.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "**",
+      },
     ],
     domains: [
       "lh3.googleusercontent.com",
@@ -152,6 +157,7 @@ const nextConfig: NextConfig = {
       "benestjs-production.up.railway.app",
       "iguov8nhvyobj.vcdn.cloud",
       "be-movie-theater.s3.ap-southeast-2.amazonaws.com",
+      "res.cloudinary.com",
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
@@ -288,4 +294,3 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
-
