@@ -266,7 +266,6 @@ export const metadata: Metadata = {
     "supported-color-schemes": "dark light",
     referrer: "origin-when-cross-origin",
     "format-detection": "telephone=no, date=no, email=no, address=no",
-    "apple-touch-fullscreen": "yes",
     browsermode: "application",
     nightmode: "enable/disable",
     layoutmode: "fitscreen/standard",

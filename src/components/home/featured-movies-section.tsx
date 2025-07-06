@@ -1,11 +1,11 @@
 import { MovieCard } from "@/components/movies/movie-card";
-import { FEATURED_MOVIES } from "@/constants";
+// import { FEATURED_MOVIES } from "@/constants";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
 export function FeaturedMoviesSection() {
-  const featuredMovie = FEATURED_MOVIES[0];
-  const regularMovies = FEATURED_MOVIES.slice(1);
+  // const featuredMovie = FEATURED_MOVIES[0];
+  // const regularMovies = FEATURED_MOVIES.slice(1);
 
   return (
     <section className="py-20 bg-gradient-to-b from-background to-muted/20">
@@ -22,7 +22,7 @@ export function FeaturedMoviesSection() {
           </p>
         </div>
 
-        {/* Featured Movie Spotlight */}
+        {/* Featured Movie Spotlight
         <div className="mb-16">
           <div className="relative rounded-3xl overflow-hidden bg-gradient-to-r from-primary/10 to-primary/5 p-8 md:p-12">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -60,14 +60,14 @@ export function FeaturedMoviesSection() {
               </div>
             </div>
           </div>
-        </div>
+        </div> */}
 
-        {/* Regular Movies Grid */}
+        {/* Regular Movies Grid
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-8">
           {regularMovies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} />
           ))}
-        </div>
+        </div> */}
 
         {/* View All Movies Button */}
         <div className="text-center mt-12">
@@ -82,4 +82,4 @@ export function FeaturedMoviesSection() {
       </div>
     </section>
   );
-} 
+}

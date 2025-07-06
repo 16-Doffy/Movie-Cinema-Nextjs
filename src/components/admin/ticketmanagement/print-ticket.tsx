@@ -1,4 +1,4 @@
-import { Ticket } from "@/types";
+import { Ticket } from "@/api/types";
 import { formatDate, formatTime } from "@/lib/utils";
 import {
   Calendar,
@@ -253,7 +253,7 @@ export function PrintTicket({ ticket }: PrintTicketProps) {
       {/* Print styles */}
       <style jsx>{`
         @media print {
-          .print\\:shadow-none {
+          .print:shadow-none {
             box-shadow: none !important;
           }
           body {

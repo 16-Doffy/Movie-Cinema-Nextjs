@@ -18,7 +18,7 @@ import {
   Heart,
   Clock,
 } from "lucide-react";
-import type { EmployeeBookingProduct } from "@/types";
+import type { EmployeeBookingProduct } from "@/api/types";
 
 interface ProductSelectionProps {
   products: EmployeeBookingProduct[];
@@ -657,3 +657,4 @@ export const ProductSelection = ({
     </div>
   );
 };
+

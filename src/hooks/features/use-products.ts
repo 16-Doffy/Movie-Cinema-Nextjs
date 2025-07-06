@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { EmployeeBookingProduct } from "@/constants/employee-booking";
 import { productsApi } from "@/api";
+import type { Product } from "@/api/modules/products";
 
 export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
   const [products, setProducts] = useState<EmployeeBookingProduct[]>(initialProducts);
@@ -10,7 +11,25 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
     try {
       setLoading(true);
       const data = await productsApi.getAllProducts();
-      setProducts(data as EmployeeBookingProduct[]);
+      // Transform Product[] to EmployeeBookingProduct[]
+      const transformedProducts = data
+        .filter(
+          (product) =>
+            product.id !== undefined &&
+            product.name !== undefined &&
+            product.price !== undefined &&
+            product.category !== undefined &&
+            product.type !== undefined
+        )
+        .map((product) => ({
+          id: product.id,
+          name: product.name,
+          price: product.price.toString(), // Convert number to string
+          category: product.category,
+          type: product.type,
+          discount: product.discount || null,
+        }));
+      setProducts(transformedProducts);
     } catch (error) {
       console.error("❌ Error fetching products:", error);
       setProducts([]);

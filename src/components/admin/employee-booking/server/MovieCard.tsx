@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Clock, Film } from "lucide-react";
-import type { EmployeeBookingMovie } from "@/types";
+import type { EmployeeBookingMovie } from "@/api/types";
 import Image from "next/image";
 
 interface MovieCardProps {
@@ -49,3 +49,4 @@ export function MovieCard({ movie, isSelected = false }: MovieCardProps) {
     </Card>
   );
 }
+

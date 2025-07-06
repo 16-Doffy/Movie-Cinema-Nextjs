@@ -8,7 +8,7 @@ import { Calendar, MapPin, Ticket, DollarSign, Star, Tag } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { SeatType, TicketType } from "@/types";
+import { SeatType, TicketType } from "@/api/types";
 
 interface TicketInformationProps {
   ticketId: string;

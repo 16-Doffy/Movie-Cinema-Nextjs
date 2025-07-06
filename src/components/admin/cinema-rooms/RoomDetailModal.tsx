@@ -29,7 +29,6 @@ import {
   Seat,
   SeatType,
   seatsApi,
-  seatTypesApi,
 } from "@/api/modules/cinema-rooms";
 
 interface RoomDetailModalProps {
@@ -37,6 +36,8 @@ interface RoomDetailModalProps {
   onClose: () => void;
   room: CinemaRoom | null;
   onUpdate?: () => void;
+  seatTypes: SeatType[];
+  seatTypesError?: string | null;
 }
 
 interface SeatLayoutCell {
@@ -60,6 +61,8 @@ export default function RoomDetailModal({
   onClose,
   room,
   onUpdate,
+  seatTypes,
+  seatTypesError,
 }: RoomDetailModalProps) {
   // State management
   const [loading, setLoading] = useState(false);
@@ -71,9 +74,6 @@ export default function RoomDetailModal({
   const [selectedSeatType, setSelectedSeatType] = useState(1);
   const [dragArea, setDragArea] = useState<DragArea | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-  const [seatTypes, setSeatTypes] = useState<SeatType[]>([]);
-  const [seatTypesLoading, setSeatTypesLoading] = useState(true);
-  const [seatTypesError, setSeatTypesError] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Canvas refs for drawing
@@ -134,24 +134,6 @@ export default function RoomDetailModal({
       setLoading(false);
     }
   };
-
-  // Fetch seat types on open
-  useEffect(() => {
-    if (isOpen) {
-      setSeatTypesLoading(true);
-      seatTypesApi
-        .getAll()
-        .then((types) => {
-          setSeatTypes(types);
-          setSeatTypesLoading(false);
-          setSeatTypesError(null);
-        })
-        .catch((err) => {
-          setSeatTypesError("Failed to load seat types");
-          setSeatTypesLoading(false);
-        });
-    }
-  }, [isOpen]);
 
   // Initialize when modal opens
   useEffect(() => {
@@ -260,44 +242,38 @@ export default function RoomDetailModal({
     return selectedSeats;
   };
 
-  // Create seats
+  // Create seats using bulk API
   const handleCreateSeats = async () => {
     if (!room || getSelectedSeats().length === 0) return;
 
     try {
       setLoading(true);
 
-      // Create each seat individually
       const selectedSeats = getSelectedSeats();
-      const createPromises = selectedSeats.map(async (seat) => {
-        const seatData = {
-          id: `${seat.row}${seat.col}`,
-          seat_row: seat.row,
-          seat_column: seat.col,
-          seat_type_id: String(seat.type),
-          cinema_room_id: room.id.toString(),
-        };
 
-        try {
-          return await seatsApi.create(seatData);
-        } catch (err) {
-          console.error(`Failed to create seat ${seat.row}${seat.col}:`, err);
-          throw new Error(`Failed to create seat ${seat.row}${seat.col}`);
+      // Group seats by type to create sections
+      const seatsByType = selectedSeats.reduce((acc, seat) => {
+        if (!acc[seat.type]) {
+          acc[seat.type] = [];
         }
-      });
+        acc[seat.type].push(`${seat.row}${seat.col}`);
+        return acc;
+      }, {} as Record<number, string[]>);
 
-      // Wait for all seats to be created
-      const results = await Promise.allSettled(createPromises);
+      // Convert to sections format for bulk API
+      const sections = Object.entries(seatsByType).map(([typeId, seatIds]) => ({
+        seat_type_id: parseInt(typeId),
+        seat_ids: seatIds,
+      }));
 
-      // Check for any failures
-      const failures = results.filter((result) => result.status === "rejected");
-      if (failures.length > 0) {
-        const successCount = results.length - failures.length;
-        setError(
-          `Created ${successCount}/${selectedSeats.length} seats. Some seats may already exist or failed to create.`
-        );
-      }
+      // Use bulk create API with proper structure
+      const bulkData = {
+        seat_column: layoutCols,
+        sections: sections,
+        cinema_room_id: room.id.toString(),
+      };
 
+      await seatsApi.createBulk(bulkData);
       await loadSeats(); // Reload to show created seats
       onUpdate?.(); // Notify parent to update
       setError(null);
@@ -391,30 +367,8 @@ export default function RoomDetailModal({
 
   if (!isOpen || !room) return null;
 
-  if (seatTypesLoading) {
-    return (
-      <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-fade-in">
-        <Card className="w-full max-w-md mx-auto relative overflow-hidden glass-effect border border-primary/20 shadow-2xl shadow-primary/10">
-          <CardHeader className="bg-gradient-to-r from-primary/10 via-transparent to-primary/10">
-            <CardTitle className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-primary/20">
-                <Building2 className="h-5 w-5 text-primary" />
-              </div>
-              Loading seat types...
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-center justify-center py-8">
-            <div className="flex flex-col items-center gap-4">
-              <Spinner />
-              <p className="text-sm text-muted-foreground">Please wait...</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
-  if (seatTypesError) {
+  // Show error if no seat types provided
+  if (!seatTypes || seatTypes.length === 0) {
     return (
       <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-fade-in">
         <Card className="w-full max-w-md mx-auto relative overflow-hidden glass-effect border border-red-500/30 shadow-2xl shadow-red-500/10">
@@ -423,13 +377,16 @@ export default function RoomDetailModal({
               <div className="p-2 rounded-lg bg-red-500/20">
                 <AlertCircle className="h-5 w-5 text-red-400" />
               </div>
-              Error Loading Data
+              No Seat Types Available
             </CardTitle>
           </CardHeader>
           <CardContent className="flex items-center justify-center py-8">
             <div className="flex flex-col items-center gap-4 text-center">
               <AlertCircle className="h-8 w-8 text-red-500" />
-              <span className="text-red-500">{seatTypesError}</span>
+              <span className="text-red-500">
+                {seatTypesError ||
+                  "No seat types configured. Please add seat types first."}
+              </span>
               <Button onClick={onClose} variant="outline" className="mt-2">
                 Close
               </Button>
@@ -495,11 +452,16 @@ export default function RoomDetailModal({
                 size="sm"
                 onClick={() => setIsFullscreen(!isFullscreen)}
                 className="text-muted-foreground hover:text-foreground glass-effect border border-border/30 hover:border-border/50"
+                aria-label={
+                  isFullscreen
+                    ? "Exit fullscreen mode"
+                    : "Enter fullscreen mode"
+                }
               >
                 {isFullscreen ? (
-                  <Minimize2 className="h-4 w-4" />
+                  <Minimize2 className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <Maximize2 className="h-4 w-4" />
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
                 )}
               </Button>
               <Button
@@ -508,8 +470,9 @@ export default function RoomDetailModal({
                 onClick={onClose}
                 disabled={loading}
                 className="text-muted-foreground hover:text-foreground glass-effect border border-border/30 hover:border-border/50"
+                aria-label="Close modal"
               >
-                <X className="h-5 w-5" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -531,8 +494,9 @@ export default function RoomDetailModal({
                 size="sm"
                 onClick={() => setError(null)}
                 className="ml-auto text-red-400 hover:text-red-300"
+                aria-label="Dismiss error message"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
           )}
@@ -627,11 +591,15 @@ export default function RoomDetailModal({
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium flex items-center gap-2">
+                    <label
+                      htmlFor="layout-rows"
+                      className="block text-sm font-medium flex items-center gap-2"
+                    >
                       <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                       Rows
                     </label>
                     <Input
+                      id="layout-rows"
                       type="number"
                       min="1"
                       max="26"
@@ -640,14 +608,19 @@ export default function RoomDetailModal({
                         setLayoutRows(parseInt(e.target.value) || 8)
                       }
                       className="glass-effect border border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                      aria-label="Number of seat rows"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="block text-sm font-medium flex items-center gap-2">
+                    <label
+                      htmlFor="layout-columns"
+                      className="block text-sm font-medium flex items-center gap-2"
+                    >
                       <div className="w-2 h-2 rounded-full bg-green-500"></div>
                       Columns
                     </label>
                     <Input
+                      id="layout-columns"
                       type="number"
                       min="1"
                       max="50"
@@ -656,6 +629,7 @@ export default function RoomDetailModal({
                         setLayoutCols(parseInt(e.target.value) || 12)
                       }
                       className="glass-effect border border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                      aria-label="Number of seat columns"
                     />
                   </div>
                 </div>
@@ -682,16 +656,21 @@ export default function RoomDetailModal({
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <label className="block text-sm font-medium flex items-center gap-2">
+                  <label
+                    htmlFor="seat-type-select"
+                    className="block text-sm font-medium flex items-center gap-2"
+                  >
                     <div className="w-2 h-2 rounded-full bg-purple-500"></div>
                     Seat Type
                   </label>
                   <select
+                    id="seat-type-select"
                     value={selectedSeatType}
                     onChange={(e) =>
                       setSelectedSeatType(parseInt(e.target.value))
                     }
                     className="w-full px-3 py-2 border border-border/50 rounded-lg bg-background/50 text-foreground glass-effect focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                    aria-label="Select seat type for new seats"
                   >
                     {seatTypes.map((type) => (
                       <option key={type.id} value={type.id}>
@@ -709,14 +688,18 @@ export default function RoomDetailModal({
                     onClick={clearLayout}
                     disabled={loading}
                     className="flex-1 glass-effect border border-border/50 hover:border-amber-500/50 hover:text-amber-400 transition-all duration-300"
+                    aria-label="Clear all seat selections"
                   >
-                    <RotateCcw className="h-4 w-4 mr-2" />
+                    <RotateCcw className="h-4 w-4 mr-2" aria-hidden="true" />
                     Clear
                   </Button>
                   <Button
                     onClick={handleCreateSeats}
                     disabled={loading || selectedSeats.length === 0}
                     className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-105"
+                    aria-label={`Create ${selectedSeats.length} new seat${
+                      selectedSeats.length !== 1 ? "s" : ""
+                    }`}
                   >
                     {loading ? (
                       <div className="flex items-center gap-2">
@@ -725,7 +708,7 @@ export default function RoomDetailModal({
                       </div>
                     ) : (
                       <>
-                        <Save className="h-4 w-4 mr-2" />
+                        <Save className="h-4 w-4 mr-2" aria-hidden="true" />
                         Create {selectedSeats.length} Seat
                         {selectedSeats.length !== 1 ? "s" : ""}
                       </>
@@ -809,9 +792,13 @@ export default function RoomDetailModal({
                                     handleDeleteSeat(cell.id);
                                   }}
                                   className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 text-white rounded-full flex items-center justify-center hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg z-20"
+                                  aria-label={`Delete seat ${cell.id}`}
                                   title="Delete seat"
                                 >
-                                  <Trash2 className="h-2 w-2" />
+                                  <Trash2
+                                    className="h-2 w-2"
+                                    aria-hidden="true"
+                                  />
                                 </button>
                               )}
                             </>

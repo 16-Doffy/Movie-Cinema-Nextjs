@@ -1,7 +1,7 @@
 import { movieServerApi } from "@/api/modules/movies-server";
 import { productsApi } from "@/api/modules/products";
 import { UserBookingFlow } from "@/components/features/booking";
-import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/types/index";
+import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';

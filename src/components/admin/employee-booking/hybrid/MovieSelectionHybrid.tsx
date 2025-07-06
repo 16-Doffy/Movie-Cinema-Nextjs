@@ -4,7 +4,7 @@ import { MovieSelectionClient } from "./MovieSelectionClient";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
-} from "@/types";
+} from "@/api/types";
 
 interface MovieSelectionHybridProps {
   movies: EmployeeBookingMovie[];

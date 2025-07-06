@@ -51,31 +51,31 @@
   --card-foreground: oklch(0.95 0.005 0);
   --popover: #1a1a1c;
   --popover-foreground: oklch(0.95 0.005 0);
-  --primary: oklch(0.60 0.25 15); /* Enhanced vibrant red matching logo */
+  --primary: oklch(0.6 0.25 15); /* Enhanced vibrant red matching logo */
   --primary-foreground: oklch(0.98 0.005 0);
   --secondary: #161618; /* Custom dark gray matching logo black */
   --secondary-foreground: oklch(0.95 0.005 0);
   --muted: #1c1c1e; /* Refined muted background */
   --muted-foreground: oklch(0.68 0.05 0); /* Improved muted text contrast */
-  --accent: oklch(0.68 0.20 15); /* Enhanced red accent */
+  --accent: oklch(0.68 0.2 15); /* Enhanced red accent */
   --accent-foreground: oklch(0.98 0.005 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: #262628; /* Refined dark gray borders */
   --input: #1e1e20; /* Enhanced dark input background */
-  --ring: oklch(0.60 0.25 15); /* Enhanced red ring color */
-  --chart-1: oklch(0.60 0.25 15); /* Enhanced primary red */
+  --ring: oklch(0.6 0.25 15); /* Enhanced red ring color */
+  --chart-1: oklch(0.6 0.25 15); /* Enhanced primary red */
   --chart-2: #161618; /* Custom dark gray */
   --chart-3: #363638; /* Refined medium gray */
-  --chart-4: oklch(0.78 0.20 15); /* Enhanced light red */
+  --chart-4: oklch(0.78 0.2 15); /* Enhanced light red */
   --chart-5: #2a2a2c; /* Refined medium-light gray */
   --sidebar: #161618;
   --sidebar-foreground: oklch(0.95 0.005 0);
-  --sidebar-primary: oklch(0.60 0.25 15);
+  --sidebar-primary: oklch(0.6 0.25 15);
   --sidebar-primary-foreground: oklch(0.98 0.005 0);
-  --sidebar-accent: oklch(0.68 0.20 15);
+  --sidebar-accent: oklch(0.68 0.2 15);
   --sidebar-accent-foreground: oklch(0.98 0.005 0);
   --sidebar-border: #262628;
-  --sidebar-ring: oklch(0.60 0.25 15);
+  --sidebar-ring: oklch(0.6 0.25 15);
 }
 
 /* Light mode colors (when needed) */
@@ -87,31 +87,31 @@
     --card-foreground: oklch(0.98 0.005 0);
     --popover: #181819;
     --popover-foreground: oklch(0.98 0.005 0);
-    --primary: oklch(0.60 0.25 15); /* Brighter red for contrast */
+    --primary: oklch(0.6 0.25 15); /* Brighter red for contrast */
     --primary-foreground: oklch(0.98 0.005 0);
     --secondary: #121214; /* Darker custom gray */
     --secondary-foreground: oklch(0.98 0.005 0);
     --muted: #1c1c1e; /* Darker muted background */
-    --muted-foreground: oklch(0.70 0.05 0); /* Brighter muted text */
-    --accent: oklch(0.70 0.20 15); /* Brighter red accent */
+    --muted-foreground: oklch(0.7 0.05 0); /* Brighter muted text */
+    --accent: oklch(0.7 0.2 15); /* Brighter red accent */
     --accent-foreground: oklch(0.98 0.005 0);
     --border: #262628; /* Lighter dark borders */
     --input: #1e1e20; /* Lighter dark inputs */
-    --ring: oklch(0.60 0.25 15);
-    --chart-1: oklch(0.60 0.25 15);
+    --ring: oklch(0.6 0.25 15);
+    --chart-1: oklch(0.6 0.25 15);
     --chart-2: #121214;
     --chart-3: #363638;
-    --chart-4: oklch(0.80 0.20 15);
+    --chart-4: oklch(0.8 0.2 15);
     --chart-5: #2a2a2c;
     --sidebar: #121214;
     --sidebar-foreground: oklch(0.98 0.005 0);
-    --sidebar-primary: oklch(0.60 0.25 15);
+    --sidebar-primary: oklch(0.6 0.25 15);
     --sidebar-primary-foreground: oklch(0.98 0.005 0);
-    --sidebar-accent: oklch(0.70 0.20 15);
+    --sidebar-accent: oklch(0.7 0.2 15);
     --sidebar-accent-foreground: oklch(0.98 0.005 0);
     --sidebar-border: #262628;
-    --sidebar-ring: oklch(0.60 0.25 15);
-}
+    --sidebar-ring: oklch(0.6 0.25 15);
+  }
 }
 
 @layer base {
@@ -121,22 +121,22 @@
   body {
     @apply bg-background text-foreground;
   }
-  
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
-  
+
   ::-webkit-scrollbar-track {
     background: var(--muted);
     border-radius: 4px;
   }
-  
+
   ::-webkit-scrollbar-thumb {
     background: var(--muted-foreground);
     border-radius: 4px;
   }
-  
+
   ::-webkit-scrollbar-thumb:hover {
     background: var(--primary);
   }
@@ -185,7 +185,8 @@
 }
 
 @keyframes pulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
   }
   50% {
@@ -194,7 +195,8 @@
 }
 
 @keyframes float {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px);
   }
   50% {
@@ -212,7 +214,8 @@
 }
 
 @keyframes glow {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow: 0 0 20px var(--primary);
   }
   50% {
@@ -221,7 +224,8 @@
 }
 
 @keyframes bubbleFloat {
-  0%, 100% {
+  0%,
+  100% {
     transform: translateY(0px) scale(1);
   }
   33% {
@@ -233,7 +237,8 @@
 }
 
 @keyframes bubblePulse {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 0.6;
     transform: scale(1);
   }
@@ -248,7 +253,8 @@
     background-position: 0 0, 50px 50px, 25px 75px, 75px 25px, 100px 100px;
   }
   50% {
-    background-position: 25px 25px, 75px 75px, 50px 100px, 100px 50px, 125px 125px;
+    background-position: 25px 25px, 75px 75px, 50px 100px, 100px 50px,
+      125px 125px;
   }
   100% {
     background-position: 0 0, 50px 50px, 25px 75px, 75px 25px, 100px 100px;
@@ -335,8 +341,7 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(220, 38, 38, 0.3);
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.3),
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -345,8 +350,7 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(220, 38, 38, 0.4);
-  box-shadow: 
-    0 12px 40px rgba(0, 0, 0, 0.4),
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
@@ -355,10 +359,8 @@
   backdrop-filter: blur(25px);
   -webkit-backdrop-filter: blur(25px);
   border: 1px solid rgba(220, 38, 38, 0.5);
-  box-shadow: 
-    0 16px 50px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2),
-    0 0 20px rgba(220, 38, 38, 0.1);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 20px rgba(220, 38, 38, 0.1);
 }
 
 .glass-effect-neon {
@@ -366,10 +368,8 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(220, 38, 38, 0.6);
-  box-shadow: 
-    0 12px 40px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 0 30px rgba(220, 38, 38, 0.2),
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 0 30px rgba(220, 38, 38, 0.2),
     inset 0 0 20px rgba(220, 38, 38, 0.1);
 }
 
@@ -386,8 +386,7 @@
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 
-    0 8px 32px rgba(22, 22, 24, 0.3),
+  box-shadow: 0 8px 32px rgba(22, 22, 24, 0.3),
     inset 0 1px 0 rgba(220, 38, 38, 0.2);
 }
 
@@ -509,8 +508,7 @@
 
 /* Space-themed background patterns */
 .bg-stars-pattern {
-  background-image: 
-    radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+  background-image: radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
     radial-gradient(2px 2px at 40px 70px, rgba(220, 38, 38, 0.8), transparent),
     radial-gradient(1px 1px at 90px 40px, #ffffff, transparent),
     radial-gradient(1px 1px at 130px 80px, #ffffff, transparent),
@@ -520,32 +518,64 @@
 }
 
 .bg-constellation-pattern {
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.3) 1px, transparent 1px),
-    radial-gradient(circle at 75% 75%, rgba(220, 38, 38, 0.4) 1px, transparent 1px),
-    radial-gradient(circle at 50% 10%, rgba(255, 255, 255, 0.2) 1px, transparent 1px),
-    radial-gradient(circle at 10% 80%, rgba(220, 38, 38, 0.3) 1px, transparent 1px);
+  background-image: radial-gradient(
+      circle at 25% 25%,
+      rgba(255, 255, 255, 0.3) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      rgba(220, 38, 38, 0.4) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 50% 10%,
+      rgba(255, 255, 255, 0.2) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 10% 80%,
+      rgba(220, 38, 38, 0.3) 1px,
+      transparent 1px
+    );
   background-size: 100px 100px, 150px 150px, 80px 80px, 120px 120px;
 }
 
 .bg-nebula-pattern {
-  background-image: 
-    radial-gradient(ellipse at center, rgba(220, 38, 38, 0.1) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, rgba(255, 68, 68, 0.05) 0%, transparent 50%),
-    radial-gradient(ellipse at 20% 80%, rgba(220, 38, 38, 0.08) 0%, transparent 50%);
+  background-image: radial-gradient(
+      ellipse at center,
+      rgba(220, 38, 38, 0.1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 80% 20%,
+      rgba(255, 68, 68, 0.05) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      ellipse at 20% 80%,
+      rgba(220, 38, 38, 0.08) 0%,
+      transparent 50%
+    );
   background-size: 300px 200px, 200px 300px, 250px 250px;
 }
 
 .bg-cosmic-grid {
-  background-image: 
-    linear-gradient(to right, rgba(220, 38, 38, 0.1) 1px, transparent 1px),
+  background-image: linear-gradient(
+      to right,
+      rgba(220, 38, 38, 0.1) 1px,
+      transparent 1px
+    ),
     linear-gradient(to bottom, rgba(220, 38, 38, 0.1) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
 .bg-space-dust {
-  background-image: 
-    radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+  background-image: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.1) 1px,
+      transparent 1px
+    ),
     radial-gradient(circle, rgba(220, 38, 38, 0.1) 1px, transparent 1px);
   background-size: 25px 25px, 35px 35px;
   background-position: 0 0, 15px 15px;
@@ -553,117 +583,268 @@
 
 /* Bubble Patterns */
 .bg-bubble-pattern {
-  background-image: 
-    radial-gradient(circle at 20% 30%, rgba(220, 38, 38, 0.15) 8px, transparent 8px),
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.08) 6px, transparent 6px),
-    radial-gradient(circle at 40% 70%, rgba(220, 38, 38, 0.1) 4px, transparent 4px),
-    radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.05) 10px, transparent 10px),
-    radial-gradient(circle at 10% 90%, rgba(220, 38, 38, 0.12) 5px, transparent 5px);
-  background-size: 150px 150px, 200px 200px, 100px 100px, 180px 180px, 120px 120px;
+  background-image: radial-gradient(
+      circle at 20% 30%,
+      rgba(220, 38, 38, 0.15) 8px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(255, 255, 255, 0.08) 6px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle at 40% 70%,
+      rgba(220, 38, 38, 0.1) 4px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(255, 255, 255, 0.05) 10px,
+      transparent 10px
+    ),
+    radial-gradient(
+      circle at 10% 90%,
+      rgba(220, 38, 38, 0.12) 5px,
+      transparent 5px
+    );
+  background-size: 150px 150px, 200px 200px, 100px 100px, 180px 180px,
+    120px 120px;
   background-position: 0 0, 50px 50px, 25px 75px, 75px 25px, 100px 100px;
 }
 
 /* Tiny Section Patterns */
 .bg-cinema-pattern {
-  background-image: 
-    radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.08) 2px, transparent 2px),
-    radial-gradient(circle at 85% 80%, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    radial-gradient(circle at 50% 50%, rgba(220, 38, 38, 0.06) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(
+      circle at 15% 20%,
+      rgba(220, 38, 38, 0.08) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(220, 38, 38, 0.06) 1.5px,
+      transparent 1.5px
+    );
   background-size: 80px 80px, 120px 120px, 100px 100px;
   background-position: 0 0, 40px 40px, 20px 60px;
 }
 
 .bg-film-reel-pattern {
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(220, 38, 38, 0.05) 3px, transparent 3px),
-    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.03) 2px, transparent 2px),
+  background-image: radial-gradient(
+      circle at 25% 25%,
+      rgba(220, 38, 38, 0.05) 3px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      rgba(255, 255, 255, 0.03) 2px,
+      transparent 2px
+    ),
     linear-gradient(45deg, rgba(220, 38, 38, 0.02) 1px, transparent 1px);
   background-size: 60px 60px, 90px 90px, 40px 40px;
   background-position: 0 0, 30px 30px, 15px 15px;
 }
 
 .bg-popcorn-pattern {
-  background-image: 
-    radial-gradient(ellipse at 20% 30%, rgba(255, 255, 255, 0.06) 2px, transparent 2px),
-    radial-gradient(ellipse at 80% 70%, rgba(220, 38, 38, 0.04) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-image: radial-gradient(
+      ellipse at 20% 30%,
+      rgba(255, 255, 255, 0.06) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      ellipse at 80% 70%,
+      rgba(220, 38, 38, 0.04) 1.5px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(255, 255, 255, 0.03) 1px,
+      transparent 1px
+    );
   background-size: 70px 70px, 110px 110px, 50px 50px;
   background-position: 0 0, 35px 35px, 25px 50px;
 }
 
 .bg-ticket-pattern {
-  background-image: 
-    linear-gradient(45deg, rgba(220, 38, 38, 0.03) 1px, transparent 1px),
+  background-image: linear-gradient(
+      45deg,
+      rgba(220, 38, 38, 0.03) 1px,
+      transparent 1px
+    ),
     linear-gradient(-45deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-    radial-gradient(circle at 30% 60%, rgba(220, 38, 38, 0.04) 1px, transparent 1px);
+    radial-gradient(
+      circle at 30% 60%,
+      rgba(220, 38, 38, 0.04) 1px,
+      transparent 1px
+    );
   background-size: 30px 30px, 40px 40px, 80px 80px;
   background-position: 0 0, 15px 15px, 25px 40px;
 }
 
 .bg-star-pattern {
-  background-image: 
-    radial-gradient(circle at 20% 40%, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    radial-gradient(circle at 80% 20%, rgba(220, 38, 38, 0.03) 1.5px, transparent 1.5px),
-    radial-gradient(circle at 60% 80%, rgba(255, 255, 255, 0.02) 0.5px, transparent 0.5px);
+  background-image: radial-gradient(
+      circle at 20% 40%,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(220, 38, 38, 0.03) 1.5px,
+      transparent 1.5px
+    ),
+    radial-gradient(
+      circle at 60% 80%,
+      rgba(255, 255, 255, 0.02) 0.5px,
+      transparent 0.5px
+    );
   background-size: 90px 90px, 130px 130px, 60px 60px;
   background-position: 0 0, 45px 45px, 30px 60px;
 }
 
 .bg-screen-pattern {
-  background-image: 
-    linear-gradient(90deg, rgba(220, 38, 38, 0.02) 1px, transparent 1px),
+  background-image: linear-gradient(
+      90deg,
+      rgba(220, 38, 38, 0.02) 1px,
+      transparent 1px
+    ),
     linear-gradient(0deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px),
-    radial-gradient(circle at 40% 30%, rgba(220, 38, 38, 0.03) 2px, transparent 2px);
+    radial-gradient(
+      circle at 40% 30%,
+      rgba(220, 38, 38, 0.03) 2px,
+      transparent 2px
+    );
   background-size: 50px 50px, 60px 60px, 100px 100px;
   background-position: 0 0, 25px 25px, 50px 75px;
 }
 
 .bg-director-pattern {
-  background-image: 
-    radial-gradient(circle at 30% 70%, rgba(220, 38, 38, 0.04) 1px, transparent 1px),
-    radial-gradient(circle at 70% 30%, rgba(255, 255, 255, 0.02) 2px, transparent 2px),
+  background-image: radial-gradient(
+      circle at 30% 70%,
+      rgba(220, 38, 38, 0.04) 1px,
+      transparent 1px
+    ),
+    radial-gradient(
+      circle at 70% 30%,
+      rgba(255, 255, 255, 0.02) 2px,
+      transparent 2px
+    ),
     linear-gradient(135deg, rgba(220, 38, 38, 0.01) 1px, transparent 1px);
   background-size: 85px 85px, 125px 125px, 45px 45px;
   background-position: 0 0, 42px 42px, 22px 67px;
 }
 
 .bg-spotlight-pattern {
-  background-image: 
-    radial-gradient(ellipse at 25% 35%, rgba(255, 255, 255, 0.03) 3px, transparent 3px),
-    radial-gradient(ellipse at 75% 65%, rgba(220, 38, 38, 0.02) 2px, transparent 2px),
-    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+  background-image: radial-gradient(
+      ellipse at 25% 35%,
+      rgba(255, 255, 255, 0.03) 3px,
+      transparent 3px
+    ),
+    radial-gradient(
+      ellipse at 75% 65%,
+      rgba(220, 38, 38, 0.02) 2px,
+      transparent 2px
+    ),
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.01) 1px,
+      transparent 1px
+    );
   background-size: 120px 120px, 90px 90px, 150px 150px;
   background-position: 0 0, 60px 60px, 30px 90px;
 }
 
 .bg-bubble-pattern-dense {
-  background-image: 
-    radial-gradient(circle at 15% 25%, rgba(220, 38, 38, 0.12) 6px, transparent 6px),
-    radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.06) 4px, transparent 4px),
-    radial-gradient(circle at 45% 65%, rgba(220, 38, 38, 0.08) 3px, transparent 3px),
-    radial-gradient(circle at 75% 85%, rgba(255, 255, 255, 0.04) 8px, transparent 8px),
-    radial-gradient(circle at 25% 75%, rgba(220, 38, 38, 0.1) 5px, transparent 5px),
-    radial-gradient(circle at 55% 35%, rgba(255, 255, 255, 0.03) 2px, transparent 2px);
-  background-size: 80px 80px, 120px 120px, 60px 60px, 100px 100px, 90px 90px, 40px 40px;
-  background-position: 0 0, 30px 30px, 15px 45px, 45px 15px, 60px 60px, 75px 75px;
+  background-image: radial-gradient(
+      circle at 15% 25%,
+      rgba(220, 38, 38, 0.12) 6px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(255, 255, 255, 0.06) 4px,
+      transparent 4px
+    ),
+    radial-gradient(
+      circle at 45% 65%,
+      rgba(220, 38, 38, 0.08) 3px,
+      transparent 3px
+    ),
+    radial-gradient(
+      circle at 75% 85%,
+      rgba(255, 255, 255, 0.04) 8px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 25% 75%,
+      rgba(220, 38, 38, 0.1) 5px,
+      transparent 5px
+    ),
+    radial-gradient(
+      circle at 55% 35%,
+      rgba(255, 255, 255, 0.03) 2px,
+      transparent 2px
+    );
+  background-size: 80px 80px, 120px 120px, 60px 60px, 100px 100px, 90px 90px,
+    40px 40px;
+  background-position: 0 0, 30px 30px, 15px 45px, 45px 15px, 60px 60px,
+    75px 75px;
 }
 
 .bg-bubble-pattern-subtle {
-  background-image: 
-    radial-gradient(circle at 30% 40%, rgba(220, 38, 38, 0.06) 12px, transparent 12px),
-    radial-gradient(circle at 70% 60%, rgba(255, 255, 255, 0.03) 8px, transparent 8px),
-    radial-gradient(circle at 50% 20%, rgba(220, 38, 38, 0.04) 6px, transparent 6px),
-    radial-gradient(circle at 20% 80%, rgba(255, 255, 255, 0.02) 15px, transparent 15px);
+  background-image: radial-gradient(
+      circle at 30% 40%,
+      rgba(220, 38, 38, 0.06) 12px,
+      transparent 12px
+    ),
+    radial-gradient(
+      circle at 70% 60%,
+      rgba(255, 255, 255, 0.03) 8px,
+      transparent 8px
+    ),
+    radial-gradient(
+      circle at 50% 20%,
+      rgba(220, 38, 38, 0.04) 6px,
+      transparent 6px
+    ),
+    radial-gradient(
+      circle at 20% 80%,
+      rgba(255, 255, 255, 0.02) 15px,
+      transparent 15px
+    );
   background-size: 250px 250px, 300px 300px, 200px 200px, 350px 350px;
   background-position: 0 0, 100px 100px, 50px 150px, 150px 50px;
 }
 
 .bg-floating-bubbles {
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(220, 38, 38, 0.1) 0%, rgba(220, 38, 38, 0.1) 40%, transparent 40%),
-    radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.05) 30%, transparent 30%),
-    radial-gradient(circle at 50% 10%, rgba(220, 38, 38, 0.08) 0%, rgba(220, 38, 38, 0.08) 25%, transparent 25%),
-    radial-gradient(circle at 10% 80%, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.03) 35%, transparent 35%);
+  background-image: radial-gradient(
+      circle at 25% 25%,
+      rgba(220, 38, 38, 0.1) 0%,
+      rgba(220, 38, 38, 0.1) 40%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 75% 75%,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.05) 30%,
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 50% 10%,
+      rgba(220, 38, 38, 0.08) 0%,
+      rgba(220, 38, 38, 0.08) 25%,
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 10% 80%,
+      rgba(255, 255, 255, 0.03) 0%,
+      rgba(255, 255, 255, 0.03) 35%,
+      transparent 35%
+    );
   background-size: 160px 160px, 220px 220px, 140px 140px, 190px 190px;
   background-position: 0 0, 80px 80px, 40px 120px, 120px 40px;
 }

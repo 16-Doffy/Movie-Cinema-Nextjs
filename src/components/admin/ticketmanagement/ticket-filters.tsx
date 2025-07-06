@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { TicketFilter } from "@/types";
+import { TicketFilter } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";

@@ -1,5 +1,5 @@
 import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
-import { CinemaRoom } from "@/api/types";
+import { CinemaRoom } from "@/api/modules/cinema-rooms";
 
 // Cache for cinema rooms to avoid repeated API calls
 let cinemaRoomsCache: CinemaRoom[] | null = null;

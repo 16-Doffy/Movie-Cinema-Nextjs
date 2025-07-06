@@ -1,4 +1,4 @@
-import { Ticket } from "@/types";
+import { Ticket } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

@@ -11,6 +11,7 @@ import {
   UpdateMovieDto,
   movieApi,
 } from "@/api/modules/movies";
+import { actorsApi } from "@/api/modules/actors";
 
 interface MovieManagementClientProps {
   initialMovies: Movie[];
@@ -27,6 +28,7 @@ export function MovieManagementClient({
 }: MovieManagementClientProps) {
   const [movies, setMovies] = useState<Movie[]>(initialMovies);
   const [genres, setGenres] = useState<Genre[]>(initialGenres);
+  const [actors, setActors] = useState<Actor[]>(initialActors);
   const [versions, setVersions] = useState<Version[]>(initialVersions);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,13 +37,15 @@ export function MovieManagementClient({
   useEffect(() => {
     const fetchClientData = async () => {
       try {
-        // Fetch all genres and versions (including deleted ones for management)
-        const [allGenres, allVersions] = await Promise.all([
+        // Fetch all genres, actors, and versions (including deleted ones for management)
+        const [allGenres, allActors, allVersions] = await Promise.all([
           movieApi.getAllGenres(),
+          actorsApi.getAll(),
           movieApi.getAllVersions(),
         ]);
 
         setGenres(allGenres);
+        setActors(allActors);
         setVersions(allVersions);
       } catch (err) {
         console.error("Failed to fetch client data:", err);
@@ -108,6 +112,7 @@ export function MovieManagementClient({
       setLoading(true);
       setError(null);
       await movieApi.deleteMovie(id);
+
       await refreshMovies(); // Refresh the list
       return true;
     } catch (err) {
@@ -143,7 +148,7 @@ export function MovieManagementClient({
     <MovieList
       movies={movies}
       genres={genres}
-      actors={initialActors}
+      actors={actors}
       versions={versions}
       loading={loading}
       error={error}
@@ -153,6 +158,7 @@ export function MovieManagementClient({
       onSoftDeleteMovie={softDeleteMovie}
       onClearError={clearError}
       onGenresChange={setGenres}
+      onActorsChange={setActors}
       onVersionsChange={setVersions}
     />
   );

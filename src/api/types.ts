@@ -60,6 +60,7 @@ export interface Promotion {
   is_active: boolean;
 }
 
+
 export interface CinemaRoom {
   id: number;
   cinema_room_name: string;
@@ -132,20 +133,20 @@ export interface Movie {
 // } TICKET SAO LAI CO SCHEDULEID, PROMOTIONID
 export interface Ticket {
   id: string;
-  bookingId: string;
-  userId: string;
-  movieId: string | number;
   movieTitle: string;
   theaterName: string;
   showtime: Date;
   seatNumber: string;
-  price: number;
   status: "valid" | "used";
-  issuedAt: Date;
+  issuedAt?: Date;
   validUntil: Date;
-  memberName: string;
-  memberEmail: string;
-  membershipType: "basic" | "premium" | "vip";
+  seatType?: SeatType;
+  ticketType?: TicketType;
+}
+
+export interface TicketType {
+  id: number;
+  name: string;
 }
 
 export interface User {
@@ -178,4 +179,109 @@ export interface PrintTicketData {
   movie: Movie;
   theater: CinemaRoom;
   user: User;
+}
+
+export interface Theater {
+  id: string;
+  name: string;
+  location: string;
+  capacity: number;
+  amenities: string[];
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  role: "admin" | "staff" | "manager";
+  permissions: string[];
+  createdAt: Date;
+  lastLogin?: Date;
+}
+
+export interface Booking {
+  id: string;
+  userId: string;
+  movieId: string | number;
+  showtime: Date;
+  seats: string[];
+  totalPrice: number;
+  status: "confirmed" | "cancelled" | "pending";
+  createdAt: Date;
+}
+
+export interface Showtime {
+  id: string;
+  movieId: string | number;
+  theaterId: string;
+  startTime: Date;
+  endTime: Date;
+  price: number;
+  availableSeats: number;
+}
+
+// Employee Booking Interfaces
+export interface EmployeeBookingMovie {
+  id: number;
+  name: string;
+  duration: number;
+  thumbnail: string;
+  description?: string;
+  from_date: Date;
+  to_date: Date;
+}
+
+export interface EmployeeBookingSchedule {
+  id: number;
+  start_movie_time: string;
+  end_movie_time: string;
+  is_deleted?: boolean;
+  movie: EmployeeBookingMovie;
+  cinema_room_id: number;
+  version?: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface EmployeeBookingSeatType {
+  id: number;
+  seat_type_name: string;
+  seat_type_price: string;
+  seat_type_description?: string;
+}
+
+export interface EmployeeBookingSeat {
+  id: string;
+  row: string;
+  column: string;
+  status: "available" | "occupied" | "reserved";
+  seat_type?: EmployeeBookingSeatType;
+}
+
+export interface EmployeeBookingProduct {
+  id: number;
+  name: string;
+  price: string;
+  category: string;
+  type: string;
+  discount?: number | null;
+}
+
+export interface EmployeeBookingSelectedSeat {
+  id: string;
+  row: string;
+  column: string;
+  audience_type: "adult" | "student" | "child";
+  price: number;
+  seat_type_id: number;
+}
+
+export interface EmployeeBookingCartItem {
+  type: "ticket" | "product";
+  id: string | number;
+  name: string;
+  quantity: number;
+  price: number;
+  audience_type?: "adult" | "student" | "child";
 }
