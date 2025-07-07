@@ -46,7 +46,7 @@ export function UserBookingFlow({
           <div className="lg:col-span-2">
             {booking.step === "movie" && (
               <MovieSelection
-                movies={booking.movies.movies}
+                movies={booking.movies.filteredMovies}
                 schedules={booking.schedules.schedules}
                 schedulesTimeout={booking.schedules.timeout}
                 selectedDate={booking.schedules.selectedDate}

@@ -48,8 +48,13 @@ export function useMovies(initialMovies: EmployeeBookingMovie[] = []) {
     setSelectedMovie(null);
   };
 
+  const filteredMovies = movies.filter(
+    (movie) => isMovieActive(movie) && (movie as any).is_deleted !== true
+  );
+
   return {
     movies,
+    filteredMovies,
     selectedMovie,
     setSelectedMovie,
     loading,
