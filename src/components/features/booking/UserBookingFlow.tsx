@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useUserBooking } from "@/hooks/features/use-user-booking";
 import { USER_BOOKING_STEPS } from "@/constants/user-booking";
 import { UserOrphanSeatWarning } from "@/components/features/booking/UserOrphanSeatWarning";
@@ -14,6 +14,7 @@ import {
   BookingSummary,
 } from "@/components/features/booking";
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
+import { PAYMENT_METHODS } from '@/api/modules/orders';
 
 type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
 
@@ -30,6 +31,14 @@ export function UserBookingFlow({
   const booking = useUserBooking(initialMovies, initialProducts);
   const [customerId, setCustomerId] = useState("");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1");
+
+  // Nếu selectedPaymentMethod là cash, tự động chuyển sang online đầu tiên
+  useEffect(() => {
+    if (selectedPaymentMethod === "1") {
+      const firstOnline = PAYMENT_METHODS.find((m) => m.type !== "cash");
+      if (firstOnline) setSelectedPaymentMethod(firstOnline.id);
+    }
+  }, [selectedPaymentMethod]);
 
   if (!booking || !USER_BOOKING_STEPS) {
     return <div>Loading...</div>;
