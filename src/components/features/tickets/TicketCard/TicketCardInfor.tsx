@@ -31,6 +31,7 @@ const TicketCardQRCode = memo(
     );
   }
 );
+TicketCardQRCode.displayName = "TicketCardQRCode";
 
 // Modal QR
 const QRCodeModal = ({ ticketId, onClose }: { ticketId: string; onClose: () => void }) => (
