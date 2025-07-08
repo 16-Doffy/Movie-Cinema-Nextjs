@@ -11,11 +11,8 @@ import {
 } from "./index";
 import ViewModeToggle from "./ViewModeToggle";
 import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
 import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   TrendingUp,
   DollarSign,
 } from "lucide-react";
@@ -63,41 +60,6 @@ const OrderManagement: React.FC = () => {
     startDate ||
     endDate ||
     paymentMethodFilter;
-
-  // Memoize pagination buttons for performance
-  const paginationButtons = useMemo(() => {
-    const buttons = [];
-    const showButtons = Math.min(5, totalPages);
-
-    let startPage;
-    if (totalPages <= 5) {
-      startPage = 1;
-    } else if (currentPage <= 3) {
-      startPage = 1;
-    } else if (currentPage >= totalPages - 2) {
-      startPage = totalPages - 4;
-    } else {
-      startPage = currentPage - 2;
-    }
-
-    for (let i = 0; i < showButtons; i++) {
-      const pageNum = startPage + i;
-      buttons.push(
-        <button
-          key={pageNum}
-          onClick={() => setCurrentPage(pageNum)}
-          className={`px-4 py-2 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg ${
-            currentPage === pageNum
-              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-500/25 border-2 border-blue-400/50"
-              : "glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 hover:shadow-gray-500/20"
-          }`}
-        >
-          {pageNum}
-        </button>
-      );
-    }
-    return buttons;
-  }, [currentPage, totalPages, setCurrentPage]);
 
   return (
     <div className="relative min-h-screen">
@@ -171,7 +133,6 @@ const OrderManagement: React.FC = () => {
         )}
 
         {/* Enhanced Results Card */}
-        {/* <Card className="glass-effect-strong border border-blue-500/20 shadow-xl shadow-blue-500/5 backdrop-blur-xl animate-fade-in animation-delay-1000"> */}
         <CardContent>
           {loading ? (
             <OrderLoadingSkeleton />
@@ -211,65 +172,20 @@ const OrderManagement: React.FC = () => {
 
               {/* Enhanced Pagination */}
               {totalPages > 1 && (
-                <div className="mt-8 pt-6 border-t border-blue-500/20">
-                  <div className="flex items-center justify-center gap-3 flex-wrap">
-                    <button
-                      onClick={() => setCurrentPage(1)}
-                      disabled={currentPage === 1}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="First page"
-                    >
-                      <ChevronsLeft className="h-5 w-5" />
-                    </button>
-
-                    <button
-                      onClick={() => setCurrentPage(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="Previous page"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-
-                    {paginationButtons}
-
-                    <button
-                      onClick={() => setCurrentPage(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="Next page"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-
-                    <button
-                      onClick={() => setCurrentPage(totalPages)}
-                      disabled={currentPage === totalPages}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="Last page"
-                    >
-                      <ChevronsRight className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  <div className="mt-4 text-center text-sm text-gray-400">
-                    <select
-                      value={itemsPerPage}
-                      onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                      className="glass-effect border border-gray-600/50 rounded-lg px-3 py-2 text-white bg-gray-800/50 focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
-                    >
-                      <option value={10}>10 per page</option>
-                      <option value={25}>25 per page</option>
-                      <option value={50}>50 per page</option>
-                      <option value={100}>100 per page</option>
-                    </select>
-                  </div>
+                <div className="flex justify-center">
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                    itemsPerPage={itemsPerPage}
+                    onItemsPerPageChange={setItemsPerPage}
+                    totalItems={totalItems}
+                  />
                 </div>
               )}
             </>
           )}
         </CardContent>
-        {/* </Card> */}
       </div>
 
       {/* Enhanced Order Detail Modal */}

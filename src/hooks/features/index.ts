@@ -11,6 +11,7 @@ export { useAdminSchedules } from "./use-admin-schedules";
 
 export { useEmployeeBooking } from "./use-employee-booking";
 export { useOrderManagement } from "./useOrderManagement";
+export { useTicketManagement } from "./use-tickets";
 export { useGenreManagement } from './useGenreManagement';
 export { useVersionManagement } from './useVersionManagement';
 export { useActorManagement } from './useActorManagement';
