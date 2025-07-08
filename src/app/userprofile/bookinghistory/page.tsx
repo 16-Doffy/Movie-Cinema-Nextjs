@@ -110,7 +110,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
     const fetchOrders = async () => {
       try {
-        const response = await fetch('https://benestjs-production.up.railway.app/order/all', {
+        const response = await fetch('https://benestjs-production.up.railway.app/order/all?status=all&limit=10&page=1', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -124,7 +124,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
         const data = await response.json();
 
-        const mapped = data.map((order: any) => {
+        const mapped = data.data.map((order: any) => {
           const price = parseFloat(order.total_prices);
           return {
             id: order.id,

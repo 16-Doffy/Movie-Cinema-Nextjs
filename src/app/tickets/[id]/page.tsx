@@ -1,27 +1,55 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import TicketCard from "@/components/features/tickets/TicketCard/indexInfor";
+import { getOrderByOrderId, OrderResponse } from "@/api/modules/order";
 
-interface TicketPageProps {
-  params: {
-    id: string;
+type Ticket = {
+  id: string;
+  movieTitle: string;
+  showtime: string;
+  purchaseDate: string;
+  totalAmount: number;
+  seats: Array<{ id: string; seat_row: string; seat_column: string }>;
+  status: string;
+};
+
+type TicketPageProps = {
+  params: { id: string };
+};
+
+function mapOrderToTicket(order: OrderResponse): Ticket {
+  return {
+    id: String(order.id),
+    movieTitle: order.orderDetails[0]?.movie.name || "",
+    showtime:
+      order.orderDetails[0]
+        ? `${order.orderDetails[0].start_movie_time} - ${order.orderDetails[0].end_movie_time}`
+        : "",
+    purchaseDate: order.order_date,
+    totalAmount: Number(order.total_prices),
+    seats: order.orderDetails.map((d) => d.seat),
+    status: order.status,
   };
 }
 
 export default function TicketPage({ params }: TicketPageProps) {
-  const ticket = {
-    id: params.id,
-    movieTitle: "The Dark Knight",
-    showtime: "March 20, 2024 at 19:30",
-    purchaseDate: "Theater 1 - IMAX",
-    totalAmount: 25.99,
-    seats: [
-      { id: "A1", seat_row: "A", seat_column: "1" },
-      { id: "A2", seat_row: "A", seat_column: "2" },
-    ],
-    status: "active" as const,
-  };
+  const { id } = params;
+  const [ticket, setTicket] = useState < Ticket | null > (null);
+
+  useEffect(() => {
+    getOrderByOrderId(id).then((data) => {
+      if (data) setTicket(mapOrderToTicket(data));
+    });
+  }, [id]);
+
+  if (!ticket) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background py-8 md:py-12">

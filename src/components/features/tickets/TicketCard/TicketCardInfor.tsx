@@ -31,6 +31,7 @@ const TicketCardQRCode = memo(
     );
   }
 );
+TicketCardQRCode.displayName = "TicketCardQRCode";
 
 // Modal QR
 const QRCodeModal = ({ ticketId, onClose }: { ticketId: string; onClose: () => void }) => (
@@ -77,7 +78,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   }, [ticket.id]);
 
   useEffect(() => {
-const movieId = orderState.order?.orderDetails?.[0]?.movie?.id;
+    const movieId = orderState.order?.orderDetails?.[0]?.movie?.id;
     if (movieId) {
       movieApi.getMovieById(movieId).then((data) => {
         setMovie(data);
@@ -148,7 +149,7 @@ const movieId = orderState.order?.orderDetails?.[0]?.movie?.id;
               {orderState.order && (
                 <section className={ticketCardStyles.section}>
                   <div className="flex items-center mb-6">
-<Calendar className={`${ticketCardStyles.icon} ${ticketCardStyles.iconMargin}`} />
+                    <Calendar className={`${ticketCardStyles.icon} ${ticketCardStyles.iconMargin}`} />
                     <h3 className={ticketCardStyles.sectionTitle}>Thông tin đơn hàng</h3>
                   </div>
                   <div className="flex flex-col md:flex-row gap-8 items-start">
@@ -202,7 +203,7 @@ const movieId = orderState.order?.orderDetails?.[0]?.movie?.id;
               <section>
                 <div className={ticketCardStyles.ticketDetailTitle}>
                   <Ticket className={ticketCardStyles.icon + " mr-2"} />
-Chi tiết vé
+                  Chi tiết vé
                 </div>
                 <div className="grid grid-cols-1 gap-6">
                   {(orderState.order?.orderDetails || ticket.orderDetails || []).map((detail, idx) => (
@@ -256,7 +257,7 @@ Chi tiết vé
                           <span className={ticketCardStyles.extraName}>{extra.product.name}</span>
                           <span className={ticketCardStyles.extraType}>({extra.product.type})</span>
                           <span className={ticketCardStyles.extraQty}>x{extra.quantity}</span>
-</div>
+                        </div>
                         <div className={ticketCardStyles.extraPrice}>
                           {(Number(extra.unit_price) * extra.quantity).toLocaleString("vi-VN")} VND
                         </div>
