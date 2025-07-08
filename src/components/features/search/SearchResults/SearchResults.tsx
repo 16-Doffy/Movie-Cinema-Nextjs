@@ -1,14 +1,15 @@
-'use client';
-import { SearchResultsProps } from './SearchResults.types';
-import MovieCard from '../MovieCard/MovieCard';
-import styles from './SearchResults.styles';
-import { Loader2 } from 'lucide-react';
+"use client";
+import { SearchResultsProps } from "./SearchResults.types";
+import MovieCard from "../MovieCard/MovieCard";
+import styles from "./SearchResults.styles";
+import { Loader2, TicketsPlane } from "lucide-react";
+import Link from "next/link";
 
-const SearchResults = ({ 
-  movies = [], 
-  query, 
-  loading, 
-  error, 
+const SearchResults = ({
+  movies = [],
+  query,
+  loading,
+  error,
 }: SearchResultsProps) => {
   if (loading) {
     return (
@@ -33,21 +34,22 @@ const SearchResults = ({
   return (
     <div className={styles.Container}>
       <h2 className={styles.Containerh2}>
-        {query 
-          ? `Kết quả tìm kiếm cho "${query}"` 
-          : 'Danh sách phim hiện có'}
+        {query ? `Kết quả tìm kiếm cho "${query}"` : "Danh sách phim hiện có"}
         <span className={styles.ContainerResult}>
           ({movies.length} kết quả)
         </span>
       </h2>
-      
+      <Link href="/booking">
+        <span className="text-2xl text-white font-bold hover:scale-110 inline-flex items-center  ease-in-out duration-300">
+          Đặt vé ngay{" "}
+          <TicketsPlane className="animate-pulse ml-2 text-red-500" />
+        </span>
+      </Link>
+
       {movies.length > 0 ? (
         <div className={styles.movieGrid}>
-          {movies.map(movie => (
-            <MovieCard 
-              key={movie.id} 
-              movie={movie}
-            />
+          {movies.map((movie) => (
+            <MovieCard key={movie.id} movie={movie} />
           ))}
         </div>
       ) : query ? (
@@ -61,12 +63,8 @@ const SearchResults = ({
         </div>
       ) : (
         <div className={styles.notifyError}>
-          <h3 className={styles.not1}>
-            Hiện không có phim nào
-          </h3>
-          <p className={styles.not2}>
-            Vui lòng quay lại sau
-          </p>
+          <h3 className={styles.not1}>Hiện không có phim nào</h3>
+          <p className={styles.not2}>Vui lòng quay lại sau</p>
         </div>
       )}
     </div>

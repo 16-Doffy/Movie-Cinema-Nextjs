@@ -65,15 +65,13 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     <>
       <div className={styles.containerPage}>
         <div className={styles.containerMovie}>
-
           <Image
             src={validThumbnail}
             alt={movie.name || "Movie poster"}
             fill
             className="object-cover"
-            sizes={styles.image} 
+            sizes={styles.image}
           />
-          
 
           <div className={styles.containerButton}>
             {movie.trailer && (

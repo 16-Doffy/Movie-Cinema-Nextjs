@@ -23,7 +23,7 @@ export default function SearchBar({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!instantSearch) { // Chỉ submit khi không phải instant search
+    if (!instantSearch) { 
       onSearchAction(query.trim());
     }
   };
@@ -31,7 +31,7 @@ export default function SearchBar({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setQuery(value);
-    if (instantSearch) { // Gọi search ngay khi thay đổi nếu là instant search
+    if (instantSearch) { 
       onSearchAction(value.trim());
     }
   };

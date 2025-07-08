@@ -15,10 +15,9 @@ export default function Searchdialog() {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  /* ⌘/Ctrl + K mở ô search */
   useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
 
-  /* Load danh sách phim khi component mount */
+ 
   useEffect(() => {
     const fetchMovies = async () => {
       try {
