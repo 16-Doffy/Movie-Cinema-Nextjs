@@ -20,6 +20,9 @@ export interface TicketCardProps {
   onPrint?: (ticketId: string) => void;
 }
 
+
+
+
 export interface TicketCardClick { // ticket is replace with order
   ticket: OrderHistory;
   onClick?: (ticketId: string) => void;
@@ -41,7 +44,7 @@ export interface Order {
   qr_code: string | null;
   user: User;
   promotion?: Promotion;
-
+  
 }
 
 export interface User {

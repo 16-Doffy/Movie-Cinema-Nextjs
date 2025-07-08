@@ -110,7 +110,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
     const fetchOrders = async () => {
       try {
-        const response = await fetch('https://benestjs-production.up.railway.app/order/all?status=all&limit=10&page=1', {
+        const response = await fetch('https://benestjs-production.up.railway.app/order/getorderbyUserID/798fdb86-cfe1-4971-9ab6-c889c38f2212?sortOrder=ASC&limit=10&page=1', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -123,8 +123,9 @@ const filteredTickets = ticketHistory.filter((ticket) => {
         }
 
         const data = await response.json();
+        
 
-        const mapped = data.data.map((order: any) => {
+        const mapped: OrderHistory[] = data.data.map((order: any) => {
           const price = parseFloat(order.total_prices);
           return {
             id: order.id,
@@ -174,12 +175,12 @@ const filteredTickets = ticketHistory.filter((ticket) => {
         {/* <div className="mb-4 md:mb-8">
           <BackButton href="/" label="Go Back" />
         </div> */}
-        <button 
+        {/* <button 
           onClick={() => setIsSidebarOpen(true)} 
           className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
         >
           ☰ Menu
-        </button>
+        </button> */}
         {/* <Button
           onClick={() => setIsSidebarOpen(true)}
           size="order"
@@ -204,9 +205,9 @@ const filteredTickets = ticketHistory.filter((ticket) => {
           <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             User Score:
           </h4> 
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
+          {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
-          </h1>
+          </h1> */}
            
             
           <div className="flex justify-center mb-6 md:mb-8 ">
@@ -244,11 +245,11 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
-            <div className="w-full bg-primary rounded-lg">              
+            <div className="w-full rounded-lg">              
               {/* ticket history section */}
 
               {/* Ticket History Section - Mobile Focused with Tabs */}
-              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 ">
+              {/* <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 "> */}
                 {/* Tabs for Upcoming & Expired */}
                 
 
@@ -268,7 +269,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
                     ))}
                   </div>
                 )}
-              </div>
+              {/* </div> */}
             </div>
           </div>
         </div>
