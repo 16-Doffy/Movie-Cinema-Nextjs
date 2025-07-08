@@ -9,13 +9,14 @@ import {  Film, Sparkles, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar'; 
-import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
 import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
+import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
 
 
@@ -38,6 +39,14 @@ export default function BookingHistoryPage() {
   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
   { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
 ];
+
+interface DecodedToken {
+  account_id: string;
+  username: string;
+  role_id: number;
+  iat: number;
+  exp: number;
+}
 
   
   const handleClick = (id:string ) => {
@@ -109,8 +118,16 @@ const filteredTickets = ticketHistory.filter((ticket) => {
     }
 
     const fetchOrders = async () => {
-      try {
-        const response = await fetch('https://benestjs-production.up.railway.app/order/getorderbyUserID/798fdb86-cfe1-4971-9ab6-c889c38f2212?sortOrder=ASC&limit=10&page=1', {
+      try {       
+        
+        const decodedToken: DecodedToken = jwtDecode(token);
+        const userID = decodedToken.account_id; // Extract userID from the token
+        
+        console.log('Decoded Token:', decodedToken);
+        console.log('Extracted userID:', userID);
+
+        const response = await fetch(`https://benestjs-production.up.railway.app/order/getorderbyUserID/${userID}`, 
+        {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -127,6 +144,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
         const mapped: OrderHistory[] = data.data.map((order: any) => {
           const price = parseFloat(order.total_prices);
+          const detail = order.orderDetails?.[0];
           return {
             id: order.id,
             date: formatDate(order.order_date),
@@ -202,7 +220,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
               className="object-contain md:w-[60px] md:h-[60px]"
             />
           </div>
-          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
+          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
             User Score:
           </h4> 
           {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
@@ -261,7 +279,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
                 ) : (
                   <div className="space-y-4">
                     {filteredTickets.map((ticket) => (
-                      <TicketCard
+                      <OrderCard
                         key={ticket.id}
                         ticket={ticket}
                         onClick={() => handleClick(ticket.id.toString())}

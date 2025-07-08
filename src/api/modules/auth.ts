@@ -66,10 +66,10 @@ export const authApi = {
         sessionStorage.setItem("hasRedirected", "true");
       }
 
-      console.log("✅ User data:", userData);
-      console.log("✅ Access token:", data.token.access_token);
-      console.log("✅ Refresh token:", data.token.refresh_token);
-      console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
+      // console.log("✅ User data:", userData);
+      // console.log("✅ Access token:", data.token.access_token);
+      // console.log("✅ Refresh token:", data.token.refresh_token);
+      // console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
       return data;
     } catch (error) {
       console.error("❌", AUTH_ERRORS.LOGIN_FAILED, error);

@@ -46,5 +46,5 @@ export const ticketCardStyles = {
   downloadIcon: "w-6 h-6 mr-1 text-black",
   downloadText: "text-black font-bold",
   OrderTitle:`text-3xl font-extrabold text-[${primaryColor}]`,
-  OrderDate:`ml-2 font-medium text-zinc-100`,
+  OrderDate:`text-2xl font-medium text-zinc-100`,
 };
