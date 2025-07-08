@@ -66,14 +66,14 @@ export default function SearchBar({
           </button>
         )}
       </div>
-      {!instantSearch && ( // Chỉ hiển thị khi không phải instant search
+      {/* {!instantSearch && ( // Chỉ hiển thị khi không phải instant search
         <div className={styles.buttonEnter}>
           <span>Nhấn Enter để tìm kiếm</span>
           <kbd className={styles.kbdBrand}>
             <span className="text-xs">&#9830;TXciné</span>
           </kbd>
         </div>
-      )}
+      )} */}
     </form>
   );
 }
