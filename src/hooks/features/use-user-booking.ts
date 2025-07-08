@@ -210,7 +210,7 @@ export function useUserBooking(
         localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
 
         // Redirect to success page
-        window.location.href = "/booking/success";
+        window.location.href = `/booking/success?orderId=${orderResponse.id}&total=${cart.getTotalPrice()}&paymentMethod=${orderResponse.transaction?.PaymentMethod?.method_name || ''}`;
       },
       (error: string) => {
         // Redirect to failure page
