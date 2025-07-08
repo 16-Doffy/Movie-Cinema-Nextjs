@@ -9,8 +9,6 @@ import SearchBar from "../SearchBar";
 import styles from "../SearchMovie/SearchMovie.styles";
 import { movieApi } from "@/api";
 
-const MOVIES_PER_PAGE = 8;
-
 export default function SearchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -20,17 +18,7 @@ export default function SearchPage() {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(query);
-  const [currentPage, setCurrentPage] = useState(1); 
-  const debouncedSearch = useDebounce(searchInput, 2000);
-
-
-  const paginatedMovies = useMemo(() => {
-    const startIndex = (currentPage - 1) * MOVIES_PER_PAGE;
-    return filtered.slice(startIndex, startIndex + MOVIES_PER_PAGE);
-  }, [filtered, currentPage]);
-
-
-  const totalPages = Math.ceil(filtered.length / MOVIES_PER_PAGE);
+  const debouncedSearch = useDebounce(searchInput, 500); // Giảm thời gian debounce xuống 500ms
 
   const sortMovies = useCallback((movies: MovieSearchResult[]) => {
     return [...movies].sort((a, b) => {
@@ -48,7 +36,7 @@ export default function SearchPage() {
 
   const filterMovies = useCallback(
     (query: string, movies: MovieSearchResult[]) => {
-      if (!query ) return sortMovies(movies);
+      if (!query) return sortMovies(movies);
      
       const lowerQuery = query.toLowerCase();
       const filtered = movies.filter((movie) => {
@@ -60,27 +48,26 @@ export default function SearchPage() {
     },
     [sortMovies]
   );
-console.log(movieApi)
-  useEffect(() => {
-const fetchMovies = async () => {
-  try {
-    setLoading(true);
-    const movies = await getAllMovies();
-    const activeMovies = movies.filter(movie => movie.is_deleted !== true);
 
-    if (activeMovies.length > 0) {
-      const sortedAndFilteredMovies = filterMovies(query, activeMovies);
-      setFiltered(sortMovies(sortedAndFilteredMovies));
-      setCurrentPage(1);
-    } else {
-      setFiltered([]);
-    }
-  } catch (error) {
-    setError("Không thể tải danh sách phim");
-  } finally {
-    setLoading(false);
-  }
-};
+  useEffect(() => {
+    const fetchMovies = async () => {
+      try {
+        setLoading(true);
+        const movies = await getAllMovies();
+        const activeMovies = movies.filter(movie => movie.is_deleted !== true);
+
+        if (activeMovies.length > 0) {
+          const sortedAndFilteredMovies = filterMovies(query, activeMovies);
+          setFiltered(sortedAndFilteredMovies);
+        } else {
+          setFiltered([]);
+        }
+      } catch (error) {
+        setError("Không thể tải danh sách phim");
+      } finally {
+        setLoading(false);
+      }
+    };
     fetchMovies();
   }, [query, filterMovies]);
 
@@ -94,71 +81,22 @@ const fetchMovies = async () => {
     setSearchInput(query);
   };
 
-  const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    window.scrollTo({ top: 0, behavior: "smooth" }); 
-  };
-
   return (
     <div className={styles.container}>
       <div className={styles.containSearchBar}>
-        <SearchBar initialValue={query} onSearchAction={handleSearch} />
+        <SearchBar 
+          initialValue={query} 
+          onSearchAction={handleSearch} 
+          instantSearch
+        />
       </div>
 
       <SearchResults
-        movies={paginatedMovies} 
+        movies={filtered} 
         query={query}
         loading={loading}
         error={error}
       />
-
-      {/* Thêm Pagination */}
-      {filtered.length > MOVIES_PER_PAGE && (
-        <div className="flex justify-center mt-8 mb-12">
-          <div className="flex items-center space-x-2">
-            {/* Nút Previous */}
-            <button
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className={`px-4 py-2 border rounded-md ${
-                currentPage === 1
-                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                  : "bg-white text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              Previous
-            </button>
-
-            {/* Các số trang */}
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <button
-                key={page}
-                onClick={() => handlePageChange(page)}
-                className={`px-4 py-2 border rounded-md ${
-                  currentPage === page
-                    ? "bg-blue-500 text-white hover:bg-blue-600"
-                    : "bg-white text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                {page}
-              </button>
-            ))}
-
-            {/* Nút Next */}
-            <button
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className={`px-4 py-2 border rounded-md ${
-                currentPage === totalPages
-                  ? "bg-gray-200 text-gray-500 cursor-not-allowed"
-                  : "bg-white text-white hover:bg-gray-800"
-              }`}
-            >
-              Next
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
