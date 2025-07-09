@@ -32,7 +32,7 @@ const SearchResults = ({
   }
 
   return (
-    <div className={styles.Container}>
+    <div className={styles.Container} suppressHydrationWarning>
       <h2 className={styles.Containerh2}>
         {query ? `Kết quả tìm kiếm cho "${query}"` : "Danh sách phim hiện có"}
         <span className={styles.ContainerResult}>

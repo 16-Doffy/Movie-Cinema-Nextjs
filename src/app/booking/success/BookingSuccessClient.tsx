@@ -4,38 +4,31 @@ import { useEffect, useState } from "react";
 import PageLayout from '@/components/common/PageLayout';
 import BookingSuccess from '@/components/features/booking/BookingSuccess/BookingSuccess';
 import { useSearchParams } from 'next/navigation';
-
-interface TicketInfo {
-  ticketId: string;
-  movieName: string;
-  showTime: string;
-  theater: string;
-  seats: string[];
-  price: number;
-}
+import { getOrderByOrderId } from '@/api/modules/order';
 
 export default function BookingSuccessClient() {
-  const [ticket, setTicket] = useState<TicketInfo | null>(null);
+  const [ticket, setTicket] = useState<any>(null);
   const searchParams = useSearchParams();
   const totalFromUrl = searchParams.get('total');
   const orderIdFromUrl = searchParams.get('orderId');
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const data = localStorage.getItem("latest_ticket");
-      if (data) {
-        const ticketData = JSON.parse(data);
-        // Nếu có orderId trên URL thì ghi đè ticketId bằng orderId đó
-        if (orderIdFromUrl) {
-          setTicket({ ...ticketData, ticketId: orderIdFromUrl });
-        } else {
-          setTicket(ticketData);
+    if (orderIdFromUrl) {
+      getOrderByOrderId(orderIdFromUrl).then(order => {
+        if (order) {
+          setTicket({
+            ticketId: order.id,
+            movieName: order.orderDetails?.[0]?.movie?.name || "",
+            showTime: order.orderDetails?.[0]?.start_movie_time || "",
+            theater: order.cinemaroom?.name || "",
+            seats: order.orderDetails?.map(d => `${d.seat.seat_row}${d.seat.seat_column} - ${d.ticketType.ticket_name}`) || [],
+            price: Number(order.total_prices) || 0,
+          });
         }
-      }
+      });
     }
   }, [orderIdFromUrl]);
 
-  // Ưu tiên lấy giá từ URL nếu có, nếu không thì lấy từ ticket, nếu không có thì là 0
   const price = totalFromUrl ? Number(totalFromUrl) : (ticket?.price ?? 0);
 
   return (

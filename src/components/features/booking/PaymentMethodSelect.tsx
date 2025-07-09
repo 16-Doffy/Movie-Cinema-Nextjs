@@ -93,7 +93,7 @@ export const PaymentMethodSelect = ({
           {/* Options List */}
           <div className="absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-600 rounded-lg shadow-2xl z-20 overflow-hidden">
             <div className="max-h-64 overflow-y-auto">
-              {PAYMENT_METHODS.map((method) => (
+              {PAYMENT_METHODS.filter((method) => method.type !== "cash").map((method) => (
                 <button
                   key={method.id}
                   onClick={() => handleMethodSelect(method)}

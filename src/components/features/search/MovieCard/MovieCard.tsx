@@ -39,7 +39,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     return `https://www.youtube.com/embed/${videoId}`;
   };
 
-  // Format display text safely
+
   const formatListText = (
     items: Array<{ name?: string; genre_name?: string }> | undefined,
     maxItems: number
