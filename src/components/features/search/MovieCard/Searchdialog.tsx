@@ -1,11 +1,10 @@
 "use client";
-
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { getAllMovies } from "@/api/modules/search";
 import { MovieSearchResult } from "@/components/features/search/SearchMovie";
+import { getAllMovies } from "@/api/modules/search";
 
 export default function Searchdialog() {
   const [open, setOpen] = useState(false);
@@ -15,25 +14,25 @@ export default function Searchdialog() {
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  /* ⌘/Ctrl + K mở ô search */
   useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
 
-  /* Load danh sách phim khi component mount */
-  useEffect(() => {
-    const fetchMovies = async () => {
-      try {
-        setLoading(true);
-        const data = await getAllMovies();
-        setMovies(data.filter(movie => movie.is_deleted !== true));
-      } catch (error) {
-        console.error("Error fetching movies:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+ 
 
-    fetchMovies();
-  }, []);
+useEffect(() => {
+  const fetchMovies = async () => {
+    try {
+      setLoading(true);
+      const data = await getAllMovies();
+      setMovies(data.filter(movie => movie.is_deleted !== true));
+    } catch (error) {
+      console.error("Fetch failed:", error);
+      setMovies([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchMovies();
+}, []);
 
   /* focus khi open */
   useEffect(() => {

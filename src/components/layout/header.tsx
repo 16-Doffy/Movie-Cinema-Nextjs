@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -7,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { useAuth } from "react-oidc-context";
 import UserMenu from "./login";
+import Searchdialog from "../features/search/MovieCard/Searchdialog";
 
 
 
@@ -63,10 +63,10 @@ export function Header() {
         
           < div>
      
-            <div className="hidden sm:flex items-center space-x-3">
-               {/* <Searchdialog />  */}
-                <UserMenu />  
-            </div>
+    <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
+  <Searchdialog />
+  <UserMenu />
+</div>
 
             {/* Mobile toggle menu button */}
             <button
