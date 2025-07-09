@@ -17,7 +17,7 @@ export default async function EmployeeBookingPage() {
   try {
     // Fetch movies and products in parallel for better performance
     const [moviesResponse, productsResponse] = await Promise.allSettled([
-      movieServerApi.getAllMovies(1, 1000), // Fetch all movies with high limit
+      movieServerApi.getAllMovies(), // Fetch all movies
       productsApi.getAllProducts(),
     ]);
 

@@ -1,7 +1,6 @@
 // src/api/utils.ts
 
-export const BASE_URL = "https://benestjs-production.up.railway.app";
-
+export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
 import Cookies from "js-cookie";
@@ -68,10 +67,6 @@ export const fetcher = async (
           window.location.href = "/";
           return;
         }
-      }
-
-      if (!response.ok) {
-        throw new Error(`❌ API Error ${response.status}`);
       }
 
       return response.json();

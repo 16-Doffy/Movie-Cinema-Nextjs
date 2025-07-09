@@ -10,12 +10,9 @@ import {
   OrderFilters,
 } from "./index";
 import ViewModeToggle from "./ViewModeToggle";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import { CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
-import {
-  TrendingUp,
-  DollarSign,
-} from "lucide-react";
+import { TrendingUp } from "lucide-react";
 import OrderTable from "./OrderTable";
 
 const OrderManagement: React.FC = () => {

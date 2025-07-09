@@ -1,6 +1,8 @@
 // Export API modules
 export { authApi } from './modules/auth';
 export { movieApi } from './modules/movies';
+export { movieServerApi } from './modules/movies-server';
+export { actorsApi } from './modules/actors';
 export { ticketsApi } from './modules/tickets';
 export { schedulesApi } from './modules/schedules';
 export { promotionsApi } from './modules/promotions';
@@ -26,3 +28,22 @@ export type {
   LoginRequest,
   RegisterRequest
 } from './types';
+
+// Re-export movie types
+export type {
+  MovieFilters,
+  MoviesResponse,
+  CreateMovieDto,
+  UpdateMovieDto,
+  Genre,
+  Actor,
+  Version
+} from './modules/movies';
+
+// Re-export actor types
+export type {
+  Actor as ActorType,
+  CreateActorDto,
+  UpdateActorDto,
+  Gender
+} from './modules/actors';

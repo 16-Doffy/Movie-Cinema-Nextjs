@@ -1,39 +1,4 @@
-// export interface User {
-//   id: string;
-//   username: string;
-//   email: string;
-//   fullName: string;
-//   phoneNumber: string;
-//   address: string;
-//   dateOfBirth: string;
-//   gender: boolean;
-//   identityCard: string;
-//   image?: string;
-// //   roleId: number;
-// // }
 
-// export interface Movie {
-//   id: string;
-//   title: string;
-//   description: string;
-//   duration: number;
-//   releaseDate: string;
-//   endDate: string;
-//   posterUrl: string;
-//   trailerUrl: string;
-//   status: 'coming_soon' | 'now_showing' | 'ended';
-//   rating: number;
-//   genres: string[];
-//   actors: string[];
-// } RAT NHIEU FIELD KHONG CO TRONG DB
-
-// export interface Seat {
-//   id: string;
-//   name: string;
-//   type: SeatType;
-//   status: 'available' | 'booked' | 'reserved';
-//   price: number;
-// } CHECK LAI XEM CO TRONG DB KHONG
 export interface SeatType {
   id: string;
   name: string;
@@ -73,6 +38,7 @@ export interface Schedule {
   cinema_room_id: number;
   start_movie_time: Date;
   end_movie_time: Date;
+  is_deleted: boolean;
   movie: {
     id: number;
     name: string;

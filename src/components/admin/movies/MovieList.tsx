@@ -121,6 +121,19 @@ interface MovieListProps {
   onGenresChange: (genres: Genre[]) => void;
   onActorsChange: (actors: Actor[]) => void;
   onVersionsChange: (versions: Version[]) => void;
+  // Pagination props
+  currentPage?: number;
+  itemsPerPage?: number;
+  totalItems?: number;
+  totalPages?: number;
+  activeCount?: number;
+  deletedCount?: number;
+  onPageChange?: (page: number) => void;
+  onItemsPerPageChange?: (itemsPerPage: number) => void;
+  // Filter props
+  filters?: any;
+  onApplyFilters?: (filters: any) => void;
+  onClearFilters?: () => void;
 }
 
 type TabType = "movies" | "genres" | "versions" | "actors";
@@ -247,6 +260,19 @@ export function MovieList({
   onGenresChange,
   onActorsChange,
   onVersionsChange,
+  // Pagination props
+  currentPage = 1,
+  itemsPerPage = 12,
+  totalItems = 0,
+  totalPages = 0,
+  activeCount = 0,
+  deletedCount = 0,
+  onPageChange,
+  onItemsPerPageChange,
+  // Filter props
+  filters,
+  onApplyFilters,
+  onClearFilters,
 }: MovieListProps) {
   const [activeTab, setActiveTab] = useState<TabType>("movies");
   const [searchTerm, setSearchTerm] = useState("");
@@ -264,10 +290,6 @@ export function MovieList({
   const [sortBy, setSortBy] = useState<"name" | "date" | "status">("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
-
   // Helper function for status sorting
   const getMovieStatusPriority = useCallback((movie: Movie) => {
     if (movie.is_deleted) return 4;
@@ -283,6 +305,12 @@ export function MovieList({
 
   // Memoized filtered and sorted movies for performance
   const allFilteredMovies = useMemo(() => {
+    // If we have server-side pagination props, use the movies as-is (already filtered by server)
+    if (totalItems !== undefined && totalPages !== undefined) {
+      return movies;
+    }
+
+    // Fallback to client-side filtering when no server pagination is provided
     const filtered = movies.filter((movie) => {
       const matchesSearch =
         movie.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -329,13 +357,15 @@ export function MovieList({
     sortBy,
     sortOrder,
     getMovieStatusPriority,
+    totalItems,
+    totalPages,
   ]);
 
   // Memoized statistics for performance
   const movieStats = useMemo(() => {
     const now = new Date();
     return {
-      total: allFilteredMovies.length,
+      total: totalItems || allFilteredMovies.length,
       nowShowing: allFilteredMovies.filter((movie) => {
         const startDate = toDate(movie.from_date);
         const endDate = toDate(movie.to_date);
@@ -345,29 +375,49 @@ export function MovieList({
         const startDate = toDate(movie.from_date);
         return startDate && now < startDate;
       }).length,
-      deleted: movies.filter((movie) => movie.is_deleted).length,
+      deleted:
+        deletedCount || movies.filter((movie) => movie.is_deleted).length,
     };
-  }, [allFilteredMovies, movies]);
+  }, [allFilteredMovies, movies, totalItems, deletedCount]);
 
-  // Pagination logic
-  const totalItems = allFilteredMovies.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  // Pagination logic - use props from hook if available, otherwise use local state
+  const effectiveTotalItems = totalItems || allFilteredMovies.length;
+  const effectiveTotalPages =
+    totalPages || Math.ceil(effectiveTotalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const filteredMovies = allFilteredMovies.slice(startIndex, endIndex);
+  const filteredMovies =
+    totalItems !== undefined
+      ? movies
+      : allFilteredMovies.slice(startIndex, endIndex);
 
   // Optimized handlers with useCallback for performance
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchTerm(value);
-    setCurrentPage(1);
-  }, []);
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchTerm(value);
+      // Use server-side filtering if available, otherwise reset to page 1
+      if (onApplyFilters) {
+        onApplyFilters({ search: value });
+      } else {
+        onPageChange?.(1);
+      }
+    },
+    [onApplyFilters, onPageChange]
+  );
 
   const handleFilterChange = useCallback(
     (value: "all" | "active" | "deleted") => {
       setFilterStatus(value);
-      setCurrentPage(1);
+      // Use server-side filtering if available, otherwise reset to page 1
+      if (onApplyFilters) {
+        const isDeleted =
+          value === "deleted" ? true : value === "active" ? false : undefined;
+        onApplyFilters({ is_deleted: isDeleted });
+      } else {
+        onPageChange?.(1);
+      }
     },
-    []
+    [onApplyFilters, onPageChange]
   );
 
   const handleSortChange = useCallback(
@@ -378,9 +428,22 @@ export function MovieList({
         setSortBy(newSortBy);
         setSortOrder("asc");
       }
-      setCurrentPage(1);
+      // Use server-side filtering if available, otherwise reset to page 1
+      if (onApplyFilters) {
+        const sortByMapping = {
+          name: "movie.name",
+          date: "movie.from_date",
+          status: "movie.is_deleted",
+        };
+        onApplyFilters({
+          sortBy: sortByMapping[newSortBy],
+          sortOrder: sortOrder === "asc" ? "ASC" : "DESC",
+        });
+      } else {
+        onPageChange?.(1);
+      }
     },
-    [sortBy, sortOrder]
+    [sortBy, sortOrder, onApplyFilters, onPageChange]
   );
 
   const handleResetFilters = useCallback(() => {
@@ -388,8 +451,13 @@ export function MovieList({
     setFilterStatus("all");
     setSortBy("name");
     setSortOrder("asc");
-    setCurrentPage(1);
-  }, []);
+    // Use server-side filtering if available, otherwise reset to page 1
+    if (onClearFilters) {
+      onClearFilters();
+    } else {
+      onPageChange?.(1);
+    }
+  }, [onClearFilters, onPageChange]);
 
   const handleCreateClick = useCallback(() => {
     setSelectedMovie(null);
@@ -542,6 +610,14 @@ export function MovieList({
     },
   ];
 
+  useEffect(() => {
+    // On mount, always show active movies by default
+    setFilterStatus("active");
+    if (onApplyFilters) {
+      onApplyFilters({ is_deleted: false });
+    }
+  }, []);
+
   return (
     <ErrorBoundary>
       <div className="min-h-screen bg-background relative overflow-hidden">
@@ -688,7 +764,7 @@ export function MovieList({
               ) : (
                 <>
                   {/* Enhanced Movie Filters and Controls */}
-                  <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
+                  <Card className="glass-effect border mb-8 border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
                     <div className="p-6">
                       <h2 className="text-2xl font-bold mb-6 text-foreground">
                         Movie Collection
@@ -1358,39 +1434,20 @@ export function MovieList({
                   {/* Enhanced Pagination */}
                   {!loading &&
                     allFilteredMovies.length > 0 &&
-                    totalPages > 1 && (
-                      <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in">
-                        <div className="p-6">
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="text-sm text-muted-foreground">
-                              Showing {startIndex + 1} to{" "}
-                              {Math.min(endIndex, totalItems)} of {totalItems}{" "}
-                              movies
-                            </div>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <span>Items per page:</span>
-                              <select
-                                value={itemsPerPage}
-                                onChange={(e) =>
-                                  setItemsPerPage(Number(e.target.value))
-                                }
-                                className="glass-effect border border-border/50 rounded-lg px-2 py-1 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
-                              >
-                                <option value={12}>12</option>
-                                <option value={24}>24</option>
-                                <option value={48}>48</option>
-                                <option value={96}>96</option>
-                              </select>
-                            </div>
-                          </div>
+                    effectiveTotalPages > 1 && (
+                      <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in mt-3">
+                        <div className="p-3">
                           <Pagination
                             currentPage={currentPage}
-                            totalPages={totalPages}
-                            totalItems={totalItems}
+                            totalPages={effectiveTotalPages}
+                            totalItems={effectiveTotalItems}
                             itemsPerPage={itemsPerPage}
-                            onPageChange={setCurrentPage}
-                            onItemsPerPageChange={setItemsPerPage}
-                            showItemsPerPage={false}
+                            onPageChange={onPageChange || (() => {})}
+                            onItemsPerPageChange={
+                              onItemsPerPageChange || (() => {})
+                            }
+                            showItemsPerPage={true}
+                            itemsPerPageOptions={[6, 12, 24, 48]}
                           />
                         </div>
                       </Card>

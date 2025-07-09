@@ -147,6 +147,16 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "tse4.mm.bing.net",
+        pathname: "**",
+      },
     ],
     domains: [
       "lh3.googleusercontent.com",
@@ -158,6 +168,7 @@ const nextConfig: NextConfig = {
       "iguov8nhvyobj.vcdn.cloud",
       "be-movie-theater.s3.ap-southeast-2.amazonaws.com",
       "res.cloudinary.com",
+      "upload.wikimedia.org",
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
