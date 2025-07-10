@@ -32,15 +32,22 @@ export interface UpdateProductDto {
 }
 
 export const productsApi = {
-  // Get all products - GET /products
+  // Get all products - GET /products/user
   async getAllProducts(): Promise<Product[]> {
     try {
-      const data = await fetcher(buildUrl("/products"));
-      return data || [];
+      const data = await fetcher(buildUrl("/products/user"));
+      
+      // Validate that data is an array before returning
+      if (!Array.isArray(data)) {
+        console.error("❌ Products API returned non-array data:", data);
+        return [];
+      }
+      
+      return data;
     } catch (error) {
       console.error("Failed to fetch products:", error);
       handleApiError(error);
-      throw error;
+      return []; // Return empty array instead of throwing
     }
   },
 
@@ -52,7 +59,7 @@ export const productsApi = {
     } catch (error) {
       console.error(`Failed to fetch product ${id}:`, error);
       handleApiError(error);
-      throw error;
+      return {} as Product; // Return empty object instead of throwing
     }
   },
 

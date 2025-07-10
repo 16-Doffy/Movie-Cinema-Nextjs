@@ -33,6 +33,7 @@ import {
   Version,
   CreateMovieDto,
   UpdateMovieDto,
+  MetadataResponse,
 } from "@/api/modules/movies";
 import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";
@@ -111,7 +112,9 @@ interface MovieListProps {
   genres: Genre[];
   actors: Actor[];
   versions: Version[];
+  metadata?: MetadataResponse; // New: metadata for badge stats
   loading: boolean;
+  metadataLoading?: boolean; // New: metadata loading state
   error: string | null;
   onCreateMovie: (data: CreateMovieDto) => Promise<boolean>;
   onUpdateMovie: (id: number, data: UpdateMovieDto) => Promise<boolean>;
@@ -134,6 +137,9 @@ interface MovieListProps {
   filters?: any;
   onApplyFilters?: (filters: any) => void;
   onClearFilters?: () => void;
+  // Performance indicators
+  isUsingCachedData?: boolean; // New: indicates when using cached data
+  cachedPages?: number[]; // New: list of cached pages
 }
 
 type TabType = "movies" | "genres" | "versions" | "actors";
@@ -250,7 +256,9 @@ export function MovieList({
   genres,
   actors,
   versions,
+  metadata, // New: metadata for badge stats
   loading,
+  metadataLoading = false, // New: metadata loading state
   error,
   onCreateMovie,
   onUpdateMovie,
@@ -273,6 +281,9 @@ export function MovieList({
   filters,
   onApplyFilters,
   onClearFilters,
+  // Performance indicators
+  isUsingCachedData = false, // New: indicates when using cached data
+  cachedPages = [], // New: list of cached pages
 }: MovieListProps) {
   const [activeTab, setActiveTab] = useState<TabType>("movies");
   const [searchTerm, setSearchTerm] = useState("");
@@ -579,36 +590,52 @@ export function MovieList({
     []
   );
 
-  const tabs = [
-    {
-      id: "movies" as TabType,
-      label: "Movies",
-      icon: Film,
-      description: "Manage movie catalog",
-      count: movies.filter((m) => !m.is_deleted).length,
-    },
-    {
-      id: "genres" as TabType,
-      label: "Genres",
-      icon: Tag,
-      description: "Manage movie categories",
-      count: genres.filter((g) => !g.is_deleted).length,
-    },
-    {
-      id: "actors" as TabType,
-      label: "Actors",
-      icon: Users,
-      description: "Manage movie actors",
-      count: actors.filter((a) => !a.is_deleted).length,
-    },
-    {
-      id: "versions" as TabType,
-      label: "Versions",
-      icon: Monitor,
-      description: "Manage movie formats",
-      count: versions.filter((v) => !v.is_deleted).length,
-    },
-  ];
+  // Use metadata for optimized badge counts, fallback to filtered arrays
+  const tabs = useMemo(
+    () => [
+      {
+        id: "movies" as TabType,
+        label: "Movies",
+        icon: Film,
+        description: "Manage movie catalog",
+        count:
+          metadata?.movies?.active ??
+          movies.filter((m) => !m.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "genres" as TabType,
+        label: "Genres",
+        icon: Tag,
+        description: "Manage movie categories",
+        count:
+          metadata?.genres?.active ??
+          genres.filter((g) => !g.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "actors" as TabType,
+        label: "Actors",
+        icon: Users,
+        description: "Manage movie actors",
+        count:
+          metadata?.actors?.active ??
+          actors.filter((a) => !a.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "versions" as TabType,
+        label: "Versions",
+        icon: Monitor,
+        description: "Manage movie formats",
+        count:
+          metadata?.versions?.active ??
+          versions.filter((v) => !v.is_deleted).length,
+        loading: metadataLoading,
+      },
+    ],
+    [metadata, metadataLoading, movies, genres, actors, versions]
+  );
 
   useEffect(() => {
     // On mount, always show active movies by default
@@ -639,9 +666,11 @@ export function MovieList({
             <div className="relative p-8 md:p-12 group">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div className="space-y-4">
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
-                    Movie Management
-                  </h1>
+                  <div className="flex items-center gap-4">
+                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
+                      Movie Management
+                    </h1>
+                  </div>
                   <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
                     Comprehensive movie management with genres, versions, and
                     all cinema details in one powerful dashboard
@@ -703,10 +732,14 @@ export function MovieList({
                                 : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                             }`}
                             aria-label={`${
-                              tab.count
+                              tab.loading ? "Loading" : tab.count
                             } ${tab.label.toLowerCase()}`}
                           >
-                            {tab.count}
+                            {tab.loading ? (
+                              <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              tab.count
+                            )}
                           </Badge>
                         </div>
                         <p

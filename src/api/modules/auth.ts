@@ -1,7 +1,7 @@
 "use client";
 
 import Cookies from "js-cookie";
-import { buildUrl, fetcher, handleApiError } from "../utils";
+import { buildUrl } from "../utils";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
 
 const AUTH_ERRORS = {
@@ -34,15 +34,18 @@ export const authApi = {
     };
 
     try {
-      const data = await fetcher(
-        buildUrl("/auth/login"),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(userData),
-        },
-        { auth: false }
-      );
+      // Use native fetch to avoid circular dependency with fetcher
+      const response = await fetch(buildUrl("/auth/login"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
 
       Cookies.set(TOKEN_KEYS.ACCESS, data.token.access_token, {
         path: "/",
@@ -74,7 +77,7 @@ export const authApi = {
     } catch (error) {
       console.error("❌", AUTH_ERRORS.LOGIN_FAILED, error);
       console.log("✅ User data:", userData);
-      handleApiError(error);
+      throw error; // Re-throw instead of using handleApiError to avoid circular dependency
     }
   },
 
@@ -91,17 +94,18 @@ export const authApi = {
     }
 
     try {
-      // fetcher đã return JSON data, không phải raw response
-      const data = await fetcher(
-        buildUrl("/auth/refreshToken"),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken: storedRefreshToken }),
-        },
-        { auth: false }
-      );
+      // Use native fetch to avoid circular dependency with fetcher
+      const response = await fetch(buildUrl("/auth/refreshToken"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refreshToken: storedRefreshToken }),
+      });
 
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
       const newAccessToken = data.access_token;
 
       if (!newAccessToken) {
@@ -121,7 +125,7 @@ export const authApi = {
       // Clear tokens khi refresh thất bại
       Cookies.remove(TOKEN_KEYS.ACCESS);
       Cookies.remove(TOKEN_KEYS.REFRESH);
-      handleApiError(err);
+      return undefined;
     }
   },
 
@@ -149,18 +153,25 @@ export const authApi = {
     }
 
     try {
-      const data = await fetcher(buildUrl("/auth/logout"), {
+      // Use native fetch to avoid circular dependency with fetcher
+      const response = await fetch(buildUrl("/auth/logout"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          Authorization: `Bearer ${Cookies.get(TOKEN_KEYS.ACCESS)}`,
         },
         body: JSON.stringify({ refresh_token: refreshToken }),
       });
 
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const data = await response.json();
       console.log("Logout thành công:", data);
     } catch (error) {
       console.error("Failed", AUTH_ERRORS.LOGOUT_FAILED, error);
-      handleApiError(error);
+      // Don't re-throw logout errors, just log them
     } finally {
       Cookies.remove(TOKEN_KEYS.ACCESS);
       Cookies.remove(TOKEN_KEYS.REFRESH);

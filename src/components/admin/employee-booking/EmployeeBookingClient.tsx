@@ -33,13 +33,19 @@ export function EmployeeBookingClient({
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
+  // Ensure we have valid arrays to work with
+  const safeInitialMovies = Array.isArray(initialMovies) ? initialMovies : [];
+  const safeInitialProducts = Array.isArray(initialProducts)
+    ? initialProducts
+    : [];
+
   // Filter movies to only show currently active ones (from_date <= now <= to_date)
-  const activeMovies = initialMovies.filter(
+  const activeMovies = safeInitialMovies.filter(
     (movie) => isMovieActive(movie as any) // Type conversion needed since Movie and EmployeeBookingMovie have slight differences
   );
 
   // Filter and transform products to match EmployeeBookingProduct interface
-  const transformedProducts = initialProducts
+  const transformedProducts = safeInitialProducts
     .filter(
       (
         product

@@ -18,6 +18,7 @@ export function MovieManagementClient() {
     genres,
     actors,
     versions,
+    metadata, // New: metadata for badge stats
     
     // Loading states
     loading,
@@ -25,6 +26,7 @@ export function MovieManagementClient() {
     genresLoading,
     actorsLoading,
     versionsLoading,
+    metadataLoading, // New: metadata loading state
     searchLoading,
     
     // Error
@@ -38,6 +40,10 @@ export function MovieManagementClient() {
     activeCount,
     deletedCount,
     filters,
+
+    // Performance indicators
+    isUsingCachedData, // New: indicates when using cached data
+    cachedPages, // New: list of cached pages
 
     // CRUD operations
     createMovie,
@@ -68,7 +74,9 @@ export function MovieManagementClient() {
       genres={genres}
       actors={actors}
       versions={versions}
+      metadata={metadata} // New: metadata for badge stats
       loading={loading}
+      metadataLoading={metadataLoading} // New: metadata loading state
       error={error}
       onCreateMovie={createMovie}
       onUpdateMovie={updateMovie}
@@ -91,6 +99,9 @@ export function MovieManagementClient() {
       filters={filters}
       onApplyFilters={applyFilters}
       onClearFilters={clearFilters}
+      // Performance indicators
+      isUsingCachedData={isUsingCachedData} // New: cached data indicator
+      cachedPages={cachedPages} // New: cached pages list
     />
   );
 }

@@ -73,7 +73,6 @@ export default function RoomManagement({
   const [editingRoom, setEditingRoom] = useState<CinemaRoom | null>(null);
   const [showRoomDetail, setShowRoomDetail] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<CinemaRoom | null>(null);
-  const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "table">("table");
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
@@ -286,21 +285,7 @@ export default function RoomManagement({
     <div className="space-y-6">
       {/* Enhanced Search and Filters */}
       <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl">
-        <CardHeader className="pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <CardTitle className="text-foreground flex items-center gap-2">
-              <Search className="h-5 w-5 text-primary" />
-              Cinema Rooms Management
-            </CardTitle>
-            <Button
-              onClick={handleCreate}
-              className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/30 transition-all duration-300 hover:scale-105"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Room
-            </Button>
-          </div>
-        </CardHeader>
+        <CardHeader className="pb-4"> </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative group">
@@ -362,6 +347,13 @@ export default function RoomManagement({
                   <Grid3X3 className="h-4 w-4" />
                 )}
               </Button>
+              <Button
+                onClick={handleCreate}
+                className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/30 transition-all duration-300 hover:scale-105"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add Room
+              </Button>
             </div>
           </div>
         </CardContent>
@@ -382,35 +374,7 @@ export default function RoomManagement({
       {/* Results Section */}
       {filteredCinemaRooms.length > 0 ? (
         <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl">
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-                  Cinema Rooms
-                </h2>
-                <p className="text-muted-foreground">
-                  Found {filteredCinemaRooms.length} room
-                  {filteredCinemaRooms.length !== 1 ? "s" : ""} matching your
-                  criteria
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>
-                  Showing{" "}
-                  {((pagination?.page || 1) - 1) *
-                    (pagination?.take || itemsPerPage) +
-                    1}
-                  -
-                  {Math.min(
-                    (pagination?.page || 1) *
-                      (pagination?.take || itemsPerPage),
-                    pagination?.total || 0
-                  )}{" "}
-                  of {pagination?.total || 0}
-                </span>
-              </div>
-            </div>
-          </CardHeader>
+          <CardHeader></CardHeader>
           <CardContent>
             {/* Table View */}
             <div className="overflow-x-auto">

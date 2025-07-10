@@ -22,18 +22,25 @@ export default async function EmployeeBookingPage() {
     ]);
 
     if (moviesResponse.status === "fulfilled") {
-      initialMovies = moviesResponse.value;
+      // Ensure we have a valid array
+      const moviesData = moviesResponse.value;
+      initialMovies = Array.isArray(moviesData) ? moviesData : [];
     } else {
       console.error("Failed to fetch movies:", moviesResponse.reason);
     }
 
     if (productsResponse.status === "fulfilled") {
-      initialProducts = productsResponse.value;
+      // Ensure we have a valid array
+      const productsData = productsResponse.value;
+      initialProducts = Array.isArray(productsData) ? productsData : [];
     } else {
       console.error("Failed to fetch products:", productsResponse.reason);
     }
   } catch (error) {
     console.error("Error fetching initial data:", error);
+    // Ensure we always have arrays even on error
+    initialMovies = [];
+    initialProducts = [];
   }
 
   return (

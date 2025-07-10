@@ -47,6 +47,7 @@ interface SeatLayoutCell {
   type: "seat" | "aisle" | "empty";
   seatType?: SeatType;
   exists?: boolean;
+  databaseId?: string; // Database ID for existing seats
 }
 
 interface DragArea {
@@ -113,13 +114,20 @@ export default function RoomDetailModal({
       setSeatLayout((prevLayout) => {
         const newLayout = prevLayout.map((row) =>
           row.map((cell) => {
-            const existingSeat = roomSeats?.find((seat) => seat.id === cell.id);
-            if (existingSeat && !existingSeat.is_deleted) {
+            // Match seats by position (seat_row + seat_column) instead of database ID
+            const existingSeat = roomSeats?.find((seat) => {
+              const seatPosition = `${seat.seat_row}${seat.seat_column}`;
+              return seatPosition === cell.id && !seat.is_deleted;
+            });
+            
+            if (existingSeat) {
               return {
                 ...cell,
                 type: "seat" as const,
                 exists: true,
                 seatType: existingSeat.seatType,
+                // Store the database ID for deletion operations
+                databaseId: existingSeat.id,
               };
             }
             return { ...cell, exists: false };
@@ -286,10 +294,10 @@ export default function RoomDetailModal({
   };
 
   // Delete seat
-  const handleDeleteSeat = async (seatId: string) => {
+  const handleDeleteSeat = async (databaseId: string) => {
     try {
       setLoading(true);
-      await seatsApi.softDelete(seatId);
+      await seatsApi.softDelete(databaseId);
       await loadSeats();
       onUpdate?.();
     } catch (err) {
@@ -785,11 +793,13 @@ export default function RoomDetailModal({
                               <span className="text-[10px] font-bold z-10 relative">
                                 {cell.id}
                               </span>
-                              {cell.exists && (
+                              {cell.exists && cell.databaseId && (
                                 <button
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleDeleteSeat(cell.id);
+                                    if (cell.databaseId) {
+                                      handleDeleteSeat(cell.databaseId);
+                                    }
                                   }}
                                   className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 text-white rounded-full flex items-center justify-center hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg z-20"
                                   aria-label={`Delete seat ${cell.id}`}

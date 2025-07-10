@@ -11,6 +11,14 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
     try {
       setLoading(true);
       const data = await productsApi.getAllProducts();
+      
+      // Validate that data is an array before processing
+      if (!Array.isArray(data)) {
+        console.error("❌ API returned non-array data:", data);
+        setProducts([]);
+        return;
+      }
+      
       // Transform Product[] to EmployeeBookingProduct[]
       const transformedProducts = data
         .filter(

@@ -4,7 +4,8 @@ export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
 import Cookies from "js-cookie";
-import { authApi } from "@/api";
+// Import directly from auth module to avoid circular dependency
+import { authApi } from "./modules/auth";
 
 /**
  * Fetcher thông minh hỗ trợ auth, refresh token và build URL
