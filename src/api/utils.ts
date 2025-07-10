@@ -5,7 +5,7 @@ export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
 import Cookies from "js-cookie";
 // Import directly from auth module to avoid circular dependency
-import { authApi } from "./modules/auth";
+import { authApi } from "@/api";
 
 /**
  * Fetcher thông minh hỗ trợ auth, refresh token và build URL
