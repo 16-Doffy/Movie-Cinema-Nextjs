@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useMovies } from "./use-movies";
 import { useSchedules } from "./use-schedules";
 import { useSeats } from "./use-seats";
@@ -22,7 +22,7 @@ export function useEmployeeBooking(
   initialProducts: EmployeeBookingProduct[] = []
 ) {
   // Individual domain hooks
-  const movies = useMovies(initialMovies);
+  const movies = useMovies(initialMovies, { disableFetch: true });
   const schedules = useSchedules(movies.selectedMovie?.id || null);
   const seats = useSeats(schedules.selectedSchedule?.id || null);
   const products = useProducts(initialProducts);
@@ -31,6 +31,11 @@ export function useEmployeeBooking(
   const flow = useBookingFlow();
   const payment = usePayment();
 
+  // Track seats that this user has held (to distinguish from other users)
+  const [locallyHeldSeats, setLocallyHeldSeats] = useState<Set<string>>(
+    new Set()
+  );
+
   // Setup socket listeners for real-time seat updates
   useEffect(() => {
     const cleanup = socket.setupSeatListeners(
@@ -38,45 +43,68 @@ export function useEmployeeBooking(
       (data) => {
         seats.updateSeatStatus(data.seatIds, "reserved");
         seats.updateHeldSeats(data.seatIds, "add");
+
+        // Check which seats are held by current user vs others
+        data.seatIds.forEach((seatId) => {
+          if (locallyHeldSeats.has(seatId)) {
+            // This seat was held by current user
+            seats.updateUserHeldSeats([seatId], "add");
+          }
+        });
       },
       // Seat cancel hold update
       (data) => {
         seats.updateSeatStatus(data.seatIds, "available");
         seats.updateHeldSeats(data.seatIds, "remove");
+        seats.updateUserHeldSeats(data.seatIds, "remove");
+
+        // Remove from locally held seats
+        setLocallyHeldSeats((prev: Set<string>) => {
+          const newSet = new Set(prev);
+          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          return newSet;
+        });
       },
       // Seat booked update
       (data) => {
         seats.updateSeatStatus(data.seatIds, "occupied");
         seats.updateHeldSeats(data.seatIds, "remove");
-      },
-      // Joined room
-      (data) => {
-        console.log("Joined room:", data.room);
-      },
-      // Error
-      (data) => {
-        console.error("Socket error:", data.msg);
-        alert(`Socket error: ${data.msg}`);
+        seats.updateUserHeldSeats(data.seatIds, "remove");
+
+        // Remove from locally held seats
+        setLocallyHeldSeats((prev: Set<string>) => {
+          const newSet = new Set(prev);
+          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          return newSet;
+        });
       }
     );
 
     return cleanup;
-  }, []);
+  }, [locallyHeldSeats]);
 
   // Join schedule room when schedule changes
   useEffect(() => {
-    if (schedules.selectedSchedule) {
+    if (schedules.selectedSchedule && socket.socketConnected) {
       socket.joinSchedule(schedules.selectedSchedule.id);
     }
-  }, [schedules.selectedSchedule]);
+  }, [schedules.selectedSchedule, socket.socketConnected]);
 
   // Seat selection logic with orphan checking
   const handleSeatClick = async (seat: EmployeeBookingSeat) => {
     if (seat.status === "occupied") return;
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
-    const isHeld =
-      seat.status === "reserved" || seats.heldSeats.includes(seat.id);
+    const isHeldByUser = seats.isSeatOwnedByUser(seat.id);
+    const isHeldByOther = seats.isSeatHeldByOther(seat.id);
+
+    // Prevent interaction with seats held by other users
+    if (isHeldByOther) {
+      alert(
+        "This seat is currently held by another user and cannot be selected."
+      );
+      return;
+    }
 
     if (isSelected) {
       // Deselect seat
@@ -85,11 +113,18 @@ export function useEmployeeBooking(
       );
       cart.removeFromCart(seat.id);
 
-      if (schedules.selectedSchedule) {
+      // If this seat was held by user, release it
+      if (isHeldByUser && schedules.selectedSchedule) {
         socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
+        seats.updateUserHeldSeats([seat.id], "remove");
+        setLocallyHeldSeats((prev: Set<string>) => {
+          const newSet = new Set(prev);
+          newSet.delete(seat.id);
+          return newSet;
+        });
       }
-    } else if (isHeld) {
-      // Handle held seat - allow selection
+    } else if (isHeldByUser) {
+      // Handle seat held by current user - allow selection
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
@@ -108,7 +143,7 @@ export function useEmployeeBooking(
       };
       seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
     } else {
-      // Check orphan seat rule
+      // Available seat - check orphan seat rule and select
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
@@ -164,6 +199,14 @@ export function useEmployeeBooking(
     const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
     socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
 
+    // Track these seats as held by the current user (both globally and locally)
+    seats.updateUserHeldSeats(selectedSeatIds, "add");
+    setLocallyHeldSeats((prev: Set<string>) => {
+      const newSet = new Set(prev);
+      selectedSeatIds.forEach((seatId) => newSet.add(seatId));
+      return newSet;
+    });
+
     cart.addTicketsToCart(seats.selectedSeats, seats.seatTypes);
     seats.setSelectedSeats([]);
     flow.nextStep();
@@ -189,6 +232,8 @@ export function useEmployeeBooking(
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
           socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
           seats.updateHeldSeats(seats.heldSeats, "remove");
+          seats.updateUserHeldSeats(seats.heldSeats, "remove");
+          setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
         }
 
         const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
@@ -208,9 +253,13 @@ export function useEmployeeBooking(
 
   // Reset entire booking flow
   const resetBooking = () => {
-    if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
-      socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
+    if (schedules.selectedSchedule && seats.userHeldSeats.length > 0) {
+      socket.releaseSeats(schedules.selectedSchedule.id, seats.userHeldSeats);
+      seats.updateUserHeldSeats(seats.userHeldSeats, "remove");
     }
+
+    // Clear locally held seats
+    setLocallyHeldSeats(new Set());
 
     movies.resetMovie();
     schedules.resetSchedule();
@@ -289,6 +338,7 @@ export function useEmployeeBooking(
     selectedSeats: seats.selectedSeats,
     setSelectedSeats: seats.setSelectedSeats,
     heldSeats: seats.heldSeats,
+    userHeldSeats: seats.userHeldSeats,
 
     // Product data
     products: products.products,

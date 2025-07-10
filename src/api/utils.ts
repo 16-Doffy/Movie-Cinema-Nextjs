@@ -3,9 +3,8 @@
 export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
-import Cookies from "js-cookie";
-// Import directly from auth module to avoid circular dependency
-import { authApi } from "@/api";
+// Only import client-side dependencies when on client
+const isClient = typeof window !== "undefined";
 
 /**
  * Fetcher thông minh hỗ trợ auth, refresh token và build URL
@@ -34,8 +33,14 @@ export const fetcher = async (
         ? buildUrl(endpoint)
         : endpoint;
 
-    // Nếu cần token
-    if (options.auth) {
+    // Nếu cần token và đang ở client side
+    if (options.auth && isClient) {
+      // Dynamic import for client-side only
+      const [{ default: Cookies }, { authApi }] = await Promise.all([
+        import("js-cookie"),
+        import("@/api")
+      ]);
+
       let accessToken = Cookies.get("accessToken") ?? "";
 
       config.headers = {
@@ -64,27 +69,35 @@ export const fetcher = async (
           response = await fetch(url, config);
         } catch (refreshError) {
           console.error("❌ Token refresh failed:", refreshError);
-          // Có thể redirect hoặc throw error tùy context
-          window.location.href = "/";
-          return;
+          // Only redirect on client side
+          if (isClient) {
+            window.location.href = "/";
+          }
+          throw refreshError;
         }
+      }
+
+      if (!response.ok) {
+        throw new Error(`❌ Auth API Error ${response.status}: ${response.statusText}`);
       }
 
       return response.json();
     }
 
-    // Không cần token (public API)
+    // Không cần token (public API) hoặc server-side
     const response = await fetch(url, config);
 
     if (!response.ok) {
-      throw new Error(`❌ Public API Error ${response.status}`);
+      throw new Error(`❌ Public API Error ${response.status}: ${response.statusText}`);
     }
 
     return response.json();
   } catch (err) {
     handleApiError(err);
+    throw err; // Re-throw to allow proper error handling
   }
 };
+
 export const handleApiError = (error: unknown) => {
   console.error(
     "API Error:",
@@ -93,7 +106,7 @@ export const handleApiError = (error: unknown) => {
   );
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
-    return error.message;
+    throw error;
   }
-  return new Error("An unknown error occurred");
+  throw new Error("An unknown error occurred");
 };

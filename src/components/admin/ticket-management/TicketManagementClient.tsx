@@ -236,7 +236,7 @@ export default function TicketManagementClient() {
                 Valid Tickets
               </p>
               <p className="text-2xl font-bold text-green-500">
-                {statistics.valid}
+                {statistics.totalValid}
               </p>
             </div>
           </div>
@@ -251,7 +251,7 @@ export default function TicketManagementClient() {
                 Used Tickets
               </p>
               <p className="text-2xl font-bold text-orange-500">
-                {statistics.used}
+                {statistics.totalUsed}
               </p>
             </div>
           </div>
@@ -302,16 +302,16 @@ export default function TicketManagementClient() {
               </span>{" "}
               of <span className="text-foreground font-bold">{totalItems}</span>{" "}
               tickets
-              {statistics.valid !== undefined && (
+              {statistics.totalValid !== undefined && (
                 <>
                   {" "}
                   • Valid:{" "}
                   <span className="text-green-400 font-bold">
-                    {statistics.valid}
+                    {statistics.totalValid}
                   </span>{" "}
                   • Used:{" "}
                   <span className="text-blue-400 font-bold">
-                    {statistics.used}
+                    {statistics.totalUsed}
                   </span>
                 </>
               )}

@@ -11,6 +11,7 @@ interface SeatSelectionProps {
   seats: EmployeeBookingSeat[];
   selectedSeats: EmployeeBookingSelectedSeat[];
   heldSeats: string[];
+  userHeldSeats?: string[]; // Seats held by the current user
   cart: EmployeeBookingCartItem[];
   onSeatClick: (seat: EmployeeBookingSeat) => void;
   onAddToCart: () => void;
@@ -22,13 +23,15 @@ export const SeatSelection = ({
   seats,
   selectedSeats,
   heldSeats,
+  userHeldSeats = [],
   onSeatClick,
 }: SeatSelectionProps) => {
   const renderSeat = (seat: EmployeeBookingSeat) => {
     const isSelected = selectedSeats.find((s) => s.id === seat.id);
     const seatStatus = seat.status;
     const isDisabled = seatStatus == "occupied";
-    const isHeld = heldSeats.includes(seat.id);
+    const isHeldByUser = userHeldSeats.includes(seat.id);
+    const isHeldByOther = heldSeats.includes(seat.id) && !isHeldByUser;
 
     let iconColor = "text-gray-500"; // Available (default)
     let fillColor = "#6B7280"; // Available fill
@@ -37,9 +40,12 @@ export const SeatSelection = ({
     if (seatStatus === "occupied") {
       iconColor = "text-red-500"; // Red for occupied
       fillColor = "#DC2626";
-    } else if (seatStatus === "reserved" || isHeld) {
-      iconColor = "text-yellow-500"; // Yellow for reserved/held
-      fillColor = "#EAB308";
+    } else if (isHeldByOther) {
+      iconColor = "text-amber-600"; // Amber for seats held by others (non-interactive)
+      fillColor = "#D97706";
+    } else if (isHeldByUser) {
+      iconColor = "text-blue-500"; // Blue for seats held by current user (can be released)
+      fillColor = "#3B82F6";
     } else if (seatStatus === "available") {
       iconColor = "text-emerald-500"; // Green for available
       fillColor = "#10B981";
@@ -51,17 +57,30 @@ export const SeatSelection = ({
       fillColor = "#F97316";
     }
 
+    // Determine cursor and interaction state
+    const isInteractable = !isDisabled && !isHeldByOther;
+
     return (
       <button
         key={seat.id}
         onClick={() => onSeatClick(seat)}
-        disabled={isDisabled}
+        disabled={!isInteractable}
         className={`relative transition-all duration-300 ${
-          !isDisabled ? "hover:scale-110" : "cursor-not-allowed opacity-75"
+          isInteractable ? "hover:scale-110" : "cursor-not-allowed opacity-75"
         } p-1`}
-        aria-label={`Seat ${seat.row}${seat.column} - ${seatStatus}`}
-        title={`${seat.row}${seat.column} - ${seatStatus}${
-          isHeld ? " (held)" : ""
+        aria-label={`Seat ${seat.row}${seat.column} - ${
+          isHeldByOther
+            ? "held by another user"
+            : isHeldByUser
+            ? "held by you"
+            : seatStatus
+        }`}
+        title={`${seat.row}${seat.column} - ${
+          isHeldByOther
+            ? "Held by another user"
+            : isHeldByUser
+            ? "Held by you (click to release)"
+            : seatStatus
         }`}
       >
         <SeatIcon
@@ -73,8 +92,10 @@ export const SeatSelection = ({
           className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${
             seatStatus === "occupied"
               ? "bg-red-500"
-              : seatStatus === "reserved" || isHeld
-              ? "bg-yellow-500"
+              : isHeldByOther
+              ? "bg-amber-600"
+              : isHeldByUser
+              ? "bg-blue-500"
               : seatStatus === "available"
               ? "bg-emerald-500"
               : "bg-gray-500"
@@ -115,15 +136,25 @@ export const SeatSelection = ({
             </div>
             <span className="text-emerald-300 font-medium">Available</span>
           </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-full border border-yellow-500/30">
+          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-500/10 to-blue-600/10 rounded-full border border-blue-500/30">
             <div className="relative">
               <SeatIcon
-                className="w-6 h-6 text-yellow-500 drop-shadow-lg"
-                fill="#EAB308"
+                className="w-6 h-6 text-blue-500 drop-shadow-lg"
+                fill="#3B82F6"
               />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-yellow-500 shadow-lg shadow-yellow-500/50" />
+              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-blue-500 shadow-lg shadow-blue-500/50" />
             </div>
-            <span className="text-yellow-300 font-medium">Reserved/Held</span>
+            <span className="text-blue-300 font-medium">Your Hold</span>
+          </div>
+          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-amber-600/10 to-amber-700/10 rounded-full border border-amber-600/30">
+            <div className="relative">
+              <SeatIcon
+                className="w-6 h-6 text-amber-600 drop-shadow-lg"
+                fill="#D97706"
+              />
+              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-600 shadow-lg shadow-amber-600/50" />
+            </div>
+            <span className="text-amber-300 font-medium">Held by Others</span>
           </div>
           <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-red-500/10 to-red-600/10 rounded-full border border-red-500/30">
             <div className="relative">
@@ -208,4 +239,3 @@ export const SeatSelection = ({
     </Card>
   );
 };
-

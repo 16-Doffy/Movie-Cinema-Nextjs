@@ -12,7 +12,10 @@ export const isMovieActive = (movie: EmployeeBookingMovie): boolean => {
   return fromDate <= now && toDate >= now;
 };
 
-export function useMovies(initialMovies: EmployeeBookingMovie[] = []) {
+export function useMovies(
+  initialMovies: EmployeeBookingMovie[] = [],
+  options: { disableFetch?: boolean } = {}
+) {
   const [movies, setMovies] = useState<EmployeeBookingMovie[]>(initialMovies);
   const [selectedMovie, setSelectedMovie] =
     useState<EmployeeBookingMovie | null>(null);
@@ -41,11 +44,11 @@ export function useMovies(initialMovies: EmployeeBookingMovie[] = []) {
   };
 
   useEffect(() => {
-    // Only fetch if no initial data was provided
-    if (initialMovies.length === 0) {
+    // Only fetch if no initial data was provided and fetching is not disabled
+    if (initialMovies.length === 0 && !options.disableFetch) {
       fetchMovies();
     }
-  }, [initialMovies.length]);
+  }, [initialMovies.length, options.disableFetch]);
 
   const resetMovie = () => {
     setSelectedMovie(null);

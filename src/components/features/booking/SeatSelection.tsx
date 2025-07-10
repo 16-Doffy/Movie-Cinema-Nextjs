@@ -9,6 +9,7 @@ interface SeatSelectionProps {
   seats: any[];
   selectedSeats: any[];
   heldSeats: string[];
+  userHeldSeats?: string[]; // Seats held by current user
   cart: any[];
   onSeatClick: (seat: any) => void;
   onAddToCart: () => void;
@@ -42,7 +43,8 @@ function SeatIcon({ color, selected, ...props }: { color: string; selected?: boo
 function getSeatColor(status: string) {
   switch (status) {
     case "selected": return "#2563eb"; // blue-600
-    case "held": return "#facc15"; // yellow-400
+    case "user-held": return "#3b82f6"; // blue-500 (user held seats)
+    case "held": return "#d97706"; // amber-600 (held by others)
     case "occupied": return "#ef4444"; // red-500
     default: return "#22c55e"; // green-500
   }
@@ -52,6 +54,7 @@ export function SeatSelection({
   seats,
   selectedSeats,
   heldSeats,
+  userHeldSeats,
   cart,
   onSeatClick,
   onAddToCart,
@@ -72,8 +75,10 @@ export function SeatSelection({
   const getSeatStatus = (seat: any) => {
     if (seat.status === "occupied") return "occupied";
     const isSelected = selectedSeats.find(s => s.id === seat.id);
+    const isUserHeld = userHeldSeats?.includes(seat.id);
     console.log('Seat:', seat.id, 'Selected seats:', selectedSeats.map(s => s.id), 'Is selected:', !!isSelected);
     if (isSelected) return "selected";
+    if (isUserHeld) return "user-held";
     if (heldSeats.includes(seat.id)) return "held";
     return "available";
   };
@@ -109,8 +114,12 @@ export function SeatSelection({
           <span className="text-gray-200">Đã chọn</span>
         </div>
         <div className="flex items-center gap-2">
-          <SeatIcon color="#facc15" />
-          <span className="text-gray-200">Đang giữ</span>
+          <SeatIcon color="#3b82f6" />
+          <span className="text-gray-200">Ghế của bạn</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <SeatIcon color="#d97706" />
+          <span className="text-gray-200">Người khác giữ</span>
         </div>
         <div className="flex items-center gap-2">
           <SeatIcon color="#ef4444" />
@@ -139,9 +148,24 @@ export function SeatSelection({
                   <button
                     key={seat.id}
                     className="focus:outline-none"
-                    onClick={() => getSeatStatus(seat) !== 'occupied' && onSeatClick(seat)}
-                    title={`${row}${seat.column} - ${seat.seat_type?.name || 'Standard'}`}
-                    style={{ cursor: getSeatStatus(seat) === 'occupied' ? 'not-allowed' : 'pointer' }}
+                    onClick={() => {
+                      const seatStatus = getSeatStatus(seat);
+                      if (seatStatus === 'occupied') return;
+                      if (seatStatus === 'held') {
+                        alert('Ghế này đang được người khác giữ và không thể chọn.');
+                        return;
+                      }
+                      onSeatClick(seat);
+                    }}
+                    title={`${row}${seat.column} - ${seat.seat_type?.name || 'Standard'}${
+                      getSeatStatus(seat) === 'held' ? ' (Người khác giữ)' : 
+                      getSeatStatus(seat) === 'user-held' ? ' (Ghế của bạn)' : ''
+                    }`}
+                    style={{ 
+                      cursor: getSeatStatus(seat) === 'occupied' || getSeatStatus(seat) === 'held' 
+                        ? 'not-allowed' 
+                        : 'pointer' 
+                    }}
                   >
                     <SeatIcon color={getSeatColor(getSeatStatus(seat))} selected={getSeatStatus(seat) === 'selected'} />
                   </button>

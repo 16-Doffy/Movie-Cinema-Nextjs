@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   ticketsApi,
   TicketFilters,
   BackendTicket,
-  TicketsResponse,
 } from "@/api/modules/tickets";
 import { Ticket } from "@/api/types";
 
@@ -24,74 +23,54 @@ export interface TicketManagementState {
   showPrintModal: boolean;
 }
 
-// Transform BackendTicket to Ticket
+// Transform BackendTicket to Ticket - Updated for new backend structure
 const transformBackendTicket = (backendTicket: BackendTicket): Ticket => {
-  const schedule = backendTicket.schedule || {};
-  const movie = (schedule as any).movie || {};
-  const seat = backendTicket.seat || {};
+  const schedule = backendTicket.schedule;
+  const movie = schedule?.movie;
+  const seat = backendTicket.seat;
+  const seatType = backendTicket.seat_type;
+  const ticketType = backendTicket.ticketType;
 
   return {
     id: backendTicket.id,
-    movieTitle: (movie as any).name || "Unknown Movie",
-    theaterName: (schedule as any).cinemaRoom?.name || "Unknown Theater",
-    showtime: new Date((schedule as any).start_movie_time || new Date()),
-    seatNumber:
-      (seat as any).id ||
-      `${(seat as any).seat_row}${(seat as any).seat_column}`,
+    movieTitle: movie?.name || "Unknown Movie",
+    theaterName: schedule?.cinemaRoom?.name || "Unknown Theater",
+    showtime: new Date(schedule?.start_movie_time || new Date()),
+    seatNumber: seat?.id || `${seat?.row || ""}${seat?.column || ""}`,
     status: backendTicket.is_used ? "used" : "valid",
     issuedAt: new Date(),
-    validUntil: new Date((schedule as any).end_movie_time || new Date()),
-    seatType: backendTicket.seat_type
+    validUntil: new Date(schedule?.end_movie_time || new Date()),
+    seatType: seatType?.id
       ? {
-          id: String(backendTicket.seat_type.id),
-          name: backendTicket.seat_type.name,
+          id: String(seatType.id),
+          name: seatType.name,
           basePrice: 0,
-          description: backendTicket.seat_type.name,
+          description: seatType.name,
         }
       : undefined,
-    ticketType: undefined,
+    ticketType: ticketType?.id
+      ? {
+          id: Number(ticketType.id),
+          name: ticketType.name,
+        }
+      : undefined,
   };
 };
 
-// Basic hook for simple ticket queries
-export function useTickets(filters: TicketFilters = {}) {
-  return useQuery({
-    queryKey: ["tickets", filters],
-    queryFn: () => ticketsApi.getAll(filters),
-    retry: 3,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
-}
+// Note: Basic hooks removed to avoid unnecessary API calls
+// All ticket management functionality is now handled by useTicketManagement hook
+// which includes tickets data, pagination, filtering, and statistics in a single fetch
 
-// Helper hook for user tickets
-export function useUserTickets(userId: string, filters: TicketFilters = {}) {
-  return useQuery({
-    queryKey: ["user-tickets", userId, filters],
-    queryFn: () => ticketsApi.getUserTickets(userId, filters),
-    retry: 3,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    enabled: !!userId,
-  });
-}
-
-// Helper hook to get ticket statistics
-export function useTicketStats() {
-  return useQuery({
-    queryKey: ["ticket-stats"],
-    queryFn: () => ticketsApi.getAll({ limit: 1 }),
-    retry: 3,
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-    select: (data: TicketsResponse) => ({
-      totalValid: data.totalValid,
-      totalUsed: data.totalUsed,
-      totalRevenue: data.totalRevenue,
-      total: data.total,
-    }),
-  });
-}
+// For user tickets, create a separate specialized hook when needed:
+// export function useUserTickets(filters: TicketFilters = {}) {
+//   return useQuery({
+//     queryKey: ["user-tickets", filters],
+//     queryFn: () => ticketsApi.getUserTickets(filters),
+//     retry: 3,
+//     staleTime: 5 * 60 * 1000,
+//     gcTime: 10 * 60 * 1000,
+//   });
+// }
 
 // Comprehensive management hook for ticket management interface
 export const useTicketManagement = () => {
@@ -111,12 +90,20 @@ export const useTicketManagement = () => {
     showPrintModal: false,
   });
 
-  // Build filters for API call
+  // Track previous total for conditional re-rendering
+  const previousTotalRef = useRef(0);
+
+  // Build filters for API call - Updated to use 'take' instead of 'limit'
   const buildFilters = useCallback(
     (): TicketFilters => ({
       page: state.currentPage,
-      limit: state.itemsPerPage,
-      is_used: state.statusFilter === "used" ? true : state.statusFilter === "valid" ? false : undefined,
+      take: state.itemsPerPage, // Changed from 'limit' to 'take'
+      is_used:
+        state.statusFilter === "used"
+          ? true
+          : state.statusFilter === "valid"
+          ? false
+          : undefined,
       search: state.searchTerm || undefined,
       startDate: state.startDate || undefined,
       endDate: state.endDate || undefined,
@@ -131,7 +118,7 @@ export const useTicketManagement = () => {
     ]
   );
 
-  // Fetch tickets with React Query
+  // Fetch tickets with React Query - Updated to use getAllAdmin
   const {
     data: ticketsResponse,
     isLoading,
@@ -139,7 +126,7 @@ export const useTicketManagement = () => {
     refetch,
   } = useQuery({
     queryKey: ["tickets", buildFilters()],
-    queryFn: () => ticketsApi.getAll(buildFilters()),
+    queryFn: () => ticketsApi.getAllAdmin(buildFilters()),
     staleTime: 30000, // 30 seconds
     refetchOnWindowFocus: false,
   });
@@ -150,8 +137,8 @@ export const useTicketManagement = () => {
       setState((prev) => ({
         ...prev,
         tickets: ticketsResponse.data.map(transformBackendTicket),
-        totalPages: ticketsResponse.totalPages || 0,
-        totalItems: ticketsResponse.total || 0,
+        totalPages: ticketsResponse.meta.totalPages || 0,
+        totalItems: ticketsResponse.meta.total || 0,
         loading: false,
         error: null,
       }));
@@ -226,13 +213,46 @@ export const useTicketManagement = () => {
     refetch();
   }, [refetch]);
 
-  // Statistics calculations - Using real totals from backend response
-  const statistics = {
-    total: ticketsResponse?.total || 0,
-    valid: ticketsResponse?.totalValid || 0,
-    used: ticketsResponse?.totalUsed || 0,
-    totalRevenue: ticketsResponse?.totalRevenue || 0,
-  };
+  // Memoized statistics that only update when current total is smaller than new total
+  const statistics = useMemo(() => {
+    if (!ticketsResponse) {
+      return {
+        totalValid: 0,
+        totalUsed: 0,
+        totalRevenue: 0,
+        total: 0,
+      };
+    }
+
+    const newTotal = ticketsResponse.meta.total || 0;
+
+    // Only update if current total is smaller than new total
+    // This prevents unnecessary re-renders when numbers haven't increased
+    if (previousTotalRef.current < newTotal) {
+      previousTotalRef.current = newTotal;
+      return {
+        totalValid: ticketsResponse.meta.totalAvailable || 0,
+        totalUsed: ticketsResponse.meta.totalUsedActive || 0,
+        totalRevenue: ticketsResponse.meta.revenue || 0,
+        total: newTotal,
+      };
+    }
+
+    // Return previous values to prevent re-render
+    return {
+      totalValid:
+        previousTotalRef.current > 0
+          ? ticketsResponse.meta.totalAvailable || 0
+          : 0,
+      totalUsed:
+        previousTotalRef.current > 0
+          ? ticketsResponse.meta.totalUsedActive || 0
+          : 0,
+      totalRevenue:
+        previousTotalRef.current > 0 ? ticketsResponse.meta.revenue || 0 : 0,
+      total: previousTotalRef.current,
+    };
+  }, [ticketsResponse]);
 
   return {
     ...state,

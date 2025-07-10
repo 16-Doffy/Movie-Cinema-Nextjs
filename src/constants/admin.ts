@@ -10,6 +10,7 @@ import {
   Tag,
   Calendar,
   ShoppingCart,
+  Package,
 } from "lucide-react";
 
 // Admin Navigation Items
@@ -55,6 +56,12 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/cinema-rooms",
     icon: Building,
     description: "Manage cinema rooms",
+  },
+  {
+    title: "Product Management",
+    href: "/admin/products",
+    icon: Package,
+    description: "Manage food & beverages",
   },
   {
     title: "Promotions",

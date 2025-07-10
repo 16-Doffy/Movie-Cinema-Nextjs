@@ -1,5 +1,6 @@
 import { io, Socket } from "socket.io-client";
 import Cookies from "js-cookie";
+import toast from "react-hot-toast";
 
 // Backend SeatStatus enum - must match exactly
 export enum SeatStatus {
@@ -27,7 +28,7 @@ class SocketService {
     this.socket = io(socketUrl, {
       transports: ["websocket", "polling"],
       autoConnect: true,
-      timeout: 10000,
+      timeout: 15000, // Increased timeout to 15s
       forceNew: true,
       withCredentials: false,
       upgrade: true,
@@ -69,12 +70,27 @@ class SocketService {
     });
 
     this.socket.on("error", (error) => {
-      console.error("❌ Socket error:", error);
+      toast.error(`Socket error: ${error.message || error}`);
     });
 
     this.socket.on("connect_error", (error) => {
-      console.error("❌ Socket connection failed:", error.message);
+      toast.error(error.message || "websocket error");
       this.isConnected = false;
+
+      // If authentication error, try to reconnect with fresh token
+      if (
+        error.message?.includes("Authentication") ||
+        error.message?.includes("token") ||
+        error.message?.includes("unauthorized")
+      ) {
+        toast.error(
+          "Token might be expired, attempting reconnection in 5 seconds..."
+        );
+
+        setTimeout(() => {
+          this.reconnectWithToken();
+        }, 5000);
+      }
     });
 
     this.socket.on("reconnect", (attemptNumber) => {
@@ -82,16 +98,11 @@ class SocketService {
     });
 
     this.socket.on("reconnect_attempt", (attemptNumber) => {
-      // Silent reconnection attempts
+      // Reconnection attempt in progress
     });
 
     this.socket.on("reconnect_error", (error) => {
-      console.error("❌ Reconnection failed:", error.message);
-    });
-
-    // Listen for backend events (for debugging)
-    this.socket.onAny((eventName, ...args) => {
-      // Silent event listening
+      toast.error("❌ Reconnection failed: " + error.message);
     });
   }
 
@@ -115,7 +126,7 @@ class SocketService {
   // Join a schedule room (required before holding seats)
   joinSchedule(scheduleId: number) {
     if (!this.socket || !this.isConnected) {
-      console.error("❌ Socket not connected - cannot join schedule");
+      toast.error("❌ Socket not connected - cannot join schedule");
       return false;
     }
 
@@ -131,7 +142,7 @@ class SocketService {
   // Hold seats - matches backend HoldSeatType interface
   holdSeats(scheduleId: number, seatIds: string[]) {
     if (!this.socket || !this.isConnected) {
-      console.error("❌ Socket not connected - cannot hold seats");
+      toast.error("❌ Socket not connected - cannot hold seats");
       return false;
     }
 
@@ -140,11 +151,13 @@ class SocketService {
       this.joinSchedule(scheduleId);
     }
 
-    // Backend expects 'hold_seat' event with HoldSeatType data
-    this.socket.emit("hold_seat", {
+    const holdData = {
       seatIds: seatIds,
       schedule_id: scheduleId,
-    });
+    };
+
+    // Backend expects 'hold_seat' event with HoldSeatType data
+    this.socket.emit("hold_seat", holdData);
 
     return true;
   }
@@ -152,15 +165,17 @@ class SocketService {
   // Cancel held seats - matches backend HoldSeatType interface
   releaseSeats(scheduleId: number, seatIds: string[]) {
     if (!this.socket || !this.isConnected) {
-      console.error("❌ Socket not connected - cannot release seats");
+      toast.error("❌ Socket not connected - cannot release seats");
       return false;
     }
 
-    // Backend expects 'cancel_hold_seat' event with HoldSeatType data
-    this.socket.emit("cancel_hold_seat", {
+    const releaseData = {
       seatIds: seatIds,
       schedule_id: scheduleId,
-    });
+    };
+
+    // Backend expects 'cancel_hold_seat' event with HoldSeatType data
+    this.socket.emit("cancel_hold_seat", releaseData);
 
     return true;
   }
@@ -168,7 +183,7 @@ class SocketService {
   // Book seats (finalize booking) - matches backend HoldSeatType interface
   bookSeats(scheduleId: number, seatIds: string[]) {
     if (!this.socket || !this.isConnected) {
-      console.error("❌ Socket not connected - cannot book seats");
+      toast.error("❌ Socket not connected - cannot book seats");
       return false;
     }
 
@@ -184,7 +199,7 @@ class SocketService {
   // Cancel booked seats - matches backend HoldSeatType interface
   cancelBookedSeats(scheduleId: number, seatIds: string[]) {
     if (!this.socket || !this.isConnected) {
-      console.error("❌ Socket not connected - cannot cancel booking");
+      toast.error("❌ Socket not connected - cannot cancel booking");
       return false;
     }
 
@@ -208,7 +223,9 @@ class SocketService {
     }) => void
   ) {
     if (!this.socket) return;
-    this.socket.on("seat_hold_update", callback);
+    this.socket.on("seat_hold_update", (data) => {
+      callback(data);
+    });
   }
 
   // Listen for seat cancel hold updates
@@ -220,7 +237,9 @@ class SocketService {
     }) => void
   ) {
     if (!this.socket) return;
-    this.socket.on("seat_cancel_hold_update", callback);
+    this.socket.on("seat_cancel_hold_update", (data) => {
+      callback(data);
+    });
   }
 
   // Listen for seat booked updates
@@ -232,7 +251,9 @@ class SocketService {
     }) => void
   ) {
     if (!this.socket) return;
-    this.socket.on("seat_booked_update", callback);
+    this.socket.on("seat_booked_update", (data) => {
+      callback(data);
+    });
   }
 
   // Listen for seat cancel book updates
@@ -244,7 +265,9 @@ class SocketService {
     }) => void
   ) {
     if (!this.socket) return;
-    this.socket.on("seat_cancel_book_update", callback);
+    this.socket.on("seat_cancel_book_update", (data) => {
+      callback(data);
+    });
   }
 
   // Listen for join room confirmation
@@ -254,7 +277,9 @@ class SocketService {
     }) => void
   ) {
     if (!this.socket) return;
-    this.socket.on("joined_room", callback);
+    this.socket.on("joined_room", (data) => {
+      callback(data);
+    });
   }
 
   // Listen for errors

@@ -2,11 +2,28 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   // Enable source maps in development for better debugging
-  productionBrowserSourceMaps: false, // Disable in production for security
+  productionBrowserSourceMaps: false,
 
-  // Image optimization
+  // Image optimization with consolidated patterns
   images: {
     remotePatterns: [
+      // Media and CDN services
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "iguov8nhvyobj.vcdn.cloud",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "benestjs-production.up.railway.app",
+        pathname: "**",
+      },
+      // Movie databases
       {
         protocol: "https",
         hostname: "image.tmdb.org",
@@ -14,17 +31,33 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "www.themoviedb.org",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "m.media-amazon.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "ia.media-imdb.com",
+        pathname: "**",
+      },
+      // Image hosting services
+      {
+        protocol: "https",
         hostname: "images.unsplash.com",
         pathname: "**",
       },
       {
         protocol: "https",
-        hostname: "img.icons8.com",
+        hostname: "cdn.pixabay.com",
         pathname: "**",
       },
       {
         protocol: "https",
-        hostname: "example.com",
+        hostname: "picsum.photos",
         pathname: "**",
       },
       {
@@ -34,9 +67,37 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "picsum.photos",
+        hostname: "i.imgur.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "upload.wikimedia.org",
+        pathname: "**",
+      },
+      // Social and user content
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com",
+        pathname: "**",
+      },
+      // Video services
+      {
+        protocol: "https",
+        hostname: "i.ytimg.com",
+        pathname: "**",
+      },
+      // Development
       {
         protocol: "http",
         hostname: "localhost",
@@ -47,86 +108,7 @@ const nextConfig: NextConfig = {
         hostname: "localhost",
         pathname: "**",
       },
-      {
-        protocol: "https",
-        hostname: "m.media-amazon.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "media.amazon.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "images-na.ssl-images-amazon.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "m.imdb.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "ia.media-imdb.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "raw.githubusercontent.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.pixabay.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.themoviedb.org",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.themoviedb.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.githubusercontent.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "cdn.discordapp.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "www.youtube.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.ytimg.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "benestjs-production.up.railway.app",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "iguov8nhvyobj.vcdn.cloud",
-        pathname: "**",
-      },
+      // Search engines and misc
       {
         protocol: "https",
         hostname: "encrypted-tbn1.gstatic.com",
@@ -134,173 +116,321 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "upload.wikimedia.org",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "i.imgur.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "res.cloudinary.com",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
-        hostname: "upload.wikimedia.org",
-        pathname: "**",
-      },
-      {
-        protocol: "https",
         hostname: "tse4.mm.bing.net",
         pathname: "**",
       },
-    ],
-    domains: [
-      "lh3.googleusercontent.com",
-      "upload.wikimedia.org",
-      "i.imgur.com",
-      "cdn.discordapp.com",
-      "encrypted-tbn1.gstatic.com",
-      "benestjs-production.up.railway.app",
-      "iguov8nhvyobj.vcdn.cloud",
-      "be-movie-theater.s3.ap-southeast-2.amazonaws.com",
-      "res.cloudinary.com",
-      "upload.wikimedia.org",
+      {
+        protocol: "https",
+        hostname: "raw.githubusercontent.com",
+        pathname: "**",
+      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
     formats: ["image/webp", "image/avif"],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    dangerouslyAllowSVG: true,
+    contentDispositionType: "attachment",
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
 
-  // Performance optimizations
+  // Server external packages (moved from experimental)
+  serverExternalPackages: ["sharp", "onnxruntime-node"],
+
+  // Turbopack configuration (stable in Next.js 15)
+  turbopack: {
+    rules: {
+      "*.svg": {
+        loaders: ["@svgr/webpack"],
+        as: "*.js",
+      },
+    },
+  },
+
+  // Modern experimental features for better performance
   experimental: {
-    optimizePackageImports: ["lucide-react", "@headlessui/react"],
+    optimizePackageImports: [
+      "lucide-react",
+      "@headlessui/react",
+      "@radix-ui/react-icons",
+      "framer-motion",
+    ],
+    optimizeCss: true,
+    scrollRestoration: true,
   },
 
-  // Bundle optimization - simplified for compatibility
-  webpack: (config, { dev }) => {
-    // Only apply optimizations in production
+  // Enhanced webpack optimization
+  webpack: (config, { dev, isServer }) => {
+    // Optimize for production
     if (!dev) {
-      // Basic optimization without complex splitChunks
       config.optimization = {
         ...config.optimization,
         usedExports: true,
         sideEffects: false,
+        splitChunks: {
+          chunks: "all",
+          cacheGroups: {
+            vendor: {
+              test: /[\\/]node_modules[\\/]/,
+              name: "vendors",
+              chunks: "all",
+              priority: 10,
+            },
+            common: {
+              name: "common",
+              minChunks: 2,
+              chunks: "all",
+              priority: 5,
+              reuseExistingChunk: true,
+            },
+          },
+        },
       };
     }
+
+    // Optimize SVG handling
+    config.module.rules.push({
+      test: /\.svg$/,
+      use: ["@svgr/webpack"],
+    });
+
+    // Improve module resolution
+    config.resolve.fallback = {
+      ...config.resolve.fallback,
+      fs: false,
+      net: false,
+      tls: false,
+    };
+
     return config;
   },
 
-  // Security and performance headers
+  // Enhanced security and performance headers
   async headers() {
+    const securityHeaders = [
+      {
+        key: "X-DNS-Prefetch-Control",
+        value: "on",
+      },
+      {
+        key: "Strict-Transport-Security",
+        value: "max-age=63072000; includeSubDomains; preload",
+      },
+      {
+        key: "X-Frame-Options",
+        value: "DENY",
+      },
+      {
+        key: "X-Content-Type-Options",
+        value: "nosniff",
+      },
+      {
+        key: "X-XSS-Protection",
+        value: "1; mode=block",
+      },
+      {
+        key: "Referrer-Policy",
+        value: "origin-when-cross-origin",
+      },
+      {
+        key: "Permissions-Policy",
+        value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+      },
+      {
+        key: "Content-Security-Policy",
+        value:
+          "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: wss: https://benestjs-production.up.railway.app wss://benestjs-production.up.railway.app; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';",
+      },
+    ];
+
+    const cacheHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=31536000, immutable",
+      },
+    ];
+
     return [
       {
         source: "/(.*)",
-        headers: [
-          // Security headers
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          {
-            key: "X-XSS-Protection",
-            value: "1; mode=block",
-          },
-          {
-            key: "Referrer-Policy",
-            value: "origin-when-cross-origin",
-          },
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-          // Performance headers
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-        ],
+        headers: securityHeaders,
       },
-      // Static assets caching
+      // Static assets with long cache
       {
         source: "/static/(.*)",
+        headers: cacheHeaders,
+      },
+      // Images with optimized caching - fixed regex
+      {
+        source: "/:path*\\.jpg",
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
         ],
       },
-      // Images caching - JPG/JPEG
       {
-        source: "/(.*)\\.jpg",
+        source: "/:path*\\.jpeg",
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
         ],
       },
-      // Images caching - PNG
       {
-        source: "/(.*)\\.png",
+        source: "/:path*\\.png",
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
         ],
       },
-      // Images caching - SVG
       {
-        source: "/(.*)\\.svg",
+        source: "/:path*\\.svg",
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
           },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
         ],
       },
-      // Images caching - WebP
       {
-        source: "/(.*)\\.webp",
+        source: "/:path*\\.webp",
         headers: [
           {
             key: "Cache-Control",
             value: "public, max-age=31536000, immutable",
+          },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
+        ],
+      },
+      {
+        source: "/:path*\\.avif",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
+        ],
+      },
+      {
+        source: "/:path*\\.ico",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
+        ],
+      },
+      {
+        source: "/:path*\\.gif",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+          {
+            key: "Vary",
+            value: "Accept",
+          },
+        ],
+      },
+      // Fonts - fixed regex
+      {
+        source: "/:path*\\.woff",
+        headers: cacheHeaders,
+      },
+      {
+        source: "/:path*\\.woff2",
+        headers: cacheHeaders,
+      },
+      {
+        source: "/:path*\\.eot",
+        headers: cacheHeaders,
+      },
+      {
+        source: "/:path*\\.ttf",
+        headers: cacheHeaders,
+      },
+      {
+        source: "/:path*\\.otf",
+        headers: cacheHeaders,
+      },
+      // API routes with shorter cache
+      {
+        source: "/api/(.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=0, s-maxage=86400",
           },
         ],
       },
     ];
   },
 
-  // Compression
+  // Compression and output optimization
   compress: true,
-
-  // Output configuration for better performance
   output: "standalone",
+  poweredByHeader: false,
+  reactStrictMode: true,
 
-  // Error handling
+  // Optimized on-demand entries
   onDemandEntries: {
-    // Period (in ms) where the server will keep pages in the buffer
     maxInactiveAge: 25 * 1000,
-    // Number of pages that should be kept simultaneously without being disposed
     pagesBufferLength: 2,
   },
 
-  // Experimental features for better performance
-  poweredByHeader: false, // Remove X-Powered-By header
+  // Redirects for better SEO
+  async redirects() {
+    return [
+      {
+        source: "/home",
+        destination: "/",
+        permanent: true,
+      },
+    ];
+  },
 
-  // Environment variables optimization
-  env: {
-    CUSTOM_KEY: "my-value",
+  // TypeScript configuration
+  typescript: {
+    ignoreBuildErrors: false,
+  },
+
+  // ESLint configuration
+  eslint: {
+    ignoreDuringBuilds: false,
   },
 };
 

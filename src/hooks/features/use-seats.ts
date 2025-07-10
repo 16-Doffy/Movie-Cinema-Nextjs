@@ -11,6 +11,7 @@ export function useSeats(scheduleId: number | null) {
   const [seatTypes, setSeatTypes] = useState<EmployeeBookingSeatType[]>([]);
   const [selectedSeats, setSelectedSeats] = useState<EmployeeBookingSelectedSeat[]>([]);
   const [heldSeats, setHeldSeats] = useState<string[]>([]);
+  const [userHeldSeats, setUserHeldSeats] = useState<string[]>([]); // Track seats held by current user
   const [loading, setLoading] = useState(false);
 
   const fetchSeats = async (scheduleId: number) => {
@@ -178,6 +179,27 @@ export function useSeats(scheduleId: number | null) {
     });
   };
 
+  // Manage seats held by the current user
+  const updateUserHeldSeats = (seatIds: string[], action: "add" | "remove") => {
+    setUserHeldSeats((prev) => {
+      if (action === "add") {
+        return [...new Set([...prev, ...seatIds])];
+      } else {
+        return prev.filter((id) => !seatIds.includes(id));
+      }
+    });
+  };
+
+  // Check if a seat is held by the current user (can be released)
+  const isSeatOwnedByUser = (seatId: string): boolean => {
+    return userHeldSeats.includes(seatId);
+  };
+
+  // Check if a seat is held by someone else (cannot be interacted with)
+  const isSeatHeldByOther = (seatId: string): boolean => {
+    return heldSeats.includes(seatId) && !userHeldSeats.includes(seatId);
+  };
+
   useEffect(() => {
     fetchSeatTypes();
   }, []);
@@ -191,6 +213,7 @@ export function useSeats(scheduleId: number | null) {
   const resetSeats = () => {
     setSelectedSeats([]);
     setHeldSeats([]);
+    setUserHeldSeats([]);
   };
 
   return {
@@ -199,11 +222,15 @@ export function useSeats(scheduleId: number | null) {
     selectedSeats,
     setSelectedSeats,
     heldSeats,
+    userHeldSeats,
     loading,
-    checkOrphanSeatRule,
-    handleSeatTypeChange,
     updateSeatStatus,
     updateHeldSeats,
+    updateUserHeldSeats,
+    isSeatOwnedByUser,
+    isSeatHeldByOther,
+    checkOrphanSeatRule,
+    handleSeatTypeChange,
     resetSeats,
   };
 } 
