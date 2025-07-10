@@ -7,14 +7,15 @@ export const isMovieActive = (movie: EmployeeBookingMovie): boolean => {
   const now = new Date();
   const fromDate = new Date(movie.from_date);
   const toDate = new Date(movie.to_date);
-  
+
   // Movie should have started (from_date <= now) and not ended (to_date >= now)
   return fromDate <= now && toDate >= now;
 };
 
 export function useMovies(initialMovies: EmployeeBookingMovie[] = []) {
   const [movies, setMovies] = useState<EmployeeBookingMovie[]>(initialMovies);
-  const [selectedMovie, setSelectedMovie] = useState<EmployeeBookingMovie | null>(null);
+  const [selectedMovie, setSelectedMovie] =
+    useState<EmployeeBookingMovie | null>(null);
   const [loading, setLoading] = useState(false);
 
   const fetchMovies = async () => {
@@ -22,12 +23,14 @@ export function useMovies(initialMovies: EmployeeBookingMovie[] = []) {
       setLoading(true);
       // Fetch all movies with high limit for employee booking
       const data = await movieApi.getAllMovies(1, 1000);
-      
+
       // Filter movies to only show currently active ones
       const allMovies = data as EmployeeBookingMovie[];
       const activeMovies = allMovies.filter(isMovieActive);
-      
-      console.log(`Found ${allMovies.length} total movies, ${activeMovies.length} currently active`);
+
+      console.log(
+        `Found ${allMovies.length} total movies, ${activeMovies.length} currently active`
+      );
       setMovies(activeMovies);
     } catch (error) {
       console.error("Error fetching movies:", error);

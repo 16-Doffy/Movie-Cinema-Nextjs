@@ -28,14 +28,14 @@ import {
 } from "lucide-react";
 import { useAdminSchedules } from "@/hooks/features/use-admin-schedules";
 import { Schedule } from "@/api/types";
+import { ScheduleFilters } from "@/api/modules/schedules";
 import ScheduleForm from "@/components/admin/schedules/ScheduleForm";
 import ScheduleDetails from "@/components/admin/schedules/ScheduleDetails";
 import { formatDate, formatTime } from "@/lib/utils";
 import { movieServerApi } from "@/api/modules/movies-server";
 import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
 import { Movie } from "@/api/modules/movies";
-import { CinemaRoom } from "@/api/modules/cinema-rooms";
-import { CinemaRoom as CinemaRoomType } from "@/api/types";
+import { CinemaRoom } from "@/api/types";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -47,31 +47,77 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 export default function ScheduleManagementClient() {
-  const {
-    schedules,
-    loading,
-    error,
-    createSchedule,
-    updateSchedule,
-    softDeleteSchedule,
-  } = useAdminSchedules();
-
+  // Server-side filter states
+  const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
   const [searchTerm, setSearchTerm] = useState("");
+  const [filterMovie, setFilterMovie] = useState<string>("all");
+  const [filterRoom, setFilterRoom] = useState<string>("all");
+  const [filterDate, setFilterDate] = useState<string>("");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("schedule.id");
+  const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC'>('DESC');
+  const [showDeleted, setShowDeleted] = useState<boolean>(false);
+
+  // UI states
   const [showForm, setShowForm] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
   const [viewingSchedule, setViewingSchedule] = useState<Schedule | null>(null);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [cinemaRooms, setCinemaRooms] = useState<CinemaRoom[]>([]);
-  const [filterMovie, setFilterMovie] = useState<string>("all");
-  const [filterRoom, setFilterRoom] = useState<string>("all");
-  const [filterDate, setFilterDate] = useState<string>("");
-  const [filterStatus, setFilterStatus] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(8);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
+  // Build filters for API
+  const filters: ScheduleFilters = useMemo(() => {
+    const baseFilters: ScheduleFilters = {
+      page,
+      take: itemsPerPage,
+      sortBy,
+      sortOrder,
+      is_deleted: showDeleted,
+    };
+
+    // Priority: Specific movie filter takes precedence over search term
+    if (filterMovie !== "all") {
+      // Filter by specific movie (when user selects a movie from dropdown)
+      const selectedMovie = movies.find(m => m.id.toString() === filterMovie);
+      if (selectedMovie) {
+        baseFilters.movieName = selectedMovie.name;
+      }
+    } else if (debouncedSearchTerm) {
+      // Search term for movie name (only when no specific movie is selected)
+      baseFilters.movieName = debouncedSearchTerm;
+    }
+
+    // Filter by cinema room
+    if (filterRoom !== "all") {
+      baseFilters.cinemaRoomName = cinemaRooms.find(r => r.id.toString() === filterRoom)?.cinema_room_name;
+    }
+
+    // Filter by date
+    if (filterDate) {
+      baseFilters.scheduleStartTime = filterDate;
+    }
+
+    return baseFilters;
+  }, [page, itemsPerPage, debouncedSearchTerm, filterMovie, filterRoom, filterDate, sortBy, sortOrder, showDeleted, movies, cinemaRooms]);
+
+  // Use the hook with server-side filters
+  const {
+    schedules,
+    pagination,
+    loading,
+    error,
+    searchLoading,
+    createSchedule,
+    updateSchedule,
+    softDeleteSchedule,
+    searchSchedules,
+    refreshSchedules,
+  } = useAdminSchedules(filters);
 
   const getScheduleStatus = useCallback((schedule: Schedule) => {
     const now = new Date();
@@ -82,63 +128,21 @@ export default function ScheduleManagementClient() {
     return "completed";
   }, []);
 
+  // Client-side filtering for status (since backend doesn't have this filter)
   const filteredSchedules = useMemo(() => {
-    return schedules.filter((schedule) => {
-      const matchesSearch = schedule.movie.name
-        .toLowerCase()
-        .includes(debouncedSearchTerm.toLowerCase());
-      const matchesMovie =
-        filterMovie === "all" || schedule.movie.id.toString() === filterMovie;
-      const matchesRoom =
-        filterRoom === "all" ||
-        schedule.cinema_room_id.toString() === filterRoom;
-      const matchesDate =
-        !filterDate ||
-        formatDate(schedule.start_movie_time).includes(filterDate);
-      const matchesStatus =
-        filterStatus === "all" || getScheduleStatus(schedule) === filterStatus;
-      return (
-        matchesSearch &&
-        matchesMovie &&
-        matchesRoom &&
-        matchesDate &&
-        matchesStatus
-      );
-    });
-  }, [
-    schedules,
-    debouncedSearchTerm,
-    filterMovie,
-    filterRoom,
-    filterDate,
-    filterStatus,
-    getScheduleStatus,
-  ]);
+    // Ensure schedules is always an array
+    const schedulesArray = Array.isArray(schedules) ? schedules : [];
+    if (filterStatus === "all") return schedulesArray;
+    return schedulesArray.filter((schedule) => getScheduleStatus(schedule) === filterStatus);
+  }, [schedules, filterStatus, getScheduleStatus]);
 
-  const totalPages = useMemo(
-    () => Math.ceil(filteredSchedules.length / itemsPerPage),
-    [filteredSchedules.length, itemsPerPage]
-  );
-  const startIndex = useMemo(
-    () => (currentPage - 1) * itemsPerPage,
-    [currentPage, itemsPerPage]
-  );
-  const endIndex = useMemo(
-    () => startIndex + itemsPerPage,
-    [startIndex, itemsPerPage]
-  );
-  const paginatedSchedules = useMemo(
-    () => filteredSchedules.slice(startIndex, endIndex),
-    [filteredSchedules, startIndex, endIndex]
-  );
-
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
+  const handlePageChange = useCallback((newPage: number) => {
+    setPage(newPage);
   }, []);
 
   const handleItemsPerPageChange = useCallback((newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
+    setPage(1);
   }, []);
 
   const handleCreate = useCallback(() => {
@@ -199,27 +203,37 @@ export default function ScheduleManagementClient() {
     setFilterRoom("all");
     setFilterDate("");
     setFilterStatus("all");
+    setPage(1);
   }, []);
+
+  const handleSearch = useCallback(async (term: string) => {
+    if (term.trim()) {
+      setSearchTerm(term);
+      setPage(1);
+      await searchSchedules(term);
+    }
+  }, [searchSchedules]);
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearchTerm, filterMovie, filterRoom, filterDate, showDeleted]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [moviesData, roomsData] = await Promise.all([
           movieServerApi.getAllMovies(),
-          cinemaRoomsApi.getAll(),
+          cinemaRoomsApi.getAllUser(),
         ]);
-        setMovies(moviesData || []);
-        setCinemaRooms(roomsData || []);
+        setMovies(Array.isArray(moviesData) ? moviesData : []);
+        setCinemaRooms((Array.isArray(roomsData) ? roomsData : []) as CinemaRoom[]);
       } catch (error) {
         console.error("Error fetching data:", error);
       }
     };
     fetchData();
   }, []);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, filterMovie, filterRoom, filterDate, filterStatus]);
 
   const getRoomName = (roomId: number) => {
     const room = cinemaRooms.find((r) => r.id === roomId);
@@ -259,14 +273,14 @@ export default function ScheduleManagementClient() {
     );
   };
 
-  const getStatusCounts = () => ({
-    upcoming: schedules.filter((s) => getScheduleStatus(s) === "upcoming")
-      .length,
-    nowplaying: schedules.filter((s) => getScheduleStatus(s) === "nowplaying")
-      .length,
-    completed: schedules.filter((s) => getScheduleStatus(s) === "completed")
-      .length,
-  });
+  const getStatusCounts = () => {
+    const schedulesArray = Array.isArray(schedules) ? schedules : [];
+    return {
+      upcoming: schedulesArray.filter((s) => getScheduleStatus(s) === "upcoming").length,
+      nowplaying: schedulesArray.filter((s) => getScheduleStatus(s) === "nowplaying").length,
+      completed: schedulesArray.filter((s) => getScheduleStatus(s) === "completed").length,
+    };
+  };
 
   const statusCounts = getStatusCounts();
 
@@ -548,7 +562,13 @@ export default function ScheduleManagementClient() {
                 <Input
                   placeholder="Search by movie name..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    // Clear movie filter when user starts typing to avoid conflicts
+                    if (e.target.value && filterMovie !== "all") {
+                      setFilterMovie("all");
+                    }
+                  }}
                   className="pl-10 glass-effect border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong focus:glass-effect-strong"
                   aria-label="Search schedules by movie name"
                 />
@@ -593,7 +613,13 @@ export default function ScheduleManagementClient() {
               </div>
               <select
                 value={filterMovie}
-                onChange={(e) => setFilterMovie(e.target.value)}
+                onChange={(e) => {
+                  setFilterMovie(e.target.value);
+                  // Clear search term when selecting a specific movie to avoid conflicts
+                  if (e.target.value !== "all") {
+                    setSearchTerm("");
+                  }
+                }}
                 className="glass-effect border border-border/50 rounded-lg px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
                 aria-label="Filter by movie"
               >
@@ -693,19 +719,19 @@ export default function ScheduleManagementClient() {
                       criteria
                     </p>
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <span>
-                      Showing {startIndex + 1}-
-                      {Math.min(endIndex, filteredSchedules.length)} of{" "}
-                      {filteredSchedules.length}
-                    </span>
-                  </div>
+                                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <span>
+                       Showing {((pagination?.page || 1) - 1) * (pagination?.take || itemsPerPage) + 1}-
+                       {Math.min((pagination?.page || 1) * (pagination?.take || itemsPerPage), pagination?.total || 0)} of{" "}
+                       {pagination?.total || 0}
+                      </span>
+                    </div>
                 </div>
               </CardHeader>
               <CardContent>
                 {viewMode === "grid" ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {paginatedSchedules.map((schedule, index) => (
+                    {filteredSchedules.map((schedule, index) => (
                       <Card
                         key={schedule.id}
                         className="glass-effect border border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 backdrop-blur-sm hover:glass-effect-strong group animate-fade-in-up"
@@ -821,7 +847,7 @@ export default function ScheduleManagementClient() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {paginatedSchedules.map((schedule, index) => (
+                    {filteredSchedules.map((schedule, index) => (
                       <Card
                         key={schedule.id}
                         className="glass-effect border border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 backdrop-blur-sm hover:glass-effect-strong group animate-fade-in-up"
@@ -929,16 +955,17 @@ export default function ScheduleManagementClient() {
                 )}
 
                 {/* Pagination */}
-                {totalPages > 1 && (
-                  <div className="mt-8 pt-6 border-t border-border/50">
-                    <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      totalItems={filteredSchedules.length}
-                      itemsPerPage={itemsPerPage}
-                      onPageChange={handlePageChange}
-                      onItemsPerPageChange={handleItemsPerPageChange}
-                      showItemsPerPage={true}
+                                 {(pagination?.total || 0) > 0 && (
+                   <div className="mt-8 pt-6 border-t border-border/50">
+                     <Pagination
+                       currentPage={page}
+                       totalPages={pagination?.totalPages || 1}
+                       totalItems={pagination?.total || 0}
+                       itemsPerPage={itemsPerPage}
+                       onPageChange={handlePageChange}
+                       onItemsPerPageChange={handleItemsPerPageChange}
+                       showItemsPerPage={true}
+                       itemsPerPageOptions={[6, 12, 24, 48]}
                     />
                   </div>
                 )}
@@ -1031,7 +1058,7 @@ export default function ScheduleManagementClient() {
           onCancel={handleFormCancel}
           loading={loading}
           movies={movies}
-          cinemaRooms={cinemaRooms as CinemaRoomType[]}
+          cinemaRooms={cinemaRooms}
         />
       )}
 

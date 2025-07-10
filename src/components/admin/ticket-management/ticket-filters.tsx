@@ -268,12 +268,6 @@ export function TicketFilters({
                           e.target.value ? new Date(e.target.value) : undefined
                         )
                       }
-                      onClick={(e) => {
-                        e.currentTarget.showPicker?.();
-                      }}
-                      onFocus={(e) => {
-                        e.currentTarget.showPicker?.();
-                      }}
                       className="flex h-12 w-full rounded-xl border border-input glass-effect hover:glass-effect-strong pl-10 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:glass-effect-strong transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm hover:shadow-md focus:shadow-lg bg-card cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                     />
                   </div>
@@ -303,12 +297,6 @@ export function TicketFilters({
                           e.target.value ? new Date(e.target.value) : undefined
                         )
                       }
-                      onClick={(e) => {
-                        e.currentTarget.showPicker?.();
-                      }}
-                      onFocus={(e) => {
-                        e.currentTarget.showPicker?.();
-                      }}
                       className="flex h-12 w-full rounded-xl border border-input glass-effect hover:glass-effect-strong pl-10 pr-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:glass-effect-strong transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm hover:shadow-md focus:shadow-lg bg-card cursor-pointer [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:w-full [&::-webkit-calendar-picker-indicator]:h-full [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer"
                     />
                   </div>

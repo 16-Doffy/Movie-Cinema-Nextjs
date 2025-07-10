@@ -15,6 +15,7 @@ import {
 import { useState, useEffect } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
 import ReactQueryProvider from "@/components/providers/ReactQueryProvider";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 export default function AdminLayout({
   children,
@@ -249,7 +250,15 @@ export default function AdminLayout({
         {/* Page content with enhanced styling */}
         <div className="p-2 sm:p-4 lg:p-6">
           <div className="mx-auto w-full">
-            <ReactQueryProvider>{children}</ReactQueryProvider>
+            <ReactQueryProvider>
+              {children}
+              {/* React Query DevTools - Only in development */}
+              <ReactQueryDevtools
+                initialIsOpen={false}
+                position="bottom"
+                buttonPosition="bottom-right"
+              />
+            </ReactQueryProvider>
           </div>
         </div>
       </div>

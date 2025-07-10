@@ -188,16 +188,14 @@ const OrderTableRow = memo(
         </td>
 
         {/* Actions */}
-        <td className="px-4 py-4 whitespace-nowrap">
+        <td className="px-4 py-4 whitespace-nowrap items-center text-center justify-center">
           <button
             onClick={handleViewDetails}
             className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
-            <div className="relative flex items-center gap-2">
-              <Eye className="h-4 w-4" />
-              <span>View Details</span>
-              <Sparkles className="h-3 w-3 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
+            <div className="items-center gap-2">
+              <Eye className="h-5 w-5" />
             </div>
           </button>
         </td>
@@ -345,7 +343,7 @@ const OrderTable: React.FC<OrderTableProps> = ({
                     <span>Total</span>
                   </div>
                 </th>
-                <th className="px-6 py-4 text-left font-bold text-gray-300 tracking-wide">
+                <th className="px-4 py-4 text-left font-bold text-gray-300 tracking-wide">
                   <div className="flex items-center gap-2">
                     <Eye className="h-4 w-4" />
                     <span>Actions</span>

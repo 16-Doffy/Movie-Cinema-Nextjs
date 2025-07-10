@@ -1,5 +1,5 @@
-export { TicketCard } from "./ticketmanagement/ticket-card";
-export { TicketFilters } from "./ticketmanagement/ticket-filters";
-export { TicketStats } from "./ticketmanagement/ticket-stats";
-export { PrintTicket } from "./ticketmanagement/print-ticket";
+export { TicketCard } from "./ticket-management/ticket-card";
+export { TicketFilters } from "./ticket-management/ticket-filters";
+export { TicketStats } from "./ticket-management/ticket-stats";
+export { PrintTicket } from "./ticket-management/print-ticket";
 export * from "./order-management";

@@ -51,7 +51,7 @@ export const useOrderManagement = () => {
   const buildFilters = useCallback(
     (): OrderFilters => ({
       page: state.currentPage,
-      limit: state.itemsPerPage,
+      take: state.itemsPerPage,
       status: state.statusFilter,
       search: state.searchTerm || undefined,
       startDate: state.startDate || undefined,
@@ -92,8 +92,8 @@ export const useOrderManagement = () => {
       setState((prev) => ({
         ...prev,
         orders: ordersResponse.data || [],
-        totalPages: ordersResponse.totalPages || 0,
-        totalItems: ordersResponse.total || 0,
+        totalPages: ordersResponse.meta?.totalPages || 0,
+        totalItems: ordersResponse.meta?.total || 0,
         loading: false,
         error: null,
       }));
@@ -189,10 +189,10 @@ export const useOrderManagement = () => {
   // Statistics calculations - Now using real totals from backend response
   const statistics = {
     totalOrders: state.totalItems, // This is the real total from server
-    successOrders: ordersResponse?.totalSuccess || 0, // Real total from backend
-    pendingOrders: ordersResponse?.totalPending || 0, // Real total from backend
-    failedOrders: ordersResponse?.totalFailed || 0, // Real total from backend
-    totalRevenue: ordersResponse?.revenue || 0, // Real total from backend
+    successOrders: ordersResponse?.meta?.totalSuccess || 0, // Real total from backend
+    pendingOrders: ordersResponse?.meta?.totalPending || 0, // Real total from backend
+    failedOrders: ordersResponse?.meta?.totalFailed || 0, // Real total from backend
+    totalRevenue: ordersResponse?.meta?.revenue || 0, // Real total from backend
   };
 
   // Helper functions

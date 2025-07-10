@@ -1,14 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Ticket, TicketFilter } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
-import { TicketCard } from "@/components/admin/ticketmanagement/ticket-card";
-import { TicketFilters } from "@/components/admin/ticketmanagement/ticket-filters";
-import { PrintTicket } from "@/components/admin/ticketmanagement/print-ticket";
-import { useTickets } from "@/hooks/features/use-tickets";
-import { BackendTicket } from "@/api/modules/tickets";
+import { TicketCard } from "@/components/admin/ticket-management/ticket-card";
+import { TicketFilters } from "@/components/admin/ticket-management/ticket-filters";
+import { PrintTicket } from "@/components/admin/ticket-management/print-ticket";
+import { useTicketManagement } from "@/hooks/features/use-tickets";
 import {
   Download,
   RefreshCw,
@@ -27,148 +26,48 @@ import {
   AdminError,
 } from "@/lib/admin-utils";
 
-interface TicketManagementClientProps {
-  initialTickets: Ticket[];
-  initialStats: {
-    valid: number;
-    used: number;
-    total: number;
-  };
-  error?: string;
-}
-
-// Transform BackendTicket to Ticket
-const transformBackendTicket = (backendTicket: BackendTicket): Ticket => {
-  const schedule = backendTicket.schedule || {};
-  const movie = (schedule as any).movie || {};
-  const seat = backendTicket.seat || {};
-
-  return {
-    id: backendTicket.id,
-    movieTitle: (movie as any).name || "Unknown Movie",
-    theaterName: (schedule as any).cinemaRoom?.name || "Unknown Theater",
-    showtime: new Date((schedule as any).start_movie_time || new Date()),
-    seatNumber:
-      (seat as any).id ||
-      `${(seat as any).seat_row}${(seat as any).seat_column}`,
-    status: backendTicket.is_used ? "used" : "valid",
-    issuedAt: new Date(),
-    validUntil: new Date((schedule as any).end_movie_time || new Date()),
-    seatType: backendTicket.seat_type
-      ? {
-          id: String(backendTicket.seat_type.id),
-          name: backendTicket.seat_type.name,
-          basePrice: 0,
-          description: backendTicket.seat_type.name,
-        }
-      : undefined,
-    ticketType: undefined,
-  };
-};
-
-export default function TicketManagementClient({
-  initialTickets,
-  initialStats,
-  error: initialError,
-}: TicketManagementClientProps) {
-  // Use React Query for real-time data updates
+export default function TicketManagementClient() {
   const {
-    data: ticketsResponse,
-    isLoading,
+    tickets,
+    loading,
     error: queryError,
-    refetch,
-  } = useTickets();
+    currentPage,
+    totalPages,
+    totalItems,
+    itemsPerPage,
+    searchTerm,
+    statusFilter,
+    startDate,
+    endDate,
+    selectedTicket,
+    showPrintModal,
+    statistics,
+    actions: {
+      setSearchTerm,
+      setStatusFilter,
+      setCurrentPage,
+      setItemsPerPage,
+      setDateFilter,
+      clearFilters,
+      viewTicketDetail,
+      closeTicketDetail,
+      refreshTickets,
+    },
+  } = useTicketManagement();
 
-  // Transform backend tickets to frontend tickets
-  const transformedTickets = useMemo(() => {
-    if (ticketsResponse?.data) {
-      return ticketsResponse.data.map(transformBackendTicket);
-    }
-    return initialTickets;
-  }, [ticketsResponse?.data, initialTickets]);
-
-  const error = queryError?.message || initialError;
-
-  const [filters, setFilters] = useState<TicketFilter>({});
+  const error = queryError;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  const [showPrintModal, setShowPrintModal] = useState(false);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(3);
-
-  // Calculate stats from real backend totals or fallback to current page data
-  const stats = useMemo(() => {
-    // Use real totals from backend if available
-    if (
-      ticketsResponse?.totalValid !== undefined &&
-      ticketsResponse?.totalUsed !== undefined
-    ) {
-      return {
-        valid: ticketsResponse.totalValid,
-        used: ticketsResponse.totalUsed,
-        total: ticketsResponse.total || transformedTickets.length,
-      };
-    }
-
-    // Fallback to calculating from current page data
-    return transformedTickets.reduce(
-      (acc, ticket) => {
-        if (ticket.status === "valid") {
-          acc.valid++;
-        } else if (ticket.status === "used") {
-          acc.used++;
-        }
-        return acc;
-      },
-      { valid: 0, used: 0, total: transformedTickets.length }
-    );
-  }, [ticketsResponse, transformedTickets]);
-
-  // Filter tickets based on current filters
-  const filteredTickets = useMemo(() => {
-    return transformedTickets.filter((ticket) => {
-      if (filters.status && ticket.status !== filters.status) return false;
-      if (filters.dateFrom && new Date(ticket.showtime) < filters.dateFrom)
-        return false;
-      if (filters.dateTo && new Date(ticket.showtime) > filters.dateTo)
-        return false;
-      if (filters.searchTerm) {
-        const searchLower = filters.searchTerm.toLowerCase();
-        return (
-          (ticket.movieTitle || "").toLowerCase().includes(searchLower) ||
-          (ticket.id || "").toLowerCase().includes(searchLower) ||
-          (ticket.seatNumber || "").toLowerCase().includes(searchLower)
-        );
-      }
-      return true;
-    });
-  }, [transformedTickets, filters]);
-
-  const paginationInfo = useMemo(() => {
-    const totalItems = filteredTickets.length;
-    const totalPages = Math.ceil(totalItems / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedTickets = filteredTickets.slice(startIndex, endIndex);
-
-    return {
-      totalItems,
-      totalPages,
-      currentPage,
-      itemsPerPage,
-      paginatedTickets,
-      hasNextPage: currentPage < totalPages,
-      hasPrevPage: currentPage > 1,
-      startItem: startIndex + 1,
-      endItem: Math.min(endIndex, totalItems),
-    };
-  }, [filteredTickets, currentPage, itemsPerPage]);
+  // Build filters object for TicketFilters component
+  const filters: TicketFilter = {
+    searchTerm,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    dateFrom: startDate ? new Date(startDate) : undefined,
+    dateTo: endDate ? new Date(endDate) : undefined,
+  };
 
   const handlePrintTicket = (ticket: Ticket) => {
-    setSelectedTicket(ticket);
-    setShowPrintModal(true);
+    viewTicketDetail(ticket);
     logAdminAction("Print ticket requested", {
       ticketId: ticket.id,
       movieTitle: ticket.movieTitle,
@@ -183,24 +82,23 @@ export default function TicketManagementClient({
   };
 
   const handleClearFilters = () => {
-    setFilters({});
-    setCurrentPage(1);
+    clearFilters();
     logAdminAction("Filters cleared");
   };
 
   const handleRefresh = () => {
-    refetch();
+    refreshTickets();
     logAdminAction("Tickets refreshed");
   };
 
   const handleExportData = () => {
     try {
       logAdminAction("CSV export initiated", {
-        totalTickets: filteredTickets.length,
+        totalTickets: tickets.length,
       });
-      exportTicketsToCSV(filteredTickets);
+      exportTicketsToCSV(tickets);
       logAdminAction("CSV export successful", {
-        exportedCount: filteredTickets.length,
+        exportedCount: tickets.length,
       });
     } catch (error) {
       if (error instanceof AdminError) {
@@ -224,12 +122,21 @@ export default function TicketManagementClient({
 
   const handleItemsPerPageChange = (newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
   };
 
   const handleFiltersChange = (newFilters: TicketFilter) => {
-    setFilters(newFilters);
-    setCurrentPage(1);
+    setSearchTerm(newFilters.searchTerm || "");
+    setStatusFilter(newFilters.status || "all");
+
+    // Handle date filters safely to avoid date picker issues
+    const newStartDate = newFilters.dateFrom
+      ? newFilters.dateFrom.toISOString().split("T")[0]
+      : "";
+    const newEndDate = newFilters.dateTo
+      ? newFilters.dateTo.toISOString().split("T")[0]
+      : "";
+
+    setDateFilter(newStartDate, newEndDate);
   };
 
   if (error) {
@@ -283,14 +190,14 @@ export default function TicketManagementClient({
             <div className="flex items-center gap-3">
               <Button
                 onClick={handleRefresh}
-                disabled={isLoading}
+                disabled={loading}
                 variant="outline"
                 className="border-primary/20 text-primary hover:bg-primary/10"
               >
                 <RefreshCw
-                  className={`h-4 w-4 mr-2 ${isLoading ? "animate-spin" : ""}`}
+                  className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
                 />
-                {isLoading ? "Refreshing..." : "Refresh"}
+                {loading ? "Refreshing..." : "Refresh"}
               </Button>
               <Button
                 onClick={handleExportData}
@@ -313,7 +220,9 @@ export default function TicketManagementClient({
             </div>
             <div>
               <p className="text-sm text-blue-400 font-medium">Total Tickets</p>
-              <p className="text-2xl font-bold text-blue-500">{stats.total}</p>
+              <p className="text-2xl font-bold text-blue-500">
+                {statistics.total}
+              </p>
             </div>
           </div>
         </div>
@@ -326,7 +235,9 @@ export default function TicketManagementClient({
               <p className="text-sm text-green-400 font-medium">
                 Valid Tickets
               </p>
-              <p className="text-2xl font-bold text-green-500">{stats.valid}</p>
+              <p className="text-2xl font-bold text-green-500">
+                {statistics.valid}
+              </p>
             </div>
           </div>
         </div>
@@ -339,7 +250,9 @@ export default function TicketManagementClient({
               <p className="text-sm text-orange-400 font-medium">
                 Used Tickets
               </p>
-              <p className="text-2xl font-bold text-orange-500">{stats.used}</p>
+              <p className="text-2xl font-bold text-orange-500">
+                {statistics.used}
+              </p>
             </div>
           </div>
         </div>
@@ -377,43 +290,43 @@ export default function TicketManagementClient({
       </div>
 
       {/* Results Info */}
-      {filteredTickets.length > 0 && (
+      {tickets.length > 0 && (
         <div className="flex items-center justify-between text-sm">
           <div className="flex items-center gap-2">
             <Filter className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">
               Showing{" "}
               <span className="text-foreground font-bold">
-                {paginationInfo.startItem}-{paginationInfo.endItem}
+                {(currentPage - 1) * itemsPerPage + 1}-
+                {Math.min(currentPage * itemsPerPage, totalItems)}
               </span>{" "}
-              of{" "}
-              <span className="text-foreground font-bold">
-                {paginationInfo.totalItems}
-              </span>{" "}
+              of <span className="text-foreground font-bold">{totalItems}</span>{" "}
               tickets
-              {ticketsResponse?.totalValid !== undefined && (
+              {statistics.valid !== undefined && (
                 <>
                   {" "}
                   • Valid:{" "}
                   <span className="text-green-400 font-bold">
-                    {stats.valid}
+                    {statistics.valid}
                   </span>{" "}
                   • Used:{" "}
-                  <span className="text-blue-400 font-bold">{stats.used}</span>
+                  <span className="text-blue-400 font-bold">
+                    {statistics.used}
+                  </span>
                 </>
               )}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">
-              Page {paginationInfo.currentPage} of {paginationInfo.totalPages}
+              Page {currentPage} of {totalPages}
             </span>
           </div>
         </div>
       )}
 
       {/* Tickets Grid/List */}
-      {isLoading && !transformedTickets.length ? (
+      {loading && !tickets.length ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
@@ -422,7 +335,7 @@ export default function TicketManagementClient({
             />
           ))}
         </div>
-      ) : filteredTickets.length === 0 ? (
+      ) : tickets.length === 0 ? (
         <div className="text-center py-12">
           <div className="w-20 h-20 bg-muted/20 rounded-full flex items-center justify-center mx-auto mb-4">
             <TicketIcon className="h-10 w-10 text-muted-foreground" />
@@ -431,10 +344,7 @@ export default function TicketManagementClient({
             No tickets found
           </h3>
           <p className="text-muted-foreground">
-            {filters.searchTerm ||
-            filters.status ||
-            filters.dateFrom ||
-            filters.dateTo
+            {searchTerm || statusFilter !== "all" || startDate || endDate
               ? "Try adjusting your filters"
               : "No tickets have been created yet"}
           </p>
@@ -447,7 +357,7 @@ export default function TicketManagementClient({
               : "space-y-4"
           }
         >
-          {paginationInfo.paginatedTickets.map((ticket) => (
+          {tickets.map((ticket) => (
             <TicketCard
               key={ticket.id}
               ticket={ticket}
@@ -458,15 +368,15 @@ export default function TicketManagementClient({
       )}
 
       {/* Pagination */}
-      {paginationInfo.totalPages > 1 && (
+      {totalPages > 1 && (
         <div className="flex justify-center">
           <Pagination
-            currentPage={paginationInfo.currentPage}
-            totalPages={paginationInfo.totalPages}
+            currentPage={currentPage}
+            totalPages={totalPages}
             onPageChange={handlePageChange}
-            itemsPerPage={paginationInfo.itemsPerPage}
+            itemsPerPage={itemsPerPage}
             onItemsPerPageChange={handleItemsPerPageChange}
-            totalItems={paginationInfo.totalItems}
+            totalItems={totalItems}
           />
         </div>
       )}
@@ -499,7 +409,7 @@ export default function TicketManagementClient({
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => setShowPrintModal(false)}
+                  onClick={closeTicketDetail}
                   className="print:hidden hover:bg-muted transition-all duration-300"
                 >
                   <X className="h-4 w-4" />
