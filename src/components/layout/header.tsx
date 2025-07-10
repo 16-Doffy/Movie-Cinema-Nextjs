@@ -1,5 +1,4 @@
 "use client";
-
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -7,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { useAuth } from "react-oidc-context";
 import UserMenu from "./login";
+import Searchdialog from "../features/search/MovieCard/Searchdialog";
 
 
 
@@ -24,7 +24,7 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-500 bg-gradient-to-br from-primary/8 via-background/95 to-primary/8 relative backdrop-blur-xl",
+        " top-0 z-50 w-full transition-all duration-500 bg-gradient-to-br from-primary/8 via-background/95 to-primary/8 relative backdrop-blur-xl",
         isScrolled
           ? "glass-effect-ultra shadow-2xl border-b border-primary/20 backdrop-blur-2xl"
           : "glass-effect-strong shadow-lg border-b border-border/30"
@@ -62,11 +62,12 @@ export function Header() {
           {/* Right actions */}
         
           < div>
-     
-            <div className="hidden sm:flex items-center space-x-3">
-               {/* <Searchdialog />  */}
-                <UserMenu />  
-            </div>
+
+    <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
+  <Searchdialog />
+  <UserMenu />
+</div>
+
 
             {/* Mobile toggle menu button */}
             <button

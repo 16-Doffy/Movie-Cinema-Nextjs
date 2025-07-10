@@ -1,4 +1,5 @@
 export interface MovieSearchResult {
+  rating: any;
   genre: any;
   id: number;
   name: string;
