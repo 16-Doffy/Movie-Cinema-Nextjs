@@ -9,29 +9,39 @@ import {  Film, Sparkles, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar'; 
-import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { OrderCard, OrderHistory, PointCard, PointHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
-import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
 import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
+import { date } from 'zod';
 
 
-const formatDate = (isoString: string): string => {
-  return isoString.split("T")[0]; // returns "2025-06-23"
+
+const splitDateTime = (isoString: string): { date: string; time: string } => {
+  if (!isoString || typeof isoString !== 'string' || !isoString.includes("T")) {
+    return { date: "Invalid Date", time: "" };
+  }
+
+  const [datePart, timePart] = isoString.split("T"); // e.g., "2025-07-08", "09:13:00.000Z"
+  const [year, month, day] = datePart.split("-");     // "2025", "07", "08"
+  const formattedDate = `${day}/${month}/${year}`;    // "08/07/2025"
+  const time = timePart?.substring(0, 5) ?? "";        // "09:13"
+
+  return { date: formattedDate, time };
 };
 
 export default function BookingHistoryPage() {
-  // return <BookingHistoryClient />;
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const router = useRouter();
-  const accessToken = ""; // test access token, replace with actual token logic
   const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
+  const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
   const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
+  const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
 
 
   const sidebarLinks = [
@@ -54,80 +64,35 @@ interface DecodedToken {
   };
   const hadTicket = ticketHistory.length;
 
-//   useEffect(() => {
-//   const testTickets = [
-//     {
-//       id: 1,
-//       rawDate: "2025-03-23T21:15:00.000Z",
-//       date: "2025-03-23 21:15",
-//       price: 12999,
-//       score: 12,
-//       status: 'pending',
-//       promotion: "Spring Sale 20%",
-//       movieName: "Avengers: Secret Wars",
-//     },
-//     {
-//       id: 2,
-//       rawDate: "2025-04-12T18:45:00.000Z",
-//       date: "2025-04-12 18:45",
-//       price: 10500,
-//       score: 10,
-//       status: 'success',
-//       promotion: "",
-//       movieName: "Dune: Part Three",
-//     },
-//     {
-//       id: 3,
-//       rawDate: "2025-05-01T14:30:00.000Z",
-//       date: "2025-05-01 14:30",
-//       price: 15000,
-//       score: 15,
-//       status: 'success',
-//       promotion: "Member Discount",
-//       movieName: "The Batman: Gotham's Legacy",
-//     },
-//   ];
 
-//   const mapped = testTickets.map((t) => ({
-//     ...t,
-//     status: t.status.trim() === 'success' ? 'success' : 'pending' as 'pending' | 'success',
-//   }));
-
-//   setTicketHistory(mapped);
-// }, []);
-
-  
+const now = new Date(); // Current date and time
 
 const filteredTickets = ticketHistory.filter((ticket) => {
-  
-  const isExpired = ticket.status === 'success' ;
+
+  const movieStart = new Date(ticket.rawDate);
 
   return activeTab === 'upcoming'
-    ? ticket.status === 'pending' 
-    : isExpired;
+    ? movieStart > now // Upcoming tickets 
+    : movieStart <= now; // Expired tickets
 });
   
 // use for real api call
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return;
 
-    const token = Cookies.get('accessToken');
-    if (!token) {
-      toast.error('Vui lòng đăng nhập để xem lịch sử vé');
-      return;
-    }
+  const token = Cookies.get('accessToken');
+  if (!token) {
+    toast.error('Vui lòng đăng nhập để xem thông tin');
+    return;
+  }
 
+  const decodedToken: DecodedToken = jwtDecode(token);
+  const userID = decodedToken.account_id;
+
+  if (activeView === 'ticket') {
     const fetchOrders = async () => {
-      try {       
-        
-        const decodedToken: DecodedToken = jwtDecode(token);
-        const userID = decodedToken.account_id; // Extract userID from the token
-        
-        console.log('Decoded Token:', decodedToken);
-        console.log('Extracted userID:', userID);
-
-        const response = await fetch(`https://benestjs-production.up.railway.app/order/getorderbyUserID/${userID}`, 
-        {
+      try {
+        const response = await fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -140,20 +105,23 @@ const filteredTickets = ticketHistory.filter((ticket) => {
         }
 
         const data = await response.json();
-        
 
         const mapped: OrderHistory[] = data.data.map((order: any) => {
           const price = parseFloat(order.total_prices);
-          const detail = order.orderDetails?.[0];
+          const startTime = order.schedule?.start_time;
+          const endTime = order.schedule?.end_time;
+          const { date: startDate, time: startClock } = splitDateTime(startTime);
+          const { date: endDate, time: endClock } = splitDateTime(endTime);
+
           return {
-            id: order.id,
-            date: formatDate(order.order_date),
-            rawDate: order.order_date,
+            date: startDate,
+            startTime: startClock,
+            endTime: endClock,
+            rawDate: startTime,
             price,
-            score: Math.floor(price / 1000), // 1 point per 1000 units
-            status: order.status,
+            score: Math.floor(price / 1000),
             promotion: order.promotion?.title ?? "",
-            movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
+            movieName: order.movie?.name ?? "Unknown",
           };
         });
 
@@ -165,7 +133,39 @@ const filteredTickets = ticketHistory.filter((ticket) => {
     };
 
     fetchOrders();
-  }, []);
+  } else if (activeView === 'point') {
+    const fetchPointHistory = async () => {
+      try {
+        const response = await fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch point history');
+        }
+
+        const data = await response.json();
+
+        const mapped: PointHistory[] = data.data.map((entry: any) => ({
+          date: entry.created_at?.split('T')[0] ?? '',
+          points: entry.score,
+          description: entry.description ?? '',
+        }));
+
+        setPointHistory(mapped);
+      } catch (error) {
+        console.error('Error fetching point history:', error);
+        toast.error('Không thể tải lịch sử điểm');
+      }
+    };
+
+    fetchPointHistory();
+  }
+}, [activeView]);
   
   return (
 
@@ -226,6 +226,13 @@ const filteredTickets = ticketHistory.filter((ticket) => {
           {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
           </h1> */}
+          <Button
+            onClick={() => setActiveView('point')}
+            highlighted={activeView === 'point'}
+            size="order"
+          >
+            Point History
+          </Button>
            
             
           <div className="flex justify-center mb-6 md:mb-8 ">
@@ -263,16 +270,11 @@ const filteredTickets = ticketHistory.filter((ticket) => {
 
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
-            <div className="w-full rounded-lg">              
-              {/* ticket history section */}
-
-              {/* Ticket History Section - Mobile Focused with Tabs */}
-              {/* <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 "> */}
-                {/* Tabs for Upcoming & Expired */}
-                
-
-                {/* Ticket List */}
-                {hadTicket === 0 ? (
+            <div className="w-full rounded-lg">
+              {/* Render content based on activeView */}
+              {activeView === 'ticket' ? (
+                // 🎟 Ticket History View
+                hadTicket === 0 ? (
                   <div className="text-center text-muted-foreground text-white">
                     You have not purchased any tickets yet.
                   </div>
@@ -286,8 +288,32 @@ const filteredTickets = ticketHistory.filter((ticket) => {
                       />
                     ))}
                   </div>
-                )}
-              {/* </div> */}
+                )
+              ) : (
+                // ⭐ Point History View
+                pointHistory.length === 0 ? (
+                  <div className="text-center text-muted-foreground text-white">
+                    You have no point history yet.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {pointHistory.map((entry, index) => (
+                      <div
+                        key={index}
+                        className="bg-white/10 rounded-lg p-4 text-white shadow-sm flex justify-between items-center"
+                      >
+                        <div>
+                          <div className="text-sm font-medium">{entry.promotion}</div>
+                          <div className="text-xs text-gray-300">{entry.rawDate}</div>
+                        </div>
+                        <div className="text-lg font-semibold text-green-400">
+                          +{entry.scoreChange}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )
+              )}
             </div>
           </div>
         </div>

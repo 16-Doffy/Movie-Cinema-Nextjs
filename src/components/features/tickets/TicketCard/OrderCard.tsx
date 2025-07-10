@@ -27,6 +27,12 @@ export const OrderCard: React.FC<TicketCardClick> = ({
         <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
         <span className={style.OrderDate}>{ticket.date}</span>
       </div>
+      <div className="flex items-center gap-2">
+        <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
+        <span className={style.OrderDate}>
+          {ticket.startTime} - {ticket.endTime}
+        </span>
+      </div>
     </div>
 
     {/* Right Column */}
