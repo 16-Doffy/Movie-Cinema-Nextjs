@@ -1,30 +1,35 @@
-import { ModalSize } from './Modal.types';
+import { ModalSize } from "./Modal.types";
 
-const baseStyles = 'fixed inset-0 z-50 overflow-y-auto';
+const baseStyles = "fixed inset-0 z-50 overflow-y-auto";
 
-const overlayStyles = 'fixed inset-0 bg-black bg-opacity-50 transition-opacity';
+const overlayStyles =
+  "fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity";
 
-const containerStyles = 'flex min-h-screen items-center justify-center p-4 text-center';
+const containerStyles =
+  "flex min-h-screen items-center justify-center p-4 text-center";
 
-const contentStyles = 'relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all';
+const contentStyles =
+  "relative transform overflow-hidden rounded-lg bg-background/95 backdrop-blur-sm text-left shadow-xl transition-all border border-border";
 
 const sizes: Record<ModalSize, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
-  full: 'max-w-full'
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-xl",
+  full: "max-w-full",
 };
 
-const headerStyles = 'flex items-center justify-between border-b border-gray-200 px-4 py-3';
+const headerStyles =
+  "flex items-center justify-between border-b border-border px-4 py-3";
 
-const titleStyles = 'text-lg font-medium text-gray-900';
+const titleStyles = "text-lg font-medium text-foreground";
 
-const closeButtonStyles = 'rounded-md text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2';
+const closeButtonStyles =
+  "rounded-md text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2";
 
-const bodyStyles = 'px-4 py-3';
+const bodyStyles = "px-4 py-3";
 
-const footerStyles = 'border-t border-gray-200 px-4 py-3';
+const footerStyles = "border-t border-border px-4 py-3";
 
 export const modalStyles = {
   base: baseStyles,
@@ -36,5 +41,5 @@ export const modalStyles = {
   title: titleStyles,
   closeButton: closeButtonStyles,
   body: bodyStyles,
-  footer: footerStyles
-}; 
+  footer: footerStyles,
+};

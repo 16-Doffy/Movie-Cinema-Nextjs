@@ -3,10 +3,9 @@
 import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
 import { Card } from "@/components/ui/card";
 import { Product, CreateProductDto } from "@/api/modules/products";
-import { Save, X } from "lucide-react";
+import { Save, X, Package, DollarSign, Tag, Layers } from "lucide-react";
 
 interface ProductFormProps {
   product?: Product;
@@ -15,7 +14,12 @@ interface ProductFormProps {
   isSubmitting: boolean;
 }
 
-export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: ProductFormProps) {
+export function ProductForm({
+  product,
+  onSubmit,
+  onCancel,
+  isSubmitting,
+}: ProductFormProps) {
   const [formData, setFormData] = useState<CreateProductDto>({
     name: "",
     price: "",
@@ -40,6 +44,7 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
     }
   }, [product]);
 
+  // ...existing validation and handlers...
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
@@ -64,13 +69,19 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
       newErrors.type = "Type is required";
     }
 
-    // Only combo products can have discount
-    if (formData.type?.toLowerCase() === "combo" && formData.discount && (formData.discount < 0 || formData.discount > 100)) {
+    if (
+      formData.type?.toLowerCase() === "combo" &&
+      formData.discount &&
+      (formData.discount < 0 || formData.discount > 100)
+    ) {
       newErrors.discount = "Discount must be between 0 and 100";
     }
-    
-    // Ensure non-combo products don't have discount
-    if (formData.type?.toLowerCase() !== "combo" && formData.discount && formData.discount > 0) {
+
+    if (
+      formData.type?.toLowerCase() !== "combo" &&
+      formData.discount &&
+      formData.discount > 0
+    ) {
       newErrors.discount = "Only combo products can have discount";
     }
 
@@ -80,7 +91,7 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -93,25 +104,24 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
   };
 
   const handleInputChange = (field: keyof CreateProductDto, value: any) => {
-    setFormData(prev => {
+    setFormData((prev) => {
       const updated = { ...prev, [field]: value };
-      
-      // Clear discount when changing type to food or drink (only combo can have discount)
+
       if (field === "type" && (value === "food" || value === "drink")) {
         updated.discount = 0;
       }
-      
+
       return updated;
     });
-    
+
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: "" }));
+      setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
   const commonCategories = [
     "Snacks",
-    "Beverages", 
+    "Beverages",
     "Main Course",
     "Desserts",
     "Combo Deals",
@@ -119,32 +129,38 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
     "Soft Drinks",
     "Hot Drinks",
     "Candy",
-    "Ice Cream"
+    "Ice Cream",
   ];
 
   return (
-    <Card className="p-6">
-      <form onSubmit={handleSubmit} className="space-y-6">
+    <div className="bg-background/95 backdrop-blur-sm border border-primary/20 shadow-xl shadow-primary/5 rounded-xl">
+      <form onSubmit={handleSubmit} className="p-8 space-y-8">
         {/* Product Name */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Product Name *
+        <div className="space-y-3">
+          <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
+            <Package className="h-4 w-4 text-amber-400" />
+            <span>Product Name *</span>
           </label>
           <Input
             value={formData.name}
             onChange={(e) => handleInputChange("name", e.target.value)}
             placeholder="Enter product name"
-            className={errors.name ? "border-red-500" : ""}
+            className={`border-2 transition-all duration-200 ${
+              errors.name
+                ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
+                : "border-border focus:border-amber-500 focus:ring-amber-200/20"
+            } rounded-xl px-4 py-3 bg-background text-foreground placeholder-muted-foreground`}
           />
           {errors.name && (
-            <p className="mt-1 text-sm text-red-600">{errors.name}</p>
+            <p className="text-sm text-rose-400 font-medium">{errors.name}</p>
           )}
         </div>
 
         {/* Price */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Price (VND) *
+        <div className="space-y-3">
+          <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
+            <DollarSign className="h-4 w-4 text-emerald-400" />
+            <span>Price (VND) *</span>
           </label>
           <Input
             type="number"
@@ -152,113 +168,157 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
             value={formData.price}
             onChange={(e) => handleInputChange("price", e.target.value)}
             placeholder="0.00"
-            className={errors.price ? "border-red-500" : ""}
+            className={`border-2 transition-all duration-200 ${
+              errors.price
+                ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
+                : "border-border focus:border-amber-500 focus:ring-amber-200/20"
+            } rounded-xl px-4 py-3 bg-background text-foreground placeholder-muted-foreground`}
           />
           {errors.price && (
-            <p className="mt-1 text-sm text-red-600">{errors.price}</p>
+            <p className="text-sm text-rose-400 font-medium">{errors.price}</p>
           )}
         </div>
 
         {/* Category */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Category *
+        <div className="space-y-3">
+          <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
+            <Tag className="h-4 w-4 text-orange-400" />
+            <span>Category *</span>
           </label>
-          <div className="flex space-x-2">
-            <div className="flex-1">
-              <select
-                value={formData.category}
-                onChange={(e) => handleInputChange("category", e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Select Category</option>
-                {commonCategories.map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="flex-1">
-              <Input
-                value={formData.category}
-                onChange={(e) => handleInputChange("category", e.target.value)}
-                placeholder="Or enter custom category"
-                className={errors.category ? "border-red-500" : ""}
-              />
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <select
+              value={formData.category}
+              onChange={(e) => handleInputChange("category", e.target.value)}
+              className="w-full px-4 py-3 border-2 border-border rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20 transition-all duration-200 bg-background text-foreground"
+            >
+              <option value="" className="bg-background text-foreground">
+                Select Category
+              </option>
+              {commonCategories.map((category) => (
+                <option
+                  key={category}
+                  value={category}
+                  className="bg-background text-foreground"
+                >
+                  {category}
+                </option>
+              ))}
+            </select>
+            <Input
+              value={formData.category}
+              onChange={(e) => handleInputChange("category", e.target.value)}
+              placeholder="Or enter custom category"
+              className={`border-2 transition-all duration-200 ${
+                errors.category
+                  ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
+                  : "border-border focus:border-amber-500 focus:ring-amber-200/20"
+              } rounded-xl px-4 py-3 bg-background text-foreground placeholder-muted-foreground`}
+            />
           </div>
           {errors.category && (
-            <p className="mt-1 text-sm text-red-600">{errors.category}</p>
+            <p className="text-sm text-rose-400 font-medium">
+              {errors.category}
+            </p>
           )}
         </div>
 
         {/* Type */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Type *
+        <div className="space-y-3">
+          <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
+            <Layers className="h-4 w-4 text-purple-400" />
+            <span>Type *</span>
           </label>
-          <select
-            value={formData.type}
-            onChange={(e) => handleInputChange("type", e.target.value as "food" | "drink" | "combo")}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">Select Type</option>
-            <option value="food">Food</option>
-            <option value="drink">Drink</option>
-            <option value="combo">Combo</option>
-          </select>
+          <div className="grid grid-cols-3 gap-3">
+            {["food", "drink", "combo"].map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => handleInputChange("type", type)}
+                className={`p-4 rounded-xl border-2 transition-all duration-200 text-center font-medium capitalize ${
+                  formData.type === type
+                    ? "border-amber-500 bg-amber-500/10 text-amber-400"
+                    : "border-border hover:border-muted-foreground bg-muted/30 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
           {errors.type && (
-            <p className="mt-1 text-sm text-red-600">{errors.type}</p>
+            <p className="text-sm text-rose-400 font-medium">{errors.type}</p>
           )}
         </div>
 
         {/* Discount - Only for combo products */}
         {formData.type?.toLowerCase() === "combo" && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Discount (%)
+          <div className="space-y-3 p-4 bg-purple-500/10 rounded-xl border border-purple-500/30">
+            <label className="flex items-center space-x-2 text-sm font-semibold text-purple-400">
+              <span>Discount (%)</span>
             </label>
             <Input
               type="number"
               min="0"
               max="100"
               value={formData.discount?.toString() || ""}
-              onChange={(e) => handleInputChange("discount", parseFloat(e.target.value) || 0)}
+              onChange={(e) =>
+                handleInputChange("discount", parseFloat(e.target.value) || 0)
+              }
               placeholder="0"
-              className={errors.discount ? "border-red-500" : ""}
+              className={`border-2 transition-all duration-200 ${
+                errors.discount
+                  ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
+                  : "border-purple-500/50 focus:border-purple-400 focus:ring-purple-200/20"
+              } rounded-xl px-4 py-3 bg-background text-foreground placeholder-muted-foreground`}
             />
             {errors.discount && (
-              <p className="mt-1 text-sm text-red-600">{errors.discount}</p>
+              <p className="text-sm text-rose-400 font-medium">
+                {errors.discount}
+              </p>
             )}
           </div>
         )}
 
         {/* Status - Only show for edit mode */}
         {product && (
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div className="space-y-3">
+            <label className="block text-sm font-semibold text-foreground">
               Status
             </label>
-            <select
-              value={formData.is_deleted ? "deleted" : "active"}
-              onChange={(e) => handleInputChange("is_deleted", e.target.value === "deleted")}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="active">Active</option>
-              <option value="deleted">Deleted</option>
-            </select>
+            <div className="grid grid-cols-2 gap-3">
+              {[
+                { value: "active", label: "Active", color: "emerald" },
+                { value: "deleted", label: "Deleted", color: "rose" },
+              ].map((status) => (
+                <button
+                  key={status.value}
+                  type="button"
+                  onClick={() =>
+                    handleInputChange("is_deleted", status.value === "deleted")
+                  }
+                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center font-medium ${
+                    (formData.is_deleted ? "deleted" : "active") ===
+                    status.value
+                      ? status.color === "emerald"
+                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
+                        : "border-rose-500 bg-rose-500/10 text-rose-400"
+                      : "border-border hover:border-muted-foreground bg-muted/30 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {status.label}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
         {/* Actions */}
-        <div className="flex justify-end space-x-3 pt-4 border-t">
+        <div className="flex justify-end space-x-4 pt-6 border-t border-border">
           <Button
             type="button"
             variant="outline"
             onClick={onCancel}
             disabled={isSubmitting}
-            className="flex items-center space-x-2"
+            className="px-6 py-3 border-border text-muted-foreground hover:bg-muted/50 bg-muted/30 rounded-xl flex items-center space-x-2"
           >
             <X className="h-4 w-4" />
             <span>Cancel</span>
@@ -266,13 +326,13 @@ export function ProductForm({ product, onSubmit, onCancel, isSubmitting }: Produ
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="flex items-center space-x-2"
+            className="px-6 py-3 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-xl rounded-xl flex items-center space-x-2 transition-all duration-200"
           >
             <Save className="h-4 w-4" />
             <span>{isSubmitting ? "Saving..." : "Save Product"}</span>
           </Button>
         </div>
       </form>
-    </Card>
+    </div>
   );
-} 
+}
