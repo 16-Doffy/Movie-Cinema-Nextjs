@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useOrderManagement } from "@/hooks/features/useOrderManagement";
 import {
   OrderCard,
@@ -67,9 +67,13 @@ const OrderManagement: React.FC = () => {
         <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/3 rounded-full blur-3xl animate-pulse animation-delay-4000" />
       </div>
 
-      <div className="relative container mx-auto p-6 space-y-8">
+      <main className="relative container mx-auto p-6 space-y-8" role="main">
+        <h1 className="sr-only">Order Management Dashboard</h1>
         {/* Enhanced Header Card */}
-        <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up">
+        <section
+          className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up"
+          aria-labelledby="order-stats-heading"
+        >
           <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
@@ -82,7 +86,7 @@ const OrderManagement: React.FC = () => {
               formatCurrency={formatCurrency}
             />
           </div>
-        </div>
+        </section>
 
         {/* Enhanced Filters Card */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -181,7 +185,7 @@ const OrderManagement: React.FC = () => {
             </>
           )}
         </CardContent>
-      </div>
+      </main>
 
       <OrderDetailModal
         isOpen={showOrderDetail}

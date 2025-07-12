@@ -1549,7 +1549,7 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Actor Management
               </h2>
-                          <ActorManagement />
+              <ActorManagement />
             </div>
           )}
 
@@ -1565,7 +1565,7 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Version Management
               </h2>
-                          <VersionManagement />
+              <VersionManagement />
             </div>
           )}
 

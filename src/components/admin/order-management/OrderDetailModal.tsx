@@ -71,6 +71,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close order details"
             className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
           >
             <X className="w-6 h-6 text-muted-foreground hover:text-foreground" />

@@ -6,15 +6,11 @@ import {
   Eye,
   Calendar,
   User,
-  CreditCard,
   DollarSign,
   Film,
   Clock,
   Mail,
   Hash,
-  TrendingUp,
-  Star,
-  Sparkles,
   Crown,
   Award,
 } from "lucide-react";
@@ -191,6 +187,7 @@ const OrderTableRow = memo(
         <td className="px-4 py-4 whitespace-nowrap items-center text-center justify-center">
           <button
             onClick={handleViewDetails}
+            aria-label={`View details for order ${order.id}`}
             className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
