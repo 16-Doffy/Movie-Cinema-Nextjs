@@ -9,8 +9,32 @@ import {
   RECENT_ACTIVITY,
   POPULAR_MOVIES,
 } from "@/constants/admin";
+import { useAdminContext } from "@/contexts/AdminContext";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 export default function AdminDashboard() {
+  const { user, canAccessDashboard } = useAdminContext();
+  const router = useRouter();
+
+  useEffect(() => {
+    // Redirect employees/staff to employee-booking
+    if (user && user.role === "employee") {
+      router.push("/admin/employee-booking");
+      return;
+    }
+
+    // Show permission denied if not admin
+    if (user && !canAccessDashboard) {
+      router.push("/admin/employee-booking");
+      return;
+    }
+  }, [user, canAccessDashboard, router]);
+
+  // Don't render dashboard for non-admin users
+  if (user && user.role !== "admin") {
+    return null;
+  }
   return (
     <div className="space-y-8">
       {/* Enhanced Header */}

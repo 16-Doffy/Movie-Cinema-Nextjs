@@ -1,3 +1,10 @@
+// Permission and authentication components
+export { PermissionGuard, withPermissionGuard } from './PermissionGuard';
+export { PermissionDenied } from './PermissionDenied';
+export { AdminProvider, useAdminContext, ROLES } from '../../contexts/AdminContext';
+export type { AdminUser, AdminContextType, UserRole } from '../../contexts/AdminContext';
+
+// Existing exports
 export { TicketCard } from "./ticket-management/ticket-card";
 export { TicketFilters } from "./ticket-management/ticket-filters";
 export { TicketStats } from "./ticket-management/ticket-stats";

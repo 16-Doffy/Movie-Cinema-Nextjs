@@ -161,7 +161,7 @@ const OrderTableRow = memo(
             </div>
             <div>
               <div className="font-bold text-white group-hover:text-red-300 transition-colors max-w-[200px] truncate">
-                {order.orderDetails[0]?.movie?.name || "No Movie"}
+                {order.movie?.name || "No Movie"}
               </div>
               <div className="text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
                 Movie Title
@@ -256,31 +256,11 @@ const OrderTable: React.FC<OrderTableProps> = ({
 
   return (
     <div className="relative">
-      {/* Enhanced Background Elements */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-500/3 via-purple-500/3 to-teal-500/3 rounded-2xl blur-xl"></div>
 
       <div className="relative overflow-hidden rounded-2xl glass-effect-strong border border-gray-700/50 shadow-2xl shadow-gray-900/50">
-        {/* Enhanced Header */}
-        <div className="bg-gradient-to-r from-gray-800/80 via-gray-900/80 to-gray-800/80 backdrop-blur-xl border-b border-gray-700/50 p-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-blue-500/20 to-purple-600/20 rounded-lg shadow-lg">
-              <TrendingUp className="h-5 w-5 text-blue-400" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-white">
-                Order Management Table
-              </h3>
-              <p className="text-sm text-gray-400">
-                Showing {orders.length} orders •
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Enhanced Table */}
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-700/30">
-            {/* Enhanced Header */}
             <thead className="bg-gradient-to-r from-gray-800/60 via-gray-900/60 to-gray-800/60 backdrop-blur-xl sticky top-0 z-10">
               <tr>
                 <th
@@ -352,7 +332,6 @@ const OrderTable: React.FC<OrderTableProps> = ({
               </tr>
             </thead>
 
-            {/* Enhanced Body */}
             <tbody className="bg-gradient-to-br from-gray-900/40 to-gray-800/40 backdrop-blur-sm divide-y divide-gray-700/20">
               {orders.map((order, index) => (
                 <OrderTableRow

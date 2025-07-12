@@ -56,7 +56,7 @@ export default function ScheduleManagementClient() {
   const [filterDate, setFilterDate] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [sortBy, setSortBy] = useState<string>("schedule.id");
-  const [sortOrder, setSortOrder] = useState<'ASC' | 'DESC'>('DESC');
+  const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
   const [showDeleted, setShowDeleted] = useState<boolean>(false);
 
   // UI states
@@ -83,7 +83,7 @@ export default function ScheduleManagementClient() {
     // Priority: Specific movie filter takes precedence over search term
     if (filterMovie !== "all") {
       // Filter by specific movie (when user selects a movie from dropdown)
-      const selectedMovie = movies.find(m => m.id.toString() === filterMovie);
+      const selectedMovie = movies.find((m) => m.id.toString() === filterMovie);
       if (selectedMovie) {
         baseFilters.movieName = selectedMovie.name;
       }
@@ -94,7 +94,9 @@ export default function ScheduleManagementClient() {
 
     // Filter by cinema room
     if (filterRoom !== "all") {
-      baseFilters.cinemaRoomName = cinemaRooms.find(r => r.id.toString() === filterRoom)?.cinema_room_name;
+      baseFilters.cinemaRoomName = cinemaRooms.find(
+        (r) => r.id.toString() === filterRoom
+      )?.cinema_room_name;
     }
 
     // Filter by date
@@ -103,7 +105,19 @@ export default function ScheduleManagementClient() {
     }
 
     return baseFilters;
-  }, [page, itemsPerPage, debouncedSearchTerm, filterMovie, filterRoom, filterDate, sortBy, sortOrder, showDeleted, movies, cinemaRooms]);
+  }, [
+    page,
+    itemsPerPage,
+    debouncedSearchTerm,
+    filterMovie,
+    filterRoom,
+    filterDate,
+    sortBy,
+    sortOrder,
+    showDeleted,
+    movies,
+    cinemaRooms,
+  ]);
 
   // Use the hook with server-side filters
   const {
@@ -133,7 +147,9 @@ export default function ScheduleManagementClient() {
     // Ensure schedules is always an array
     const schedulesArray = Array.isArray(schedules) ? schedules : [];
     if (filterStatus === "all") return schedulesArray;
-    return schedulesArray.filter((schedule) => getScheduleStatus(schedule) === filterStatus);
+    return schedulesArray.filter(
+      (schedule) => getScheduleStatus(schedule) === filterStatus
+    );
   }, [schedules, filterStatus, getScheduleStatus]);
 
   const handlePageChange = useCallback((newPage: number) => {
@@ -206,13 +222,16 @@ export default function ScheduleManagementClient() {
     setPage(1);
   }, []);
 
-  const handleSearch = useCallback(async (term: string) => {
-    if (term.trim()) {
-      setSearchTerm(term);
-      setPage(1);
-      await searchSchedules(term);
-    }
-  }, [searchSchedules]);
+  const handleSearch = useCallback(
+    async (term: string) => {
+      if (term.trim()) {
+        setSearchTerm(term);
+        setPage(1);
+        await searchSchedules(term);
+      }
+    },
+    [searchSchedules]
+  );
 
   // Reset page when filters change
   useEffect(() => {
@@ -227,7 +246,9 @@ export default function ScheduleManagementClient() {
           cinemaRoomsApi.getAllUser(),
         ]);
         setMovies(Array.isArray(moviesData) ? moviesData : []);
-        setCinemaRooms((Array.isArray(roomsData) ? roomsData : []) as CinemaRoom[]);
+        setCinemaRooms(
+          (Array.isArray(roomsData) ? roomsData : []) as CinemaRoom[]
+        );
       } catch (error) {
         console.error("Error fetching data:", error);
       }
@@ -276,9 +297,15 @@ export default function ScheduleManagementClient() {
   const getStatusCounts = () => {
     const schedulesArray = Array.isArray(schedules) ? schedules : [];
     return {
-      upcoming: schedulesArray.filter((s) => getScheduleStatus(s) === "upcoming").length,
-      nowplaying: schedulesArray.filter((s) => getScheduleStatus(s) === "nowplaying").length,
-      completed: schedulesArray.filter((s) => getScheduleStatus(s) === "completed").length,
+      upcoming: schedulesArray.filter(
+        (s) => getScheduleStatus(s) === "upcoming"
+      ).length,
+      nowplaying: schedulesArray.filter(
+        (s) => getScheduleStatus(s) === "nowplaying"
+      ).length,
+      completed: schedulesArray.filter(
+        (s) => getScheduleStatus(s) === "completed"
+      ).length,
     };
   };
 
@@ -311,7 +338,10 @@ export default function ScheduleManagementClient() {
             aria-label="Create new schedule"
             title="Create new schedule"
           >
-            <Plus className="h-6 w-6 transition-transform duration-300 group-hover:scale-110 pointer-events-none" aria-hidden="true" />
+            <Plus
+              className="h-6 w-6 transition-transform duration-300 group-hover:scale-110 pointer-events-none"
+              aria-hidden="true"
+            />
           </Button>
           {/* Tooltip */}
           <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20">
@@ -657,22 +687,6 @@ export default function ScheduleManagementClient() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
-                  aria-expanded={showFilters}
-                  aria-controls="advanced-filters"
-                >
-                  <Filter className="h-4 w-4 mr-2" />
-                  {showFilters ? "Hide Filters" : "More Filters"}
-                  <ChevronDown
-                    className={`h-4 w-4 ml-2 transition-transform duration-300 ${
-                      showFilters ? "rotate-180" : ""
-                    }`}
-                  />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
                   onClick={clearFilters}
                   className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
                   aria-label="Clear all filters"
@@ -709,23 +723,24 @@ export default function ScheduleManagementClient() {
             <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-800">
               <CardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div>
-                    <h2 className="text-3xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-                      Schedule Results
-                    </h2>
-                    <p className="text-muted-foreground">
-                      Found {filteredSchedules.length} schedule
-                      {filteredSchedules.length !== 1 ? "s" : ""} matching your
-                      criteria
-                    </p>
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <span>
+                      {filteredSchedules.length === 0 ? (
+                        "No schedules to display"
+                      ) : (
+                        <>
+                          Showing {filteredSchedules.length} of{" "}
+                          {Array.isArray(schedules) ? schedules.length : 0}{" "}
+                          schedules
+                          {filterStatus !== "all" && (
+                            <span className="ml-2 px-2 py-1 bg-primary/10 text-primary rounded-md text-xs">
+                              Filtered by: {filterStatus}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </span>
                   </div>
-                                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <span>
-                       Showing {((pagination?.page || 1) - 1) * (pagination?.take || itemsPerPage) + 1}-
-                       {Math.min((pagination?.page || 1) * (pagination?.take || itemsPerPage), pagination?.total || 0)} of{" "}
-                       {pagination?.total || 0}
-                      </span>
-                    </div>
                 </div>
               </CardHeader>
               <CardContent>
@@ -812,7 +827,10 @@ export default function ScheduleManagementClient() {
                                 aria-label={`View details for ${schedule.movie.name}`}
                                 title={`View details for ${schedule.movie.name}`}
                               >
-                                <Eye className="h-3 w-3 mr-1" aria-hidden="true" />
+                                <Eye
+                                  className="h-3 w-3 mr-1"
+                                  aria-hidden="true"
+                                />
                                 View
                               </Button>
                               {getScheduleStatus(schedule) !== "completed" && (
@@ -824,7 +842,10 @@ export default function ScheduleManagementClient() {
                                   aria-label={`Edit ${schedule.movie.name} schedule`}
                                   title={`Edit ${schedule.movie.name} schedule`}
                                 >
-                                  <Edit className="h-3 w-3 mr-1" aria-hidden="true" />
+                                  <Edit
+                                    className="h-3 w-3 mr-1"
+                                    aria-hidden="true"
+                                  />
                                   Edit
                                 </Button>
                               )}
@@ -836,7 +857,10 @@ export default function ScheduleManagementClient() {
                                 aria-label={`Delete ${schedule.movie.name} schedule`}
                                 title={`Delete ${schedule.movie.name} schedule`}
                               >
-                                <Trash2 className="h-3 w-3 mr-1" aria-hidden="true" />
+                                <Trash2
+                                  className="h-3 w-3 mr-1"
+                                  aria-hidden="true"
+                                />
                                 Delete
                               </Button>
                             </div>
@@ -932,7 +956,10 @@ export default function ScheduleManagementClient() {
                                     aria-label={`Edit ${schedule.movie.name} schedule`}
                                     title={`Edit ${schedule.movie.name} schedule`}
                                   >
-                                    <Edit className="h-3 w-3" aria-hidden="true" />
+                                    <Edit
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
                                   </Button>
                                 )}
                                 <Button
@@ -943,7 +970,10 @@ export default function ScheduleManagementClient() {
                                   aria-label={`Delete ${schedule.movie.name} schedule`}
                                   title={`Delete ${schedule.movie.name} schedule`}
                                 >
-                                  <Trash2 className="h-3 w-3" aria-hidden="true" />
+                                  <Trash2
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                  />
                                 </Button>
                               </div>
                             </div>
@@ -954,19 +984,31 @@ export default function ScheduleManagementClient() {
                   </div>
                 )}
 
-                {/* Pagination */}
-                                 {(pagination?.total || 0) > 0 && (
-                   <div className="mt-8 pt-6 border-t border-border/50">
-                     <Pagination
-                       currentPage={page}
-                       totalPages={pagination?.totalPages || 1}
-                       totalItems={pagination?.total || 0}
-                       itemsPerPage={itemsPerPage}
-                       onPageChange={handlePageChange}
-                       onItemsPerPageChange={handleItemsPerPageChange}
-                       showItemsPerPage={true}
-                       itemsPerPageOptions={[6, 12, 24, 48]}
+                {/* Pagination - Only show if we have server-side pagination and no client-side filtering */}
+                {(pagination?.total || 0) > itemsPerPage && filterStatus === "all" && (
+                  <div className="mt-8 pt-6 border-t border-border/50">
+                    <Pagination
+                      currentPage={page}
+                      totalPages={pagination?.totalPages || 1}
+                      totalItems={pagination?.total || 0}
+                      itemsPerPage={itemsPerPage}
+                      onPageChange={handlePageChange}
+                      onItemsPerPageChange={handleItemsPerPageChange}
+                      showItemsPerPage={true}
+                      itemsPerPageOptions={[6, 12, 24, 48]}
                     />
+                  </div>
+                )}
+                
+                {/* Show simplified pagination info when client-side filtering is active */}
+                {filterStatus !== "all" && filteredSchedules.length > 0 && (
+                  <div className="mt-8 pt-6 border-t border-border/50 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      Showing {filteredSchedules.length} {filterStatus} schedule{filteredSchedules.length === 1 ? '' : 's'} 
+                      {Array.isArray(schedules) && schedules.length > 0 && (
+                        <span> out of {schedules.length} total</span>
+                      )}
+                    </p>
                   </div>
                 )}
               </CardContent>

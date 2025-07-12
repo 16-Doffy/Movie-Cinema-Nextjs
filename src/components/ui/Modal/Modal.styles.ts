@@ -43,4 +43,4 @@ export const modalStyles = {
   closeButton: closeButtonStyles,
   body: bodyStyles,
   footer: footerStyles,
-};
+}; 

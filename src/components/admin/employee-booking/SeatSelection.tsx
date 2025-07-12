@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { Ticket } from "lucide-react";
 import { SeatIcon } from "./SeatIcon";
+import { SeatLegend } from "./server/SeatLegend";
 import type {
   EmployeeBookingSeat,
   EmployeeBookingSelectedSeat,
@@ -19,6 +20,56 @@ interface SeatSelectionProps {
   onNext: () => void;
 }
 
+// Enhanced seat type styling with distinct visual indicators
+const getSeatTypeStyle = (seatType?: any) => {
+  if (!seatType)
+    return {
+      baseColor: "text-gray-500",
+      baseFill: "#6B7280",
+      borderColor: "border-gray-400",
+      bgGradient: "from-gray-500/10 to-gray-600/10",
+      typeName: "Standard",
+      price: "45,000",
+    };
+
+  const typeName = seatType.seat_type_name?.toLowerCase() || "";
+  const price = parseInt(seatType.seat_type_price || "45000").toLocaleString();
+
+  // VIP seats - Purple/Gold theme
+  if (typeName.includes("vip") || typeName.includes("premium")) {
+    return {
+      baseColor: "text-purple-500",
+      baseFill: "#8B5CF6",
+      borderColor: "border-purple-400",
+      bgGradient: "from-purple-500/10 to-purple-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
+  }
+
+  // Child seats - Pink/Light theme
+  if (typeName.includes("child") || typeName.includes("kid")) {
+    return {
+      baseColor: "text-pink-500",
+      baseFill: "#EC4899",
+      borderColor: "border-pink-400",
+      bgGradient: "from-pink-500/10 to-pink-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
+  }
+
+  // Standard/Adult seats - Teal theme
+  return {
+    baseColor: "text-teal-500",
+    baseFill: "#14B8A6",
+    borderColor: "border-teal-400",
+    bgGradient: "from-teal-500/10 to-teal-600/10",
+    typeName: seatType.seat_type_name,
+    price,
+  };
+};
+
 export const SeatSelection = ({
   seats,
   selectedSeats,
@@ -31,34 +82,34 @@ export const SeatSelection = ({
     const seatStatus = seat.status;
     const isDisabled = seatStatus == "occupied";
     const isHeldByUser = userHeldSeats.includes(seat.id);
-    const isHeldByOther = heldSeats.includes(seat.id) && !isHeldByUser;
+    // Updated to check both Redis holds and database status 2 (reserved)
+    const isHeldByOther =
+      (heldSeats.includes(seat.id) && !isHeldByUser) ||
+      seat.status === "reserved";
 
-    let iconColor = "text-gray-500"; // Available (default)
-    let fillColor = "#6B7280"; // Available fill
+    const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
 
-    // Status-based styling with more distinct colors
+    // Seat color represents STATUS
+    let iconColor = "text-emerald-500"; // Available (default)
+    let fillColor = "#10B981";
+
+    // Status-based styling for main seat
     if (seatStatus === "occupied") {
       iconColor = "text-red-500"; // Red for occupied
       fillColor = "#DC2626";
     } else if (isHeldByOther) {
-      iconColor = "text-amber-600"; // Amber for seats held by others (non-interactive)
+      iconColor = "text-amber-600"; // Amber for seats held by others
       fillColor = "#D97706";
-    } else if (isHeldByUser) {
-      iconColor = "text-blue-500"; // Blue for seats held by current user (can be released)
+    } else if (isSelected || isHeldByUser) {
+      // Both selected and user-held seats should appear as selected (blue)
+      iconColor = "text-blue-500"; // Blue for user's selection (both held and selected)
       fillColor = "#3B82F6";
-    } else if (seatStatus === "available") {
-      iconColor = "text-emerald-500"; // Green for available
-      fillColor = "#10B981";
-    }
-
-    // Override with selection style
-    if (isSelected) {
-      iconColor = "text-orange-500";
-      fillColor = "#F97316";
     }
 
     // Determine cursor and interaction state
-    const isInteractable = !isDisabled && !isHeldByOther;
+    // Any seat with blue line (selected or user-held) should be interactive
+    const hasBlueLineIndicator = isSelected || isHeldByUser;
+    const isInteractable = hasBlueLineIndicator || (!isDisabled && !isHeldByOther);
 
     return (
       <button
@@ -67,40 +118,45 @@ export const SeatSelection = ({
         disabled={!isInteractable}
         className={`relative transition-all duration-300 ${
           isInteractable ? "hover:scale-110" : "cursor-not-allowed opacity-75"
-        } p-1`}
-        aria-label={`Seat ${seat.row}${seat.column} - ${
+        } p-1 group`}
+        aria-label={`Seat ${seat.row}${seat.column} - ${seatTypeStyle.typeName} - ${seatTypeStyle.price} VND`}
+        title={`${seat.row}${seat.column} - ${seatTypeStyle.typeName} (${
+          seatTypeStyle.price
+        } VND)${
           isHeldByOther
-            ? "held by another user"
+            ? " - Held by another user"
             : isHeldByUser
-            ? "held by you"
-            : seatStatus
-        }`}
-        title={`${seat.row}${seat.column} - ${
-          isHeldByOther
-            ? "Held by another user"
-            : isHeldByUser
-            ? "Held by you (click to release)"
-            : seatStatus
+            ? " - Held by you (click to release)"
+            : isSelected
+            ? " - Selected (click to deselect)"
+            : ""
         }`}
       >
         <SeatIcon
-          className={`w-8 h-8 ${iconColor} drop-shadow-sm`}
+          className={`w-8 h-8 ${iconColor} drop-shadow-sm transition-all duration-300`}
           fill={fillColor}
         />
-        {/* Status indicator */}
+
+        {/* Small circle represents SEAT TYPE */}
         <div
-          className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${
-            seatStatus === "occupied"
-              ? "bg-red-500"
-              : isHeldByOther
-              ? "bg-amber-600"
-              : isHeldByUser
-              ? "bg-blue-500"
-              : seatStatus === "available"
-              ? "bg-emerald-500"
-              : "bg-gray-500"
-          }`}
+          className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800`}
+          style={{ backgroundColor: seatTypeStyle.baseFill }}
         />
+
+        {/* Enhanced visual indicator for user-held seats */}
+        {isHeldByUser && !isSelected && (
+          <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-blue-500 border-2 border-gray-800 animate-pulse" />
+        )}
+
+        {/* Simple blue line below selected seats */}
+        {(isSelected || isHeldByUser) && (
+          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50" />
+        )}
+
+        {/* Price tooltip on hover */}
+        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+          {seatTypeStyle.price} VND
+        </div>
       </button>
     );
   };
@@ -125,58 +181,34 @@ export const SeatSelection = ({
             SCREEN
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-6 text-sm">
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-full border border-green-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-emerald-500 drop-shadow-lg"
-                fill="#10B981"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50" />
-            </div>
-            <span className="text-emerald-300 font-medium">Available</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-blue-500/10 to-blue-600/10 rounded-full border border-blue-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-blue-500 drop-shadow-lg"
-                fill="#3B82F6"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-blue-500 shadow-lg shadow-blue-500/50" />
-            </div>
-            <span className="text-blue-300 font-medium">Your Hold</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-amber-600/10 to-amber-700/10 rounded-full border border-amber-600/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-amber-600 drop-shadow-lg"
-                fill="#D97706"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-600 shadow-lg shadow-amber-600/50" />
-            </div>
-            <span className="text-amber-300 font-medium">Held by Others</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-red-500/10 to-red-600/10 rounded-full border border-red-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-red-500 drop-shadow-lg"
-                fill="#DC2626"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/50" />
-            </div>
-            <span className="text-red-300 font-medium">Occupied</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-orange-500/10 to-orange-600/10 rounded-full border border-orange-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-orange-500 drop-shadow-lg"
-                fill="#F97316"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-orange-500 shadow-lg shadow-orange-500/50" />
-            </div>
-            <span className="text-orange-300 font-medium">Selected</span>
-          </div>
-        </div>
+
+        {/* Seat Legend */}
+        <SeatLegend
+          seatTypes={Array.from(
+            new Set(
+              seats
+                .map((seat) => seat.seat_type?.seat_type_name)
+                .filter(Boolean)
+            )
+          ).map((typeName) => {
+            const seatWithType = seats.find(
+              (seat) => seat.seat_type?.seat_type_name === typeName
+            );
+            return {
+              id: (
+                seatWithType?.seat_type?.id ||
+                typeName ||
+                "unknown"
+              ).toString(),
+              seat_type_name:
+                seatWithType?.seat_type?.seat_type_name ||
+                typeName ||
+                "Standard",
+              seat_type_price:
+                seatWithType?.seat_type?.seat_type_price || "45000",
+            };
+          })}
+        />
       </div>
 
       {/* Seat Map */}

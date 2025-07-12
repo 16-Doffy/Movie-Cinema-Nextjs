@@ -282,8 +282,9 @@ export const movieValidationSchema = {
     message: "Nation must be less than 100 characters",
   },
   limited_age: {
-    pattern: /^(?=.*\d).{1,3}$/,
-    message: "Age limit must be 1-3 characters with at least one number",
+    pattern: /^[A-Za-z0-9+\-]{1,5}$/,
+    message:
+      "Age limit must be 1-5 characters, letters, numbers, +, - only (no decimals)",
   },
 } as const;
 

@@ -162,7 +162,7 @@ export function useEmployeeBooking(
         });
       }
     } else if (isHeldByUser) {
-      // Handle seat held by current user - allow selection
+      // Handle seat held by current user - allow selection/deselection
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
@@ -171,15 +171,38 @@ export function useEmployeeBooking(
         return;
       }
 
-      const newSeat = {
-        id: seat.id,
-        row: seat.row,
-        column: seat.column,
-        audience_type: "adult" as const,
-        price: parseInt(seat.seat_type.seat_type_price, 10),
-        seat_type_id: seat.seat_type.id,
-      };
-      seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
+      // Check if this seat is already in the cart (from previous selection)
+      const isInCart = cart.cart.some((item) => item.id === seat.id);
+      
+      if (isInCart) {
+        // Remove from cart and deselect
+        cart.removeFromCart(seat.id);
+        seats.setSelectedSeats(
+          seats.selectedSeats.filter((s) => s.id !== seat.id)
+        );
+        
+        // Release the seat hold
+        if (schedules.selectedSchedule) {
+          socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
+          seats.updateUserHeldSeats([seat.id], "remove");
+          setLocallyHeldSeats((prev: Set<string>) => {
+            const newSet = new Set(prev);
+            newSet.delete(seat.id);
+            return newSet;
+          });
+        }
+      } else {
+        // Add to selection (this handles the case when coming back from product selection)
+        const newSeat = {
+          id: seat.id,
+          row: seat.row,
+          column: seat.column,
+          audience_type: "adult" as const,
+          price: parseInt(seat.seat_type.seat_type_price, 10),
+          seat_type_id: seat.seat_type.id,
+        };
+        seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
+      }
     } else {
       // Available seat - check orphan seat rule and select
       if (
@@ -337,6 +360,7 @@ export function useEmployeeBooking(
   };
 
   const handleProductBack = () => {
+    // When going back to seat selection, restore seats from cart to selectedSeats
     const ticketsInCart = cart.getTicketItems();
     const restoredSeats = ticketsInCart.map((ticket) => ({
       id: ticket.id as string,
