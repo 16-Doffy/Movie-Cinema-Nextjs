@@ -109,7 +109,8 @@ export const SeatSelection = ({
     // Determine cursor and interaction state
     // Any seat with blue line (selected or user-held) should be interactive
     const hasBlueLineIndicator = isSelected || isHeldByUser;
-    const isInteractable = hasBlueLineIndicator || (!isDisabled && !isHeldByOther);
+    const isInteractable =
+      hasBlueLineIndicator || (!isDisabled && !isHeldByOther);
 
     return (
       <button
@@ -218,54 +219,94 @@ export const SeatSelection = ({
             <p className="text-gray-400">Loading seats...</p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-4 max-w-none">
-            {Object.entries(
-              seats.reduce((acc, seat) => {
-                if (!acc[seat.row]) acc[seat.row] = [];
-                acc[seat.row].push(seat);
-                return acc;
-              }, {} as Record<string, typeof seats>)
-            )
-              .sort(([rowA], [rowB]) => rowA.localeCompare(rowB))
-              .map(([row, seatsInRow]) => {
-                const sortedSeats = seatsInRow.sort(
-                  (a, b) => parseInt(a.column) - parseInt(b.column)
-                );
-                const midPoint = Math.floor(sortedSeats.length / 2);
-                const leftSeats = sortedSeats.slice(0, midPoint);
-                const rightSeats = sortedSeats.slice(midPoint);
+          (() => {
+            // Find all unique rows and columns (columns as numbers)
+            const rowSet = new Set(seats.map((s) => s.row));
+            const colSet = new Set(seats.map((s) => Number(s.column)));
+            const rows = Array.from(rowSet).sort();
+            const cols = Array.from(colSet).sort((a, b) => a - b);
 
-                return (
-                  <div
-                    key={row}
-                    className="flex items-center justify-center gap-2 w-full max-w-none"
+            // Build a map: { [row]: { [column]: seat } }
+            const seatMap: Record<
+              string,
+              Record<string, EmployeeBookingSeat>
+            > = {};
+            seats.forEach((seat) => {
+              if (!seatMap[seat.row]) seatMap[seat.row] = {};
+              seatMap[seat.row][seat.column] = seat;
+            });
+
+            // Helper for column legend
+            const renderColLegend = (keyPrefix: string) => (
+              <div className="flex flex-row items-center gap-0 space-x-2 my-10">
+                <span className="w-4 h-8" />
+                {cols.map((col) => (
+                  <span
+                    key={`${keyPrefix}-col-${col}`}
+                    className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-gray-400"
                   >
-                    <span className="w-4 text-sm font-medium text-gray-400">
-                      {row}
-                    </span>
-                    <div
-                      className="flex justify-end gap-1 min-w-0"
-                      style={{ flex: "1 1 auto" }}
-                    >
-                      {leftSeats.map((seat) => renderSeat(seat))}
-                    </div>
-                    <div
-                      className="w-8 md:w-12 flex-shrink-0"
-                      aria-hidden="true"
-                    ></div>
-                    <div
-                      className="flex justify-start gap-1 min-w-0"
-                      style={{ flex: "1 1 auto" }}
-                    >
-                      {rightSeats.map((seat) => renderSeat(seat))}
-                    </div>
-                    <span className="w-4 text-sm font-medium text-gray-400">
-                      {row}
-                    </span>
+                    {col}
+                  </span>
+                ))}
+                <span className="w-4 h-8" />
+              </div>
+            );
+
+            return (
+              <div className="flex flex-col items-center gap-0">
+                {/* Top column legend */}
+                {/* Seat grid with row legends */}
+                <div className="flex flex-row items-center gap-0">
+                  {/* Left row legend */}
+                  <div className="flex flex-col justify-center gap-0 mr-32 space-y-2">
+                    {rows.map((row) => (
+                      <span
+                        key={`legend-left-${row}`}
+                        className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
+                      >
+                        {row}
+                      </span>
+                    ))}
                   </div>
-                );
-              })}
-          </div>
+                  {/* Seat grid */}
+                  <div className="flex flex-col items-center gap-0">
+                    {rows.map((row) => (
+                      <div
+                        key={row}
+                        className="flex flex-row items-center gap-0 space"
+                      >
+                        {cols.map((col) => {
+                          const seat = seatMap[row]?.[String(col)];
+                          return seat ? (
+                            renderSeat(seat)
+                          ) : (
+                            <div
+                              key={`empty-${row}-${col}`}
+                              className="w-8 h-8"
+                              aria-hidden="true"
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                  {/* Right row legend */}
+                  <div className="flex flex-col justify-center gap-0 ml-32 space-y-2">
+                    {rows.map((row) => (
+                      <span
+                        key={`legend-right-${row}`}
+                        className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
+                      >
+                        {row}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {/* Bottom column legend */}
+                {renderColLegend("bottom")}
+              </div>
+            );
+          })()
         )}
       </div>
     </Card>

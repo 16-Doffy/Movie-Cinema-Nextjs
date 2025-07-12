@@ -33,7 +33,13 @@ interface RoomDetailModalProps {
   onUpdate?: () => void;
   seatTypes: SeatType[];
   seatTypesError?: string | null;
-  onCoupleSeatWarning?: (warning: { isOpen: boolean; selectedCount: number; onCorrect: () => void } | null) => void;
+  onCoupleSeatWarning?: (
+    warning: {
+      isOpen: boolean;
+      selectedCount: number;
+      onCorrect: () => void;
+    } | null
+  ) => void;
 }
 
 export default function RoomDetailModal({
@@ -457,131 +463,123 @@ export default function RoomDetailModal({
           </div>
 
           {/* Enhanced Seat Layout */}
-          <Card className="glass-effect border border-primary/20 backdrop-blur-xl">
-            <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
-              <CardTitle className="text-lg flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-primary/20">
-                  <Monitor className="h-5 w-5 text-primary" />
-                </div>
-                Cinema Screen Layout
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {/* Enhanced Screen indicator with better contrast */}
-              <div className="mb-8">
-                <div className="w-full h-12 bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 rounded-xl flex items-center justify-center shadow-2xl shadow-slate-900/50 border border-slate-500/40 backdrop-blur-sm">
-                  <div className="flex items-center gap-3">
-                    <Monitor className="h-5 w-5 text-slate-200" />
-                    <span className="text-lg font-bold text-white tracking-wider drop-shadow-sm">
-                      SCREEN
-                    </span>
-                    <Monitor className="h-5 w-5 text-slate-200" />
-                  </div>
-                </div>
-                <div className="mt-2 text-center">
-                  <Badge
-                    variant="outline"
-                    className="bg-background/50 border-border/50 text-foreground"
-                  >
-                    Front of Cinema
-                  </Badge>
+          {/* <Card className="glass-effect border border-primary/20 backdrop-blur-xl"> */}
+          <CardContent>
+            {/* Enhanced Screen indicator with better contrast */}
+            <div className="mb-8">
+              <div className="w-full h-12 bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 rounded-xl flex items-center justify-center shadow-2xl shadow-slate-900/50 border border-slate-500/40 backdrop-blur-sm">
+                <div className="flex items-center gap-3">
+                  <Monitor className="h-5 w-5 text-slate-200" />
+                  <span className="text-lg font-bold text-white tracking-wider drop-shadow-sm">
+                    SCREEN
+                  </span>
+                  <Monitor className="h-5 w-5 text-slate-200" />
                 </div>
               </div>
+              <div className="mt-2 text-center">
+                <Badge
+                  variant="outline"
+                  className="bg-background/50 border-border/50 text-foreground"
+                >
+                  Front of Cinema
+                </Badge>
+              </div>
+            </div>
 
-              {/* Enhanced Seat Grid */}
-              <div className="flex justify-center">
+            {/* Enhanced Seat Grid */}
+            <div className="flex justify-center">
+              <div
+                className="inline-block border-2 border-border/40 rounded-xl p-6 bg-gradient-to-br from-background/90 to-background/70 backdrop-blur-md shadow-2xl select-none"
+                onMouseLeave={handleMouseUp}
+                style={{
+                  userSelect: "none",
+                  WebkitUserSelect: "none",
+                  MozUserSelect: "none",
+                  msUserSelect: "none",
+                }}
+              >
                 <div
-                  className="inline-block border-2 border-border/40 rounded-xl p-6 bg-gradient-to-br from-background/90 to-background/70 backdrop-blur-md shadow-2xl select-none"
-                  onMouseLeave={handleMouseUp}
+                  className="grid gap-1"
                   style={{
-                    userSelect: "none",
-                    WebkitUserSelect: "none",
-                    MozUserSelect: "none",
-                    msUserSelect: "none",
+                    gridTemplateColumns: `repeat(${layoutCols}, 1fr)`,
                   }}
                 >
-                  <div
-                    className="grid gap-1"
-                    style={{
-                      gridTemplateColumns: `repeat(${layoutCols}, 1fr)`,
-                    }}
-                  >
-                    {seatLayout.map((row, rowIndex) =>
-                      row.map((cell, colIndex) => (
-                        <div
-                          key={`${rowIndex}-${colIndex}`}
-                          data-seat={cell.id}
-                          className={getCellStyle(cell, rowIndex, colIndex)}
-                          onMouseDown={(e) =>
-                            handleMouseDown(rowIndex, colIndex, e)
-                          }
-                          onMouseMove={(e) =>
-                            handleMouseMove(rowIndex, colIndex, e)
-                          }
-                          onMouseUp={handleMouseUp}
-                          onClick={() => handleCellClick(rowIndex, colIndex)}
-                          title={
-                            cell.type === "seat"
-                              ? cell.isCoupleSeat
-                                ? `${cell.id} - Couple Seat (${cell.seatType?.seat_type_name}) - Partner: ${cell.couplePartner}`
-                                : `${cell.id} (${cell.seatType?.seat_type_name})`
-                              : `${cell.id} - Empty`
-                          }
-                          style={{ userSelect: "none" }}
-                        >
-                          {cell.type === "seat" && (
-                            <>
-                              <span className="text-[10px] font-bold z-10 relative">
-                                {cell.isCoupleSeat ? "♥" : cell.id}
-                              </span>
-                              {cell.exists && cell.databaseId && (
-                                <button
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    if (cell.databaseId) {
-                                      handleDeleteSeat(cell.databaseId);
-                                    }
-                                  }}
-                                  className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 text-white rounded-full flex items-center justify-center hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg z-20"
-                                  aria-label={`Delete seat ${cell.id}`}
-                                  title="Delete seat"
-                                >
-                                  <Trash2
-                                    className="h-2 w-2"
-                                    aria-hidden="true"
-                                  />
-                                </button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
+                  {seatLayout.map((row, rowIndex) =>
+                    row.map((cell, colIndex) => (
+                      <div
+                        key={`${rowIndex}-${colIndex}`}
+                        data-seat={cell.id}
+                        className={getCellStyle(cell, rowIndex, colIndex)}
+                        onMouseDown={(e) =>
+                          handleMouseDown(rowIndex, colIndex, e)
+                        }
+                        onMouseMove={(e) =>
+                          handleMouseMove(rowIndex, colIndex, e)
+                        }
+                        onMouseUp={handleMouseUp}
+                        onClick={() => handleCellClick(rowIndex, colIndex)}
+                        title={
+                          cell.type === "seat"
+                            ? cell.isCoupleSeat
+                              ? `${cell.id} - Couple Seat (${cell.seatType?.seat_type_name}) - Partner: ${cell.couplePartner}`
+                              : `${cell.id} (${cell.seatType?.seat_type_name})`
+                            : `${cell.id} - Empty`
+                        }
+                        style={{ userSelect: "none" }}
+                      >
+                        {cell.type === "seat" && (
+                          <>
+                            <span className="text-[10px] font-bold z-10 relative">
+                              {cell.isCoupleSeat ? "♥" : cell.id}
+                            </span>
+                            {cell.exists && cell.databaseId && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (cell.databaseId) {
+                                    handleDeleteSeat(cell.databaseId);
+                                  }
+                                }}
+                                className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-br from-red-500 to-red-600 text-white rounded-full flex items-center justify-center hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-lg z-20"
+                                aria-label={`Delete seat ${cell.id}`}
+                                title="Delete seat"
+                              >
+                                <Trash2
+                                  className="h-2 w-2"
+                                  aria-hidden="true"
+                                />
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
+            </div>
 
-              {/* Enhanced Row labels */}
-              <div className="mt-6 text-center space-y-2">
-                <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
-                  <Badge variant="outline" className="bg-background/50">
-                    Rows: A-{String.fromCharCode(64 + layoutRows)}
-                  </Badge>
-                  <Badge variant="outline" className="bg-background/50">
-                    Columns: 1-{layoutCols}
-                  </Badge>
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Hover over seats to see details • Click to select/deselect •
-                  Drag to select multiple
-                </p>
-                <p className="text-xs text-amber-400 mt-1">
-                  💡 For Couple Seats: Select 2 adjacent horizontal seats or
-                  drag to create pairs
-                </p>
+            {/* Enhanced Row labels */}
+            <div className="mt-6 text-center space-y-2">
+              <div className="flex items-center justify-center gap-4 text-sm text-muted-foreground">
+                <Badge variant="outline" className="bg-background/50">
+                  Rows: A-{String.fromCharCode(64 + layoutRows)}
+                </Badge>
+                <Badge variant="outline" className="bg-background/50">
+                  Columns: 1-{layoutCols}
+                </Badge>
               </div>
-            </CardContent>
-          </Card>
+              <p className="text-xs text-muted-foreground">
+                Hover over seats to see details • Click to select/deselect •
+                Drag to select multiple
+              </p>
+              <p className="text-xs text-amber-400 mt-1">
+                💡 For Couple Seats: Select 2 adjacent horizontal seats or drag
+                to create pairs
+              </p>
+            </div>
+          </CardContent>
+          {/* </Card> */}
 
           {/* Enhanced Summary */}
           {selectedSeats.length > 0 && (
