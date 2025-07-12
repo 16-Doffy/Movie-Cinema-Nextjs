@@ -8,11 +8,11 @@ import { useHotkeys } from "react-hotkeys-hook";
 export default function SearchBar({
   initialValue = "",
   onSearchAction,
+  instantSearch = false,
 }: SearchBarProps) {
   const [query, setQuery] = useState(initialValue);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Focus input khi component mount
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
@@ -23,7 +23,17 @@ export default function SearchBar({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearchAction(query.trim());
+    if (!instantSearch) { 
+      onSearchAction(query.trim());
+    }
+  };
+
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setQuery(value);
+    if (instantSearch) { 
+      onSearchAction(value.trim());
+    }
   };
 
   const handleClear = () => {
@@ -41,12 +51,12 @@ export default function SearchBar({
           ref={inputRef}
           type="text"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={handleChange} // Sử dụng handleChange mới
           placeholder="Tìm kiếm phim..."
           className={styles.input}
         />
 
-        {query && ( //chỉ xuất hiện khi user nhập
+        {query && (
           <button
             type="button"
             onClick={handleClear}
@@ -56,12 +66,14 @@ export default function SearchBar({
           </button>
         )}
       </div>
-      <div className={styles.buttonEnter}>
-        <span>Nhấn Enter để tìm kiếm</span>
-        <kbd className={styles.kbdBrand}>
-          <span className="text-xs">&#9830;TXciné</span>
-        </kbd>
-      </div>
+      {/* {!instantSearch && ( // Chỉ hiển thị khi không phải instant search
+        <div className={styles.buttonEnter}>
+          <span>Nhấn Enter để tìm kiếm</span>
+          <kbd className={styles.kbdBrand}>
+            <span className="text-xs">&#9830;TXciné</span>
+          </kbd>
+        </div>
+      )} */}
     </form>
   );
 }

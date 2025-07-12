@@ -188,7 +188,8 @@ export function useUserBooking(
       schedules.selectedSchedule!,
       customerId,
       paymentMethodId,
-      () => {
+      (orderResponse: any) => {
+        console.log("orderResponse", orderResponse);
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
           socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
@@ -197,7 +198,7 @@ export function useUserBooking(
 
         // Save ticket info to localStorage for success page
         const ticketInfo = {
-          ticketId: Date.now().toString(),
+          ticketId: orderResponse.id.toString(),
           movieName: movies.selectedMovie?.name || "Unknown Movie",
           showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
           theater: `Room ${schedules.selectedSchedule?.cinema_room_id || "Unknown"}`,
@@ -209,7 +210,7 @@ export function useUserBooking(
         localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
 
         // Redirect to success page
-        window.location.href = "/booking/success";
+        window.location.href = `/booking/success?orderId=${orderResponse.id}&total=${cart.getTotalPrice()}&paymentMethod=${orderResponse.transaction?.PaymentMethod?.method_name || ''}`;
       },
       (error: string) => {
         // Redirect to failure page

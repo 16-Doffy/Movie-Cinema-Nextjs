@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { getMovieDetails } from "@/api/modules/search";
 import type { Movie } from "../MovieCard/MovieCard.types";
-import Link from "next/link";
 import styles from '../MovieDetail/MovieDetail.styles'
 const MovieDetail = ({ movieId }: { movieId: string }) => {
   const [movie, setMovie] = useState<Movie | null>(null);
@@ -78,12 +77,6 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
                 </p>
               </div>
             )}
-
-            <span className={styles.book}>
-              <Link href="/booking" className="">
-                <p className="animate-bounce">&#9759; </p>Đặt vé ngay
-              </Link>
-            </span>
           </div>
         </div>
       </div>
@@ -145,7 +138,7 @@ const ListItems = ({
   return (
     <div className="flex flex-wrap gap-1">
       {items.map((item) => (
-        <span key={item.id} className="bg-gray-100 px-2 py-1 rounded text-sm">
+        <span key={item.id} className="px-2 py-1 rounded text-lg font-sans">
           {item.name}
         </span>
       ))}

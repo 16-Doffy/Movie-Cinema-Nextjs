@@ -1,4 +1,6 @@
 "use client";
+import { Suspense } from "react";
+import BookingSuccessClient from "./BookingSuccessClient";
 
 // Force dynamic rendering
 export const dynamic = 'force-dynamic';
@@ -17,24 +19,10 @@ interface TicketInfo {
   price: number;
 }
 
-export default function BookingSuccessPage() {
-  const [ticket, setTicket] = useState<TicketInfo | null>(null);
-  const searchParams = useSearchParams();
-  const totalFromUrl = searchParams.get('total');
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const data = localStorage.getItem("latest_ticket");
-      if (data) setTicket(JSON.parse(data));
-    }
-  }, []);
-
-  // Ưu tiên lấy giá từ URL nếu có, nếu không thì lấy từ ticket, nếu không có thì là 0
-  const price = totalFromUrl ? Number(totalFromUrl) : (ticket?.price ?? 0);
-
+export default function Page() {
   return (
-    <PageLayout>
-      <BookingSuccess ticket={ticket ? { ...ticket, price } : null} backHref="/" homeHref="/" />
-    </PageLayout>
+    <Suspense fallback={<div>Loading...</div>}>
+      <BookingSuccessClient />
+    </Suspense>
   );
 } 

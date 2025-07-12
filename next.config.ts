@@ -1,10 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Enable source maps in development for better debugging
-  productionBrowserSourceMaps: false,
+  productionBrowserSourceMaps: false, // Disable in production for security
 
-  // Image optimization with consolidated patterns
   images: {
     remotePatterns: [
       // Media and CDN services

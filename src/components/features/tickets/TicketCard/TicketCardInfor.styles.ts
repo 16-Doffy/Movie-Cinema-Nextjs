@@ -2,6 +2,7 @@
 const primaryColor = "#ff1667"; // đỏ tươi
 const secondaryColor = "#ff1667";
 const bgDark = "#18171c";
+const cyanColor = "#d58489"; // màu cyan  
 
 export const ticketCardStyles = {
   // Bỏ border đỏ ở đây:
@@ -44,4 +45,6 @@ export const ticketCardStyles = {
   price: "font-extrabold text-xl ml-2 text-[#ff1667]",
   downloadIcon: "w-6 h-6 mr-1 text-black",
   downloadText: "text-black font-bold",
+  OrderTitle:`text-3xl font-extrabold text-[${primaryColor}]`,
+  OrderDate:`ml-2 font-medium text-zinc-100`,
 };

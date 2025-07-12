@@ -7,18 +7,12 @@ import Cookies from 'js-cookie';
 import { userProfileStyles as styles } from './UserProfile.styles';
 
 const UserProfile: React.FC = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen,] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const auth = useAuth();
   const [profile, setProfile] = useState({
     username: '',
-    fullName: '',
     email: '',
-    phone: '',
-    birthDate: '',
-    gender: '',
-    address: '',
-    identityCard: ''
   });
 
   useEffect(() => {
@@ -76,41 +70,32 @@ const UserProfile: React.FC = () => {
         return;
       }
 
-      if (!profile.fullName || !profile.email || !profile.phone) {
-        toast.error('Vui lòng điền đầy đủ thông tin bắt buộc');
+      if (!profile.username) {
+        toast.error('Vui lòng nhập username');
         return;
       }
 
       const updateData = {
-        fullName: profile.fullName,
-        email: profile.email,
+        username: profile.username
       };
 
-      const response = await fetch('https://benestjs-production.up.railway.app/profile', {
+      const response = await fetch('https://benestjs-production.up.railway.app/profile/me', {
         method: 'PUT',
         headers: {
+          'accept': '*/*',
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${accessToken}`,
-          'accept': '*/*'
+          'Authorization': `Bearer ${accessToken}`
         },
-        body: JSON.stringify(updateData)
+        body: JSON.stringify(updateData),
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Không thể cập nhật thông tin');
+        throw new Error('Không thể cập nhật thông tin người dùng');
       }
 
-      const updatedData = await response.json();
-      setProfile(prev => ({
-        ...prev,
-        ...updatedData
-      }));
-
-      toast.success('Cập nhật thông tin thành công', {
-        duration: 1500,
-        position: 'top-center',
-      });
+      const updatedProfile = await response.json();
+      setProfile(prev => ({ ...prev, ...updatedProfile }));
+      toast.success('Cập nhật thông tin thành công');
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating profile:', error);
@@ -127,13 +112,34 @@ const UserProfile: React.FC = () => {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.header}>
-        <h2 className={styles.title}>Profile</h2>
+    <div className={styles.wrapper}>
+      <div className={`${styles.sidebar} ${isSidebarOpen ? '' : 'hidden'}`}>
+        <div className={styles.sidebarContent}>
+          <h2 className={styles.sidebarTitle}>Menu</h2>
+          <nav className={styles.nav}>
+            <Link 
+              href="/userprofile" 
+              className={`${styles.navLink} ${styles.navLinkActive}`}
+            >
+              Profile
+            </Link>
+            <Link 
+              href="/userprofile/bookinghistory" 
+              className={styles.navLink}
+            >
+              Booking History
+            </Link>
+            <Link 
+              href="/userprofile/scorehistory" 
+              className={styles.navLink}
+            >
+              Score History
+            </Link>
+          </nav>
+        </div>
       </div>
 
-      {/* Main Content */}
-      <div className={styles.content}>
+      <div className={styles.mainContent}>
         <div className="flex flex-col gap-4 mb-6">
           <div className="flex items-center justify-start">
             <button
@@ -141,13 +147,13 @@ const UserProfile: React.FC = () => {
               className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
             >
               <Pencil className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2" />
-              {isEditing ? 'Cancel' : 'Edit Profile'}
+              {isEditing ? 'Cancel' : 'Update Profile'}
             </button>
           </div>
         </div>
         <form onSubmit={handleSubmit} className={styles.form}>
           <div className="space-y-6">
-            <div className={styles.form}>
+            <div className={styles.grid}>
               <div>
                 <label className={styles.label}>Username</label>
                 <input
@@ -159,99 +165,35 @@ const UserProfile: React.FC = () => {
                   className={styles.input}
                 />
               </div>
-              
-              <div>
-                <label className={styles.label}>Full Name</label>
-                <input
-                  type="text"
-                  name="fullName"
-                  value={profile.fullName}
-                  disabled={!isEditing}
-                  onChange={handleChange}
-                  className={styles.input}
-                />
-              </div>
 
-              <div className={styles.label}>
+              <div>
                 <label className={styles.label}>Email</label>
                 <input
                   type="email"
                   name="email"
                   value={profile.email}
-                  disabled={!isEditing}
-                  onChange={handleChange}
-                  className={styles.input}
-                />
-              </div>
-
-              <div>
-                <label className={styles.label}>Phone</label>
-                <input
-                  type="tel"
-                  name="phone"
-                  value={profile.phone}
-                  disabled={!isEditing}
-                  onChange={handleChange}
-                  className={styles.input}
-                />
-              </div>
-
-              <div>
-                <label className={styles.label}>Birth Date</label>
-                <input
-                  type="date"
-                  name="birthDate"
-                  value={profile.birthDate}
-                  disabled={!isEditing}
-                  onChange={handleChange}
-                  className={styles.input + ' [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert [&::-webkit-calendar-picker-indicator]:opacity-70 [&::-webkit-calendar-picker-indicator]:hover:opacity-100'}
-                />
-              </div>
-
-              <div>
-                <label className={styles.label}>Gender</label>
-                <select
-                  name="gender"
-                  value={profile.gender}
-                  disabled={!isEditing}
-                  onChange={handleChange}
-                  className={styles.input}
-                >
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                </select>
-              </div>
-
-              <div>
-                <label className={styles.label}>Identity Card</label>
-                <input
-                  type="text"
-                  name="identityCard"
-                  value={profile.identityCard}
-                  disabled={!isEditing}
-                  onChange={handleChange}
-                  className={styles.input}
-                />
-              </div>
-
-              <div className={styles.label}>
-                <label className={styles.label}>Address</label>
-                <input
-                  type="text"
-                  name="address"
-                  value={profile.address}
-                  disabled={!isEditing}
-                  onChange={handleChange}
+                  disabled
                   className={styles.input}
                 />
               </div>
             </div>
 
+            {/* QR Code Section */}
+            {profile.email && (
+              <div className={`${styles.qrCodeContainer} flex flex-col items-center`}>
+                <h3 className={styles.qrCodeTitle}>Mã QR của bạn</h3>
+                <img 
+                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(profile.email)}`}
+                  alt="QR Code" 
+                  className={styles.qrCodeImage}
+                />
+              </div>
+            )}
+
             {isEditing && (
               <button
                 type="submit"
-                className={styles.submitButton}
+                className={styles.button}
               >
                 Save Changes
               </button>
@@ -263,4 +205,4 @@ const UserProfile: React.FC = () => {
   );
 };
 
-export default UserProfile; 
+export default UserProfile;

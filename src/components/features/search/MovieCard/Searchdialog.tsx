@@ -1,29 +1,35 @@
 "use client";
-
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useHotkeys } from "react-hotkeys-hook";
-
-const mockMovies = [
-  "Inception",
-  "Interstellar",
-  "The Dark Knight",
-  "Avatar",
-  "Avengers: Endgame",
-  "Tenet",
-  "The Matrix",
-  "John Wick",
-];
+import { MovieSearchResult } from "@/components/features/search/SearchMovie";
+import { getAllMovies } from "@/api/modules/search";
 
 export default function Searchdialog() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [movies, setMovies] = useState<MovieSearchResult[]>([]);
+  const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-
-  /* ⌘/Ctrl + K mở ô search */
   useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
+
+  useEffect(() => {
+    const fetchMovies = async () => {
+      try {
+        setLoading(true);
+        const data = await getAllMovies();
+        setMovies(data.filter((movie) => movie.is_deleted !== true));
+      } catch (error) {
+        console.error("Error fetching movies:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMovies();
+  }, []);
 
   /* focus khi open */
   useEffect(() => {
@@ -33,7 +39,9 @@ export default function Searchdialog() {
 
   const filtered =
     query.length > 0
-      ? mockMovies.filter((t) => t.toLowerCase().includes(query.toLowerCase()))
+      ? movies.filter((movie) =>
+          movie.name?.toLowerCase().includes(query.toLowerCase())
+        )
       : [];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -96,21 +104,39 @@ export default function Searchdialog() {
       </form>
 
       {/* Dropdown gợi ý */}
-      {open && filtered.length > 0 && (
-        <ul className="absolute top-full mt-2 w-64 sm:w-80 max-h-60 overflow-y-auto bg-background border border-border rounded-lg shadow-lg animate-fade-in z-20">
-          {filtered.map((title) => (
-            <li
-              key={title}
-              onClick={() => {
-                router.push(`/search?q=${encodeURIComponent(title)}`);
-                setOpen(false);
-              }}
-              className="px-3 py-2 text-sm hover:bg-primary/10 cursor-pointer"
-            >
-              {title}
-            </li>
-          ))}
-        </ul>
+      {open && (
+        <div className="absolute top-full mt-2 w-64 sm:w-80 max-h-60 overflow-y-auto bg-background border border-border rounded-lg shadow-lg animate-fade-in z-20">
+          {loading ? (
+            <div className="p-3 text-sm text-center text-muted-foreground">
+              Loading...
+            </div>
+          ) : filtered.length > 0 ? (
+            <ul>
+              {filtered.map((movie) => (
+                <li
+                  key={movie.id}
+                  onClick={() => {
+                    router.push(
+                      `/search?q=${encodeURIComponent(movie.name || "")}`
+                    );
+                    setOpen(false);
+                  }}
+                  className="px-3 py-2 text-sm hover:bg-primary/10 cursor-pointer"
+                >
+                  {movie.name}
+                </li>
+              ))}
+            </ul>
+          ) : query ? (
+            <div className="p-3 text-sm text-center text-muted-foreground">
+              No results found for "{query}"
+            </div>
+          ) : (
+            <div className="p-3 text-sm text-center text-muted-foreground">
+              Start typing to search movies
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

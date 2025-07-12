@@ -1,9 +1,8 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { EmployeeBookingMovie } from "@/constants/employee-booking";
 import { movieApi } from "@/api";
 
-// Helper function to check if a movie is currently active
 export const isMovieActive = (movie: EmployeeBookingMovie): boolean => {
   const now = new Date();
   const fromDate = new Date(movie.from_date);
@@ -51,7 +50,6 @@ export function useMovies(
     initialData: initialMovies.length > 0 ? initialMovies : undefined,
   });
 
-  // Filter movies to only show currently active ones
   const movies = useMemo(() => {
     const activeMovies = allMovies.filter(isMovieActive);
 
@@ -62,16 +60,14 @@ export function useMovies(
     setSelectedMovie(null);
   };
 
-  // Legacy fetchMovies function for backward compatibility
-  const fetchMovies = async () => {
-    // This now triggers React Query refetch
-    console.log(
-      "fetchMovies called - React Query will handle the actual fetch"
-    );
-  };
+  const fetchMovies = async () => { };
+  const filteredMovies = movies.filter(
+    (movie) => isMovieActive(movie) && (movie as any).is_deleted !== true
+  );
 
   return {
     movies,
+    filteredMovies,
     selectedMovie,
     setSelectedMovie,
     loading,

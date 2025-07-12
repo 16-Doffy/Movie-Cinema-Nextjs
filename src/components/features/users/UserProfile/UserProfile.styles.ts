@@ -1,24 +1,20 @@
 export const userProfileStyles = {
-  container: 'bg-white rounded-lg shadow',
-  header: 'px-6 py-4 border-b border-gray-200',
-  title: 'text-lg font-medium text-gray-900',
-  content: 'p-6',
-  avatar: {
-    container: 'flex items-center space-x-4',
-    image: 'h-16 w-16 rounded-full',
-    info: 'flex-1 min-w-0',
-    name: 'text-lg font-medium text-gray-900 truncate',
-    email: 'text-sm text-gray-500'
-  },
-  form: 'mt-6 space-y-6',
-  formGroup: 'grid grid-cols-1 gap-6 sm:grid-cols-2',
-  label: 'block text-sm font-medium text-gray-700',
-  input: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm',
-  select: 'mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 sm:text-sm',
-  checkbox: 'h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500',
-  checkboxLabel: 'ml-2 block text-sm text-gray-900',
-  checkboxGroup: 'flex items-center',
-  error: 'mt-2 text-sm text-red-600',
-  actions: 'mt-6 flex justify-end',
-  submitButton: 'inline-flex justify-center rounded-md border border-transparent bg-primary-600 py-2 px-4 text-sm font-medium text-white shadow-sm hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2'
-}; 
+  container: "min-h-screen relative overflow-hidden bg-gradient-to-br from-background/8 via-background to-background/12",
+  wrapper: "flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]",
+  sidebar: "glass-effect-ultra border-b md:border-r border-white/20 w-full md:w-64 flex-shrink-0 md:min-h-full",
+  sidebarContent: "p-4 h-full",
+  sidebarTitle: "text-xl font-semibold mb-6 text-foreground",
+  nav: "space-y-4",
+  navLink: "block py-2.5 px-4 rounded transition duration-200 hover:bg-white/10 text-foreground",
+  navLinkActive: "bg-primary/20",
+  mainContent: "flex-1 p-4 md:p-6",
+  form: "p-6 md:p-8 rounded-2xl glass-effect-ultra border border-white/20 shadow-2xl shadow-white/10 max-w-4xl mx-auto",
+  grid: "grid grid-cols-1 md:grid-cols-2 gap-8",
+  label: "block text-xl font-medium text-white mb-2",
+  input: "w-full pl-4 h-12 rounded-xl glass-effect hover:glass-effect-strong focus:glass-effect-ultra text-white transition-all duration-300 focus:outline-none",
+  button: "w-full px-8 py-3 rounded-xl glass-effect-strong hover:glass-effect-ultra border border-white/30 hover:border-white/50 text-white hover:text-white transition-all duration-300 font-medium mt-8",
+  buttonContainer: "flex justify-center w-full col-span-full",
+  qrCodeContainer: "flex flex-col items-center",
+  qrCodeTitle: "text-xl font-semibold mb-4 text-foreground",
+  qrCodeImage: "w-48 h-48 object-contain rounded-lg p-2 invert"
+};
