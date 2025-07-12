@@ -31,6 +31,7 @@ import {
 } from "@/api/modules/cinema-rooms";
 import RoomForm from "../../../components/admin/cinema-rooms/RoomForm";
 import RoomDetailModal from "../../../components/admin/cinema-rooms/RoomDetailModal";
+import CoupleSeatWarningModal from "../../../components/admin/cinema-rooms/CoupleSeatWarningModal";
 import { useAdminCinemaRooms } from "@/hooks/features/use-admin-cinema-rooms";
 import { Pagination } from "@/components/ui/pagination";
 
@@ -75,6 +76,11 @@ export default function RoomManagement({
   const [showRoomDetail, setShowRoomDetail] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<CinemaRoom | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "table">("table");
+  const [coupleSeatWarning, setCoupleSeatWarning] = useState<{
+    isOpen: boolean;
+    selectedCount: number;
+    onCorrect: () => void;
+  } | null>(null);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -203,7 +209,9 @@ export default function RoomManagement({
 
   const handleRestore = useCallback(
     async (id: number) => {
-      if (window.confirm("Are you sure you want to restore this cinema room?")) {
+      if (
+        window.confirm("Are you sure you want to restore this cinema room?")
+      ) {
         await restoreCinemaRoom(id);
       }
     },
@@ -231,6 +239,7 @@ export default function RoomManagement({
   const handleCloseRoomDetail = useCallback(() => {
     setShowRoomDetail(false);
     setSelectedRoom(null);
+    setCoupleSeatWarning(null); // Clear couple seat warning when closing room detail modal
   }, []);
 
   const clearFilters = useCallback(() => {
@@ -326,7 +335,9 @@ export default function RoomManagement({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowDeleted(!showDeleted)}
-                aria-label={showDeleted ? "Hide deleted rooms" : "Show deleted rooms"}
+                aria-label={
+                  showDeleted ? "Hide deleted rooms" : "Show deleted rooms"
+                }
                 className={`glass-effect border-border/50 transition-all duration-300 ${
                   showDeleted
                     ? "bg-primary/10 border-primary/50 text-primary"
@@ -352,7 +363,11 @@ export default function RoomManagement({
                 onClick={() =>
                   setViewMode(viewMode === "grid" ? "table" : "grid")
                 }
-                aria-label={viewMode === "grid" ? "Switch to table view" : "Switch to grid view"}
+                aria-label={
+                  viewMode === "grid"
+                    ? "Switch to table view"
+                    : "Switch to grid view"
+                }
                 className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
               >
                 {viewMode === "grid" ? (
@@ -576,6 +591,14 @@ export default function RoomManagement({
         onUpdate={refreshCinemaRooms}
         seatTypes={seatTypes}
         seatTypesError={seatTypesError}
+        onCoupleSeatWarning={setCoupleSeatWarning}
+      />
+
+      {/* Couple Seat Warning Modal */}
+      <CoupleSeatWarningModal
+        isOpen={coupleSeatWarning?.isOpen || false}
+        selectedCount={coupleSeatWarning?.selectedCount || 0}
+        onCorrect={coupleSeatWarning?.onCorrect || (() => {})}
       />
     </div>
   );

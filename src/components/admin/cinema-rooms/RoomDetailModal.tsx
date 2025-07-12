@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,18 +18,13 @@ import {
   Users,
   AlertCircle,
   CheckCircle,
-  MousePointer,
   Move,
   Maximize2,
   Minimize2,
   Palette,
 } from "lucide-react";
-import {
-  CinemaRoom,
-  Seat,
-  SeatType,
-  seatsApi,
-} from "@/api/modules/cinema-rooms";
+import { CinemaRoom, SeatType } from "@/api/modules/cinema-rooms";
+import { useSeatManagement } from "@/hooks/features/use-seat-management";
 
 interface RoomDetailModalProps {
   isOpen: boolean;
@@ -38,23 +33,7 @@ interface RoomDetailModalProps {
   onUpdate?: () => void;
   seatTypes: SeatType[];
   seatTypesError?: string | null;
-}
-
-interface SeatLayoutCell {
-  id: string;
-  row: string;
-  column: string;
-  type: "seat" | "aisle" | "empty";
-  seatType?: SeatType;
-  exists?: boolean;
-  databaseId?: string; // Database ID for existing seats
-}
-
-interface DragArea {
-  startRow: number;
-  startCol: number;
-  endRow: number;
-  endCol: number;
+  onCoupleSeatWarning?: (warning: { isOpen: boolean; selectedCount: number; onCorrect: () => void } | null) => void;
 }
 
 export default function RoomDetailModal({
@@ -64,312 +43,60 @@ export default function RoomDetailModal({
   onUpdate,
   seatTypes,
   seatTypesError,
+  onCoupleSeatWarning,
 }: RoomDetailModalProps) {
-  // State management
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [seats, setSeats] = useState<Seat[]>([]);
-  const [layoutRows, setLayoutRows] = useState(8);
-  const [layoutCols, setLayoutCols] = useState(12);
-  const [seatLayout, setSeatLayout] = useState<SeatLayoutCell[][]>([]);
-  const [selectedSeatType, setSelectedSeatType] = useState(1);
-  const [dragArea, setDragArea] = useState<DragArea | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Canvas refs for drawing
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{ row: number; col: number } | null>(null);
+  // Use the seat management hook
+  const {
+    loading,
+    error,
+    seats,
+    layoutRows,
+    layoutCols,
+    seatLayout,
+    selectedSeatType,
+    dragArea,
+    isDragging,
+    selectedSeats,
+    existingSeatsCount,
+    coupleSeatWarning,
+    setLayoutRows,
+    setLayoutCols,
+    setSelectedSeatType,
+    setError,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    handleCellClick,
+    clearLayout,
+    clearCoupleSeats,
+    handleCreateSeats,
+    handleDeleteSeat,
+    getCellStyle,
+  } = useSeatManagement({
+    room,
+    seatTypes,
+    isOpen,
+    onUpdate,
+  });
 
-  // Initialize layout
-  const initializeLayout = () => {
-    const layout: SeatLayoutCell[][] = [];
-    for (let row = 0; row < layoutRows; row++) {
-      const rowCells: SeatLayoutCell[] = [];
-      for (let col = 0; col < layoutCols; col++) {
-        const rowChar = String.fromCharCode(65 + row);
-        const colNum = col + 1;
-        rowCells.push({
-          id: `${rowChar}${colNum}`,
-          row: rowChar,
-          column: colNum.toString(),
-          type: "empty",
-        });
-      }
-      layout.push(rowCells);
-    }
-    setSeatLayout(layout);
-  };
-
-  // Load existing seats for the room
-  const loadSeats = async () => {
-    if (!room) return;
-
-    try {
-      setLoading(true);
-      const roomSeats = await seatsApi.getByRoom(room.id.toString());
-      setSeats(roomSeats || []);
-
-      // Mark existing seats in layout
-      setSeatLayout((prevLayout) => {
-        const newLayout = prevLayout.map((row) =>
-          row.map((cell) => {
-            // Match seats by position (seat_row + seat_column) instead of database ID
-            const existingSeat = roomSeats?.find((seat) => {
-              const seatPosition = `${seat.seat_row}${seat.seat_column}`;
-              return seatPosition === cell.id && !seat.is_deleted;
-            });
-            
-            if (existingSeat) {
-              return {
-                ...cell,
-                type: "seat" as const,
-                exists: true,
-                seatType: existingSeat.seatType,
-                // Store the database ID for deletion operations
-                databaseId: existingSeat.id,
-              };
-            }
-            return { ...cell, exists: false };
-          })
-        );
-        return newLayout;
-      });
-    } catch (err) {
-      setError("Failed to load seats");
-      console.error("Error loading seats:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Initialize when modal opens
+  // Pass couple seat warning to parent
   useEffect(() => {
-    if (isOpen && room) {
-      initializeLayout();
-      loadSeats();
-      setError(null);
+    if (onCoupleSeatWarning) {
+      onCoupleSeatWarning(coupleSeatWarning);
     }
-  }, [isOpen, room, layoutRows, layoutCols]);
-
-  // Handle mouse events for dragging
-  const handleMouseDown = (row: number, col: number) => {
-    setIsDragging(true);
-    dragStartRef.current = { row, col };
-    setDragArea({ startRow: row, startCol: col, endRow: row, endCol: col });
-  };
-
-  const handleMouseMove = (row: number, col: number) => {
-    if (isDragging && dragStartRef.current) {
-      setDragArea({
-        startRow: Math.min(dragStartRef.current.row, row),
-        startCol: Math.min(dragStartRef.current.col, col),
-        endRow: Math.max(dragStartRef.current.row, row),
-        endCol: Math.max(dragStartRef.current.col, col),
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (isDragging && dragArea) {
-      // Apply selection to layout
-      setSeatLayout((prev) => {
-        const newLayout = [...prev];
-        for (let r = dragArea.startRow; r <= dragArea.endRow; r++) {
-          for (let c = dragArea.startCol; c <= dragArea.endCol; c++) {
-            if (newLayout[r] && newLayout[r][c] && !newLayout[r][c].exists) {
-              newLayout[r][c] = {
-                ...newLayout[r][c],
-                type: "seat",
-                seatType: seatTypes.find((st) => st.id === selectedSeatType),
-              };
-            }
-          }
-        }
-        return newLayout;
-      });
-      setIsDragging(false);
-      setDragArea(null);
-      dragStartRef.current = null;
-    }
-  };
-
-  const handleCellClick = (row: number, col: number) => {
-    // Single click to toggle seat (only when not dragging)
-    if (!isDragging) {
-      setSeatLayout((prev) => {
-        const newLayout = [...prev];
-        const cell = newLayout[row][col];
-        if (!cell.exists) {
-          if (cell.type === "seat") {
-            newLayout[row][col] = {
-              ...cell,
-              type: "empty",
-              seatType: undefined,
-            };
-          } else {
-            newLayout[row][col] = {
-              ...cell,
-              type: "seat",
-              seatType: seatTypes.find((st) => st.id === selectedSeatType),
-            };
-          }
-        }
-        return newLayout;
-      });
-    }
-  };
-
-  // Clear layout
-  const clearLayout = () => {
-    setSeatLayout((prev) =>
-      prev.map((row) =>
-        row.map((cell) => ({
-          ...cell,
-          type: cell.exists ? "seat" : "empty",
-          seatType: cell.exists ? cell.seatType : undefined,
-        }))
-      )
-    );
-  };
-
-  // Get selected seats for bulk creation
-  const getSelectedSeats = () => {
-    const selectedSeats: { row: string; col: string; type: number }[] = [];
-    seatLayout.forEach((row) => {
-      row.forEach((cell) => {
-        if (cell.type === "seat" && !cell.exists && cell.seatType) {
-          selectedSeats.push({
-            row: cell.row,
-            col: cell.column,
-            type: cell.seatType.id,
-          });
-        }
-      });
-    });
-    return selectedSeats;
-  };
-
-  // Create seats using bulk API
-  const handleCreateSeats = async () => {
-    if (!room || getSelectedSeats().length === 0) return;
-
-    try {
-      setLoading(true);
-
-      const selectedSeats = getSelectedSeats();
-
-      // Group seats by type to create sections
-      const seatsByType = selectedSeats.reduce((acc, seat) => {
-        if (!acc[seat.type]) {
-          acc[seat.type] = [];
-        }
-        acc[seat.type].push(`${seat.row}${seat.col}`);
-        return acc;
-      }, {} as Record<number, string[]>);
-
-      // Convert to sections format for bulk API
-      const sections = Object.entries(seatsByType).map(([typeId, seatIds]) => ({
-        seat_type_id: parseInt(typeId),
-        seat_ids: seatIds,
-      }));
-
-      // Use bulk create API with proper structure
-      const bulkData = {
-        seat_column: layoutCols,
-        sections: sections,
-        cinema_room_id: room.id.toString(),
-      };
-
-      await seatsApi.createBulk(bulkData);
-      await loadSeats(); // Reload to show created seats
-      onUpdate?.(); // Notify parent to update
-      setError(null);
-    } catch (err) {
-      setError("Failed to create seats");
-      console.error("Error creating seats:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Delete seat
-  const handleDeleteSeat = async (databaseId: string) => {
-    try {
-      setLoading(true);
-      await seatsApi.softDelete(databaseId);
-      await loadSeats();
-      onUpdate?.();
-    } catch (err) {
-      setError("Failed to delete seat");
-      console.error("Error deleting seat:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Get cell styling with enhanced animations
-  const getCellStyle = (
-    cell: SeatLayoutCell,
-    rowIndex: number,
-    colIndex: number
-  ) => {
-    let baseStyle =
-      "w-8 h-8 border border-border/30 flex items-center justify-center text-xs font-medium cursor-pointer transition-all duration-300 relative hover:scale-110 ";
-
-    // Check if in drag area
-    const inDragArea =
-      dragArea &&
-      rowIndex >= dragArea.startRow &&
-      rowIndex <= dragArea.endRow &&
-      colIndex >= dragArea.startCol &&
-      colIndex <= dragArea.endCol;
-
-    if (cell.type === "seat") {
-      if (cell.exists) {
-        // Existing seat with enhanced gradients
-        const typeColors = {
-          1: "bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-600 shadow-lg shadow-blue-500/30", // Standard
-          2: "bg-gradient-to-br from-purple-500 to-purple-600 text-white border-purple-600 shadow-lg shadow-purple-500/30", // VIP
-          3: "bg-gradient-to-br from-amber-500 to-amber-600 text-white border-amber-600 shadow-lg shadow-amber-500/30", // Premium
-        };
-        baseStyle +=
-          typeColors[cell.seatType?.id as keyof typeof typeColors] ||
-          "bg-gradient-to-br from-gray-500 to-gray-600 text-white shadow-lg";
-      } else {
-        // New seat to be created with softer gradients
-        const typeColors = {
-          1: "bg-gradient-to-br from-blue-300 to-blue-400 text-blue-800 border-blue-400 hover:from-blue-400 hover:to-blue-500", // Standard
-          2: "bg-gradient-to-br from-purple-300 to-purple-400 text-purple-800 border-purple-400 hover:from-purple-400 hover:to-purple-500", // VIP
-          3: "bg-gradient-to-br from-amber-300 to-amber-400 text-amber-800 border-amber-400 hover:from-amber-400 hover:to-amber-500", // Premium
-        };
-        baseStyle +=
-          typeColors[cell.seatType?.id as keyof typeof typeColors] ||
-          "bg-gradient-to-br from-gray-300 to-gray-400 text-gray-800";
-      }
-    } else {
-      // Empty cell with glass effect
-      baseStyle +=
-        "bg-gray-50/80 hover:bg-gray-100/80 border-gray-200 backdrop-blur-sm";
-    }
-
-    if (inDragArea && isDragging && !cell.exists) {
-      baseStyle +=
-        " ring-2 ring-primary ring-opacity-50 bg-primary/20 animate-pulse";
-    }
-
-    return baseStyle;
-  };
+  }, [coupleSeatWarning, onCoupleSeatWarning]);
 
   const getSeatTypeColor = (seatType: SeatType) => {
     const colors = {
-      1: "bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-300 border-blue-500/30",
-      2: "bg-gradient-to-r from-purple-500/20 to-purple-600/20 text-purple-300 border-purple-500/30",
-      3: "bg-gradient-to-r from-amber-500/20 to-amber-600/20 text-amber-300 border-amber-500/30",
+      1: "bg-gradient-to-r from-blue-500/30 to-blue-600/30 text-blue-200 border-blue-500/40",
+      2: "bg-gradient-to-r from-purple-500/30 to-purple-600/30 text-purple-200 border-purple-500/40",
+      3: "bg-gradient-to-r from-amber-500/30 to-amber-600/30 text-amber-200 border-amber-500/40",
     };
     return (
       colors[seatType.id as keyof typeof colors] ||
-      "bg-gradient-to-r from-gray-500/20 to-gray-600/20 text-gray-300 border-gray-500/30"
+      "bg-gradient-to-r from-slate-500/30 to-slate-600/30 text-slate-200 border-slate-500/40"
     );
   };
 
@@ -395,7 +122,12 @@ export default function RoomDetailModal({
                 {seatTypesError ||
                   "No seat types configured. Please add seat types first."}
               </span>
-              <Button onClick={onClose} variant="outline" aria-label="Close modal" className="mt-2">
+              <Button
+                onClick={onClose}
+                variant="outline"
+                aria-label="Close modal"
+                className="mt-2"
+              >
                 Close
               </Button>
             </div>
@@ -404,9 +136,6 @@ export default function RoomDetailModal({
       </div>
     );
   }
-
-  const selectedSeats = getSelectedSeats();
-  const existingSeatsCount = seats.filter((s) => !s.is_deleted).length;
 
   return (
     <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-fade-in">
@@ -738,19 +467,22 @@ export default function RoomDetailModal({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {/* Enhanced Screen indicator */}
+              {/* Enhanced Screen indicator with better contrast */}
               <div className="mb-8">
-                <div className="w-full h-12 bg-gradient-to-r from-gray-800 via-gray-600 to-gray-800 rounded-xl flex items-center justify-center shadow-2xl shadow-gray-900/50 border border-gray-500/30">
+                <div className="w-full h-12 bg-gradient-to-r from-slate-800 via-slate-700 to-slate-800 rounded-xl flex items-center justify-center shadow-2xl shadow-slate-900/50 border border-slate-500/40 backdrop-blur-sm">
                   <div className="flex items-center gap-3">
-                    <Monitor className="h-5 w-5 text-gray-300" />
-                    <span className="text-lg font-bold text-gray-200 tracking-wider">
+                    <Monitor className="h-5 w-5 text-slate-200" />
+                    <span className="text-lg font-bold text-white tracking-wider drop-shadow-sm">
                       SCREEN
                     </span>
-                    <Monitor className="h-5 w-5 text-gray-300" />
+                    <Monitor className="h-5 w-5 text-slate-200" />
                   </div>
                 </div>
                 <div className="mt-2 text-center">
-                  <Badge variant="outline" className="bg-background/50">
+                  <Badge
+                    variant="outline"
+                    className="bg-background/50 border-border/50 text-foreground"
+                  >
                     Front of Cinema
                   </Badge>
                 </div>
@@ -759,9 +491,14 @@ export default function RoomDetailModal({
               {/* Enhanced Seat Grid */}
               <div className="flex justify-center">
                 <div
-                  ref={canvasRef}
-                  className="inline-block border-2 border-border/30 rounded-xl p-6 bg-gradient-to-br from-background/80 to-background/60 backdrop-blur-sm shadow-2xl"
+                  className="inline-block border-2 border-border/40 rounded-xl p-6 bg-gradient-to-br from-background/90 to-background/70 backdrop-blur-md shadow-2xl select-none"
                   onMouseLeave={handleMouseUp}
+                  style={{
+                    userSelect: "none",
+                    WebkitUserSelect: "none",
+                    MozUserSelect: "none",
+                    msUserSelect: "none",
+                  }}
                 >
                   <div
                     className="grid gap-1"
@@ -773,25 +510,29 @@ export default function RoomDetailModal({
                       row.map((cell, colIndex) => (
                         <div
                           key={`${rowIndex}-${colIndex}`}
+                          data-seat={cell.id}
                           className={getCellStyle(cell, rowIndex, colIndex)}
-                          onMouseDown={() =>
-                            handleMouseDown(rowIndex, colIndex)
+                          onMouseDown={(e) =>
+                            handleMouseDown(rowIndex, colIndex, e)
                           }
-                          onMouseMove={() =>
-                            handleMouseMove(rowIndex, colIndex)
+                          onMouseMove={(e) =>
+                            handleMouseMove(rowIndex, colIndex, e)
                           }
                           onMouseUp={handleMouseUp}
                           onClick={() => handleCellClick(rowIndex, colIndex)}
                           title={
                             cell.type === "seat"
-                              ? `${cell.id} (${cell.seatType?.seat_type_name})`
+                              ? cell.isCoupleSeat
+                                ? `${cell.id} - Couple Seat (${cell.seatType?.seat_type_name}) - Partner: ${cell.couplePartner}`
+                                : `${cell.id} (${cell.seatType?.seat_type_name})`
                               : `${cell.id} - Empty`
                           }
+                          style={{ userSelect: "none" }}
                         >
                           {cell.type === "seat" && (
                             <>
                               <span className="text-[10px] font-bold z-10 relative">
-                                {cell.id}
+                                {cell.isCoupleSeat ? "♥" : cell.id}
                               </span>
                               {cell.exists && cell.databaseId && (
                                 <button
@@ -833,6 +574,10 @@ export default function RoomDetailModal({
                 <p className="text-xs text-muted-foreground">
                   Hover over seats to see details • Click to select/deselect •
                   Drag to select multiple
+                </p>
+                <p className="text-xs text-amber-400 mt-1">
+                  💡 For Couple Seats: Select 2 adjacent horizontal seats or
+                  drag to create pairs
                 </p>
               </div>
             </CardContent>

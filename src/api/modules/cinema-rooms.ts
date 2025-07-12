@@ -36,7 +36,7 @@ export interface CinemaRoomFilters {
   take?: number;
   search?: string;
   sortBy?: string;
-  sortOrder?: 'ASC' | 'DESC';
+  sortOrder?: "ASC" | "DESC";
 }
 
 export interface CinemaRoomPaginationResponse {
@@ -88,19 +88,22 @@ export const cinemaRoomsApi = {
    * @param filters Bộ lọc và phân trang
    * @returns Danh sách cinema rooms với thông tin phân trang
    */
-  getAll: async (filters: CinemaRoomFilters = {}): Promise<CinemaRoomPaginationResponse> => {
+  getAll: async (
+    filters: CinemaRoomFilters = {}
+  ): Promise<CinemaRoomPaginationResponse> => {
     try {
       const queryParams = new URLSearchParams();
-      
+
       // Add pagination params
-      if (filters.page) queryParams.append('page', filters.page.toString());
-      if (filters.take) queryParams.append('take', Math.min(filters.take, 100).toString());
-      
+      if (filters.page) queryParams.append("page", filters.page.toString());
+      if (filters.take)
+        queryParams.append("take", Math.min(filters.take, 100).toString());
+
       // Add filter params
-      if (filters.search) queryParams.append('search', filters.search);
-      if (filters.sortBy) queryParams.append('sortBy', filters.sortBy);
-      if (filters.sortOrder) queryParams.append('sortOrder', filters.sortOrder);
-      
+      if (filters.search) queryParams.append("search", filters.search);
+      if (filters.sortBy) queryParams.append("sortBy", filters.sortBy);
+      if (filters.sortOrder) queryParams.append("sortOrder", filters.sortOrder);
+
       const url = buildUrl(`/cinema-rooms/admin?${queryParams.toString()}`);
       return await fetcher(url, {}, { auth: true });
     } catch (error) {
@@ -130,11 +133,15 @@ export const cinemaRoomsApi = {
    */
   create: async (data: CreateCinemaRoomDto): Promise<CinemaRoom> => {
     try {
-      return await fetcher(buildUrl("/cinema-rooms"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      }, { auth: true });
+      return await fetcher(
+        buildUrl("/cinema-rooms"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -147,13 +154,20 @@ export const cinemaRoomsApi = {
    * @param data Thông tin cần cập nhật
    * @returns Cinema room đã cập nhật
    */
-  update: async (id: number, data: UpdateCinemaRoomDto): Promise<CinemaRoom> => {
+  update: async (
+    id: number,
+    data: UpdateCinemaRoomDto
+  ): Promise<CinemaRoom> => {
     try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/cinema-rooms/${id}`),
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -167,9 +181,13 @@ export const cinemaRoomsApi = {
    */
   softDelete: async (id: number): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}/soft-delete`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/cinema-rooms/${id}/soft-delete`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -183,9 +201,13 @@ export const cinemaRoomsApi = {
    */
   hardDelete: async (id: number): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
-        method: "DELETE",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/cinema-rooms/${id}`),
+        {
+          method: "DELETE",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -199,9 +221,13 @@ export const cinemaRoomsApi = {
    */
   restore: async (id: number): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl(`/cinema-rooms/${id}/restore`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/cinema-rooms/${id}/restore`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -240,11 +266,15 @@ export const seatsApi = {
 
   createBulk: async (data: BulkCreateSeatDto): Promise<Seat[]> => {
     try {
-      return await fetcher(buildUrl("/seat/bulk"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      }, { auth: true });
+      return await fetcher(
+        buildUrl("/seat/bulk"),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -253,11 +283,15 @@ export const seatsApi = {
 
   update: async (id: string, data: UpdateSeatDto): Promise<Seat> => {
     try {
-      return await fetcher(buildUrl(`/seat/${id}`), {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/seat/${id}`),
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -266,9 +300,28 @@ export const seatsApi = {
 
   softDelete: async (id: string): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl(`/seat/${id}`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/seat/${id}`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  hardDelete: async (id: string): Promise<{ message: string }> => {
+    try {
+      return await fetcher(
+        buildUrl(`/seat/${id}`),
+        {
+          method: "DELETE",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
