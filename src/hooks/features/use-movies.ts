@@ -54,9 +54,7 @@ export function useMovies(
   // Filter movies to only show currently active ones
   const movies = useMemo(() => {
     const activeMovies = allMovies.filter(isMovieActive);
-    console.log(
-      `Found ${allMovies.length} total movies, ${activeMovies.length} currently active`
-    );
+
     return activeMovies;
   }, [allMovies]);
 

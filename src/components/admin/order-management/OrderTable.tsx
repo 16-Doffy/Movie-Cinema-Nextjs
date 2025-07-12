@@ -23,6 +23,8 @@ interface OrderTableProps {
   sortBy: string;
   sortOrder: "ASC" | "DESC";
   onSortChange: (sortBy: string, sortOrder: "ASC" | "DESC") => void;
+  onRepay?: (order: EnhancedOrder) => void;
+  onCancel?: (order: EnhancedOrder) => void;
 }
 
 // Memoized table row component for performance
@@ -33,14 +35,20 @@ const OrderTableRow = memo(
     formatCurrency,
     formatDate,
     index,
+    onRepay,
+    onCancel,
   }: {
     order: EnhancedOrder;
     onViewDetails: (order: EnhancedOrder) => void;
     formatCurrency: (amount: string | number) => string;
     formatDate: (dateString: string) => string;
     index: number;
+    onRepay?: (order: EnhancedOrder) => void;
+    onCancel?: (order: EnhancedOrder) => void;
   }) => {
     const handleViewDetails = () => onViewDetails(order);
+    const handleRepay = () => onRepay && onRepay(order);
+    const handleCancel = () => onCancel && onCancel(order);
 
     // Get status-specific styling
     const getStatusStyling = (status: string) => {
@@ -185,16 +193,44 @@ const OrderTableRow = memo(
 
         {/* Actions */}
         <td className="px-4 py-4 whitespace-nowrap items-center text-center justify-center">
-          <button
-            onClick={handleViewDetails}
-            aria-label={`View details for order ${order.id}`}
-            className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
-          >
-            <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
-            <div className="items-center gap-2">
-              <Eye className="h-5 w-5" />
-            </div>
-          </button>
+          <div className="flex flex-row gap-2 justify-center items-center">
+            <button
+              onClick={handleViewDetails}
+              aria-label={`View details for order ${order.id}`}
+              className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-600 hover:to-purple-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
+              <div className="items-center gap-2">
+                <Eye className="h-5 w-5" />
+              </div>
+            </button>
+            {/* Repay button: show only if status is pending */}
+            {order.status.toLowerCase() === "pending" && (
+              <button
+                onClick={handleRepay}
+                aria-label={`Repay order ${order.id}`}
+                className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-green-600/80 to-emerald-600/80 hover:from-green-700 hover:to-emerald-700 text-white font-bold rounded-xl shadow-lg shadow-green-500/25 hover:shadow-green-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
+                <div className="items-center gap-2">
+                  <DollarSign className="h-5 w-5" />
+                </div>
+              </button>
+            )}
+            {/* Cancel button: show only if status is pending */}
+            {order.status.toLowerCase() === "pending" && (
+              <button
+                onClick={handleCancel}
+                aria-label={`Cancel order ${order.id}`}
+                className="group/btn relative overflow-hidden px-3 py-3 bg-gradient-to-r from-red-600/80 to-rose-600/80 hover:from-red-700 hover:to-rose-700 text-white font-bold rounded-xl shadow-lg shadow-red-500/25 hover:shadow-red-500/40 transition-all duration-300 transform hover:scale-105 enhanced-button"
+              >
+                <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
+                <div className="items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                </div>
+              </button>
+            )}
+          </div>
         </td>
       </tr>
     );
@@ -211,6 +247,8 @@ const OrderTable: React.FC<OrderTableProps> = ({
   sortBy,
   sortOrder,
   onSortChange,
+  onRepay,
+  onCancel,
 }) => {
   const getSortProps = useMemo(
     () => (column: string) => {
@@ -338,6 +376,8 @@ const OrderTable: React.FC<OrderTableProps> = ({
                   formatCurrency={formatCurrency}
                   formatDate={formatDate}
                   index={index}
+                  onRepay={onRepay}
+                  onCancel={onCancel}
                 />
               ))}
             </tbody>

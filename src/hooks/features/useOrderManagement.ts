@@ -49,6 +49,70 @@ export const useOrderManagement = () => {
     showOrderDetail: false,
   });
 
+  // Admin update order mutation
+  const adminUpdateOrderMutation = useMutation({
+    mutationFn: ({ orderId, orderData }: { orderId: number; orderData: CreateOrderDto }) =>
+      ordersApi.adminUpdateOrder(orderId, orderData),
+    onSuccess: (data) => {
+      // Invalidate and refetch orders
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      // Redirect to payment URL if provided
+      if (data.payUrl) {
+        window.open(data.payUrl, '_blank');
+      }
+    },
+    onError: (error) => {
+      console.error("Failed to update order:", error);
+      setState((prev) => ({
+        ...prev,
+        error: error.message || "Failed to update order",
+      }));
+    },
+  });
+
+  // Admin cancel order mutation
+  const adminCancelOrderMutation = useMutation({
+    mutationFn: (orderId: number) => ordersApi.adminCancelOrder(orderId),
+    onSuccess: () => {
+      // Invalidate and refetch orders
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+    onError: (error) => {
+      console.error("Failed to cancel order:", error);
+      setState((prev) => ({
+        ...prev,
+        error: error.message || "Failed to cancel order",
+      }));
+    },
+  });
+
+  // Cancel modal state and logic (moved below mutation definitions)
+  const [cancelModalOrder, setCancelModalOrder] = useState<EnhancedOrder | null>(null);
+
+  // Open the cancel modal for a specific order
+  const openCancelModal = useCallback((order: EnhancedOrder) => {
+    setCancelModalOrder(order);
+  }, []);
+
+  // Close the cancel modal
+  const closeCancelModal = useCallback(() => {
+    setCancelModalOrder(null);
+  }, []);
+
+  // When user clicks cancel button in table, open the modal
+  const handleCancelOrder = useCallback((order: EnhancedOrder) => {
+    openCancelModal(order);
+  }, [openCancelModal]);
+
+  // When user confirms in modal, call mutation and close modal
+  const confirmCancelOrder = useCallback(() => {
+    if (cancelModalOrder) {
+      adminCancelOrderMutation.mutate(cancelModalOrder.id, {
+        onSettled: () => setCancelModalOrder(null),
+      });
+    }
+  }, [cancelModalOrder, adminCancelOrderMutation]);
+
   // Build filters for API call
   const buildFilters = useCallback(
     (): OrderFilters => ({
@@ -86,43 +150,6 @@ export const useOrderManagement = () => {
     queryFn: () => ordersApi.getAllOrders(buildFilters()),
     staleTime: 30000, // 30 seconds
     refetchOnWindowFocus: false,
-  });
-
-  // Admin update order mutation
-  const adminUpdateOrderMutation = useMutation({
-    mutationFn: ({ orderId, orderData }: { orderId: number; orderData: CreateOrderDto }) =>
-      ordersApi.adminUpdateOrder(orderId, orderData),
-    onSuccess: (data) => {
-      // Invalidate and refetch orders
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-      // Redirect to payment URL if provided
-      if (data.payUrl) {
-        window.open(data.payUrl, '_blank');
-      }
-    },
-    onError: (error) => {
-      console.error("Failed to update order:", error);
-      setState((prev) => ({
-        ...prev,
-        error: error.message || "Failed to update order",
-      }));
-    },
-  });
-
-  // Admin cancel order mutation
-  const adminCancelOrderMutation = useMutation({
-    mutationFn: (orderId: number) => ordersApi.adminCancelOrder(orderId),
-    onSuccess: () => {
-      // Invalidate and refetch orders
-      queryClient.invalidateQueries({ queryKey: ["orders"] });
-    },
-    onError: (error) => {
-      console.error("Failed to cancel order:", error);
-      setState((prev) => ({
-        ...prev,
-        error: error.message || "Failed to cancel order",
-      }));
-    },
   });
 
   // User process payment mutation
@@ -290,6 +317,7 @@ export const useOrderManagement = () => {
   return {
     ...state,
     statistics,
+    cancelModalOrder,
     actions: {
       setSearchTerm,
       setStatusFilter,
@@ -306,6 +334,10 @@ export const useOrderManagement = () => {
       adminUpdateOrder: adminUpdateOrderMutation.mutate,
       adminCancelOrder: adminCancelOrderMutation.mutate,
       userProcessPayment: userProcessPaymentMutation.mutate,
+      handleCancelOrder,
+      openCancelModal,
+      closeCancelModal,
+      confirmCancelOrder,
     },
     mutations: {
       adminUpdateOrder: adminUpdateOrderMutation,

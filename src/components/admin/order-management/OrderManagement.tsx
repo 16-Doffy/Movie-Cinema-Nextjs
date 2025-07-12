@@ -14,6 +14,7 @@ import { CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { TrendingUp } from "lucide-react";
 import OrderTable from "./OrderTable";
+import { OrderCancelModal } from "./OrderCancelModal";
 
 const OrderManagement: React.FC = () => {
   const {
@@ -34,6 +35,7 @@ const OrderManagement: React.FC = () => {
     sortOrder,
     selectedOrder,
     showOrderDetail,
+    cancelModalOrder,
     actions: {
       setSearchTerm,
       setStatusFilter,
@@ -46,8 +48,13 @@ const OrderManagement: React.FC = () => {
       viewOrderDetail,
       closeOrderDetail,
       refreshOrders,
+      adminCancelOrder,
+      handleCancelOrder,
+      closeCancelModal,
+      confirmCancelOrder,
     },
     helpers: { getStatusColor, formatCurrency, formatDate },
+    mutations: { adminCancelOrder: adminCancelOrderMutation },
   } = useOrderManagement();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
@@ -166,6 +173,7 @@ const OrderManagement: React.FC = () => {
                   sortBy={sortBy}
                   sortOrder={sortOrder}
                   onSortChange={setSorting}
+                  onCancel={handleCancelOrder}
                 />
               )}
 
@@ -194,6 +202,14 @@ const OrderManagement: React.FC = () => {
         getStatusColor={getStatusColor}
         formatCurrency={formatCurrency}
         formatDate={formatDate}
+      />
+      {/* Cancel Order Modal */}
+      <OrderCancelModal
+        open={!!cancelModalOrder}
+        order={cancelModalOrder}
+        onCancel={closeCancelModal}
+        onConfirm={confirmCancelOrder}
+        loading={adminCancelOrderMutation.isPending}
       />
     </div>
   );
