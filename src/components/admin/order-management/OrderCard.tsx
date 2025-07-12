@@ -8,7 +8,6 @@ import {
   Film,
   Ticket,
   ShoppingBag,
-  Star,
   Clock,
   CheckCircle,
   XCircle,
