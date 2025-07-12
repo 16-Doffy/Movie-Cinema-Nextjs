@@ -156,8 +156,8 @@ class SocketService {
       schedule_id: scheduleId,
     };
 
-    // Backend expects 'hold_seat' event with HoldSeatType data
-    this.socket.emit("hold_seat", holdData);
+    // Backend expects 'client_hold_seat' event with HoldSeatType data
+    this.socket.emit("client_hold_seat", holdData);
 
     return true;
   }
@@ -174,43 +174,13 @@ class SocketService {
       schedule_id: scheduleId,
     };
 
-    // Backend expects 'cancel_hold_seat' event with HoldSeatType data
-    this.socket.emit("cancel_hold_seat", releaseData);
+    // Backend expects 'client_cancel_hold_seat' event with HoldSeatType data
+    this.socket.emit("client_cancel_hold_seat", releaseData);
 
     return true;
   }
 
-  // Book seats (finalize booking) - matches backend HoldSeatType interface
-  bookSeats(scheduleId: number, seatIds: string[]) {
-    if (!this.socket || !this.isConnected) {
-      toast.error("❌ Socket not connected - cannot book seats");
-      return false;
-    }
-
-    // Backend expects 'book_seat' event with HoldSeatType data
-    this.socket.emit("book_seat", {
-      seatIds: seatIds,
-      schedule_id: scheduleId,
-    });
-
-    return true;
-  }
-
-  // Cancel booked seats - matches backend HoldSeatType interface
-  cancelBookedSeats(scheduleId: number, seatIds: string[]) {
-    if (!this.socket || !this.isConnected) {
-      toast.error("❌ Socket not connected - cannot cancel booking");
-      return false;
-    }
-
-    // Backend expects 'cancel_book_seat' event with HoldSeatType data
-    this.socket.emit("cancel_book_seat", {
-      seatIds: seatIds,
-      schedule_id: scheduleId,
-    });
-
-    return true;
-  }
+  // Note: Book/Cancel book operations are handled by the order service, not socket events
 
   // Event Listeners - Matching backend response events
 
@@ -270,6 +240,20 @@ class SocketService {
     });
   }
 
+  // Listen for seat cancel book updates from cron job (order expiration)
+  onSeatCancelBookUpdateCron(
+    callback: (data: {
+      seatIds: string[];
+      schedule_id: number;
+      status: number; // SeatStatus.NOT_YET
+    }) => void
+  ) {
+    if (!this.socket) return;
+    this.socket.on("seat_cancel_book_update_cron", (data) => {
+      callback(data);
+    });
+  }
+
   // Listen for join room confirmation
   onJoinedRoom(
     callback: (data: {
@@ -286,6 +270,12 @@ class SocketService {
   onError(callback: (data: { msg: string }) => void) {
     if (!this.socket) return;
     this.socket.on("error", callback);
+  }
+
+  // Listen for error messages from backend
+  onErrorMessage(callback: (data: { msg: string }) => void) {
+    if (!this.socket) return;
+    this.socket.on("error_message", callback);
   }
 
   // Remove event listeners

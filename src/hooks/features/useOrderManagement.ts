@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ordersApi,
   OrderFilters,
   EnhancedOrder,
   OrderStatus,
   OrderStatusWithAll,
+  CreateOrderDto,
 } from "@/api/modules/orders";
 
 export interface OrderManagementState {
@@ -28,6 +29,7 @@ export interface OrderManagementState {
 }
 
 export const useOrderManagement = () => {
+  const queryClient = useQueryClient();
   const [state, setState] = useState<OrderManagementState>({
     orders: [],
     loading: false,
@@ -84,6 +86,64 @@ export const useOrderManagement = () => {
     queryFn: () => ordersApi.getAllOrders(buildFilters()),
     staleTime: 30000, // 30 seconds
     refetchOnWindowFocus: false,
+  });
+
+  // Admin update order mutation
+  const adminUpdateOrderMutation = useMutation({
+    mutationFn: ({ orderId, orderData }: { orderId: number; orderData: CreateOrderDto }) =>
+      ordersApi.adminUpdateOrder(orderId, orderData),
+    onSuccess: (data) => {
+      // Invalidate and refetch orders
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      // Redirect to payment URL if provided
+      if (data.payUrl) {
+        window.open(data.payUrl, '_blank');
+      }
+    },
+    onError: (error) => {
+      console.error("Failed to update order:", error);
+      setState((prev) => ({
+        ...prev,
+        error: error.message || "Failed to update order",
+      }));
+    },
+  });
+
+  // Admin cancel order mutation
+  const adminCancelOrderMutation = useMutation({
+    mutationFn: (orderId: number) => ordersApi.adminCancelOrder(orderId),
+    onSuccess: () => {
+      // Invalidate and refetch orders
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+    },
+    onError: (error) => {
+      console.error("Failed to cancel order:", error);
+      setState((prev) => ({
+        ...prev,
+        error: error.message || "Failed to cancel order",
+      }));
+    },
+  });
+
+  // User process payment mutation
+  const userProcessPaymentMutation = useMutation({
+    mutationFn: ({ orderId, orderData }: { orderId: number; orderData: CreateOrderDto }) =>
+      ordersApi.userProcessOrderPayment(orderId, orderData),
+    onSuccess: (data) => {
+      // Invalidate and refetch orders
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      // Redirect to payment URL if provided
+      if (data.payUrl) {
+        window.open(data.payUrl, '_blank');
+      }
+    },
+    onError: (error) => {
+      console.error("Failed to process payment:", error);
+      setState((prev) => ({
+        ...prev,
+        error: error.message || "Failed to process payment",
+      }));
+    },
   });
 
   // Update state when data changes
@@ -242,6 +302,15 @@ export const useOrderManagement = () => {
       viewOrderDetail,
       closeOrderDetail,
       refreshOrders,
+      // New order operations
+      adminUpdateOrder: adminUpdateOrderMutation.mutate,
+      adminCancelOrder: adminCancelOrderMutation.mutate,
+      userProcessPayment: userProcessPaymentMutation.mutate,
+    },
+    mutations: {
+      adminUpdateOrder: adminUpdateOrderMutation,
+      adminCancelOrder: adminCancelOrderMutation,
+      userProcessPayment: userProcessPaymentMutation,
     },
     helpers: {
       getStatusColor,

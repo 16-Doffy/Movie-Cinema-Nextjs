@@ -77,6 +77,44 @@ export function useEmployeeBooking(
           data.seatIds.forEach((seatId) => newSet.delete(seatId));
           return newSet;
         });
+      },
+      // Seat cancel book update
+      (data) => {
+        seats.updateSeatStatus(data.seatIds, "available");
+        seats.updateHeldSeats(data.seatIds, "remove");
+        seats.updateUserHeldSeats(data.seatIds, "remove");
+
+        // Remove from locally held seats
+        setLocallyHeldSeats((prev: Set<string>) => {
+          const newSet = new Set(prev);
+          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          return newSet;
+        });
+      },
+      // Seat cancel book update from cron (order expiration)
+      (data) => {
+        seats.updateSeatStatus(data.seatIds, "available");
+        seats.updateHeldSeats(data.seatIds, "remove");
+        seats.updateUserHeldSeats(data.seatIds, "remove");
+
+        // Remove from locally held seats
+        setLocallyHeldSeats((prev: Set<string>) => {
+          const newSet = new Set(prev);
+          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          return newSet;
+        });
+      },
+      // Joined room
+      (data) => {
+        console.log("Joined room:", data.room);
+      },
+      // Error
+      (data) => {
+        console.error("Socket error:", data.msg);
+      },
+      // Error message
+      (data) => {
+        console.error("Socket error message:", data.msg);
       }
     );
 

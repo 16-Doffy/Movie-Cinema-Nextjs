@@ -80,8 +80,9 @@ export default function AdminLayout({
                 src="/Logo.png"
                 alt="TixCiné"
                 width={32}
-                height={10}
+                height={32}
                 className="object-contain"
+                style={{ width: "auto", height: "auto" }}
               />
             </div>
 

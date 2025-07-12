@@ -108,22 +108,60 @@ export function useSocket() {
       schedule_id: number;
       status: number;
     }) => void,
-    onJoinedRoom: (data: { room: string }) => void,
-    onError: (data: { msg: string }) => void
+    onSeatCancelBookUpdate?: (data: {
+      seatIds: string[];
+      schedule_id: number;
+      status: number;
+    }) => void,
+    onSeatCancelBookUpdateCron?: (data: {
+      seatIds: string[];
+      schedule_id: number;
+      status: number;
+    }) => void,
+    onJoinedRoom?: (data: { room: string }) => void,
+    onError?: (data: { msg: string }) => void,
+    onErrorMessage?: (data: { msg: string }) => void
   ) => {
     socketService.onSeatHoldUpdate(onSeatHoldUpdate);
     socketService.onSeatCancelHoldUpdate(onSeatCancelHoldUpdate);
     socketService.onSeatBookedUpdate(onSeatBookedUpdate);
-    socketService.onJoinedRoom(onJoinedRoom);
-    socketService.onError(onError);
+    
+    if (onSeatCancelBookUpdate) {
+      socketService.onSeatCancelBookUpdate(onSeatCancelBookUpdate);
+    }
+    if (onSeatCancelBookUpdateCron) {
+      socketService.onSeatCancelBookUpdateCron(onSeatCancelBookUpdateCron);
+    }
+    if (onJoinedRoom) {
+      socketService.onJoinedRoom(onJoinedRoom);
+    }
+    if (onError) {
+      socketService.onError(onError);
+    }
+    if (onErrorMessage) {
+      socketService.onErrorMessage(onErrorMessage);
+    }
 
     // Return cleanup function
     return () => {
       socketService.off("seat_hold_update", onSeatHoldUpdate);
       socketService.off("seat_cancel_hold_update", onSeatCancelHoldUpdate);
       socketService.off("seat_booked_update", onSeatBookedUpdate);
-      socketService.off("joined_room", onJoinedRoom);
-      socketService.off("error", onError);
+      if (onSeatCancelBookUpdate) {
+        socketService.off("seat_cancel_book_update", onSeatCancelBookUpdate);
+      }
+      if (onSeatCancelBookUpdateCron) {
+        socketService.off("seat_cancel_book_update_cron", onSeatCancelBookUpdateCron);
+      }
+      if (onJoinedRoom) {
+        socketService.off("joined_room", onJoinedRoom);
+      }
+      if (onError) {
+        socketService.off("error", onError);
+      }
+      if (onErrorMessage) {
+        socketService.off("error_message", onErrorMessage);
+      }
     };
   };
 

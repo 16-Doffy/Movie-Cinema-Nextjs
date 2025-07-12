@@ -1,26 +1,24 @@
 import { buildUrl, fetcher, handleApiError } from "../utils";
 import { Booking } from "../types";
 
-// Based on CreateOrderBillDto from backend
-export interface OrderSeat {
+// Based on OrderBillType from backend
+export interface SeatInfo {
   id: string;
-  seat_row: string;
-  seat_column: string;
-  audience_type: "adult" | "student" | "child";
+  audience_type: "adult" | "children" | "student"; // Must match backend AudienceType enum
 }
 
-export interface OrderProduct {
+export interface ProductOrderItem {
   product_id: number;
   quantity: number;
 }
 
 export interface CreateOrderDto {
-  payment_method_id: string;
+  payment_method_id: number; // Backend expects number, not string
   total_prices: string;
-  promotion_id?: number; // Optional in backend
+  promotion_id: number; // Required number - use 1 as default promotion
   schedule_id: number;
-  seats: OrderSeat[];
-  products?: OrderProduct[]; // Optional in backend
+  seats: SeatInfo[]; // Simplified structure matching backend
+  products?: ProductOrderItem[]; // Optional in backend
   customer_id?: string; // Optional - for member score functionality
 }
 
@@ -28,7 +26,7 @@ export interface Order {
   id: number;
   customer_id: string;
   total_prices: string;
-  payment_method_id: string;
+  payment_method_id: number; // Backend uses number
   promotion_id?: number;
   schedule_id: number;
   user_id: number;
@@ -207,7 +205,7 @@ export const ordersApi = {
   },
 
   // Create a new order/booking - POST /order
-  async createOrder(orderData: CreateOrderDto): Promise<Booking> {
+  async createOrder(orderData: CreateOrderDto): Promise<{ payUrl: string }> {
     try {
       return await fetcher(buildUrl("/order"), {
         method: "POST",
@@ -302,7 +300,7 @@ export const ordersApi = {
 
   // Create payment link for online payments - POST /order/create-payment-link
   async createPaymentLink(paymentData: {
-    payment_method_id: string;
+    payment_method_id: number;
     [key: string]: any;
   }): Promise<{ paymentUrl?: string; [key: string]: any }> {
     try {
@@ -312,6 +310,53 @@ export const ordersApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(paymentData),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Admin update order for repayment - POST /order/admin/update-order/:orderId
+  async adminUpdateOrder(orderId: number, orderData: CreateOrderDto): Promise<{ payUrl: string }> {
+    try {
+      return await fetcher(buildUrl(`/order/admin/update-order/${orderId}`), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Admin cancel order - PATCH /order/admin/cancel-order/:orderId
+  async adminCancelOrder(orderId: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/order/admin/cancel-order/${orderId}`), {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // User process payment for pending order - POST /order/user/process-payment/:orderId
+  async userProcessOrderPayment(orderId: number, orderData: CreateOrderDto): Promise<{ payUrl: string }> {
+    try {
+      return await fetcher(buildUrl(`/order/user/process-payment/${orderId}`), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData),
       });
     } catch (error) {
       handleApiError(error);

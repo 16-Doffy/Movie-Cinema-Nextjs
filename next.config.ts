@@ -124,6 +124,11 @@ const nextConfig: NextConfig = {
         hostname: "raw.githubusercontent.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "be-movie-theater.s3.ap-southeast-2.amazonaws.com",
+        pathname: "**",
+      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours
@@ -235,7 +240,7 @@ const nextConfig: NextConfig = {
       },
       {
         key: "Permissions-Policy",
-        value: "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+        value: "camera=(), microphone=(), geolocation=()",
       },
       {
         key: "Content-Security-Policy",

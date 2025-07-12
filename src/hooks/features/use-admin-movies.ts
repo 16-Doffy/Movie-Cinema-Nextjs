@@ -19,15 +19,14 @@ const QUERY_KEYS = {
   VERSIONS: (filters: any) => ["admin-versions", filters],
 } as const;
 
-// Cache configuration
 const CACHE_CONFIG = {
   LISTS: {
-    staleTime: 2 * 60 * 1000, // 2 minutes for list data
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
   },
   SEARCH: {
-    staleTime: 30 * 1000, // 30 seconds for search results
-    gcTime: 2 * 60 * 1000, // 2 minutes
+    staleTime: 2 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
   },
 } as const;
 
@@ -221,12 +220,20 @@ export function useAdminMovies() {
 
       return updatedFilters;
     },
-    onSuccess: () => {
-      // Only invalidate if needed - React Query will handle the rest
-      queryClient.invalidateQueries({
-        queryKey: ["admin-movies"],
-        exact: false,
-      });
+    onSuccess: (updatedFilters) => {
+      const isNewSearch =
+        updatedFilters.search !== filters.search ||
+        updatedFilters.is_deleted !== filters.is_deleted ||
+        updatedFilters.sortBy !== filters.sortBy ||
+        updatedFilters.sortOrder !== filters.sortOrder;
+
+      if (isNewSearch) {
+        queryClient.invalidateQueries({
+          queryKey: ["admin-movies"],
+          exact: false,
+        });
+      } else {
+      }
     },
   });
 
@@ -248,19 +255,13 @@ export function useAdminMovies() {
 
   const goToPage = useCallback(
     (page: number) => {
-      // Check if page is already cached - if so, navigate immediately
       if (cachedPages.has(page)) {
         setFilters((prev) => ({ ...prev, page }));
-        queryClient.invalidateQueries({
-          queryKey: QUERY_KEYS.MOVIES({ ...filters, page }),
-          exact: true,
-        });
       } else {
-        // Page not cached, use normal debounced search with shorter delay
         debouncedSearch({ page }, 500); // Faster navigation
       }
     },
-    [debouncedSearch, cachedPages, filters, queryClient]
+    [debouncedSearch, cachedPages, filters]
   );
 
   const changeItemsPerPage = useCallback(
