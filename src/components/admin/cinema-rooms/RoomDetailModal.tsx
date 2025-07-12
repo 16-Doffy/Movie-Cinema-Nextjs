@@ -395,7 +395,7 @@ export default function RoomDetailModal({
                 {seatTypesError ||
                   "No seat types configured. Please add seat types first."}
               </span>
-              <Button onClick={onClose} variant="outline" className="mt-2">
+              <Button onClick={onClose} variant="outline" aria-label="Close modal" className="mt-2">
                 Close
               </Button>
             </div>

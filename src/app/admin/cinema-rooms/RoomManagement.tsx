@@ -326,6 +326,7 @@ export default function RoomManagement({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowDeleted(!showDeleted)}
+                aria-label={showDeleted ? "Hide deleted rooms" : "Show deleted rooms"}
                 className={`glass-effect border-border/50 transition-all duration-300 ${
                   showDeleted
                     ? "bg-primary/10 border-primary/50 text-primary"
@@ -339,6 +340,7 @@ export default function RoomManagement({
                 variant="outline"
                 size="sm"
                 onClick={clearFilters}
+                aria-label="Clear all filters"
                 className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
@@ -350,6 +352,7 @@ export default function RoomManagement({
                 onClick={() =>
                   setViewMode(viewMode === "grid" ? "table" : "grid")
                 }
+                aria-label={viewMode === "grid" ? "Switch to table view" : "Switch to grid view"}
                 className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
               >
                 {viewMode === "grid" ? (
@@ -360,6 +363,7 @@ export default function RoomManagement({
               </Button>
               <Button
                 onClick={handleCreate}
+                aria-label="Add new cinema room"
                 className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/30 transition-all duration-300 hover:scale-105"
               >
                 <Plus className="h-4 w-4 mr-2" />
@@ -533,6 +537,7 @@ export default function RoomManagement({
                   <Button
                     onClick={clearFilters}
                     variant="outline"
+                    aria-label="Clear all filters"
                     className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300"
                   >
                     <RefreshCw className="h-4 w-4 mr-2" />
@@ -541,6 +546,7 @@ export default function RoomManagement({
                 ) : (
                   <Button
                     onClick={handleCreate}
+                    aria-label="Create first cinema room"
                     className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-semibold shadow-lg shadow-red-500/25 hover:shadow-red-500/40 transition-all duration-300 hover:scale-105 px-8 py-4 text-lg"
                   >
                     <Plus className="h-5 w-5 mr-2" />
