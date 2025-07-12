@@ -129,6 +129,11 @@ const nextConfig: NextConfig = {
         hostname: "be-movie-theater.s3.ap-southeast-2.amazonaws.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "example.com",
+        pathname: "**",
+      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours

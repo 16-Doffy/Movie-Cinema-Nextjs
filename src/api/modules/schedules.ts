@@ -173,4 +173,20 @@ export const schedulesApi = {
       throw error;
     }
   },
+
+  /**
+   * Restore một lịch chiếu đã bị soft delete
+   * @param id ID của lịch chiếu cần khôi phục
+   * @returns Thông báo kết quả
+   */
+  restore: async (id: number): Promise<{ message: string }> => {
+    try {
+      return await fetcher(buildUrl(`/schedules/${id}/restore`), {
+        method: "PATCH",
+      }, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
 };

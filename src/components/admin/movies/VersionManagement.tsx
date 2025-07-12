@@ -15,15 +15,9 @@ import {
 } from "./version-management";
 import { TrendingUp, Grid3x3 } from "lucide-react";
 
-interface VersionManagementProps {
-  versions: Version[];
-  onVersionsChange: (versions: Version[]) => void;
-}
+interface VersionManagementProps {}
 
-export function VersionManagement({
-  versions,
-  onVersionsChange,
-}: VersionManagementProps) {
+export function VersionManagement({}: VersionManagementProps) {
   const {
     // State
     searchTerm,
@@ -39,7 +33,7 @@ export function VersionManagement({
     showDeleteDialog,
     setShowDeleteDialog,
     // Computed
-    filteredVersions,
+    versions,
     stats,
     // Actions
     handleCreateClick,
@@ -49,10 +43,11 @@ export function VersionManagement({
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
+    handleRestoreClick,
     handleResetFilters,
     clearSearch,
     dismissError,
-  } = useVersionManagement(versions, onVersionsChange);
+  } = useVersionManagement();
 
   return (
     <div className="relative">
@@ -94,23 +89,18 @@ export function VersionManagement({
         )}
 
         {/* Results Info */}
-        {filteredVersions.length > 0 && (
+        {versions.length > 0 && (
           <div className="flex items-center justify-between text-sm animate-slide-up animation-delay-600">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-teal-400" />
               <span className="text-gray-400">
                 Showing{" "}
                 <span className="text-teal-400 font-bold">
-                  {filteredVersions.length}
+                  {versions.length}
                 </span>{" "}
-                of{" "}
-                <span className="text-white font-bold">{versions.length}</span>{" "}
+                of <span className="text-white font-bold">{stats.total}</span>{" "}
                 versions
               </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Grid3x3 className="h-4 w-4 text-gray-400" />
-              <span className="text-gray-400">Grid View</span>
             </div>
           </div>
         )}
@@ -118,7 +108,7 @@ export function VersionManagement({
         {/* Versions Grid */}
         {loading && !isCreating && !editingVersion ? (
           <VersionLoadingSkeleton />
-        ) : filteredVersions.length === 0 ? (
+        ) : versions.length === 0 ? (
           <VersionEmptyState
             searchTerm={searchTerm}
             filterStatus={filterStatus}
@@ -126,7 +116,7 @@ export function VersionManagement({
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 animate-slide-up animation-delay-800">
-            {filteredVersions.map((version, index) => (
+            {versions.map((version: Version, index: number) => (
               <div
                 key={version.id}
                 style={{ animationDelay: `${index * 100 + 800}ms` }}
@@ -136,6 +126,7 @@ export function VersionManagement({
                   version={version}
                   onEdit={handleEditClick}
                   onDelete={handleDeleteClick}
+                  onRestore={handleRestoreClick}
                 />
               </div>
             ))}

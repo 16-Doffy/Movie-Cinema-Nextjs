@@ -60,7 +60,10 @@ export const paymentMethodsApi = {
   },
 
   // Update payment method - PUT /payment-methods/:id (admin/employee only)
-  async update(id: number, data: UpdatePaymentMethodDto): Promise<PaymentMethodEntity> {
+  async update(
+    id: number,
+    data: UpdatePaymentMethodDto
+  ): Promise<PaymentMethodEntity> {
     try {
       return await fetcher(buildUrl(`/payment-methods/${id}`), {
         method: "PUT",
@@ -106,9 +109,9 @@ export const paymentMethodsApi = {
   },
 
   // Hard delete payment method - DELETE /payment-methods/:id (admin only)
-  async delete(id: number): Promise<void> {
+  async delete(id: number): Promise<{ message: string }> {
     try {
-      await fetcher(buildUrl(`/payment-methods/${id}`), {
+      return await fetcher(buildUrl(`/payment-methods/${id}`), {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
@@ -119,4 +122,4 @@ export const paymentMethodsApi = {
       throw error;
     }
   },
-}; 
+};

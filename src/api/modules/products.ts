@@ -73,7 +73,6 @@ export const productsApi = {
 
       const data = await fetcher(buildUrl(url), {}, { auth: true });
 
-      // Ensure we always return a valid response structure
       return {
         data: Array.isArray(data?.data) ? data.data : [],
         meta: {

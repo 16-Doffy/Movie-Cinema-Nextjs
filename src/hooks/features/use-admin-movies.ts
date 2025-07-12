@@ -382,6 +382,70 @@ export function useAdminMovies() {
     },
   });
 
+  const restoreMovieMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreMovie(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore movie";
+      setError(errorMessage);
+      console.error("Restore movie error:", errorMessage);
+    },
+  });
+
+  const restoreGenreMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreGenre(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore genre";
+      setError(errorMessage);
+      console.error("Restore genre error:", errorMessage);
+    },
+  });
+
+  const restoreActorMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreActor(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore actor";
+      setError(errorMessage);
+      console.error("Restore actor error:", errorMessage);
+    },
+  });
+
+  const restoreVersionMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreVersion(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore version";
+      setError(errorMessage);
+      console.error("Restore version error:", errorMessage);
+    },
+  });
+
   // ==================== UTILITY FUNCTIONS ====================
 
   const getMovieById = useCallback(
@@ -468,6 +532,54 @@ export function useAdminMovies() {
     [softDeleteMovieMutation]
   );
 
+  const restoreMovie = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreMovieMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreMovieMutation]
+  );
+
+  const restoreGenre = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreGenreMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreGenreMutation]
+  );
+
+  const restoreActor = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreActorMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreActorMutation]
+  );
+
+  const restoreVersion = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreVersionMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreVersionMutation]
+  );
+
   const clearError = useCallback(() => setError(null), []);
 
   const getActiveMovies = useCallback(
@@ -487,7 +599,11 @@ export function useAdminMovies() {
     createMovieMutation.isPending ||
     updateMovieMutation.isPending ||
     deleteMovieMutation.isPending ||
-    softDeleteMovieMutation.isPending;
+    softDeleteMovieMutation.isPending ||
+    restoreMovieMutation.isPending ||
+    restoreGenreMutation.isPending ||
+    restoreActorMutation.isPending ||
+    restoreVersionMutation.isPending;
 
   const currentError = error || moviesError?.message || null;
 
@@ -540,6 +656,10 @@ export function useAdminMovies() {
     updateMovie,
     deleteMovie,
     softDeleteMovie,
+    restoreMovie,
+    restoreGenre,
+    restoreActor,
+    restoreVersion,
     getMovieById,
     getMovieWithRelations,
 

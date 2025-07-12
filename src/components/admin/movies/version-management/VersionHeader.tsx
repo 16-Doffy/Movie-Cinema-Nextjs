@@ -1,12 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Monitor,
-  Plus,
-  Sparkles,
-  Film,
-  Star,
-  Archive,
-} from "lucide-react";
+import { Monitor, Plus, Sparkles, Film, Star, Archive } from "lucide-react";
 
 interface VersionStats {
   total: number;
@@ -53,9 +46,6 @@ export function VersionHeader({ stats, onCreateClick }: VersionHeaderProps) {
                 </div>
               )}
             </div>
-            <p className="text-gray-400 text-sm mt-1">
-              Manage movie formats and versions (2D, 3D, IMAX, etc.)
-            </p>
           </div>
         </div>
 
@@ -73,4 +63,4 @@ export function VersionHeader({ stats, onCreateClick }: VersionHeaderProps) {
       </div>
     </div>
   );
-} 
+}

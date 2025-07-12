@@ -2,37 +2,17 @@
 
 import { MovieList } from "@/components/admin/movies/MovieList";
 import { useAdminMovies } from "@/hooks/features/use-admin-movies";
-import {
-  Movie,
-  Genre,
-  Actor,
-  Version,
-  CreateMovieDto,
-  UpdateMovieDto,
-} from "@/api/modules/movies";
 
-export function MovieManagementClient() { 
+export function MovieManagementClient() {
   const {
-    // Data
     movies,
     genres,
     actors,
     versions,
-    metadata, // New: metadata for badge stats
-    
-    // Loading states
+    metadata,
     loading,
-    moviesLoading,
-    genresLoading,
-    actorsLoading,
-    versionsLoading,
-    metadataLoading, // New: metadata loading state
-    searchLoading,
-    
-    // Error
+    metadataLoading,
     error,
-
-    // Pagination
     currentPage,
     itemsPerPage,
     totalItems,
@@ -40,32 +20,21 @@ export function MovieManagementClient() {
     activeCount,
     deletedCount,
     filters,
-
-    // Performance indicators
-    isUsingCachedData, // New: indicates when using cached data
-    cachedPages, // New: list of cached pages
-
-    // CRUD operations
+    isUsingCachedData,
+    cachedPages,
     createMovie,
     updateMovie,
     deleteMovie,
     softDeleteMovie,
-    getMovieById,
-    getMovieWithRelations,
+    restoreMovie,
+    restoreGenre,
+    restoreActor,
+    restoreVersion,
     clearError,
-
-    // Navigation
     goToPage,
     changeItemsPerPage,
-
-    // Filter actions
     applyFilters,
     clearFilters,
-
-    // Utility
-    getActiveMovies,
-    getDeletedMovies,
-    refetchMovies,
   } = useAdminMovies();
 
   return (
@@ -74,19 +43,22 @@ export function MovieManagementClient() {
       genres={genres}
       actors={actors}
       versions={versions}
-      metadata={metadata} // New: metadata for badge stats
+      metadata={metadata}
       loading={loading}
-      metadataLoading={metadataLoading} // New: metadata loading state
+      metadataLoading={metadataLoading}
       error={error}
       onCreateMovie={createMovie}
       onUpdateMovie={updateMovie}
       onDeleteMovie={deleteMovie}
       onSoftDeleteMovie={softDeleteMovie}
+      onRestoreMovie={restoreMovie}
       onClearError={clearError}
-      onGenresChange={() => {}} // Handled by the hook now
-      onActorsChange={() => {}} // Handled by the hook now
-      onVersionsChange={() => {}} // Handled by the hook now
-      // Pagination props
+      onGenresChange={() => {}}
+      onActorsChange={() => {}}
+      onVersionsChange={() => {}}
+      onRestoreGenre={restoreGenre}
+      onRestoreActor={restoreActor}
+      onRestoreVersion={restoreVersion}
       currentPage={currentPage}
       itemsPerPage={itemsPerPage}
       totalItems={totalItems}
@@ -95,13 +67,11 @@ export function MovieManagementClient() {
       deletedCount={deletedCount}
       onPageChange={goToPage}
       onItemsPerPageChange={changeItemsPerPage}
-      // Filter props
       filters={filters}
       onApplyFilters={applyFilters}
       onClearFilters={clearFilters}
-      // Performance indicators
-      isUsingCachedData={isUsingCachedData} // New: cached data indicator
-      cachedPages={cachedPages} // New: cached pages list
+      isUsingCachedData={isUsingCachedData}
+      cachedPages={cachedPages}
     />
   );
 }

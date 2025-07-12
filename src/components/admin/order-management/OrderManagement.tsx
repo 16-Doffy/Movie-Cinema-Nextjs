@@ -105,7 +105,6 @@ const OrderManagement: React.FC = () => {
           </div>
         </div>
 
-        {/* Results Info */}
         {orders.length > 0 && (
           <div className="flex flex-col gap-2 animate-slide-up animation-delay-800">
             <div className="flex items-center justify-between text-sm">
@@ -129,7 +128,6 @@ const OrderManagement: React.FC = () => {
           </div>
         )}
 
-        {/* Enhanced Results Card */}
         <CardContent>
           {loading ? (
             <OrderLoadingSkeleton />
@@ -169,7 +167,7 @@ const OrderManagement: React.FC = () => {
 
               {/* Enhanced Pagination */}
               {totalPages > 1 && (
-                <div className="flex justify-center">
+                <div className="flex justify-center ">
                   <Pagination
                     currentPage={currentPage}
                     totalPages={totalPages}
@@ -185,7 +183,6 @@ const OrderManagement: React.FC = () => {
         </CardContent>
       </div>
 
-      {/* Enhanced Order Detail Modal */}
       <OrderDetailModal
         isOpen={showOrderDetail}
         order={selectedOrder}

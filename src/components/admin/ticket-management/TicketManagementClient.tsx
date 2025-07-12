@@ -170,25 +170,34 @@ export default function TicketManagementClient() {
 
   return (
     <div className="space-y-8">
-      {/* Enhanced Header */}
-      <div className="border-b bg-gradient-to-r from-card via-card to-card/95 shadow-lg rounded-lg">
-        <div className="px-6 py-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
-                <TicketIcon className="h-8 w-8 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                  Ticket Management
+      <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
+        <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-primary/8" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
+        {/* Subtle moving grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: `linear-gradient(90deg, currentColor 1px, transparent 1px), linear-gradient(currentColor 1px, transparent 1px)`,
+            backgroundSize: "20px 20px",
+            animation: "grid-move 20s linear infinite",
+          }}
+        />
+        <div className="relative p-8 md:p-12 group">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
+                  Movie Management
                 </h1>
-                <p className="text-muted-foreground mt-2 text-lg">
-                  Comprehensive ticket management and analytics platform
-                </p>
               </div>
+              <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
+                Comprehensive movie management with genres, versions, and all
+                cinema details in one powerful dashboard
+              </p>
             </div>
-            <div className="flex items-center gap-3">
-              <Button
+            <div className="flex items-center gap-4">
+              {/* <Button
                 onClick={handleRefresh}
                 disabled={loading}
                 variant="outline"
@@ -198,7 +207,7 @@ export default function TicketManagementClient() {
                   className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
                 />
                 {loading ? "Refreshing..." : "Refresh"}
-              </Button>
+              </Button> */}
               <Button
                 onClick={handleExportData}
                 className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
@@ -302,19 +311,6 @@ export default function TicketManagementClient() {
               </span>{" "}
               of <span className="text-foreground font-bold">{totalItems}</span>{" "}
               tickets
-              {statistics.totalValid !== undefined && (
-                <>
-                  {" "}
-                  • Valid:{" "}
-                  <span className="text-green-400 font-bold">
-                    {statistics.totalValid}
-                  </span>{" "}
-                  • Used:{" "}
-                  <span className="text-blue-400 font-bold">
-                    {statistics.totalUsed}
-                  </span>
-                </>
-              )}
             </span>
           </div>
           <div className="flex items-center gap-2">

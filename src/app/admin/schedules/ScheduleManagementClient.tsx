@@ -25,6 +25,7 @@ import {
   List,
   RefreshCw,
   AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import { useAdminSchedules } from "@/hooks/features/use-admin-schedules";
 import { Schedule } from "@/api/types";
@@ -129,6 +130,7 @@ export default function ScheduleManagementClient() {
     createSchedule,
     updateSchedule,
     softDeleteSchedule,
+    restoreSchedule,
     searchSchedules,
     refreshSchedules,
   } = useAdminSchedules(filters);
@@ -184,6 +186,15 @@ export default function ScheduleManagementClient() {
     [softDeleteSchedule]
   );
 
+  const handleRestore = useCallback(
+    async (id: number) => {
+      if (window.confirm("Are you sure you want to restore this schedule?")) {
+        await restoreSchedule(id);
+      }
+    },
+    [restoreSchedule]
+  );
+
   const handleFormSubmit = useCallback(
     async (data: any) => {
       if (
@@ -219,6 +230,7 @@ export default function ScheduleManagementClient() {
     setFilterRoom("all");
     setFilterDate("");
     setFilterStatus("all");
+    setShowDeleted(false);
     setPage(1);
   }, []);
 
@@ -687,6 +699,25 @@ export default function ScheduleManagementClient() {
                 <Button
                   variant="outline"
                   size="sm"
+                  onClick={() => setShowDeleted(!showDeleted)}
+                  className={`glass-effect border-border/50 hover:border-primary/50 transition-all duration-300 ${
+                    showDeleted
+                      ? "bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20"
+                      : "hover:bg-primary/10"
+                  }`}
+                  aria-label={`${showDeleted ? "Hide" : "Show"} deleted schedules`}
+                  aria-pressed={showDeleted}
+                >
+                  {showDeleted ? (
+                    <Eye className="h-4 w-4 mr-2" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 mr-2" />
+                  )}
+                  {showDeleted ? "Active" : "Deleted"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={clearFilters}
                   className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
                   aria-label="Clear all filters"
@@ -735,6 +766,11 @@ export default function ScheduleManagementClient() {
                           {filterStatus !== "all" && (
                             <span className="ml-2 px-2 py-1 bg-primary/10 text-primary rounded-md text-xs">
                               Filtered by: {filterStatus}
+                            </span>
+                          )}
+                          {showDeleted && (
+                            <span className="ml-2 px-2 py-1 bg-red-500/10 text-red-400 border border-red-500/30 rounded-md text-xs">
+                              Showing deleted schedules
                             </span>
                           )}
                         </>
@@ -849,20 +885,37 @@ export default function ScheduleManagementClient() {
                                   Edit
                                 </Button>
                               )}
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDelete(schedule.id)}
-                                className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-                                aria-label={`Delete ${schedule.movie.name} schedule`}
-                                title={`Delete ${schedule.movie.name} schedule`}
-                              >
-                                <Trash2
-                                  className="h-3 w-3 mr-1"
-                                  aria-hidden="true"
-                                />
-                                Delete
-                              </Button>
+                              {schedule.is_deleted ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleRestore(schedule.id)}
+                                  className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-green-500/10 hover:border-green-500/50 hover:text-green-400 transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                                  aria-label={`Restore ${schedule.movie.name} schedule`}
+                                  title={`Restore ${schedule.movie.name} schedule`}
+                                >
+                                  <RotateCcw
+                                    className="h-3 w-3 mr-1"
+                                    aria-hidden="true"
+                                  />
+                                  Restore
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleDelete(schedule.id)}
+                                  className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                                  aria-label={`Delete ${schedule.movie.name} schedule`}
+                                  title={`Delete ${schedule.movie.name} schedule`}
+                                >
+                                  <Trash2
+                                    className="h-3 w-3 mr-1"
+                                    aria-hidden="true"
+                                  />
+                                  Delete
+                                </Button>
+                              )}
                             </div>
                           </div>
                         </CardContent>
@@ -962,19 +1015,35 @@ export default function ScheduleManagementClient() {
                                     />
                                   </Button>
                                 )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleDelete(schedule.id)}
-                                  className="glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300"
-                                  aria-label={`Delete ${schedule.movie.name} schedule`}
-                                  title={`Delete ${schedule.movie.name} schedule`}
-                                >
-                                  <Trash2
-                                    className="h-3 w-3"
-                                    aria-hidden="true"
-                                  />
-                                </Button>
+                                {schedule.is_deleted ? (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleRestore(schedule.id)}
+                                    className="glass-effect border-border/50 text-muted-foreground hover:bg-green-500/10 hover:border-green-500/50 hover:text-green-400 transition-all duration-300"
+                                    aria-label={`Restore ${schedule.movie.name} schedule`}
+                                    title={`Restore ${schedule.movie.name} schedule`}
+                                  >
+                                    <RotateCcw
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleDelete(schedule.id)}
+                                    className="glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300"
+                                    aria-label={`Delete ${schedule.movie.name} schedule`}
+                                    title={`Delete ${schedule.movie.name} schedule`}
+                                  >
+                                    <Trash2
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           </div>

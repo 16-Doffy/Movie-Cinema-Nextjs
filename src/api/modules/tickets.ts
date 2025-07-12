@@ -70,7 +70,7 @@ export interface TicketFilters {
   startDate?: string;
   endDate?: string;
   sortBy?: string;
-  sortOrder?: 'ASC' | 'DESC';
+  sortOrder?: "ASC" | "DESC";
 }
 
 /**
@@ -82,7 +82,9 @@ export const ticketsApi = {
    * @param filters Query parameters for filtering and pagination
    * @returns Danh sách vé với pagination
    */
-  getAllAdmin: async (filters: TicketFilters = {}): Promise<TicketsResponse> => {
+  getAllAdmin: async (
+    filters: TicketFilters = {}
+  ): Promise<TicketsResponse> => {
     try {
       // Build query string from filters
       const queryParams = new URLSearchParams();
@@ -99,11 +101,12 @@ export const ticketsApi = {
       if (filters.sortOrder) queryParams.append("sortOrder", filters.sortOrder);
 
       const queryString = queryParams.toString();
-      const url = buildUrl(`/ticket/admin${queryString ? `?${queryString}` : ""}`);
+      const url = buildUrl(
+        `/ticket/admin${queryString ? `?${queryString}` : ""}`
+      );
 
       const data = await fetcher(url);
 
-      // Ensure we always return a valid response structure
       const response: TicketsResponse = {
         data: Array.isArray(data?.data) ? data.data : [],
         meta: {
@@ -164,7 +167,9 @@ export const ticketsApi = {
    * @param filters Query parameters for filtering and pagination
    * @returns Danh sách vé với pagination
    */
-  getUserTickets: async (filters: TicketFilters = {}): Promise<TicketsResponse> => {
+  getUserTickets: async (
+    filters: TicketFilters = {}
+  ): Promise<TicketsResponse> => {
     try {
       // Build query string from filters
       const queryParams = new URLSearchParams();
@@ -187,7 +192,6 @@ export const ticketsApi = {
 
       const data = await fetcher(url);
 
-      // Ensure we always return a valid response structure
       return {
         data: Array.isArray(data?.data) ? data.data : [],
         meta: {
@@ -218,7 +222,9 @@ export const ticketsApi = {
 
   // Legacy method for backward compatibility - now redirects to getAllAdmin
   getAll: async (filters: TicketFilters = {}): Promise<TicketsResponse> => {
-    console.warn("⚠️ ticketsApi.getAll is deprecated. Use ticketsApi.getAllAdmin instead.");
+    console.warn(
+      "⚠️ ticketsApi.getAll is deprecated. Use ticketsApi.getAllAdmin instead."
+    );
     return ticketsApi.getAllAdmin(filters);
   },
 

@@ -134,37 +134,64 @@ export const actorsApi = {
 
   // Create new actor
   create: async (data: CreateActorDto): Promise<Actor> => {
-    return fetcher(buildUrl(`/actor`), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+    return fetcher(
+      buildUrl(`/actor`),
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+      { auth: true }
+    );
   },
 
   // Update actor
   update: async (id: number, data: UpdateActorDto): Promise<Actor> => {
-    return fetcher(buildUrl(`/actor/${id}`), {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
+    return fetcher(
+      buildUrl(`/actor/${id}`),
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
+      { auth: true }
+    );
   },
 
   // Soft delete actor
-  softDelete: async (id: number): Promise<void> => {
-    return fetcher(buildUrl(`/actor/${id}/soft-delete`), {
-      method: "PATCH",
-    });
+  softDelete: async (id: number): Promise<{ message: string }> => {
+    return fetcher(
+      buildUrl(`/actor/${id}/soft-delete`),
+      {
+        method: "PATCH",
+      },
+      { auth: true }
+    );
   },
 
   // Hard delete actor
-  hardDelete: async (id: number): Promise<void> => {
-    return fetcher(buildUrl(`/actor/${id}`), {
-      method: "DELETE",
-    });
+  hardDelete: async (id: number): Promise<{ message: string }> => {
+    return fetcher(
+      buildUrl(`/actor/${id}`),
+      {
+        method: "DELETE",
+      },
+      { auth: true }
+    );
+  },
+
+  // Restore actor
+  restore: async (id: number): Promise<{ message: string }> => {
+    return fetcher(
+      buildUrl(`/actor/${id}/restore`),
+      {
+        method: "PATCH",
+      },
+      { auth: true }
+    );
   },
 };

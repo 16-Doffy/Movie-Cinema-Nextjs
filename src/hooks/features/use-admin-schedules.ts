@@ -60,6 +60,14 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
     },
   });
 
+  // Restore schedule mutation
+  const restoreScheduleMutation = useMutation({
+    mutationFn: (id: number) => schedulesApi.restore(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [SCHEDULES_QUERY_KEY] });
+    },
+  });
+
   // Search mutation with debounce (for search input)
   const searchMutation = useMutation({
     mutationFn: async (searchTerm: string) => {
@@ -132,6 +140,16 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
     }
   };
 
+  const restoreSchedule = async (id: number): Promise<boolean> => {
+    try {
+      await restoreScheduleMutation.mutateAsync(id);
+      return true;
+    } catch (err) {
+      console.error("Error restoring schedule:", err);
+      return false;
+    }
+  };
+
   const searchSchedules = async (searchTerm: string) => {
     try {
       await searchMutation.mutateAsync(searchTerm);
@@ -152,18 +170,21 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
       createScheduleMutation.isPending ||
       updateScheduleMutation.isPending ||
       softDeleteScheduleMutation.isPending ||
-      hardDeleteScheduleMutation.isPending,
+      hardDeleteScheduleMutation.isPending ||
+      restoreScheduleMutation.isPending,
     error:
       error?.message ||
       createScheduleMutation.error?.message ||
       updateScheduleMutation.error?.message ||
       softDeleteScheduleMutation.error?.message ||
-      hardDeleteScheduleMutation.error?.message,
+      hardDeleteScheduleMutation.error?.message ||
+      restoreScheduleMutation.error?.message,
     searchLoading: searchMutation.isPending,
     createSchedule,
     updateSchedule,
     softDeleteSchedule,
     hardDeleteSchedule,
+    restoreSchedule,
     searchSchedules,
     refreshSchedules,
   };

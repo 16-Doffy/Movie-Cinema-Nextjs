@@ -241,7 +241,6 @@ export const ordersApi = {
         : "/order/admin";
       const data = await fetcher(buildUrl(url));
 
-      // Ensure we always return a valid response structure with real totals
       return {
         data: Array.isArray(data?.data) ? data.data : [],
         meta: {
@@ -318,7 +317,10 @@ export const ordersApi = {
   },
 
   // Admin update order for repayment - POST /order/admin/update-order/:orderId
-  async adminUpdateOrder(orderId: number, orderData: CreateOrderDto): Promise<{ payUrl: string }> {
+  async adminUpdateOrder(
+    orderId: number,
+    orderData: CreateOrderDto
+  ): Promise<{ payUrl: string }> {
     try {
       return await fetcher(buildUrl(`/order/admin/update-order/${orderId}`), {
         method: "POST",
@@ -349,7 +351,10 @@ export const ordersApi = {
   },
 
   // User process payment for pending order - POST /order/user/process-payment/:orderId
-  async userProcessOrderPayment(orderId: number, orderData: CreateOrderDto): Promise<{ payUrl: string }> {
+  async userProcessOrderPayment(
+    orderId: number,
+    orderData: CreateOrderDto
+  ): Promise<{ payUrl: string }> {
     try {
       return await fetcher(buildUrl(`/order/user/process-payment/${orderId}`), {
         method: "POST",

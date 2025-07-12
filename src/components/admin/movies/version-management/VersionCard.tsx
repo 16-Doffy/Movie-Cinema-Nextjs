@@ -12,6 +12,7 @@ import {
   Languages,
   Eye,
   Volume2,
+  RotateCcw,
 } from "lucide-react";
 import { Version } from "@/api/modules/movies";
 
@@ -19,10 +20,11 @@ interface VersionCardProps {
   version: Version;
   onEdit: (version: Version) => void;
   onDelete: (version: Version, type: "soft" | "hard") => void;
+  onRestore?: (version: Version) => void;
 }
 
 export const VersionCard = React.memo(
-  ({ version, onEdit, onDelete }: VersionCardProps) => {
+  ({ version, onEdit, onDelete, onRestore }: VersionCardProps) => {
     const handleEdit = useCallback(() => onEdit(version), [version, onEdit]);
     const handleSoftDelete = useCallback(
       () => onDelete(version, "soft"),
@@ -31,6 +33,10 @@ export const VersionCard = React.memo(
     const handleHardDelete = useCallback(
       () => onDelete(version, "hard"),
       [version, onDelete]
+    );
+    const handleRestore = useCallback(
+      () => onRestore?.(version),
+      [version, onRestore]
     );
 
     // Parse version name to get format and language
@@ -243,28 +249,26 @@ export const VersionCard = React.memo(
 
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <Button
-              size="sm"
-              onClick={handleEdit}
-              className={`flex-1 font-semibold border-0 shadow-lg transition-all duration-300 transform hover:scale-105 ${
-                version.is_deleted
-                  ? "bg-gradient-to-r from-gray-600/80 to-gray-700/80 hover:from-gray-600 hover:to-gray-700 text-white shadow-gray-500/20 hover:shadow-gray-500/30"
-                  : `bg-gradient-to-r from-${
-                      colors.text.split("-")[1]
-                    }-600/80 to-${
-                      colors.text.split("-")[1]
-                    }-700/80 hover:from-${
-                      colors.text.split("-")[1]
-                    }-600 hover:to-${
-                      colors.text.split("-")[1]
-                    }-700 text-white shadow-${
-                      colors.text.split("-")[1]
-                    }-500/20 hover:shadow-${colors.text.split("-")[1]}-500/30`
-              }`}
-            >
-              <Edit className="h-4 w-4 mr-2" />
-              Edit
-            </Button>
+            {!version.is_deleted && (
+              <Button
+                size="sm"
+                onClick={handleEdit}
+                className={`flex-1 font-semibold border-0 shadow-lg transition-all duration-300 transform hover:scale-105 bg-gradient-to-r from-${
+                  colors.text.split("-")[1]
+                }-600/80 to-${
+                  colors.text.split("-")[1]
+                }-700/80 hover:from-${
+                  colors.text.split("-")[1]
+                }-600 hover:to-${
+                  colors.text.split("-")[1]
+                }-700 text-white shadow-${
+                  colors.text.split("-")[1]
+                }-500/20 hover:shadow-${colors.text.split("-")[1]}-500/30`}
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                Edit
+              </Button>
+            )}
 
             {!version.is_deleted ? (
               <Button
@@ -277,15 +281,28 @@ export const VersionCard = React.memo(
                 <Archive className="h-4 w-4" />
               </Button>
             ) : (
-              <Button
-                size="sm"
-                onClick={handleHardDelete}
-                variant="outline"
-                className="bg-gradient-to-r from-red-600/20 to-red-700/20 border-red-500/40 text-red-400 hover:bg-gradient-to-r hover:from-red-600/30 hover:to-red-700/30 hover:border-red-400/60 hover:text-red-300 transition-all duration-300 px-4 shadow-lg shadow-red-500/10 hover:shadow-red-500/20"
-                title="Delete Permanently"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex gap-2">
+                {onRestore && (
+                  <Button
+                    size="sm"
+                    onClick={handleRestore}
+                    variant="outline"
+                    className="bg-gradient-to-r from-green-600/20 to-emerald-600/20 border-green-500/40 text-green-400 hover:bg-gradient-to-r hover:from-green-600/30 hover:to-emerald-600/30 hover:border-green-400/60 hover:text-green-300 transition-all duration-300 px-4 shadow-lg shadow-green-500/10 hover:shadow-green-500/20"
+                    title="Restore Version"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={handleHardDelete}
+                  variant="outline"
+                  className="bg-gradient-to-r from-red-600/20 to-red-700/20 border-red-500/40 text-red-400 hover:bg-gradient-to-r hover:from-red-600/30 hover:to-red-700/30 hover:border-red-400/60 hover:text-red-300 transition-all duration-300 px-4 shadow-lg shadow-red-500/10 hover:shadow-red-500/20"
+                  title="Delete Permanently"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             )}
           </div>
         </div>

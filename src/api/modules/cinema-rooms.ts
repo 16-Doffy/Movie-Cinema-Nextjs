@@ -165,7 +165,7 @@ export const cinemaRoomsApi = {
    * @param id ID của cinema room cần xóa
    * @returns Thông báo kết quả
    */
-  softDelete: async (id: number): Promise<void> => {
+  softDelete: async (id: number): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}/soft-delete`), {
         method: "PATCH",
@@ -179,12 +179,28 @@ export const cinemaRoomsApi = {
   /**
    * Hard delete một cinema room
    * @param id ID của cinema room cần xóa
-   * @returns Void
+   * @returns Thông báo kết quả
    */
-  hardDelete: async (id: number): Promise<void> => {
+  hardDelete: async (id: number): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/cinema-rooms/${id}`), {
         method: "DELETE",
+      }, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  /**
+   * Restore một cinema room đã bị soft delete
+   * @param id ID của cinema room cần khôi phục
+   * @returns Thông báo kết quả
+   */
+  restore: async (id: number): Promise<{ message: string }> => {
+    try {
+      return await fetcher(buildUrl(`/cinema-rooms/${id}/restore`), {
+        method: "PATCH",
       }, { auth: true });
     } catch (error) {
       handleApiError(error);
@@ -248,7 +264,7 @@ export const seatsApi = {
     }
   },
 
-  softDelete: async (id: string): Promise<void> => {
+  softDelete: async (id: string): Promise<{ message: string }> => {
     try {
       return await fetcher(buildUrl(`/seat/${id}`), {
         method: "PATCH",

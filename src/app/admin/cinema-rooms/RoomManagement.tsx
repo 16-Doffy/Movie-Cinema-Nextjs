@@ -20,6 +20,7 @@ import {
   RefreshCw,
   List,
   Grid3X3,
+  RotateCcw,
 } from "lucide-react";
 import {
   CinemaRoom,
@@ -104,6 +105,7 @@ export default function RoomManagement({
     updateCinemaRoom,
     softDeleteCinemaRoom,
     hardDeleteCinemaRoom,
+    restoreCinemaRoom,
     searchCinemaRooms,
     refreshCinemaRooms,
   } = useAdminCinemaRooms(filters);
@@ -197,6 +199,15 @@ export default function RoomManagement({
       }
     },
     [softDeleteCinemaRoom]
+  );
+
+  const handleRestore = useCallback(
+    async (id: number) => {
+      if (window.confirm("Are you sure you want to restore this cinema room?")) {
+        await restoreCinemaRoom(id);
+      }
+    },
+    [restoreCinemaRoom]
   );
 
   const handleHardDelete = useCallback(
@@ -447,15 +458,27 @@ export default function RoomManagement({
                             <Edit className="h-4 w-4 mr-1" />
                             Edit
                           </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleSoftDelete(room.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
-                            aria-label={`Delete ${room.cinema_room_name}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          {room.is_deleted ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleRestore(room.id)}
+                              className="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200"
+                              aria-label={`Restore ${room.cinema_room_name}`}
+                            >
+                              <RotateCcw className="h-4 w-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleSoftDelete(room.id)}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                              aria-label={`Delete ${room.cinema_room_name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
