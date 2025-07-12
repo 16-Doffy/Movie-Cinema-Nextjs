@@ -187,6 +187,7 @@ export function ProductForm({
           </label>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <select
+              id="categorySelect"
               value={formData.category}
               onChange={(e) => handleInputChange("category", e.target.value)}
               className="w-full px-4 py-3 border-2 border-border rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20 transition-all duration-200 bg-background text-foreground"

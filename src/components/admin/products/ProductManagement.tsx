@@ -282,7 +282,11 @@ export function ProductManagement() {
               {/* Filters */}
               <div className="flex space-x-3">
                 {/* Category Filter */}
+                <label htmlFor="categoryFilter" className="sr-only">
+                  Category Filter
+                </label>
                 <select
+                  id="categoryFilter"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="px-4 py-3 border border-red-950 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20   min-w-[180px]"
@@ -300,7 +304,11 @@ export function ProductManagement() {
                 </select>
 
                 {/* Type Filter */}
+                <label htmlFor="typeFilter" className="sr-only">
+                  Type Filter
+                </label>
                 <select
+                  id="typeFilter"
                   value={typeFilter}
                   onChange={(e) => setTypeFilter(e.target.value as any)}
                   className="px-4 py-3 border border-red-950  rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20   min-w-[120px]"
@@ -320,7 +328,11 @@ export function ProductManagement() {
                 </select>
 
                 {/* Status Filter */}
+                <label htmlFor="statusFilter" className="sr-only">
+                  Status Filter
+                </label>
                 <select
+                  id="statusFilter"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
                   className="px-4 py-3 border border-red-950 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20  min-w-[120px]"
@@ -337,7 +349,11 @@ export function ProductManagement() {
                 </select>
 
                 {/* Items per page */}
+                <label htmlFor="itemsPerPage" className="sr-only">
+                  Items Per Page
+                </label>
                 <select
+                  id="itemsPerPage"
                   value={itemsPerPage.toString()}
                   onChange={(e) => setItemsPerPage(parseInt(e.target.value))}
                   className="px-4 py-3 border border-red-950  rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20  min-w-[80px]"
@@ -360,7 +376,7 @@ export function ProductManagement() {
                 <Button
                   variant="outline"
                   onClick={clearFilters}
-                  className="flex items-center space-x-2 border-slate-600  hover:bg-slate-700 bg-slate-800/50 rounded-xl px-4 py-3"
+                  className="flex items-center space-x-2 border-slate-600 hover:bg-slate-700 bg-slate-800/50 rounded-xl px-4 py-3 text-white"
                 >
                   <Filter className="h-4 w-4" />
                   <span>Clear</span>
