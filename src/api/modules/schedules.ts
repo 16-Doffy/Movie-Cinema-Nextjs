@@ -4,16 +4,41 @@ import { Schedule } from "../types";
 export interface CreateScheduleDto {
   cinema_room_id: number;
   movie_id: number;
-  id_Version?: number;
-  start_movie_time: Date;
-  end_movie_time: Date;
+  id_Version: number;
+  start_movie_time: string;
+  end_movie_time: string;
 }
 
 export interface UpdateScheduleDto {
-  cinema_room_id?: number;
-  movie_id?: number;
-  start_movie_time?: Date;
-  end_movie_time?: Date;
+  cinema_room_id: number;
+  movie_id: number;
+  start_movie_time: string;
+  end_movie_time: string;
+}
+
+export interface ScheduleFilters {
+  page?: number;
+  take?: number;
+  movieName?: string;
+  cinemaRoomName?: string;
+  scheduleStartTime?: string;
+  scheduleEndTime?: string;
+  version_id?: number;
+  is_deleted?: boolean;
+  sortBy?: string;
+  sortOrder?: 'ASC' | 'DESC';
+}
+
+export interface SchedulePaginationResponse {
+  data: Schedule[];
+  pagination: {
+    total: number;
+    page: number;
+    take: number;
+    totalPages: number;
+    activeCount: number;
+    deletedCount: number;
+  };
 }
 
 /**
@@ -21,12 +46,45 @@ export interface UpdateScheduleDto {
  */
 export const schedulesApi = {
   /**
-   * Lấy danh sách tất cả lịch chiếu
+   * Lấy danh sách tất cả lịch chiếu cho user
    * @returns Danh sách lịch chiếu
    */
-  getAll: async (): Promise<Schedule[]> => {
+  getAllUser: async (): Promise<Schedule[]> => {
     try {
-      return await fetcher(buildUrl("/schedules"));
+      return await fetcher(buildUrl("/schedules/user"));
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  /**
+   * Lấy danh sách lịch chiếu cho admin với phân trang và bộ lọc
+   * @param filters Bộ lọc và phân trang
+   * @returns Danh sách lịch chiếu với thông tin phân trang
+   */
+  getAll: async (filters: ScheduleFilters = {}): Promise<SchedulePaginationResponse> => {
+    try {
+      const queryParams = new URLSearchParams();
+      
+      // Add pagination params
+      if (filters.page) queryParams.append('page', filters.page.toString());
+      if (filters.take) queryParams.append('take', Math.min(filters.take, 100).toString());
+      
+      // Add filter params
+      if (filters.movieName) queryParams.append('movieName', filters.movieName);
+      if (filters.cinemaRoomName) queryParams.append('cinemaRoomName', filters.cinemaRoomName);
+      if (filters.scheduleStartTime) queryParams.append('scheduleStartTime', filters.scheduleStartTime);
+      if (filters.scheduleEndTime) queryParams.append('scheduleEndTime', filters.scheduleEndTime);
+      if (filters.version_id) queryParams.append('version_id', filters.version_id.toString());
+      if (filters.is_deleted !== undefined) queryParams.append('is_deleted', filters.is_deleted.toString());
+      
+      // Add sorting params
+      if (filters.sortBy) queryParams.append('sortBy', filters.sortBy);
+      if (filters.sortOrder) queryParams.append('sortOrder', filters.sortOrder);
+      
+      const url = buildUrl(`/schedules/admin?${queryParams.toString()}`);
+      return await fetcher(url, {}, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -40,7 +98,7 @@ export const schedulesApi = {
    */
   getById: async (id: number): Promise<Schedule> => {
     try {
-      return await fetcher(buildUrl(`/schedules/${id}`));
+      return await fetcher(buildUrl(`/schedules/${id}`), {}, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -58,7 +116,7 @@ export const schedulesApi = {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -77,7 +135,7 @@ export const schedulesApi = {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -93,7 +151,7 @@ export const schedulesApi = {
     try {
       return await fetcher(buildUrl(`/schedules/${id}/soft-delete`), {
         method: "PATCH",
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -109,7 +167,7 @@ export const schedulesApi = {
     try {
       return await fetcher(buildUrl(`/schedules/${id}`), {
         method: "DELETE",
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
