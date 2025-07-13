@@ -48,18 +48,33 @@ export interface Seat {
   column: string;
 }
 
+export interface PromotionType {
+  id: number;
+  type: string;
+}
+
 export interface Promotion {
   id: number;
   title: string;
   detail: string;
   code: string;
   discount: number | string;
-  start_time: number | string;
-  end_time: number | string;
+  start_time: string | null;
+  end_time: string | null;
   exchange: number;
   is_active: boolean;
+  promotion_type_id: number | null;
+  promotionType: PromotionType | null;
 }
 
+export interface PromotionMeta {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  activeCount: string;
+  deletedCount: string;
+}
 
 export interface CinemaRoom {
   id: number;
