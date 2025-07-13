@@ -29,6 +29,7 @@ interface UseAdminCinemaRoomsReturn {
   updateCinemaRoom: (id: number, data: UpdateCinemaRoomDto) => Promise<boolean>;
   softDeleteCinemaRoom: (id: number) => Promise<boolean>;
   hardDeleteCinemaRoom: (id: number) => Promise<boolean>;
+  restoreCinemaRoom: (id: number) => Promise<boolean>;
   searchCinemaRooms: (term: string) => Promise<void>;
   refreshCinemaRooms: () => void;
 }
@@ -132,6 +133,19 @@ export function useAdminCinemaRooms(
     },
   });
 
+  // Restore cinema room mutation
+  const restoreMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await cinemaRoomsApi.restore(id);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [CACHE_KEY] });
+    },
+    onError: (error) => {
+      console.error("Error restoring cinema room:", error);
+    },
+  });
+
   // Search mutation with debounce
   const searchMutation = useMutation({
     mutationFn: async (term: string) => {
@@ -201,6 +215,19 @@ export function useAdminCinemaRooms(
     [hardDeleteMutation]
   );
 
+  const restoreCinemaRoom = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreMutation.mutateAsync(id);
+        return true;
+      } catch (error) {
+        console.error("Restore cinema room failed:", error);
+        return false;
+      }
+    },
+    [restoreMutation]
+  );
+
   const searchCinemaRooms = useCallback(
     async (term: string): Promise<void> => {
       try {
@@ -226,6 +253,7 @@ export function useAdminCinemaRooms(
     updateCinemaRoom,
     softDeleteCinemaRoom,
     hardDeleteCinemaRoom,
+    restoreCinemaRoom,
     searchCinemaRooms,
     refreshCinemaRooms,
   };

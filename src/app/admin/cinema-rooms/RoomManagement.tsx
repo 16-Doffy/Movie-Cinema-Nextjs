@@ -20,6 +20,7 @@ import {
   RefreshCw,
   List,
   Grid3X3,
+  RotateCcw,
 } from "lucide-react";
 import {
   CinemaRoom,
@@ -30,6 +31,7 @@ import {
 } from "@/api/modules/cinema-rooms";
 import RoomForm from "../../../components/admin/cinema-rooms/RoomForm";
 import RoomDetailModal from "../../../components/admin/cinema-rooms/RoomDetailModal";
+import CoupleSeatWarningModal from "../../../components/admin/cinema-rooms/CoupleSeatWarningModal";
 import { useAdminCinemaRooms } from "@/hooks/features/use-admin-cinema-rooms";
 import { Pagination } from "@/components/ui/pagination";
 
@@ -73,8 +75,12 @@ export default function RoomManagement({
   const [editingRoom, setEditingRoom] = useState<CinemaRoom | null>(null);
   const [showRoomDetail, setShowRoomDetail] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<CinemaRoom | null>(null);
-  const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "table">("table");
+  const [coupleSeatWarning, setCoupleSeatWarning] = useState<{
+    isOpen: boolean;
+    selectedCount: number;
+    onCorrect: () => void;
+  } | null>(null);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -105,6 +111,7 @@ export default function RoomManagement({
     updateCinemaRoom,
     softDeleteCinemaRoom,
     hardDeleteCinemaRoom,
+    restoreCinemaRoom,
     searchCinemaRooms,
     refreshCinemaRooms,
   } = useAdminCinemaRooms(filters);
@@ -200,6 +207,17 @@ export default function RoomManagement({
     [softDeleteCinemaRoom]
   );
 
+  const handleRestore = useCallback(
+    async (id: number) => {
+      if (
+        window.confirm("Are you sure you want to restore this cinema room?")
+      ) {
+        await restoreCinemaRoom(id);
+      }
+    },
+    [restoreCinemaRoom]
+  );
+
   const handleHardDelete = useCallback(
     async (id: number) => {
       if (
@@ -221,6 +239,7 @@ export default function RoomManagement({
   const handleCloseRoomDetail = useCallback(() => {
     setShowRoomDetail(false);
     setSelectedRoom(null);
+    setCoupleSeatWarning(null); // Clear couple seat warning when closing room detail modal
   }, []);
 
   const clearFilters = useCallback(() => {
@@ -286,21 +305,7 @@ export default function RoomManagement({
     <div className="space-y-6">
       {/* Enhanced Search and Filters */}
       <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl">
-        <CardHeader className="pb-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <CardTitle className="text-foreground flex items-center gap-2">
-              <Search className="h-5 w-5 text-primary" />
-              Cinema Rooms Management
-            </CardTitle>
-            <Button
-              onClick={handleCreate}
-              className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/30 transition-all duration-300 hover:scale-105"
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Add Room
-            </Button>
-          </div>
-        </CardHeader>
+        <CardHeader className="pb-4"> </CardHeader>
         <CardContent className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative group">
@@ -330,6 +335,9 @@ export default function RoomManagement({
                 variant="outline"
                 size="sm"
                 onClick={() => setShowDeleted(!showDeleted)}
+                aria-label={
+                  showDeleted ? "Hide deleted rooms" : "Show deleted rooms"
+                }
                 className={`glass-effect border-border/50 transition-all duration-300 ${
                   showDeleted
                     ? "bg-primary/10 border-primary/50 text-primary"
@@ -343,6 +351,7 @@ export default function RoomManagement({
                 variant="outline"
                 size="sm"
                 onClick={clearFilters}
+                aria-label="Clear all filters"
                 className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
               >
                 <RefreshCw className="h-4 w-4 mr-2" />
@@ -354,6 +363,11 @@ export default function RoomManagement({
                 onClick={() =>
                   setViewMode(viewMode === "grid" ? "table" : "grid")
                 }
+                aria-label={
+                  viewMode === "grid"
+                    ? "Switch to table view"
+                    : "Switch to grid view"
+                }
                 className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
               >
                 {viewMode === "grid" ? (
@@ -361,6 +375,14 @@ export default function RoomManagement({
                 ) : (
                   <Grid3X3 className="h-4 w-4" />
                 )}
+              </Button>
+              <Button
+                onClick={handleCreate}
+                aria-label="Add new cinema room"
+                className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white shadow-lg shadow-red-500/25 hover:shadow-xl hover:shadow-red-500/30 transition-all duration-300 hover:scale-105"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add Room
               </Button>
             </div>
           </div>
@@ -382,35 +404,7 @@ export default function RoomManagement({
       {/* Results Section */}
       {filteredCinemaRooms.length > 0 ? (
         <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl">
-          <CardHeader>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-                  Cinema Rooms
-                </h2>
-                <p className="text-muted-foreground">
-                  Found {filteredCinemaRooms.length} room
-                  {filteredCinemaRooms.length !== 1 ? "s" : ""} matching your
-                  criteria
-                </p>
-              </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>
-                  Showing{" "}
-                  {((pagination?.page || 1) - 1) *
-                    (pagination?.take || itemsPerPage) +
-                    1}
-                  -
-                  {Math.min(
-                    (pagination?.page || 1) *
-                      (pagination?.take || itemsPerPage),
-                    pagination?.total || 0
-                  )}{" "}
-                  of {pagination?.total || 0}
-                </span>
-              </div>
-            </div>
-          </CardHeader>
+          <CardHeader></CardHeader>
           <CardContent>
             {/* Table View */}
             <div className="overflow-x-auto">
@@ -483,15 +477,27 @@ export default function RoomManagement({
                             <Edit className="h-4 w-4 mr-1" />
                             Edit
                           </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleSoftDelete(room.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
-                            aria-label={`Delete ${room.cinema_room_name}`}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
+                          {room.is_deleted ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleRestore(room.id)}
+                              className="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200"
+                              aria-label={`Restore ${room.cinema_room_name}`}
+                            >
+                              <RotateCcw className="h-4 w-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleSoftDelete(room.id)}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                              aria-label={`Delete ${room.cinema_room_name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -546,6 +552,7 @@ export default function RoomManagement({
                   <Button
                     onClick={clearFilters}
                     variant="outline"
+                    aria-label="Clear all filters"
                     className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300"
                   >
                     <RefreshCw className="h-4 w-4 mr-2" />
@@ -554,6 +561,7 @@ export default function RoomManagement({
                 ) : (
                   <Button
                     onClick={handleCreate}
+                    aria-label="Create first cinema room"
                     className="bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-semibold shadow-lg shadow-red-500/25 hover:shadow-red-500/40 transition-all duration-300 hover:scale-105 px-8 py-4 text-lg"
                   >
                     <Plus className="h-5 w-5 mr-2" />
@@ -583,6 +591,14 @@ export default function RoomManagement({
         onUpdate={refreshCinemaRooms}
         seatTypes={seatTypes}
         seatTypesError={seatTypesError}
+        onCoupleSeatWarning={setCoupleSeatWarning}
+      />
+
+      {/* Couple Seat Warning Modal */}
+      <CoupleSeatWarningModal
+        isOpen={coupleSeatWarning?.isOpen || false}
+        selectedCount={coupleSeatWarning?.selectedCount || 0}
+        onCorrect={coupleSeatWarning?.onCorrect || (() => {})}
       />
     </div>
   );

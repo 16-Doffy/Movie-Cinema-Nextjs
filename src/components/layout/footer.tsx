@@ -28,6 +28,7 @@ export function Footer() {
                 width={180}
                 height={120}
                 className="object-contain"
+                style={{ width: "auto", height: "auto" }}
               />
             </Link>
             <p className="text-sm text-muted-foreground mb-5 leading-relaxed">

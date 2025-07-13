@@ -56,62 +56,73 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
 
           <div className="space-y-6">
             {/* Enhanced Actor Image */}
-            {actor.profile_image && (
-              <div className="relative w-full h-80 rounded-2xl overflow-hidden glass-effect border border-blue-500/30 shadow-xl">
+            <div className="relative w-full h-80 rounded-2xl overflow-hidden glass-effect border border-blue-500/30 shadow-xl">
+              {actor.profile_image ? (
                 <Image
                   src={actor.profile_image}
                   alt={`${actor.name} profile`}
-                  className="w-full h-full object-cover"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  priority
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+              ) : (
+                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900 flex items-center justify-center">
+                  <div className="text-center">
+                    <User className="h-16 w-16 text-gray-500 mx-auto mb-2" />
+                  </div>
+                  <p className="text-gray-400 text-sm">No photo available</p>
+                </div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
-                <div className="absolute top-4 right-4 flex flex-col gap-2">
+              <div className="absolute top-4 right-4 flex flex-col gap-2">
+                <Badge
+                  className={
+                    actor.is_deleted
+                      ? "bg-gradient-to-r from-orange-500/80 to-amber-600/80 text-orange-100 border-orange-400/60 shadow-lg"
+                      : "bg-gradient-to-r from-emerald-500/80 to-green-600/80 text-emerald-100 border-emerald-400/60 shadow-lg"
+                  }
+                >
+                  {actor.is_deleted ? (
+                    <div className="flex items-center gap-1">
+                      <XCircle className="h-3 w-3" />
+                      Archived
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1">
+                      <CheckCircle className="h-3 w-3" />
+                      Active
+                    </div>
+                  )}
+                </Badge>
+
+                {actor.gender && (
                   <Badge
-                    className={
-                      actor.is_deleted
-                        ? "bg-gradient-to-r from-orange-500/80 to-amber-600/80 text-orange-100 border-orange-400/60 shadow-lg"
-                        : "bg-gradient-to-r from-emerald-500/80 to-green-600/80 text-emerald-100 border-emerald-400/60 shadow-lg"
-                    }
+                    className={getGenderInfo(actor.gender).color + " shadow-lg"}
                   >
-                    {actor.is_deleted ? (
-                      <div className="flex items-center gap-1">
-                        <XCircle className="h-3 w-3" />
-                        Archived
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1">
-                        <CheckCircle className="h-3 w-3" />
-                        Active
-                      </div>
-                    )}
+                    <span className="mr-1">
+                      {getGenderInfo(actor.gender).icon}
+                    </span>
+                    {getGenderInfo(actor.gender).label}
                   </Badge>
-
-                  {actor.gender && (
-                    <Badge
-                      className={
-                        getGenderInfo(actor.gender).color + " shadow-lg"
-                      }
-                    >
-                      <span className="mr-1">
-                        {getGenderInfo(actor.gender).icon}
-                      </span>
-                      {getGenderInfo(actor.gender).label}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="absolute bottom-4 left-4">
-                  <h3 className="text-2xl font-bold text-white mb-1">
-                    {actor.name}
-                  </h3>
-                  {actor.stage_name && (
-                    <p className="text-blue-200 font-medium">
-                      Stage: {actor.stage_name}
-                    </p>
-                  )}
-                </div>
+                )}
               </div>
-            )}
+
+              <div className="absolute bottom-4 left-4">
+                <h3 className="text-2xl font-bold text-white mb-1">
+                  {actor.name}
+                </h3>
+                {actor.stage_name && (
+                  <p className="text-blue-200 font-medium">
+                    Stage: {actor.stage_name}
+                  </p>
+                )}
+              </div>
+            </div>
 
             {/* Personal Details Only - Removed Career Status */}
             <div className="glass-effect p-6 rounded-xl border border-emerald-500/20 bg-gradient-to-br from-emerald-500/5 to-green-600/5">

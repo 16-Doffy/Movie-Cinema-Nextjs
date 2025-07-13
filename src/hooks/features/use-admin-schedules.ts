@@ -1,14 +1,13 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { 
-  schedulesApi, 
-  CreateScheduleDto, 
-  UpdateScheduleDto, 
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  schedulesApi,
+  CreateScheduleDto,
+  UpdateScheduleDto,
   ScheduleFilters,
-  SchedulePaginationResponse 
+  SchedulePaginationResponse,
 } from "@/api/modules/schedules";
-import { Schedule } from "@/api/types";
 
-const SCHEDULES_QUERY_KEY = 'admin-schedules';
+const SCHEDULES_QUERY_KEY = "admin-schedules";
 
 export function useAdminSchedules(filters: ScheduleFilters = {}) {
   const queryClient = useQueryClient();
@@ -61,23 +60,44 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
     },
   });
 
+  // Restore schedule mutation
+  const restoreScheduleMutation = useMutation({
+    mutationFn: (id: number) => schedulesApi.restore(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [SCHEDULES_QUERY_KEY] });
+    },
+  });
+
   // Search mutation with debounce (for search input)
   const searchMutation = useMutation({
     mutationFn: async (searchTerm: string) => {
       // Add 2-second delay as specified in memory
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      return schedulesApi.getAll({ ...filters, movieName: searchTerm, page: 1 });
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+      return schedulesApi.getAll({
+        ...filters,
+        movieName: searchTerm,
+        page: 1,
+      });
     },
     onSuccess: (data) => {
       // Update the cache with search results
       queryClient.setQueryData(
-        [SCHEDULES_QUERY_KEY, { ...filters, movieName: data.data.length > 0 ? filters.movieName : '', page: 1 }], 
+        [
+          SCHEDULES_QUERY_KEY,
+          {
+            ...filters,
+            movieName: data.data.length > 0 ? filters.movieName : "",
+            page: 1,
+          },
+        ],
         data
       );
     },
   });
 
-  const createSchedule = async (scheduleData: CreateScheduleDto): Promise<boolean> => {
+  const createSchedule = async (
+    scheduleData: CreateScheduleDto
+  ): Promise<boolean> => {
     try {
       await createScheduleMutation.mutateAsync(scheduleData);
       return true;
@@ -87,7 +107,10 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
     }
   };
 
-  const updateSchedule = async (id: number, scheduleData: UpdateScheduleDto): Promise<boolean> => {
+  const updateSchedule = async (
+    id: number,
+    scheduleData: UpdateScheduleDto
+  ): Promise<boolean> => {
     try {
       await updateScheduleMutation.mutateAsync({ id, data: scheduleData });
       return true;
@@ -117,6 +140,16 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
     }
   };
 
+  const restoreSchedule = async (id: number): Promise<boolean> => {
+    try {
+      await restoreScheduleMutation.mutateAsync(id);
+      return true;
+    } catch (err) {
+      console.error("Error restoring schedule:", err);
+      return false;
+    }
+  };
+
   const searchSchedules = async (searchTerm: string) => {
     try {
       await searchMutation.mutateAsync(searchTerm);
@@ -132,16 +165,27 @@ export function useAdminSchedules(filters: ScheduleFilters = {}) {
   return {
     schedules,
     pagination,
-    loading: loading || createScheduleMutation.isPending || updateScheduleMutation.isPending || 
-            softDeleteScheduleMutation.isPending || hardDeleteScheduleMutation.isPending,
-    error: error?.message || createScheduleMutation.error?.message || updateScheduleMutation.error?.message || 
-           softDeleteScheduleMutation.error?.message || hardDeleteScheduleMutation.error?.message,
+    loading:
+      loading ||
+      createScheduleMutation.isPending ||
+      updateScheduleMutation.isPending ||
+      softDeleteScheduleMutation.isPending ||
+      hardDeleteScheduleMutation.isPending ||
+      restoreScheduleMutation.isPending,
+    error:
+      error?.message ||
+      createScheduleMutation.error?.message ||
+      updateScheduleMutation.error?.message ||
+      softDeleteScheduleMutation.error?.message ||
+      hardDeleteScheduleMutation.error?.message ||
+      restoreScheduleMutation.error?.message,
     searchLoading: searchMutation.isPending,
     createSchedule,
     updateSchedule,
     softDeleteSchedule,
     hardDeleteSchedule,
+    restoreSchedule,
     searchSchedules,
     refreshSchedules,
   };
-} 
+}

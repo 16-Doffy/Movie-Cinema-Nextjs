@@ -17,11 +17,16 @@ export const movieServerApi = {
     }
   },
 
-  // Get all genres (server-side) - legacy endpoint
+  // Get all genres (server-side) - uses admin endpoint for full access
   async getAllGenres(): Promise<Genre[]> {
     try {
-      const res = await fetch(buildUrl("/gernes"), { credentials: "include" });
-      return await res.json();
+      const response = await this.getAllGenresAdmin({
+        page: 1,
+        take: 100,
+        sortBy: "gerne.genre_name",
+        sortOrder: "ASC",
+      });
+      return response.data;
     } catch (error) {
       handleApiError(error);
       throw error;

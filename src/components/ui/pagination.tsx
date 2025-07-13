@@ -26,7 +26,7 @@ export function Pagination({
   showItemsPerPage = true,
   itemsPerPageOptions = [10, 12, 20, 40],
 }: PaginationProps) {
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
   // Memoize pagination buttons for performance (similar to OrderManagement)
@@ -66,7 +66,7 @@ export function Pagination({
 
   if (totalPages <= 1) {
     return (
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mt-4">
         <div className="text-sm text-muted-foreground">
           Showing {totalItems} {totalItems === 1 ? "item" : "items"}
         </div>
@@ -98,11 +98,17 @@ export function Pagination({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
       {/* Items info and per-page selector */}
       <div className="flex items-center space-x-4">
         <div className="text-sm text-gray-400" role="status" aria-live="polite">
-          Showing {startItem} to {endItem} of {totalItems} items
+          {totalItems === 0 ? (
+            "No items to display"
+          ) : (
+            <>
+              Showing {startItem} to {endItem} of {totalItems} items
+            </>
+          )}
         </div>
 
         {showItemsPerPage && onItemsPerPageChange && (

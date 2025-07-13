@@ -41,14 +41,10 @@ export function ActorFilters({
           <div className="p-3 rounded-xl bg-gradient-to-br from-orange-600/20 to-amber-700/20 border border-orange-500/30 shadow-lg">
             <Filter className="h-6 w-6 text-orange-400" />
           </div>
-          <div>
-            <h3 className="text-orange-300 font-bold text-xl">
-              Advanced Filters
-            </h3>
-            <p className="text-orange-200/80 text-sm">
-              Search and filter your actor database
-            </p>
-          </div>
+
+          <h3 className="text-orange-300 font-bold text-xl">
+            Advanced Filters
+          </h3>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -79,9 +75,7 @@ export function ActorFilters({
             <select
               value={filterStatus}
               onChange={(e) =>
-                setFilterStatus(
-                  e.target.value as "all" | "active" | "deleted"
-                )
+                setFilterStatus(e.target.value as "all" | "active" | "deleted")
               }
               className="w-full px-4 py-3 glass-effect bg-gray-900/50 border border-orange-500/30 rounded-xl text-white focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30 transition-all duration-300 appearance-none text-lg font-medium"
             >
@@ -110,29 +104,7 @@ export function ActorFilters({
             </Button>
           </div>
         </div>
-
-        {/* Enhanced Search Results Summary */}
-        {(searchTerm || filterStatus !== "all") && (
-          <div className="mt-4 p-4 glass-effect bg-gradient-to-r from-orange-500/10 to-amber-600/10 rounded-xl border border-orange-500/20">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <TrendingUp className="h-5 w-5 text-orange-400" />
-                <span className="text-orange-300 font-medium">
-                  Showing {stats.filtered} of {stats.total} actors
-                </span>
-              </div>
-              {searchTerm && (
-                <Badge
-                  variant="outline"
-                  className="bg-orange-500/15 text-orange-300 border-orange-500/30"
-                >
-                  Search: "{searchTerm}"
-                </Badge>
-              )}
-            </div>
-          </div>
-        )}
       </div>
     </Card>
   );
-} 
+}

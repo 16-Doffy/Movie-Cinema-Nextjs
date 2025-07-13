@@ -96,6 +96,29 @@ export interface MoviesResponse {
   };
 }
 
+export interface MetadataResponse {
+  movies: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+  genres: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+  actors: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+  versions: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+}
+
 // API Functions
 export const movieApi = {
   // Get all movies for admin with pagination and filters
@@ -123,7 +146,6 @@ export const movieApi = {
         : "/movies/admin";
       const data = await fetcher(buildUrl(url), {}, { auth: true });
 
-      // Ensure we always return a valid response structure
       return {
         data: Array.isArray(data?.data) ? data.data : [],
         meta: {
@@ -362,7 +384,7 @@ export const movieApi = {
   // Get all genres
   async getAllGenres(): Promise<Genre[]> {
     try {
-      return await fetcher(buildUrl("/gernes"));
+      return await fetcher(buildUrl("/gernes/user"));
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -517,7 +539,7 @@ export const movieApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -533,7 +555,7 @@ export const movieApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -545,7 +567,7 @@ export const movieApi = {
     try {
       return await fetcher(buildUrl(`/gernes/${id}/soft-delete`), {
         method: "PATCH",
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -557,7 +579,7 @@ export const movieApi = {
     try {
       return await fetcher(buildUrl(`/gernes/${id}`), {
         method: "DELETE",
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -575,7 +597,7 @@ export const movieApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -591,7 +613,7 @@ export const movieApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(data),
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -603,7 +625,7 @@ export const movieApi = {
     try {
       return await fetcher(buildUrl(`/versions/${id}/soft-delete`), {
         method: "PATCH",
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -615,10 +637,100 @@ export const movieApi = {
     try {
       return await fetcher(buildUrl(`/versions/${id}`), {
         method: "DELETE",
-      });
+      }, { auth: true });
     } catch (error) {
       handleApiError(error);
       throw error;
     }
+  },
+
+  // Restore movie
+  async restoreMovie(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/movies/${id}/restore`), {
+        method: "PATCH",
+      }, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Restore genre
+  async restoreGenre(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/gernes/${id}/restore`), {
+        method: "PATCH",
+      }, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Restore actor
+  async restoreActor(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/actors/${id}/restore`), {
+        method: "PATCH",
+      }, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Restore version
+  async restoreVersion(id: number): Promise<{ message: string }> {
+    try {
+      return await fetcher(buildUrl(`/versions/${id}/restore`), {
+        method: "PATCH",
+      }, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Extract metadata from existing API response data
+  extractMetadataFromResponses(
+    moviesResponse?: MoviesResponse,
+    genresResponse?: { data: Genre[]; meta: any },
+    actorsResponse?: { data: Actor[]; meta: any },
+    versionsResponse?: { data: Version[]; meta: any }
+  ): MetadataResponse {
+    // Safely filter arrays with proper null checks
+    const genresData = Array.isArray(genresResponse?.data)
+      ? genresResponse.data
+      : [];
+    const actorsData = Array.isArray(actorsResponse?.data)
+      ? actorsResponse.data
+      : [];
+    const versionsData = Array.isArray(versionsResponse?.data)
+      ? versionsResponse.data
+      : [];
+
+    return {
+      movies: {
+        total: moviesResponse?.meta?.total || 0,
+        active: moviesResponse?.meta?.activeCount || 0,
+        deleted: moviesResponse?.meta?.deletedCount || 0,
+      },
+      genres: {
+        total: genresResponse?.meta?.total || 0,
+        active: genresData.filter((g) => g && !g.is_deleted).length,
+        deleted: genresData.filter((g) => g && g.is_deleted).length,
+      },
+      actors: {
+        total: actorsResponse?.meta?.total || 0,
+        active: actorsData.filter((a) => a && !a.is_deleted).length,
+        deleted: actorsData.filter((a) => a && a.is_deleted).length,
+      },
+      versions: {
+        total: versionsResponse?.meta?.total || 0,
+        active: versionsData.filter((v) => v && !v.is_deleted).length,
+        deleted: versionsData.filter((v) => v && v.is_deleted).length,
+      },
+    };
   },
 };

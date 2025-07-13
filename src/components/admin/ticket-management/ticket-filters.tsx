@@ -82,6 +82,7 @@ export function TicketFilters({
                 variant="outline"
                 size="sm"
                 onClick={onClearFilters}
+                aria-label="Clear all filters"
                 className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100 hover:border-red-300 transition-all duration-300 hover:scale-105"
               >
                 <X className="h-4 w-4 mr-2" />
@@ -94,6 +95,8 @@ export function TicketFilters({
               variant="outline"
               size="sm"
               onClick={toggleExpanded}
+              aria-label={isExpanded ? "Minimize filters" : "Expand filters"}
+              aria-expanded={isExpanded}
               className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-all duration-300 hover:scale-105"
               title={isExpanded ? "Minimize filters" : "Expand filters"}
             >
@@ -121,6 +124,7 @@ export function TicketFilters({
                   <span>Status: {filters.status}</span>
                   <button
                     onClick={() => handleFilterChange("status", undefined)}
+                    aria-label="Remove status filter"
                     className="ml-1 hover:bg-green-300 rounded-full p-0.5 transition-colors duration-200"
                   >
                     <X className="h-3 w-3" />
@@ -136,6 +140,7 @@ export function TicketFilters({
                   </span>
                   <button
                     onClick={() => handleFilterChange("searchTerm", undefined)}
+                    aria-label="Remove search filter"
                     className="ml-1 hover:bg-gray-300 rounded-full p-0.5 transition-colors duration-200"
                   >
                     <X className="h-3 w-3" />
@@ -151,6 +156,7 @@ export function TicketFilters({
                       handleFilterChange("dateFrom", undefined);
                       handleFilterChange("dateTo", undefined);
                     }}
+                    aria-label="Remove date range filter"
                     className="ml-1 hover:bg-orange-300 rounded-full p-0.5 transition-colors duration-200"
                   >
                     <X className="h-3 w-3" />
@@ -177,16 +183,19 @@ export function TicketFilters({
             <div className="relative">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
               <Input
+                id="ticket-search"
                 placeholder="Search by movie title, ticket ID, seat number, theater name..."
                 value={filters.searchTerm || ""}
                 onChange={(e) =>
                   handleFilterChange("searchTerm", e.target.value)
                 }
+                aria-label="Search tickets by movie title, ticket ID, seat number, or theater name"
                 className="pl-12 pr-4 py-3 text-base border-2 border-border/50 focus:border-primary/50 bg-background/50 backdrop-blur-sm transition-all duration-300 hover:border-primary/30"
               />
               {filters.searchTerm && (
                 <button
                   onClick={() => handleFilterChange("searchTerm", undefined)}
+                  aria-label="Clear search"
                   className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 rounded-full hover:bg-muted transition-colors duration-200"
                 >
                   <X className="h-4 w-4 text-muted-foreground hover:text-foreground" />
@@ -199,7 +208,10 @@ export function TicketFilters({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Status Filter */}
             <div className="space-y-3 group">
-              <label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              <label
+                htmlFor="ticket-status-filter"
+                className="text-sm font-semibold text-foreground flex items-center gap-2"
+              >
                 <div className="p-1.5 rounded-lg bg-gradient-to-br from-green-100 to-green-200">
                   <Sparkles className="h-4 w-4 text-green-600" />
                 </div>
@@ -207,10 +219,12 @@ export function TicketFilters({
               </label>
               <div className="relative">
                 <select
+                  id="ticket-status-filter"
                   value={filters.status || ""}
                   onChange={(e) =>
                     handleFilterChange("status", e.target.value || undefined)
                   }
+                  aria-label="Filter tickets by status"
                   className="w-full px-4 py-3 border-2 border-border/50 rounded-lg bg-background/50 backdrop-blur-sm text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all duration-300 hover:border-primary/30 appearance-none cursor-pointer"
                 >
                   <option value="">All Statuses</option>
@@ -321,6 +335,7 @@ export function TicketFilters({
                     <span>{filters.status}</span>
                     <button
                       onClick={() => handleFilterChange("status", undefined)}
+                      aria-label="Remove status filter"
                       className="ml-1 hover:bg-green-300 rounded-full p-1 transition-colors duration-200"
                     >
                       <X className="h-3 w-3" />
@@ -338,6 +353,7 @@ export function TicketFilters({
                       onClick={() =>
                         handleFilterChange("searchTerm", undefined)
                       }
+                      aria-label="Remove search filter"
                       className="ml-1 hover:bg-gray-300 rounded-full p-1 transition-colors duration-200"
                     >
                       <X className="h-3 w-3" />
@@ -357,6 +373,7 @@ export function TicketFilters({
                         handleFilterChange("dateFrom", undefined);
                         handleFilterChange("dateTo", undefined);
                       }}
+                      aria-label="Remove date range filter"
                       className="ml-1 hover:bg-orange-300 rounded-full p-1 transition-colors duration-200"
                     >
                       <X className="h-3 w-3" />
@@ -380,6 +397,7 @@ export function TicketFilters({
                 variant="outline"
                 size="sm"
                 onClick={() => handleFilterChange("status", "valid")}
+                aria-label="Filter valid tickets"
                 className="bg-green-50 border-green-200 text-green-700 hover:bg-green-100 hover:border-green-300 transition-all duration-300"
               >
                 Valid Tickets
@@ -388,6 +406,7 @@ export function TicketFilters({
                 variant="outline"
                 size="sm"
                 onClick={() => handleFilterChange("status", "used")}
+                aria-label="Filter used tickets"
                 className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-all duration-300"
               >
                 Used Tickets
@@ -403,6 +422,7 @@ export function TicketFilters({
                   handleFilterChange("dateFrom", weekAgo);
                   handleFilterChange("dateTo", today);
                 }}
+                aria-label="Filter tickets from last 7 days"
                 className="bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100 hover:border-purple-300 transition-all duration-300"
               >
                 Last 7 Days
@@ -418,6 +438,7 @@ export function TicketFilters({
                   handleFilterChange("dateFrom", monthAgo);
                   handleFilterChange("dateTo", today);
                 }}
+                aria-label="Filter tickets from last 30 days"
                 className="bg-indigo-50 border-indigo-200 text-indigo-700 hover:bg-indigo-100 hover:border-indigo-300 transition-all duration-300"
               >
                 Last 30 Days

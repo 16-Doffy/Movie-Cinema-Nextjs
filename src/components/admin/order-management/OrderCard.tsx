@@ -8,7 +8,6 @@ import {
   Film,
   Ticket,
   ShoppingBag,
-  Star,
   Clock,
   CheckCircle,
   XCircle,
@@ -156,6 +155,7 @@ const OrderCard: React.FC<OrderCardProps> = memo(
             <div className="flex-shrink-0">
               <button
                 onClick={() => onViewDetails(order)}
+                aria-label={`View details for order ${order.id}`}
                 className="group/btn bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold px-6 py-3 rounded-xl shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 relative overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>
@@ -271,6 +271,7 @@ const OrderCard: React.FC<OrderCardProps> = memo(
           <div className="pt-2">
             <button
               onClick={() => onViewDetails(order)}
+              aria-label={`View details for order ${order.id}`}
               className="w-full group/btn bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold px-4 py-3 rounded-xl shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300"></div>

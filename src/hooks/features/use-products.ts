@@ -4,13 +4,22 @@ import { productsApi } from "@/api";
 import type { Product } from "@/api/modules/products";
 
 export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
-  const [products, setProducts] = useState<EmployeeBookingProduct[]>(initialProducts);
+  const [products, setProducts] =
+    useState<EmployeeBookingProduct[]>(initialProducts);
   const [loading, setLoading] = useState(false);
 
   const fetchProducts = async () => {
     try {
       setLoading(true);
       const data = await productsApi.getAllProducts();
+
+      // Validate that data is an array before processing
+      if (!Array.isArray(data)) {
+        console.error("❌ API returned non-array data:", data);
+        setProducts([]);
+        return;
+      }
+
       // Transform Product[] to EmployeeBookingProduct[]
       const transformedProducts = data
         .filter(
@@ -45,7 +54,7 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
     }
   }, [initialProducts.length]);
 
-  const getBeverages = () => 
+  const getBeverages = () =>
     products.filter(
       (p) =>
         p.category?.toLowerCase() === "beverage" &&
@@ -86,4 +95,4 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
     getCombos,
     calculateProductPrice,
   };
-} 
+}

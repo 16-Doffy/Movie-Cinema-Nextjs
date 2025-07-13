@@ -23,8 +23,6 @@ import {
   Grid3X3,
   List,
   ChevronDown,
-  Star,
-  Sparkles,
 } from "lucide-react";
 import {
   Movie,
@@ -33,6 +31,7 @@ import {
   Version,
   CreateMovieDto,
   UpdateMovieDto,
+  MetadataResponse,
 } from "@/api/modules/movies";
 import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";
@@ -41,8 +40,6 @@ import { ActorManagement } from "./ActorManagement";
 import { formatDate, toDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
 import Image from "next/image";
-
-// Error Boundary Component for better error handling
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback?: React.ReactNode },
   { hasError: boolean; error?: Error }
@@ -104,24 +101,27 @@ class ErrorBoundary extends React.Component<
     return this.props.children;
   }
 }
-
-// Enhanced TypeScript interfaces for better type safety
 interface MovieListProps {
   movies: Movie[];
   genres: Genre[];
   actors: Actor[];
   versions: Version[];
+  metadata?: MetadataResponse;
   loading: boolean;
+  metadataLoading?: boolean;
   error: string | null;
   onCreateMovie: (data: CreateMovieDto) => Promise<boolean>;
   onUpdateMovie: (id: number, data: UpdateMovieDto) => Promise<boolean>;
   onDeleteMovie: (id: number) => Promise<boolean>;
   onSoftDeleteMovie: (id: number) => Promise<boolean>;
+  onRestoreMovie?: (id: number) => Promise<boolean>;
   onClearError: () => void;
   onGenresChange: (genres: Genre[]) => void;
   onActorsChange: (actors: Actor[]) => void;
   onVersionsChange: (versions: Version[]) => void;
-  // Pagination props
+  onRestoreGenre?: (id: number) => Promise<boolean>;
+  onRestoreActor?: (id: number) => Promise<boolean>;
+  onRestoreVersion?: (id: number) => Promise<boolean>;
   currentPage?: number;
   itemsPerPage?: number;
   totalItems?: number;
@@ -130,10 +130,11 @@ interface MovieListProps {
   deletedCount?: number;
   onPageChange?: (page: number) => void;
   onItemsPerPageChange?: (itemsPerPage: number) => void;
-  // Filter props
   filters?: any;
   onApplyFilters?: (filters: any) => void;
   onClearFilters?: () => void;
+  isUsingCachedData?: boolean;
+  cachedPages?: number[];
 }
 
 type TabType = "movies" | "genres" | "versions" | "actors";
@@ -153,7 +154,6 @@ interface OptimizedImageProps {
   fallbackComponent?: React.ReactNode;
 }
 
-// Enhanced image component with better error handling and accessibility
 const OptimizedImage: React.FC<OptimizedImageProps> = ({
   src,
   alt,
@@ -250,27 +250,29 @@ export function MovieList({
   genres,
   actors,
   versions,
+  metadata, // New: metadata for badge stats
   loading,
+  metadataLoading = false, // New: metadata loading state
   error,
   onCreateMovie,
   onUpdateMovie,
   onDeleteMovie,
   onSoftDeleteMovie,
+  onRestoreMovie,
   onClearError,
   onGenresChange,
   onActorsChange,
   onVersionsChange,
-  // Pagination props
+  onRestoreGenre,
+  onRestoreActor,
+  onRestoreVersion,
   currentPage = 1,
   itemsPerPage = 12,
   totalItems = 0,
   totalPages = 0,
-  activeCount = 0,
   deletedCount = 0,
   onPageChange,
   onItemsPerPageChange,
-  // Filter props
-  filters,
   onApplyFilters,
   onClearFilters,
 }: MovieListProps) {
@@ -505,6 +507,18 @@ export function MovieList({
     }
   }, [showDeleteDialog, onSoftDeleteMovie, onDeleteMovie]);
 
+  const handleRestoreClick = useCallback(
+    async (movie: Movie) => {
+      if (onRestoreMovie) {
+        const success = await onRestoreMovie(movie.id);
+        if (!success) {
+          console.error("Failed to restore movie");
+        }
+      }
+    },
+    [onRestoreMovie]
+  );
+
   const getStatusBadge = (movie: Movie) => {
     if (movie.is_deleted) {
       return (
@@ -579,36 +593,52 @@ export function MovieList({
     []
   );
 
-  const tabs = [
-    {
-      id: "movies" as TabType,
-      label: "Movies",
-      icon: Film,
-      description: "Manage movie catalog",
-      count: movies.filter((m) => !m.is_deleted).length,
-    },
-    {
-      id: "genres" as TabType,
-      label: "Genres",
-      icon: Tag,
-      description: "Manage movie categories",
-      count: genres.filter((g) => !g.is_deleted).length,
-    },
-    {
-      id: "actors" as TabType,
-      label: "Actors",
-      icon: Users,
-      description: "Manage movie actors",
-      count: actors.filter((a) => !a.is_deleted).length,
-    },
-    {
-      id: "versions" as TabType,
-      label: "Versions",
-      icon: Monitor,
-      description: "Manage movie formats",
-      count: versions.filter((v) => !v.is_deleted).length,
-    },
-  ];
+  // Use metadata for optimized badge counts, fallback to filtered arrays
+  const tabs = useMemo(
+    () => [
+      {
+        id: "movies" as TabType,
+        label: "Movies",
+        icon: Film,
+        description: "Manage movie catalog",
+        count:
+          metadata?.movies?.active ??
+          movies.filter((m) => !m.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "genres" as TabType,
+        label: "Genres",
+        icon: Tag,
+        description: "Manage movie categories",
+        count:
+          metadata?.genres?.active ??
+          genres.filter((g) => !g.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "actors" as TabType,
+        label: "Actors",
+        icon: Users,
+        description: "Manage movie actors",
+        count:
+          metadata?.actors?.active ??
+          actors.filter((a) => !a.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "versions" as TabType,
+        label: "Versions",
+        icon: Monitor,
+        description: "Manage movie formats",
+        count:
+          metadata?.versions?.active ??
+          versions.filter((v) => !v.is_deleted).length,
+        loading: metadataLoading,
+      },
+    ],
+    [metadata, metadataLoading, movies, genres, actors, versions]
+  );
 
   useEffect(() => {
     // On mount, always show active movies by default
@@ -639,9 +669,11 @@ export function MovieList({
             <div className="relative p-8 md:p-12 group">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div className="space-y-4">
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
-                    Movie Management
-                  </h1>
+                  <div className="flex items-center gap-4">
+                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
+                      Movie Management
+                    </h1>
+                  </div>
                   <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
                     Comprehensive movie management with genres, versions, and
                     all cinema details in one powerful dashboard
@@ -703,10 +735,14 @@ export function MovieList({
                                 : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                             }`}
                             aria-label={`${
-                              tab.count
+                              tab.loading ? "Loading" : tab.count
                             } ${tab.label.toLowerCase()}`}
                           >
-                            {tab.count}
+                            {tab.loading ? (
+                              <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              tab.count
+                            )}
                           </Badge>
                         </div>
                         <p
@@ -1137,31 +1173,44 @@ export function MovieList({
                                     >
                                       <Edit className="h-4 w-4" />
                                     </Button>
-                                    <Button
-                                      size="sm"
-                                      onClick={() =>
-                                        movie.is_deleted
-                                          ? handleDeleteClick(movie, "hard")
-                                          : handleDeleteClick(movie, "soft")
-                                      }
-                                      className={`${
-                                        movie.is_deleted
-                                          ? "bg-red-600/90 hover:bg-red-500 border-red-500/50"
-                                          : "bg-amber-600/90 hover:bg-amber-500 border-amber-500/50"
-                                      } text-white shadow-lg backdrop-blur-sm`}
-                                      aria-label={
-                                        movie.is_deleted
-                                          ? `Permanently delete movie: ${movie.name}`
-                                          : `Archive movie: ${movie.name}`
-                                      }
-                                      title={
-                                        movie.is_deleted
-                                          ? `Permanently delete movie: ${movie.name}`
-                                          : `Archive movie: ${movie.name}`
-                                      }
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
+                                    {movie.is_deleted ? (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          onClick={() =>
+                                            handleRestoreClick(movie)
+                                          }
+                                          className="bg-green-600/90 hover:bg-green-500 text-white border-green-500/50 shadow-lg backdrop-blur-sm"
+                                          aria-label={`Restore movie: ${movie.name}`}
+                                          title={`Restore movie: ${movie.name}`}
+                                        >
+                                          <RotateCcw className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          onClick={() =>
+                                            handleDeleteClick(movie, "hard")
+                                          }
+                                          className="bg-red-600/90 hover:bg-red-500 border-red-500/50 text-white shadow-lg backdrop-blur-sm"
+                                          aria-label={`Permanently delete movie: ${movie.name}`}
+                                          title={`Permanently delete movie: ${movie.name}`}
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      </>
+                                    ) : (
+                                      <Button
+                                        size="sm"
+                                        onClick={() =>
+                                          handleDeleteClick(movie, "soft")
+                                        }
+                                        className="bg-amber-600/90 hover:bg-amber-500 border-amber-500/50 text-white shadow-lg backdrop-blur-sm"
+                                        aria-label={`Archive movie: ${movie.name}`}
+                                        title={`Archive movie: ${movie.name}`}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -1394,32 +1443,47 @@ export function MovieList({
                                       >
                                         <Edit className="h-4 w-4" />
                                       </Button>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() =>
-                                          movie.is_deleted
-                                            ? handleDeleteClick(movie, "hard")
-                                            : handleDeleteClick(movie, "soft")
-                                        }
-                                        className={`${
-                                          movie.is_deleted
-                                            ? "border-red-600/50 text-red-400 hover:bg-red-600/20 hover:border-red-500 hover:text-red-300"
-                                            : "border-amber-600/50 text-amber-400 hover:bg-amber-600/20 hover:border-amber-500 hover:text-amber-300"
-                                        } transition-all duration-300`}
-                                        aria-label={
-                                          movie.is_deleted
-                                            ? `Permanently delete movie: ${movie.name}`
-                                            : `Archive movie: ${movie.name}`
-                                        }
-                                        title={
-                                          movie.is_deleted
-                                            ? `Permanently delete movie: ${movie.name}`
-                                            : `Archive movie: ${movie.name}`
-                                        }
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
+                                      {movie.is_deleted ? (
+                                        <>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                              handleRestoreClick(movie)
+                                            }
+                                            className="border-green-600/50 text-green-400 hover:bg-green-600/20 hover:border-green-500 hover:text-green-300 transition-all duration-300"
+                                            aria-label={`Restore movie: ${movie.name}`}
+                                            title={`Restore movie: ${movie.name}`}
+                                          >
+                                            <RotateCcw className="h-4 w-4" />
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                              handleDeleteClick(movie, "hard")
+                                            }
+                                            className="border-red-600/50 text-red-400 hover:bg-red-600/20 hover:border-red-500 hover:text-red-300 transition-all duration-300"
+                                            aria-label={`Permanently delete movie: ${movie.name}`}
+                                            title={`Permanently delete movie: ${movie.name}`}
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </Button>
+                                        </>
+                                      ) : (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            handleDeleteClick(movie, "soft")
+                                          }
+                                          className="border-amber-600/50 text-amber-400 hover:bg-amber-600/20 hover:border-amber-500 hover:text-amber-300 transition-all duration-300"
+                                          aria-label={`Archive movie: ${movie.name}`}
+                                          title={`Archive movie: ${movie.name}`}
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -1469,10 +1533,7 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Genre Management
               </h2>
-              <GenreManagement
-                genres={genres}
-                onGenresChange={onGenresChange}
-              />
+              <GenreManagement />
             </div>
           )}
 
@@ -1488,10 +1549,7 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Actor Management
               </h2>
-              <ActorManagement
-                actors={actors}
-                onActorsChange={onActorsChange}
-              />
+              <ActorManagement />
             </div>
           )}
 
@@ -1507,10 +1565,7 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Version Management
               </h2>
-              <VersionManagement
-                versions={versions}
-                onVersionsChange={onVersionsChange}
-              />
+              <VersionManagement />
             </div>
           )}
 

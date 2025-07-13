@@ -208,6 +208,7 @@ export function TicketCard({
             <Button
               size="sm"
               onClick={() => onPrint(ticket)}
+              aria-label={`Print ticket ${ticket.id}`}
               className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
             >
               <Printer className="h-4 w-4 mr-2" />

@@ -1,23 +1,40 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   movieApi,
   Movie,
   CreateMovieDto,
   UpdateMovieDto,
-  Genre,
-  Actor,
-  Version,
   MovieFilters,
   MoviesResponse,
+  MetadataResponse,
 } from "@/api/modules/movies";
 import { actorsApi } from "@/api/modules/actors";
+
+// Enhanced query keys for better cache management
+const QUERY_KEYS = {
+  MOVIES: (filters: MovieFilters) => ["admin-movies", filters],
+  GENRES: (filters: any) => ["admin-genres", filters],
+  ACTORS: (filters: any) => ["admin-actors", filters],
+  VERSIONS: (filters: any) => ["admin-versions", filters],
+} as const;
+
+const CACHE_CONFIG = {
+  LISTS: {
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  },
+  SEARCH: {
+    staleTime: 2 * 60 * 1000,
+    gcTime: 5 * 60 * 1000,
+  },
+} as const;
 
 export function useAdminMovies() {
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
 
-  // Pagination state
+  // Pagination and filter state
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(12);
   const [totalItems, setTotalItems] = useState(0);
@@ -25,18 +42,23 @@ export function useAdminMovies() {
   const [activeCount, setActiveCount] = useState(0);
   const [deletedCount, setDeletedCount] = useState(0);
 
-  // Filter state
+  // Filter state with active-only default
   const [filters, setFilters] = useState<MovieFilters>({
     page: 1,
     take: 12,
     sortBy: "movie.name",
     sortOrder: "DESC",
+    is_deleted: false, // Default to active only
   });
 
-  // Create query key for movies
-  const moviesQueryKey = useMemo(() => ["admin-movies", filters], [filters]);
+  // Cache management state
+  const [cachedPages, setCachedPages] = useState<Set<number>>(new Set());
 
-  // Fetch movies with useQuery for caching
+  // ==================== MOVIES FETCHING WITH SMART CACHING ====================
+
+  // Create query key for current movies filters
+  const moviesQueryKey = useMemo(() => QUERY_KEYS.MOVIES(filters), [filters]);
+
   const {
     data: moviesData,
     isLoading: moviesLoading,
@@ -48,13 +70,79 @@ export function useAdminMovies() {
       const response: MoviesResponse = await movieApi.getAllMoviesAdmin(
         filters
       );
+
+      // Mark this page as cached
+      setCachedPages((prev) => new Set([...prev, filters.page || 1]));
+
       return response;
     },
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 5 * 60 * 1000, // 5 minutes
+    ...CACHE_CONFIG.LISTS,
+    // Keep previous data while loading new page
+    placeholderData: (previousData) => previousData,
   });
 
-  // Update state when data changes
+  // ==================== OPTIMIZED ENTITY FETCHING ====================
+
+  // Genres - fetch all active for metadata calculation
+  const genresFilters = useMemo(
+    () => ({
+      page: 1,
+      take: 100, // Get enough to calculate accurate metadata
+      sortBy: "gerne.genre_name",
+      sortOrder: "ASC" as const,
+    }),
+    []
+  );
+
+  const { data: genresResponse, isLoading: genresLoading } = useQuery({
+    queryKey: QUERY_KEYS.GENRES(genresFilters),
+    queryFn: async () => {
+      return await movieApi.getAllGenresAdmin(genresFilters);
+    },
+    ...CACHE_CONFIG.LISTS,
+  });
+
+  // Actors - fetch all active for metadata calculation
+  const actorsFilters = useMemo(
+    () => ({
+      page: 1,
+      take: 100, // Get enough to calculate accurate metadata
+      sortBy: "actor.name",
+      sortOrder: "ASC" as const,
+    }),
+    []
+  );
+
+  const { data: actorsResponse, isLoading: actorsLoading } = useQuery({
+    queryKey: QUERY_KEYS.ACTORS(actorsFilters),
+    queryFn: async () => {
+      return await actorsApi.getAllActorsAdmin(actorsFilters);
+    },
+    ...CACHE_CONFIG.LISTS,
+  });
+
+  // Versions - fetch all for metadata calculation
+  const versionsFilters = useMemo(
+    () => ({
+      page: 1,
+      take: 100, // Get enough to calculate accurate metadata
+      sortBy: "version.name",
+      sortOrder: "ASC" as const,
+    }),
+    []
+  );
+
+  const { data: versionsResponse, isLoading: versionsLoading } = useQuery({
+    queryKey: QUERY_KEYS.VERSIONS(versionsFilters),
+    queryFn: async () => {
+      return await movieApi.getAllVersionsAdmin(versionsFilters);
+    },
+    ...CACHE_CONFIG.LISTS,
+  });
+
+  // ==================== DATA PROCESSING ====================
+
+  // Process movies data and update pagination state
   const movies = useMemo(() => {
     if (moviesData) {
       setTotalItems(moviesData.meta.total);
@@ -68,70 +156,47 @@ export function useAdminMovies() {
     return [];
   }, [moviesData]);
 
-  // Fetch genres with useQuery
-  const {
-    data: genresData,
-    isLoading: genresLoading,
-  } = useQuery({
-    queryKey: ['admin-genres'],
-    queryFn: async () => {
-      const response = await movieApi.getAllGenresAdmin({
-        page: 1,
-        take: 100,
-        sortBy: "gerne.genre_name",
-        sortOrder: "ASC"
-      });
-      return response.data;
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-  });
+  // Extract active data and compute metadata from existing API responses
+  const genres = useMemo(() => {
+    return genresResponse?.data?.filter((g) => !g.is_deleted) || [];
+  }, [genresResponse]);
 
-  const genres = genresData || [];
+  const actors = useMemo(() => {
+    return actorsResponse?.data?.filter((a) => !a.is_deleted) || [];
+  }, [actorsResponse]);
 
-  // Fetch actors with useQuery
-  const {
-    data: actorsData,
-    isLoading: actorsLoading,
-  } = useQuery({
-    queryKey: ['admin-actors'],
-    queryFn: async () => {
-      const response = await actorsApi.getAllActorsAdmin({
-        page: 1,
-        take: 100,
-        sortBy: "actor.name",
-        sortOrder: "ASC"
-      });
-      return response.data;
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-  });
+  const versions = useMemo(() => {
+    return versionsResponse?.data?.filter((v) => !v.is_deleted) || [];
+  }, [versionsResponse]);
 
-  const actors = actorsData || [];
+  // Compute metadata from existing API responses - NO EXTRA API CALLS!
+  const metadata = useMemo((): MetadataResponse => {
+    try {
+      return movieApi.extractMetadataFromResponses(
+        moviesData,
+        genresResponse,
+        actorsResponse,
+        versionsResponse
+      );
+    } catch (error) {
+      console.error("Error extracting metadata:", error);
+      // Return default metadata on error
+      return {
+        movies: { total: 0, active: 0, deleted: 0 },
+        genres: { total: 0, active: 0, deleted: 0 },
+        actors: { total: 0, active: 0, deleted: 0 },
+        versions: { total: 0, active: 0, deleted: 0 },
+      };
+    }
+  }, [moviesData, genresResponse, actorsResponse, versionsResponse]);
 
-  // Fetch versions with useQuery
-  const {
-    data: versionsData,
-    isLoading: versionsLoading,
-  } = useQuery({
-    queryKey: ['admin-versions'],
-    queryFn: async () => {
-      const response = await movieApi.getAllVersionsAdmin({
-        page: 1,
-        take: 100,
-        sortBy: "version.name",
-        sortOrder: "ASC",
-      });
-      return response.data;
-    },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-  });
+  // Check if metadata is loading (any of the required queries are loading)
+  const metadataLoading =
+    moviesLoading || genresLoading || actorsLoading || versionsLoading;
 
-  const versions = versionsData || [];
+  // ==================== SEARCH AND NAVIGATION ====================
 
-  // Debounced search mutation
+  // Optimized search mutation with smarter caching
   const searchMutation = useMutation({
     mutationFn: async (newFilters: Partial<MovieFilters>) => {
       const updatedFilters = {
@@ -140,37 +205,119 @@ export function useAdminMovies() {
         page: newFilters?.page || filters.page,
         take: newFilters?.take || filters.take,
       };
+
       setFilters(updatedFilters);
+
+      // If it's a new search (not just pagination), clear the cached pages
+      if (
+        newFilters.search !== undefined ||
+        newFilters.is_deleted !== undefined ||
+        newFilters.sortBy !== undefined ||
+        newFilters.sortOrder !== undefined
+      ) {
+        setCachedPages(new Set());
+      }
+
       return updatedFilters;
     },
-    onSuccess: () => {
-      // Invalidate and refetch movies with new filters
-      queryClient.invalidateQueries({ queryKey: ["admin-movies"] });
+    onSuccess: (updatedFilters) => {
+      const isNewSearch =
+        updatedFilters.search !== filters.search ||
+        updatedFilters.is_deleted !== filters.is_deleted ||
+        updatedFilters.sortBy !== filters.sortBy ||
+        updatedFilters.sortOrder !== filters.sortOrder;
+
+      if (isNewSearch) {
+        queryClient.invalidateQueries({
+          queryKey: ["admin-movies"],
+          exact: false,
+        });
+      } else {
+      }
     },
   });
 
-  // Debounced search function with 2-second delay
+  // Smart debounced search with different delays for different actions
   const debouncedSearch = useCallback(
     (() => {
       let timeoutId: NodeJS.Timeout;
-      return (newFilters: Partial<MovieFilters>) => {
+      return (newFilters: Partial<MovieFilters>, delay: number = 2000) => {
         clearTimeout(timeoutId);
         timeoutId = setTimeout(() => {
           searchMutation.mutate(newFilters);
-        }, 2000); // 2 seconds delay
+        }, delay);
       };
     })(),
     [searchMutation]
   );
 
-  // Create new movie mutation
+  // ==================== NAVIGATION FUNCTIONS ====================
+
+  const goToPage = useCallback(
+    (page: number) => {
+      if (cachedPages.has(page)) {
+        setFilters((prev) => ({ ...prev, page }));
+      } else {
+        debouncedSearch({ page }, 500); // Faster navigation
+      }
+    },
+    [debouncedSearch, cachedPages, filters]
+  );
+
+  const changeItemsPerPage = useCallback(
+    (newItemsPerPage: number) => {
+      // Changing items per page invalidates all cached pages
+      setCachedPages(new Set());
+      debouncedSearch({ take: newItemsPerPage, page: 1 });
+    },
+    [debouncedSearch]
+  );
+
+  const applyFilters = useCallback(
+    (newFilters: Partial<MovieFilters>) => {
+      // Applying filters invalidates cached pages
+      setCachedPages(new Set());
+      debouncedSearch({ ...newFilters, page: 1 });
+    },
+    [debouncedSearch]
+  );
+
+  const clearFilters = useCallback(() => {
+    const defaultFilters: MovieFilters = {
+      page: 1,
+      take: itemsPerPage,
+      sortBy: "movie.name",
+      sortOrder: "DESC",
+      is_deleted: false, // Keep active-only default
+    };
+    setCachedPages(new Set());
+    setFilters(defaultFilters);
+    debouncedSearch(defaultFilters);
+  }, [itemsPerPage, debouncedSearch]);
+
+  // ==================== CRUD MUTATIONS ====================
+
+  // Smart cache invalidation for mutations
+  const invalidateRelevantQueries = useCallback(() => {
+    // Invalidate all movie pages
+    queryClient.invalidateQueries({ queryKey: ["admin-movies"], exact: false });
+    // Invalidate other entity queries that might be affected
+    queryClient.invalidateQueries({ queryKey: ["admin-genres"], exact: false });
+    queryClient.invalidateQueries({ queryKey: ["admin-actors"], exact: false });
+    queryClient.invalidateQueries({
+      queryKey: ["admin-versions"],
+      exact: false,
+    });
+    // Clear cached pages since data changed
+    setCachedPages(new Set());
+  }, [queryClient]);
+
   const createMovieMutation = useMutation({
     mutationFn: async (movieData: CreateMovieDto) => {
       return await movieApi.createMovie(movieData);
     },
     onSuccess: () => {
-      // Invalidate and refetch movies
-      queryClient.invalidateQueries({ queryKey: ["admin-movies"] });
+      invalidateRelevantQueries();
       setError(null);
     },
     onError: (err) => {
@@ -181,7 +328,6 @@ export function useAdminMovies() {
     },
   });
 
-  // Update movie mutation
   const updateMovieMutation = useMutation({
     mutationFn: async ({
       id,
@@ -193,8 +339,7 @@ export function useAdminMovies() {
       return await movieApi.updateMovie(id, movieData);
     },
     onSuccess: () => {
-      // Invalidate and refetch movies
-      queryClient.invalidateQueries({ queryKey: ["admin-movies"] });
+      invalidateRelevantQueries();
       setError(null);
     },
     onError: (err) => {
@@ -205,14 +350,12 @@ export function useAdminMovies() {
     },
   });
 
-  // Delete movie mutation (hard delete)
   const deleteMovieMutation = useMutation({
     mutationFn: async (id: number) => {
       return await movieApi.deleteMovie(id);
     },
     onSuccess: () => {
-      // Invalidate and refetch movies
-      queryClient.invalidateQueries({ queryKey: ["admin-movies"] });
+      invalidateRelevantQueries();
       setError(null);
     },
     onError: (err) => {
@@ -223,14 +366,12 @@ export function useAdminMovies() {
     },
   });
 
-  // Soft delete movie mutation
   const softDeleteMovieMutation = useMutation({
     mutationFn: async (id: number) => {
       return await movieApi.softDeleteMovie(id);
     },
     onSuccess: () => {
-      // Invalidate and refetch movies
-      queryClient.invalidateQueries({ queryKey: ["admin-movies"] });
+      invalidateRelevantQueries();
       setError(null);
     },
     onError: (err) => {
@@ -241,7 +382,72 @@ export function useAdminMovies() {
     },
   });
 
-  // Get movie by ID with useQuery
+  const restoreMovieMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreMovie(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore movie";
+      setError(errorMessage);
+      console.error("Restore movie error:", errorMessage);
+    },
+  });
+
+  const restoreGenreMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreGenre(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore genre";
+      setError(errorMessage);
+      console.error("Restore genre error:", errorMessage);
+    },
+  });
+
+  const restoreActorMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreActor(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore actor";
+      setError(errorMessage);
+      console.error("Restore actor error:", errorMessage);
+    },
+  });
+
+  const restoreVersionMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await movieApi.restoreVersion(id);
+    },
+    onSuccess: () => {
+      invalidateRelevantQueries();
+      setError(null);
+    },
+    onError: (err) => {
+      const errorMessage =
+        err instanceof Error ? err.message : "Failed to restore version";
+      setError(errorMessage);
+      console.error("Restore version error:", errorMessage);
+    },
+  });
+
+  // ==================== UTILITY FUNCTIONS ====================
+
   const getMovieById = useCallback(
     async (id: number): Promise<Movie | null> => {
       try {
@@ -255,7 +461,6 @@ export function useAdminMovies() {
     []
   );
 
-  // Get movie with relations
   const getMovieWithRelations = useCallback(async (id: number) => {
     try {
       const [movie, movieActors, movieGenres, movieVersions] =
@@ -278,40 +483,7 @@ export function useAdminMovies() {
     }
   }, []);
 
-  // Navigation functions
-  const goToPage = useCallback(
-    (page: number) => {
-      debouncedSearch({ page });
-    },
-    [debouncedSearch]
-  );
-
-  const changeItemsPerPage = useCallback(
-    (newItemsPerPage: number) => {
-      debouncedSearch({ take: newItemsPerPage, page: 1 });
-    },
-    [debouncedSearch]
-  );
-
-  const applyFilters = useCallback(
-    (newFilters: Partial<MovieFilters>) => {
-      debouncedSearch({ ...newFilters, page: 1 });
-    },
-    [debouncedSearch]
-  );
-
-  const clearFilters = useCallback(() => {
-    const defaultFilters: MovieFilters = {
-      page: 1,
-      take: itemsPerPage,
-      sortBy: "movie.name",
-      sortOrder: "DESC",
-    };
-    setFilters(defaultFilters);
-    debouncedSearch(defaultFilters);
-  }, [itemsPerPage, debouncedSearch]);
-
-  // CRUD operations
+  // CRUD wrapper functions
   const createMovie = useCallback(
     async (movieData: CreateMovieDto): Promise<boolean> => {
       try {
@@ -360,27 +532,83 @@ export function useAdminMovies() {
     [softDeleteMovieMutation]
   );
 
-  // Utility functions
+  const restoreMovie = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreMovieMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreMovieMutation]
+  );
+
+  const restoreGenre = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreGenreMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreGenreMutation]
+  );
+
+  const restoreActor = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreActorMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreActorMutation]
+  );
+
+  const restoreVersion = useCallback(
+    async (id: number): Promise<boolean> => {
+      try {
+        await restoreVersionMutation.mutateAsync(id);
+        return true;
+      } catch (err) {
+        return false;
+      }
+    },
+    [restoreVersionMutation]
+  );
+
   const clearError = useCallback(() => setError(null), []);
+
   const getActiveMovies = useCallback(
     () => movies.filter((movie) => !movie.is_deleted),
     [movies]
   );
+
   const getDeletedMovies = useCallback(
     () => movies.filter((movie) => movie.is_deleted),
     [movies]
   );
 
-  // Loading states
+  // ==================== COMPUTED STATES ====================
+
   const loading =
     moviesLoading ||
     createMovieMutation.isPending ||
     updateMovieMutation.isPending ||
     deleteMovieMutation.isPending ||
-    softDeleteMovieMutation.isPending;
+    softDeleteMovieMutation.isPending ||
+    restoreMovieMutation.isPending ||
+    restoreGenreMutation.isPending ||
+    restoreActorMutation.isPending ||
+    restoreVersionMutation.isPending;
 
-  // Error handling
   const currentError = error || moviesError?.message || null;
+
+  // Performance indicator - show when using cached data
+  const isUsingCachedData = cachedPages.has(currentPage) && !moviesLoading;
 
   return {
     // Data
@@ -388,6 +616,7 @@ export function useAdminMovies() {
     genres,
     actors,
     versions,
+    metadata, // Computed from existing API responses - NO EXTRA CALLS!
 
     // Loading states
     loading,
@@ -395,6 +624,7 @@ export function useAdminMovies() {
     genresLoading,
     actorsLoading,
     versionsLoading,
+    metadataLoading, // Computed from existing loading states
     searchLoading: searchMutation.isPending,
 
     // Error
@@ -411,6 +641,10 @@ export function useAdminMovies() {
     // Filters
     filters,
 
+    // Performance indicators
+    isUsingCachedData, // New: indicates when using cached data
+    cachedPages: Array.from(cachedPages), // New: list of cached pages
+
     // Navigation
     goToPage,
     changeItemsPerPage,
@@ -422,6 +656,10 @@ export function useAdminMovies() {
     updateMovie,
     deleteMovie,
     softDeleteMovie,
+    restoreMovie,
+    restoreGenre,
+    restoreActor,
+    restoreVersion,
     getMovieById,
     getMovieWithRelations,
 

@@ -13,15 +13,9 @@ import {
   ActorErrorAlert,
 } from "./actor-management";
 
-interface ActorManagementProps {
-  actors: Actor[];
-  onActorsChange: (actors: Actor[]) => void;
-}
+interface ActorManagementProps {}
 
-export function ActorManagement({
-  actors,
-  onActorsChange,
-}: ActorManagementProps) {
+export function ActorManagement({}: ActorManagementProps) {
   const {
     // State
     searchTerm,
@@ -34,14 +28,13 @@ export function ActorManagement({
     setFormData,
     loading,
     error,
-    setError,
     showDeleteDialog,
     setShowDeleteDialog,
     showDetailModal,
     setShowDetailModal,
 
     // Computed
-    filteredActors,
+    actors,
     stats,
 
     // Actions
@@ -52,8 +45,11 @@ export function ActorManagement({
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
+    handleRestoreClick,
     handleResetFilters,
-  } = useActorManagement(actors, onActorsChange);
+    clearSearch,
+    dismissError,
+  } = useActorManagement();
 
   return (
     <div className="relative">
@@ -69,7 +65,7 @@ export function ActorManagement({
         <ActorHeader stats={stats} onCreateClick={handleCreateClick} />
 
         {/* Error Alert */}
-        <ActorErrorAlert error={error} onDismiss={() => setError(null)} />
+        <ActorErrorAlert error={error} onDismiss={dismissError} />
 
         {/* Filters Section */}
         <ActorFilters
@@ -96,7 +92,7 @@ export function ActorManagement({
 
         {/* Actors Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-slide-up animation-delay-600">
-          {filteredActors.map((actor, index) => (
+          {actors.map((actor: Actor, index: number) => (
             <ActorCard
                 key={actor.id}
               actor={actor}
@@ -104,12 +100,13 @@ export function ActorManagement({
               onEdit={handleEditClick}
               onDelete={handleDeleteClick}
               onView={setShowDetailModal}
+              onRestore={handleRestoreClick}
             />
           ))}
         </div>
 
         {/* Empty State */}
-        {filteredActors.length === 0 && (
+        {actors.length === 0 && (
           <ActorEmptyState
             searchTerm={searchTerm}
             filterStatus={filterStatus}

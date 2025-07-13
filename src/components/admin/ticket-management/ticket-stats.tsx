@@ -11,8 +11,9 @@ import {
 interface TicketStatsProps {
   stats: {
     total: number;
-    valid: number;
-    used: number;
+    totalValid: number;
+    totalUsed: number;
+    totalRevenue?: number;
   };
 }
 
@@ -31,7 +32,7 @@ export function TicketStats({ stats }: TicketStatsProps) {
     },
     {
       title: "Valid Tickets",
-      value: stats.valid,
+      value: stats.totalValid,
       icon: CheckCircle,
       color: "text-green-600",
       bgColor: "bg-gradient-to-br from-green-50 to-green-100",
@@ -42,7 +43,7 @@ export function TicketStats({ stats }: TicketStatsProps) {
     },
     {
       title: "Used Tickets",
-      value: stats.used,
+      value: stats.totalUsed,
       icon: Users,
       color: "text-gray-600",
       bgColor: "bg-gradient-to-br from-gray-50 to-gray-100",
@@ -53,9 +54,9 @@ export function TicketStats({ stats }: TicketStatsProps) {
     }
   ];
 
-  const validPercentage = stats.total > 0 ? (stats.valid / stats.total) * 100 : 0;
-  const usedPercentage = stats.total > 0 ? (stats.used / stats.total) * 100 : 0;
-  const successRate = stats.total > 0 ? ((stats.valid + stats.used) / stats.total * 100) : 0;
+  const validPercentage = stats.total > 0 ? (stats.totalValid / stats.total) * 100 : 0;
+  const usedPercentage = stats.total > 0 ? (stats.totalUsed / stats.total) * 100 : 0;
+  const successRate = stats.total > 0 ? ((stats.totalValid + stats.totalUsed) / stats.total * 100) : 0;
 
   return (
     <div className="space-y-8">

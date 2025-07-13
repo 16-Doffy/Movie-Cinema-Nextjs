@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useOrderManagement } from "@/hooks/features/useOrderManagement";
 import {
   OrderCard,
@@ -14,6 +14,7 @@ import { CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { TrendingUp } from "lucide-react";
 import OrderTable from "./OrderTable";
+import { OrderCancelModal } from "./OrderCancelModal";
 
 const OrderManagement: React.FC = () => {
   const {
@@ -34,6 +35,7 @@ const OrderManagement: React.FC = () => {
     sortOrder,
     selectedOrder,
     showOrderDetail,
+    cancelModalOrder,
     actions: {
       setSearchTerm,
       setStatusFilter,
@@ -46,8 +48,13 @@ const OrderManagement: React.FC = () => {
       viewOrderDetail,
       closeOrderDetail,
       refreshOrders,
+      adminCancelOrder,
+      handleCancelOrder,
+      closeCancelModal,
+      confirmCancelOrder,
     },
     helpers: { getStatusColor, formatCurrency, formatDate },
+    mutations: { adminCancelOrder: adminCancelOrderMutation },
   } = useOrderManagement();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
@@ -67,9 +74,13 @@ const OrderManagement: React.FC = () => {
         <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/3 rounded-full blur-3xl animate-pulse animation-delay-4000" />
       </div>
 
-      <div className="relative container mx-auto p-6 space-y-8">
+      <main className="relative container mx-auto p-6 space-y-8" role="main">
+        <h1 className="sr-only">Order Management Dashboard</h1>
         {/* Enhanced Header Card */}
-        <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up">
+        <section
+          className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up"
+          aria-labelledby="order-stats-heading"
+        >
           <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
@@ -82,7 +93,7 @@ const OrderManagement: React.FC = () => {
               formatCurrency={formatCurrency}
             />
           </div>
-        </div>
+        </section>
 
         {/* Enhanced Filters Card */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -105,7 +116,6 @@ const OrderManagement: React.FC = () => {
           </div>
         </div>
 
-        {/* Results Info */}
         {orders.length > 0 && (
           <div className="flex flex-col gap-2 animate-slide-up animation-delay-800">
             <div className="flex items-center justify-between text-sm">
@@ -129,7 +139,6 @@ const OrderManagement: React.FC = () => {
           </div>
         )}
 
-        {/* Enhanced Results Card */}
         <CardContent>
           {loading ? (
             <OrderLoadingSkeleton />
@@ -164,12 +173,13 @@ const OrderManagement: React.FC = () => {
                   sortBy={sortBy}
                   sortOrder={sortOrder}
                   onSortChange={setSorting}
+                  onCancel={handleCancelOrder}
                 />
               )}
 
               {/* Enhanced Pagination */}
               {totalPages > 1 && (
-                <div className="flex justify-center">
+                <div className="flex justify-center ">
                   <Pagination
                     currentPage={currentPage}
                     totalPages={totalPages}
@@ -183,9 +193,8 @@ const OrderManagement: React.FC = () => {
             </>
           )}
         </CardContent>
-      </div>
+      </main>
 
-      {/* Enhanced Order Detail Modal */}
       <OrderDetailModal
         isOpen={showOrderDetail}
         order={selectedOrder}
@@ -193,6 +202,14 @@ const OrderManagement: React.FC = () => {
         getStatusColor={getStatusColor}
         formatCurrency={formatCurrency}
         formatDate={formatDate}
+      />
+      {/* Cancel Order Modal */}
+      <OrderCancelModal
+        open={!!cancelModalOrder}
+        order={cancelModalOrder}
+        onCancel={closeCancelModal}
+        onConfirm={confirmCancelOrder}
+        loading={adminCancelOrderMutation.isPending}
       />
     </div>
   );
