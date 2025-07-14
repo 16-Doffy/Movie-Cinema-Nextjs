@@ -15,8 +15,8 @@ export function useSchedules(movieId: number | null) {
     try {
       setLoading(true);
       setTimeout(false);
-      
-      const responseData = await schedulesApi.getAll() as any;
+      // Chỉ gọi API user, không gọi admin
+      const responseData = await schedulesApi.getAllUser() as any;
       const data = Array.isArray(responseData) ? responseData : responseData.data || [];
 
       if (!Array.isArray(data)) {

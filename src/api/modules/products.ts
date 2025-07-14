@@ -93,13 +93,12 @@ export const productsApi = {
   // Get all products for users (no pagination)
   getAllUser: async (): Promise<Product[]> => {
     try {
-      // Use admin endpoint with authentication since user endpoint requires auth
       const data = await fetcher(
-        buildUrl("/products/admin?take=10&is_deleted=false"),
+        buildUrl("/products/user"),
         {},
         { auth: true }
       );
-      return Array.isArray(data?.data) ? data.data : [];
+      return Array.isArray(data) ? data : [];
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -206,17 +205,7 @@ export const productsApi = {
 
   // Legacy method for backward compatibility (used by employee booking)
   getAllProducts: async (): Promise<Product[]> => {
-    try {
-      // Use admin endpoint with authentication since user endpoint requires auth
-      const data = await fetcher(
-        buildUrl("/products/admin?take=10&is_deleted=false"),
-        {},
-        { auth: true }
-      );
-      return Array.isArray(data?.data) ? data.data : [];
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
+    // Gọi luôn getAllUser để đảm bảo booking dùng đúng API user
+    return await productsApi.getAllUser();
   },
 };
