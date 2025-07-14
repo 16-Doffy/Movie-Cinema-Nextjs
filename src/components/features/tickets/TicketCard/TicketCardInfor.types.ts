@@ -72,7 +72,7 @@ export interface OrderHistory {
 export interface PointHistory {
   id: number;
   scoreChange: string;
-  startTime: string; 
+  OrderTime: string; 
   rawDate: string; // ISO date string
   price: number;
   totalScore: number;

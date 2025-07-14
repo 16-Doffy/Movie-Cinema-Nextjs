@@ -35,20 +35,21 @@ const splitDateTime = (isoString: string): { date: string; time: string } => {
 };
 
 export default function BookingHistoryPage() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
-  const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
   const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
-  const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
-  const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
+  // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
+  // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
+  type TabOption = 'upcoming' | 'expired' | 'point';
+  const [activeTab, setActiveTab] = useState<TabOption>('upcoming');
 
 
-  const sidebarLinks = [
-  { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
-  { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
-  { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
-];
+//   const sidebarLinks = [
+//   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
+//   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
+//   { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
+// ];
 
 interface DecodedToken {
   account_id: string;
@@ -57,24 +58,22 @@ interface DecodedToken {
   iat: number;
   exp: number;
 }
-
   
-  const handleClick = (id:string ) => {
-    router.push(`/tickets/${id}`); //padth to ticket/id 
-  };
-  const hadTicket = ticketHistory.length;
+const handleClick = (id:string ) => {
+  router.push(`/tickets/${id}`); //padth to ticket/id 
+}; 
 
 
 const now = new Date(); // Current date and time
 
-const filteredTickets = ticketHistory.filter((ticket) => {
+const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
+const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
 
-  const movieStart = new Date(ticket.rawDate);
+const isUpcomingEmpty = upcomingTickets.length === 0;
+const isExpiredEmpty = expiredTickets.length === 0;
+const isPointEmpty = pointHistory.length === 0;
 
-  return activeTab === 'upcoming'
-    ? movieStart > now // Upcoming tickets 
-    : movieStart <= now; // Expired tickets
-});
+const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTickets;
   
 // use for real api call
   useEffect(() => {
@@ -89,83 +88,89 @@ const filteredTickets = ticketHistory.filter((ticket) => {
   const decodedToken: DecodedToken = jwtDecode(token);
   const userID = decodedToken.account_id;
 
-  if (activeView === 'ticket') {
-    const fetchOrders = async () => {
-      try {
-        const response = await fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`
-          }
-        });
+  const fetchOrders = async () => {
+    try {
+      const response = await fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
 
-        if (!response.ok) {
-          throw new Error('Failed to fetch orders');
-        }
+      if (!response.ok) throw new Error('Failed to fetch orders');
 
-        const data = await response.json();
+      const data = await response.json();
 
-        const mapped: OrderHistory[] = data.data.map((order: any) => {
-          const price = parseFloat(order.total_prices);
-          const startTime = order.schedule?.start_time;
-          const endTime = order.schedule?.end_time;
-          const { date: startDate, time: startClock } = splitDateTime(startTime);
-          const { date: endDate, time: endClock } = splitDateTime(endTime);
+      const mapped: OrderHistory[] = data.data.map((order: any) => {
+        const price = parseFloat(order.total_prices);
+        const startTime = order.schedule?.start_time;
+        const endTime = order.schedule?.end_time;
+        const { date: startDate, time: startClock } = splitDateTime(startTime);
+        const { date: endDate, time: endClock } = splitDateTime(endTime);
 
-          return {
-            date: startDate,
-            startTime: startClock,
-            endTime: endClock,
-            rawDate: startTime,
-            price,
-            score: Math.floor(price / 1000),
-            promotion: order.promotion?.title ?? "",
-            movieName: order.movie?.name ?? "Unknown",
+        return {
+          date: startDate,
+          startTime: startClock,
+          endTime: endClock,
+          rawDate: startTime,
+          price,
+          score: Math.floor(price / 1000),
+          promotion: order.promotion?.title ?? '',
+          movieName: order.movie?.name ?? 'Unknown',
+        };
+      });
+
+      setTicketHistory(mapped);
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      toast.error('Không thể tải lịch sử vé');
+    }
+  };
+
+  const fetchPointHistory = async () => {
+    try {
+      const response = await fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error('Failed to fetch point history');
+
+      const data = await response.json();
+
+      const mapped: PointHistory[] = data.data.map((entry: any) => {
+      
+      const orderDate = entry.order?.order_date;
+      const promotionTitle = entry.order?.promotion?.title || '';
+
+      const { date: startDate, time: startTime } = splitDateTime(orderDate);
+
+      return {
+            id: entry.id,
+            scoreChange: entry.score_change.toString(),
+            OrderTime: `${startDate} ${startTime}`,
+            rawDate: orderDate,                                 
+            promotion: promotionTitle,
           };
         });
 
-        setTicketHistory(mapped);
-      } catch (error) {
-        console.error('Error fetching orders:', error);
-        toast.error('Không thể tải lịch sử vé');
-      }
-    };
+      setPointHistory(mapped);
+    } catch (error) {
+      console.error('Error fetching point history:', error);
+      toast.error('Không thể tải lịch sử điểm');
+    }
+  };
 
-    fetchOrders();
-  } else if (activeView === 'point') {
-    const fetchPointHistory = async () => {
-      try {
-        const response = await fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`
-          }
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch point history');
-        }
-
-        const data = await response.json();
-
-        const mapped: PointHistory[] = data.data.map((entry: any) => ({
-          date: entry.created_at?.split('T')[0] ?? '',
-          points: entry.score,
-          description: entry.description ?? '',
-        }));
-
-        setPointHistory(mapped);
-      } catch (error) {
-        console.error('Error fetching point history:', error);
-        toast.error('Không thể tải lịch sử điểm');
-      }
-    };
-
+  if (activeTab === 'point') {
     fetchPointHistory();
+  } else {
+    fetchOrders(); // Covers both 'upcoming' and 'expired'
   }
-}, [activeView]);
+}, [activeTab]);
   
   return (
 
@@ -207,7 +212,7 @@ const filteredTickets = ticketHistory.filter((ticket) => {
         </Button> */}
                     
         {/* Sidebar */}          
-        <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  />
+        {/* <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  /> */}
 
         {/* Logo Section */}
         <div className="text-center mb-6 md:mb-8">
@@ -227,12 +232,13 @@ const filteredTickets = ticketHistory.filter((ticket) => {
             Booking History
           </h1> */}
           <Button
-            onClick={() => setActiveView('point')}
-            highlighted={activeView === 'point'}
+            onClick={() => setActiveTab('point')}
+            highlighted={activeTab === 'point'}
             size="order"
           >
             Point History
           </Button>
+          
            
             
           <div className="flex justify-center mb-6 md:mb-8 ">
@@ -271,12 +277,24 @@ const filteredTickets = ticketHistory.filter((ticket) => {
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
             <div className="w-full rounded-lg">
-              {/* Render content based on activeView */}
-              {activeView === 'ticket' ? (
-                // 🎟 Ticket History View
-                hadTicket === 0 ? (
+              {activeTab === 'point' ? (
+                // ⭐ Point History View
+                isPointEmpty ? (
                   <div className="text-center text-muted-foreground text-white">
-                    You have not purchased any tickets yet.
+                    You have no point history yet.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {pointHistory.map((entry) => (
+                      <PointCard key={entry.id} score={entry} />
+                    ))}
+                  </div>
+                )
+              ) : (
+                // 🎟 Ticket History View
+                filteredTickets.length === 0 ? (
+                  <div className="text-center text-muted-foreground text-white">
+                    You have no {activeTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -286,30 +304,6 @@ const filteredTickets = ticketHistory.filter((ticket) => {
                         ticket={ticket}
                         onClick={() => handleClick(ticket.id.toString())}
                       />
-                    ))}
-                  </div>
-                )
-              ) : (
-                // ⭐ Point History View
-                pointHistory.length === 0 ? (
-                  <div className="text-center text-muted-foreground text-white">
-                    You have no point history yet.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {pointHistory.map((entry, index) => (
-                      <div
-                        key={index}
-                        className="bg-white/10 rounded-lg p-4 text-white shadow-sm flex justify-between items-center"
-                      >
-                        <div>
-                          <div className="text-sm font-medium">{entry.promotion}</div>
-                          <div className="text-xs text-gray-300">{entry.rawDate}</div>
-                        </div>
-                        <div className="text-lg font-semibold text-green-400">
-                          +{entry.scoreChange}
-                        </div>
-                      </div>
                     ))}
                   </div>
                 )

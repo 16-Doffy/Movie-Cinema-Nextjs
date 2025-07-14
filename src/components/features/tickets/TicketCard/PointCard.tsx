@@ -22,17 +22,17 @@ export const PointCard: React.FC<PointCardClick> = ({
       {/* Date */}
       <div className="flex items-center gap-2">
         <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
-        <span className={style.OrderDate}>{score.startTime}</span>
+        <span className={style.OrderDate}>{score.OrderTime}</span>
       </div>      
     </div>
 
     {/* Right Column */}
     <div className="flex flex-col gap-6 flex-1">
       {/* Price */}
-      <div className="flex items-center gap-2">
+      {/* <div className="flex items-center gap-2">
         <DollarSign className="w-5 h-5 mr-1 text-[#ff1667]" />
         <span className={style.OrderDate}>{score.price.toLocaleString()} </span>
-      </div>
+      </div> */}
 
       {/* Promotion */}
       <div className="flex items-center gap-2">
