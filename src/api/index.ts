@@ -13,6 +13,7 @@ export { seatsApi } from "./modules/seats";
 export { ordersApi } from "./modules/orders";
 export { paymentMethodsApi } from "./modules/payment-methods";
 export { overviewApi } from "./modules/overview";
+export { barcodeApi } from "./modules/barcode";
 
 // Export utilities
 export * from "./utils";
@@ -66,3 +67,8 @@ export type {
   PeakHoursAnalysis,
   MoviePerformance,
 } from "./modules/overview";
+
+// Re-export barcode types
+export type {
+  BarcodeScanResult,
+} from "./modules/barcode";
