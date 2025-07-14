@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { PaymentConfirmation } from "./PaymentConfirmation";
+import PaymentConfirmation from "./PaymentConfirmation";
 import { getCinemaRoomMap } from "@/lib/cinema-rooms";
 import { CinemaRoom } from "@/api/modules/cinema-rooms";
 import type {
@@ -24,8 +24,12 @@ interface BookingConfirmationContainerProps {
   onPaymentMethodChange: (paymentMethodId: string) => void;
 }
 
-export const BookingConfirmationContainer = (props: BookingConfirmationContainerProps) => {
-  const [cinemaRoomMap, setCinemaRoomMap] = useState<Record<number, CinemaRoom>>({});
+export const BookingConfirmationContainer = (
+  props: BookingConfirmationContainerProps
+) => {
+  const [cinemaRoomMap, setCinemaRoomMap] = useState<
+    Record<number, CinemaRoom>
+  >({});
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -50,9 +54,6 @@ export const BookingConfirmationContainer = (props: BookingConfirmationContainer
   };
 
   return (
-    <PaymentConfirmation
-      {...props}
-      getCinemaRoomName={getCinemaRoomName}
-    />
+    <PaymentConfirmation {...props} getCinemaRoomName={getCinemaRoomName} />
   );
-}; 
+};
