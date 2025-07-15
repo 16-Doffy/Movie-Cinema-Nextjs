@@ -7,6 +7,7 @@ import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
 import { useBookingFlow } from "./use-booking-flow";
 import { usePayment } from "./use-payment";
+import { useUserId } from "@/hooks/use-user-id";
 import {
   EmployeeBookingSeat,
   EmployeeBookingMovie,
@@ -30,6 +31,7 @@ export function useEmployeeBooking(
   const socket = useSocket();
   const flow = useBookingFlow();
   const payment = usePayment();
+  const userId = useUserId();
 
   // Track seats that this user has held (to distinguish from other users)
   const [locallyHeldSeats, setLocallyHeldSeats] = useState<Set<string>>(
@@ -136,8 +138,9 @@ export function useEmployeeBooking(
     const isHeldByUser = seats.isSeatOwnedByUser(seat.id);
     const isHeldByOther = seats.isSeatHeldByOther(seat.id);
 
-    // Prevent interaction with seats held by other users
-    if (isHeldByOther) {
+    // Note: Removed check for "reserved" status - these seats are now interactable
+    // Only prevent interaction with seats held by other users via Redis
+    if (isHeldByOther && seat.status !== "reserved") {
       alert(
         "This seat is currently held by another user and cannot be selected."
       );
@@ -153,7 +156,11 @@ export function useEmployeeBooking(
 
       // If this seat was held by user, release it
       if (isHeldByUser && schedules.selectedSchedule) {
-        socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
+        socket.releaseSeats(
+          schedules.selectedSchedule.id,
+          [seat.id],
+          userId || undefined
+        );
         seats.updateUserHeldSeats([seat.id], "remove");
         setLocallyHeldSeats((prev: Set<string>) => {
           const newSet = new Set(prev);
@@ -173,14 +180,14 @@ export function useEmployeeBooking(
 
       // Check if this seat is already in the cart (from previous selection)
       const isInCart = cart.cart.some((item) => item.id === seat.id);
-      
+
       if (isInCart) {
         // Remove from cart and deselect
         cart.removeFromCart(seat.id);
         seats.setSelectedSeats(
           seats.selectedSeats.filter((s) => s.id !== seat.id)
         );
-        
+
         // Release the seat hold
         if (schedules.selectedSchedule) {
           socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
@@ -258,7 +265,22 @@ export function useEmployeeBooking(
 
     // Hold seats via Socket.IO
     const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
-    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
+    socket.holdSeats(
+      schedules.selectedSchedule.id,
+      selectedSeatIds,
+      userId || undefined
+    );
+
+    // Console log for Redis key check
+    if (userId && schedules.selectedSchedule) {
+      const redisKey = `seat-hold-${schedules.selectedSchedule.id}-${userId}`;
+      console.log(
+        "[DEBUG] Redis seat hold key:",
+        redisKey,
+        "Seats:",
+        selectedSeatIds
+      );
+    }
 
     // Track these seats as held by the current user (both globally and locally)
     seats.updateUserHeldSeats(selectedSeatIds, "add");
@@ -291,7 +313,11 @@ export function useEmployeeBooking(
       () => {
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
-          socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
+          socket.releaseSeats(
+            schedules.selectedSchedule.id,
+            seats.heldSeats,
+            userId || undefined
+          );
           seats.updateHeldSeats(seats.heldSeats, "remove");
           seats.updateUserHeldSeats(seats.heldSeats, "remove");
           setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
@@ -315,7 +341,11 @@ export function useEmployeeBooking(
   // Reset entire booking flow
   const resetBooking = () => {
     if (schedules.selectedSchedule && seats.userHeldSeats.length > 0) {
-      socket.releaseSeats(schedules.selectedSchedule.id, seats.userHeldSeats);
+      socket.releaseSeats(
+        schedules.selectedSchedule.id,
+        seats.userHeldSeats,
+        userId || undefined
+      );
       seats.updateUserHeldSeats(seats.userHeldSeats, "remove");
     }
 

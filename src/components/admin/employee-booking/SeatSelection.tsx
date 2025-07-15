@@ -82,10 +82,8 @@ export const SeatSelection = ({
     const seatStatus = seat.status;
     const isDisabled = seatStatus == "occupied";
     const isHeldByUser = userHeldSeats.includes(seat.id);
-    // Updated to check both Redis holds and database status 2 (reserved)
-    const isHeldByOther =
-      (heldSeats.includes(seat.id) && !isHeldByUser) ||
-      seat.status === "reserved";
+    // Only check Redis holds - ignore database "reserved" status as it's now interactable
+    const isHeldByOther = heldSeats.includes(seat.id) && !isHeldByUser;
 
     const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
 
@@ -142,6 +140,13 @@ export const SeatSelection = ({
         <div
           className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800`}
           style={{ backgroundColor: seatTypeStyle.baseFill }}
+          onClick={(e) => {
+            // Ensure clicking the circle triggers the button's onClick
+            e.stopPropagation();
+            if (e.currentTarget.parentElement) {
+              e.currentTarget.parentElement.click();
+            }
+          }}
         />
 
         {/* Enhanced visual indicator for user-held seats */}

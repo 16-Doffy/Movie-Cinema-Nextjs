@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   EmployeeBookingSeat,
   EmployeeBookingSeatType,
   EmployeeBookingSelectedSeat,
 } from "@/constants/employee-booking";
 import { seatsApi } from "@/api";
+import { useUserId } from "@/hooks/use-user-id";
+import { socketService } from "@/lib/socket";
 
 export function useSeats(scheduleId: number | null) {
   const [seats, setSeats] = useState<EmployeeBookingSeat[]>([]);
@@ -13,6 +15,8 @@ export function useSeats(scheduleId: number | null) {
   const [heldSeats, setHeldSeats] = useState<string[]>([]);
   const [userHeldSeats, setUserHeldSeats] = useState<string[]>([]); // Track seats held by current user
   const [loading, setLoading] = useState(false);
+
+  const userId = useUserId();
 
   const fetchSeats = async (scheduleId: number) => {
     try {
@@ -197,14 +201,10 @@ export function useSeats(scheduleId: number | null) {
 
   // Check if a seat is held by someone else (cannot be interacted with)
   const isSeatHeldByOther = (seatId: string): boolean => {
-    // Check Redis holds first
+    // Only check Redis holds - ignore database "reserved" status as it's now interactable
     const isHeldInRedis = heldSeats.includes(seatId) && !userHeldSeats.includes(seatId);
     
-    // Check database status (status 2 = HELD)
-    const seat = seats.find(s => s.id === seatId);
-    const isHeldInDatabase = seat?.status === "reserved";
-    
-    return isHeldInRedis || isHeldInDatabase;
+    return isHeldInRedis;
   };
 
   // Get comprehensive seat status considering both Redis holds and database status
@@ -218,12 +218,52 @@ export function useSeats(scheduleId: number | null) {
     // Check if held by current user (Redis)
     if (userHeldSeats.includes(seatId)) return "user-held";
     
-    // Check if held by others (Redis or database status 2)
-    if (heldSeats.includes(seatId) || seat.status === "reserved") return "held";
+    // Only check Redis holds for "held" status - ignore database "reserved" status
+    if (heldSeats.includes(seatId)) return "held";
     
-    // Otherwise available
+    // Otherwise available (including "reserved" seats which are now interactable)
     return "available";
   };
+
+  const handleSeatSelect = useCallback((seat: any) => {
+    if (!scheduleId) return;
+
+    const scheduleIdNumber = scheduleId;
+    const isSelected = selectedSeats.find(s => s.id === seat.id);
+
+    if (isSelected) {
+      // Deselect seat
+      setSelectedSeats(prev => prev.filter(s => s.id !== seat.id));
+      if (socketService.getConnectionStatus()) {
+        socketService.releaseSeats(scheduleIdNumber, [seat.id], userId || undefined);
+      } else {
+        console.warn('Socket not connected - cannot release seats');
+      }
+    } else {
+      // Select seat
+      if (seat.status === "available") {
+        setSelectedSeats(prev => [...prev, seat]);
+        if (socketService.getConnectionStatus()) {
+          socketService.holdSeats(scheduleIdNumber, [seat.id], userId || undefined);
+        } else {
+          console.warn('Socket not connected - cannot hold seats');
+        }
+      }
+    }
+  }, [scheduleId, selectedSeats, userId]);
+
+  const clearSelectedSeats = useCallback(() => {
+    if (scheduleId && selectedSeats.length > 0) {
+      const scheduleIdNumber = scheduleId;
+      const seatIds = selectedSeats.map(seat => seat.id);
+      if (socketService.getConnectionStatus()) {
+        socketService.releaseSeats(scheduleIdNumber, seatIds, userId || undefined);
+      } else {
+        console.warn('Socket not connected - cannot release seats');
+      }
+      setSelectedSeats([]);
+    }
+  }, [scheduleId, selectedSeats, userId]);
 
   useEffect(() => {
     fetchSeatTypes();
@@ -258,5 +298,7 @@ export function useSeats(scheduleId: number | null) {
     checkOrphanSeatRule,
     handleSeatTypeChange,
     resetSeats,
+    handleSeatSelect,
+    clearSelectedSeats,
   };
 } 

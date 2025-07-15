@@ -19,6 +19,7 @@ interface OrderDetailModalProps {
   isOpen: boolean;
   order: EnhancedOrder | null;
   onClose: () => void;
+  onRepayOrder?: (order: EnhancedOrder) => void;
   getStatusColor: (status: string) => string;
   formatCurrency: (amount: string | number) => string;
   formatDate: (dateString: string) => string;
@@ -28,6 +29,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   isOpen,
   order,
   onClose,
+  onRepayOrder,
   getStatusColor,
   formatCurrency,
   formatDate,
@@ -292,6 +294,15 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
         {/* Footer */}
         <div className="flex justify-end gap-3 p-6 border-t border-border bg-gradient-to-t from-primary/5 to-transparent">
+          {order.status === "pending" && onRepayOrder && (
+            <button
+              onClick={() => onRepayOrder(order)}
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 hover:scale-105"
+            >
+              <CreditCard className="w-4 h-4" />
+              Repay Order
+            </button>
+          )}
           <button
             onClick={onClose}
             className="px-4 py-2 text-muted-foreground hover:text-primary font-semibold rounded-lg transition-colors bg-primary/10 hover:bg-primary/20"
