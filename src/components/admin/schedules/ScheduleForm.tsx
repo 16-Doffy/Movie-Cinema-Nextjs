@@ -235,8 +235,8 @@ export default function ScheduleForm({
         const updateData: UpdateScheduleDto = {
           movie_id: Number(formData.movie_id),
           cinema_room_id: Number(formData.cinema_room_id),
-          start_movie_time: new Date(formData.start_movie_time),
-          end_movie_time: new Date(formData.end_movie_time),
+          start_movie_time: formData.start_movie_time.replace('T', ' '),
+          end_movie_time: formData.end_movie_time.replace('T', ' '),
         };
         await onSubmit(updateData);
       } else {
@@ -245,8 +245,8 @@ export default function ScheduleForm({
           movie_id: Number(formData.movie_id),
           cinema_room_id: Number(formData.cinema_room_id),
           id_Version: Number(formData.id_Version),
-          start_movie_time: new Date(formData.start_movie_time),
-          end_movie_time: new Date(formData.end_movie_time),
+          start_movie_time: formData.start_movie_time.replace('T', ' '),
+          end_movie_time: formData.end_movie_time.replace('T', ' '),
         };
         await onSubmit(createData);
       }

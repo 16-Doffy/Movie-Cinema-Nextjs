@@ -11,6 +11,7 @@ export function useSeats(scheduleId: number | null) {
   const [seatTypes, setSeatTypes] = useState<EmployeeBookingSeatType[]>([]);
   const [selectedSeats, setSelectedSeats] = useState<EmployeeBookingSelectedSeat[]>([]);
   const [heldSeats, setHeldSeats] = useState<string[]>([]);
+  const [userHeldSeats, setUserHeldSeats] = useState<string[]>([]); // Track seats held by current user
   const [loading, setLoading] = useState(false);
 
   const fetchSeats = async (scheduleId: number) => {
@@ -178,6 +179,52 @@ export function useSeats(scheduleId: number | null) {
     });
   };
 
+  // Manage seats held by the current user
+  const updateUserHeldSeats = (seatIds: string[], action: "add" | "remove") => {
+    setUserHeldSeats((prev) => {
+      if (action === "add") {
+        return [...new Set([...prev, ...seatIds])];
+      } else {
+        return prev.filter((id) => !seatIds.includes(id));
+      }
+    });
+  };
+
+  // Check if a seat is held by the current user (can be released)
+  const isSeatOwnedByUser = (seatId: string): boolean => {
+    return userHeldSeats.includes(seatId);
+  };
+
+  // Check if a seat is held by someone else (cannot be interacted with)
+  const isSeatHeldByOther = (seatId: string): boolean => {
+    // Check Redis holds first
+    const isHeldInRedis = heldSeats.includes(seatId) && !userHeldSeats.includes(seatId);
+    
+    // Check database status (status 2 = HELD)
+    const seat = seats.find(s => s.id === seatId);
+    const isHeldInDatabase = seat?.status === "reserved";
+    
+    return isHeldInRedis || isHeldInDatabase;
+  };
+
+  // Get comprehensive seat status considering both Redis holds and database status
+  const getComprehensiveSeatStatus = (seatId: string): "available" | "occupied" | "held" | "user-held" => {
+    const seat = seats.find(s => s.id === seatId);
+    if (!seat) return "available";
+    
+    // Check if occupied/booked in database
+    if (seat.status === "occupied") return "occupied";
+    
+    // Check if held by current user (Redis)
+    if (userHeldSeats.includes(seatId)) return "user-held";
+    
+    // Check if held by others (Redis or database status 2)
+    if (heldSeats.includes(seatId) || seat.status === "reserved") return "held";
+    
+    // Otherwise available
+    return "available";
+  };
+
   useEffect(() => {
     fetchSeatTypes();
   }, []);
@@ -191,6 +238,7 @@ export function useSeats(scheduleId: number | null) {
   const resetSeats = () => {
     setSelectedSeats([]);
     setHeldSeats([]);
+    setUserHeldSeats([]);
   };
 
   return {
@@ -199,11 +247,16 @@ export function useSeats(scheduleId: number | null) {
     selectedSeats,
     setSelectedSeats,
     heldSeats,
+    userHeldSeats,
     loading,
-    checkOrphanSeatRule,
-    handleSeatTypeChange,
     updateSeatStatus,
     updateHeldSeats,
+    updateUserHeldSeats,
+    isSeatOwnedByUser,
+    isSeatHeldByOther,
+    getComprehensiveSeatStatus,
+    checkOrphanSeatRule,
+    handleSeatTypeChange,
     resetSeats,
   };
 } 

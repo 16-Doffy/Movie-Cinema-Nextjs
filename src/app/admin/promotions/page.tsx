@@ -1,411 +1,386 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import Cookies from "js-cookie";
-import { Promotion } from "../../../api/types"; // Use only this import
+import { Promotion } from "../../../api/types";
+
+// Type for API submission (without promotionType)
+type PromotionSubmitData = Omit<Promotion, "promotionType">;
 import Modal from "../../../components/promotion/PromotionModal";
 import PromotionForm from "../../../components/promotion/PromotionForm";
 import PromotionFilters from "../../../components/promotion/PromotionFilters";
-import PromotionsGrid from "../../../components/promotion/PromotionsGrid";
-import { Pagination } from "../../../components/ui/pagination";
-import { Tag, Plus } from "lucide-react";
-import { usePromotions } from "../../../hooks/features/usePromotions";
+import { PromotionHeader } from "../../../components/promotion/PromotionHeader";
+import { PromotionContent } from "../../../components/promotion/PromotionContent";
+import Pagination from "../../../components/promotion/Pagination";
+import { ErrorAlert } from "../../../components/ui/ErrorAlert";
+import {
+  usePromotions,
+  PromotionFilters as FilterType,
+} from "../../../hooks/features/usePromotions";
 import { promotionsApi } from "../../../api/modules/promotions";
 
 export default function PromotionsManagementPage() {
-  // Get accessToken from cookies
   const accessToken = Cookies.get("accessToken") ?? "";
+  const [filters, setFilters] = useState<FilterType>({
+    page: 1,
+    take: 10,
+    search: "",
+    sortBy: "promotion.start_time",
+    sortOrder: "ASC" as const,
+    is_active: null,
+    endTime: null,
+    startTime: null,
+    promotion_type_id: null,
+    exchangeTo: null,
+    exchangeFrom: null,
+    exchange: null,
+  });
 
-  // Pass accessToken to usePromotions
-  const { promotions, loading, error, refetch } = usePromotions(accessToken);
+  const {
+    promotions,
+    total,
+    totalPages,
+    currentPage,
+    currentTake,
+    loading,
+    error,
+    refetch,
+    meta,
+  } = usePromotions(accessToken, filters);
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingPromotion, setEditingPromotion] = useState<Promotion | null>(
     null
   );
-
-  // Filter states
-  const [searchTerm, setSearchTerm] = useState("");
-  const [showAllPromos, setShowAllPromos] = useState(false);
-  const today = new Date().toISOString().split("T")[0];
-  const sixMonthsFromNow = new Date(Date.now() + 6 * 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0];
-  const [startDateFilter, setStartDateFilter] = useState(today);
-  const [endDateFilter, setEndDateFilter] = useState(sixMonthsFromNow);
-
-  // Pagination states
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-
-  // Loading states for actions
   const [actionLoading, setActionLoading] = useState<{
     create: boolean;
     update: boolean;
-    delete: string | null; // ID of item being deleted
+    delete: string | null;
   }>({
     create: false,
     update: false,
     delete: null,
   });
 
-  /**
-   * Filtered promotions based on search and date filters
-   */
-  /**
-   * Fixed filtering logic for promotions
-   * This will show all promotions that are active or overlap with the date range
-   */
-  const filteredPromotions = useMemo(() => {
-    return promotions.filter((promotion) => {
-      const matchesSearch =
-        promotion.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        promotion.detail.toLowerCase().includes(searchTerm.toLowerCase());
+  const updateFilters = useCallback((newFilters: Partial<FilterType>) => {
+    setFilters((prev) => ({ ...prev, ...newFilters }));
+  }, []);
 
-      // If showing all promos, skip date filtering
-      if (showAllPromos) {
-        return matchesSearch;
+  // Add debounced search to avoid too many API calls
+  const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      console.log("🔍 Search Change Debug - New search term:", value);
+      console.log(
+        "🔍 Search Change Debug - Will search in promotion title and detail fields"
+      );
+
+      // Clear previous timeout
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
       }
 
-      const promotionStartDate = new Date(promotion.start_time);
-      const promotionEndDate = new Date(promotion.end_time);
-      const filterStartDate = new Date(startDateFilter);
-      const filterEndDate = new Date(endDateFilter);
+      // Debounce search by 500ms
+      searchTimeoutRef.current = setTimeout(() => {
+        console.log(
+          "🔍 Search Change Debug - Executing debounced search, resetting to page 1"
+        );
+        updateFilters({ search: value, page: 1 });
+      }, 500);
+    },
+    [updateFilters]
+  );
 
-      const matchesDateRange =
-        promotionStartDate <= filterEndDate &&
-        promotionEndDate >= filterStartDate;
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+      }
+    };
+  }, []);
 
-      return matchesSearch && matchesDateRange;
-    });
-  }, [promotions, searchTerm, showAllPromos, startDateFilter, endDateFilter]);
+  const handlePageChange = useCallback(
+    (page: number) => {
+      updateFilters({ page });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    [updateFilters]
+  );
 
-  /**
-   * Paginated promotions for current page
-   */
-  const paginatedPromotions = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    return filteredPromotions.slice(startIndex, endIndex);
-  }, [filteredPromotions, currentPage, itemsPerPage]);
+  const handleItemsPerPageChange = useCallback(
+    (take: number) => {
+      updateFilters({ take, page: 1 });
+    },
+    [updateFilters]
+  );
 
-  /**
-   * Calculate total pages
-   */
-  const totalPages = Math.ceil(filteredPromotions.length / itemsPerPage);
+  const handleStartDateChange = useCallback(
+    (value: string | null) => {
+      updateFilters({ startTime: value, page: 1 });
+    },
+    [updateFilters]
+  );
 
-  /**
-   * Handle editing a promotion
-   */
-  const handleEdit = (promotion: Promotion) => {
+  const handleEndDateChange = useCallback(
+    (value: string | null) => {
+      updateFilters({ endTime: value, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleIsActiveChange = useCallback(
+    (value: boolean | null) => {
+      updateFilters({ is_active: value, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handlePromotionTypeChange = useCallback(
+    (value: number | null) => {
+      updateFilters({ promotion_type_id: value, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleSortByChange = useCallback(
+    (value: string) => {
+      updateFilters({ sortBy: value, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleSortOrderChange = useCallback(
+    (value: "ASC" | "DESC") => {
+      updateFilters({ sortOrder: value, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleExchangeChange = useCallback(
+    (value: string) => {
+      updateFilters({ exchange: value ? Number(value) : null, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleExchangeFromChange = useCallback(
+    (value: string) => {
+      updateFilters({ exchangeFrom: value ? Number(value) : null, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleExchangeToChange = useCallback(
+    (value: string) => {
+      updateFilters({ exchangeTo: value ? Number(value) : null, page: 1 });
+    },
+    [updateFilters]
+  );
+
+  const handleResetFilters = useCallback(() => {
+    const defaultFilters: FilterType = {
+      page: 1,
+      take: 10,
+      search: "",
+      sortBy: "promotion.start_time",
+      sortOrder: "DESC",
+      is_active: null,
+      endTime: null,
+      startTime: null,
+      promotion_type_id: null,
+      exchangeTo: null,
+      exchangeFrom: null,
+      exchange: null,
+    };
+    setFilters(defaultFilters);
+  }, []);
+
+  const handleEdit = useCallback((promotion: Promotion) => {
     setEditingPromotion(promotion);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  /**
-   * Handle deleting a promotion
-   */
-  const handleDelete = async (promotionId: string) => {
-    if (!window.confirm("Are you sure you want to delete this promotion?")) {
-      return;
-    }
+  const handleDelete = useCallback(
+    async (promotionId: string) => {
+      if (!window.confirm("Are you sure you want to delete this promotion?")) {
+        return;
+      }
+      if (!accessToken) {
+        alert("Authentication token not found. Please login again.");
+        return;
+      }
+      setActionLoading((prev) => ({ ...prev, delete: promotionId }));
+      try {
+        await promotionsApi.delete(promotionId, accessToken);
+        await refetch();
+        alert("Promotion deleted successfully");
+      } catch (error) {
+        console.error("Delete promotion error:", error);
+        alert(`Error deleting promotion: ${(error as Error).message}`);
+      } finally {
+        setActionLoading((prev) => ({ ...prev, delete: null }));
+      }
+    },
+    [accessToken, refetch]
+  );
 
-    if (!accessToken) {
-      alert("Authentication token not found. Please login again.");
-      return;
-    }
-
-    setActionLoading((prev) => ({ ...prev, delete: promotionId }));
-
-    try {
-      await promotionsApi.delete(promotionId, accessToken);
-      await refetch();
-      alert("Promotion deleted successfully");
-    } catch (error) {
-      console.error("Delete promotion error:", error);
-      alert(`Error deleting promotion: ${(error as Error).message}`);
-    } finally {
-      setActionLoading((prev) => ({ ...prev, delete: null }));
-    }
-  };
-
-  /**
-   * Handle form submission for create/update
-   */
-  const handleSubmit = async (formData: Promotion) => {
-    if (!accessToken) {
-      alert("Authentication token not found. Please login again.");
-      return;
-    }
-
-    const isEditing = !!editingPromotion;
-    const loadingKey = isEditing ? "update" : "create";
-
-    setActionLoading((prev) => ({ ...prev, [loadingKey]: true }));
-
-    try {
-      if (isEditing && formData.id) {
-        // For update, exclude id from the data sent to API
-        const { id, ...updateData } = formData;
-        await promotionsApi.update(id.toString(), updateData, accessToken);
-      } else {
-        // For create, exclude id from the data
-        const { id, ...createData } = formData;
-        await promotionsApi.create(
-          createData as Omit<Promotion, "id">,
-          accessToken
-        );
+  const handleSubmit = useCallback(
+    async (formData: PromotionSubmitData) => {
+      if (!accessToken) {
+        alert("Authentication token not found. Please login again.");
+        return;
       }
 
-      await refetch();
-      alert(`Promotion ${isEditing ? "updated" : "created"} successfully`);
-      handleCloseModal();
-    } catch (error) {
-      console.error(
-        `${isEditing ? "Update" : "Create"} promotion error:`,
-        error
-      );
-      alert(
-        `Error ${isEditing ? "updating" : "creating"} promotion: ${
-          (error as Error).message
-        }`
-      );
-    } finally {
-      setActionLoading((prev) => ({ ...prev, [loadingKey]: false }));
-    }
-  };
+      const isEditing = !!editingPromotion;
+      if (isEditing) {
+        setActionLoading((prev) => ({ ...prev, update: true }));
+      } else {
+        setActionLoading((prev) => ({ ...prev, create: true }));
+      }
+      try {
+        if (isEditing && formData.id) {
+          const { id, ...updateData } = formData;
+          await promotionsApi.update(id.toString(), updateData, accessToken);
+        } else {
+          const { id, ...createData } = formData;
+          await promotionsApi.create(
+            createData as Omit<Promotion, "id">,
+            accessToken
+          );
+        }
+        await refetch();
+        alert(`Promotion ${isEditing ? "updated" : "created"} successfully`);
+        handleCloseModal();
+      } catch (error) {
+        console.error(
+          `${isEditing ? "Update" : "Create"} promotion error:`,
+          error
+        );
+        alert(
+          `Error ${isEditing ? "updating" : "creating"} promotion: ${
+            (error as Error).message
+          }`
+        );
+      } finally {
+        if (isEditing) {
+          setActionLoading((prev) => ({ ...prev, update: false }));
+        } else {
+          setActionLoading((prev) => ({ ...prev, create: false }));
+        }
+      }
+    },
+    [accessToken, editingPromotion, refetch]
+  );
 
-  /**
-   * Handle creating new promotion
-   */
-  const handleCreateNew = () => {
+  const handleCreateNew = useCallback(() => {
     setEditingPromotion(null);
     setIsModalOpen(true);
-  };
+  }, []);
 
-  /**
-   * Handle closing modal
-   */
-  const handleCloseModal = () => {
+  const handleCloseModal = useCallback(() => {
     setIsModalOpen(false);
     setEditingPromotion(null);
-  };
+  }, []);
 
-  /**
-   * Reset all filters to default values
-   */
-  const handleResetFilters = () => {
-    setStartDateFilter(today);
-    setEndDateFilter(sixMonthsFromNow);
-    setSearchTerm("");
-    setShowAllPromos(false);
-    setCurrentPage(1);
-  };
-
-  /**
-   * Handle page change
-   */
-  const handlePageChange = (page: number) => {
-    // Add boundary checks
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-      // Scroll to top when page changes
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
-  /**
-   * Handle items per page change
-   */
-  const handleItemsPerPageChange = (newItemsPerPage: number) => {
-    setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1); // Reset to first page when changing items per page
-  };
-
-  /**
-   * Handle show all promos toggle
-   */
-  const handleShowAllPromosChange = (value: boolean) => {
-    setShowAllPromos(value);
-    setCurrentPage(1); // Reset to first page when toggling show all
-  };
-
-  /**
-   * Safe page calculation to prevent out of bounds
-   */
-  const safePage = Math.min(currentPage, Math.max(1, totalPages));
-  if (safePage !== currentPage && totalPages > 0) {
-    setCurrentPage(safePage);
-  }
-
-  /**
-   * Check if any filters are currently active
-   */
-  const isFiltersActive =
-    searchTerm ||
-    (!showAllPromos &&
-      (startDateFilter !== today || endDateFilter !== sixMonthsFromNow)) ||
-    showAllPromos;
-
-  /**
-   * Render promotions grid or empty state
-   */
-  const renderPromotionsContent = () => {
-    if (filteredPromotions.length > 0) {
-      return (
-        <>
-          <PromotionsGrid
-            promotions={paginatedPromotions}
-            onEdit={handleEdit}
-            onDelete={handleDelete}
-          />
-          {totalPages > 1 && (
-            <Pagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              totalItems={filteredPromotions.length}
-              itemsPerPage={itemsPerPage}
-              onPageChange={handlePageChange}
-              onItemsPerPageChange={handleItemsPerPageChange}
-            />
-          )}
-        </>
-      );
-    }
-
-    // Empty state
-    return (
-      <div className="glass-effect rounded-xl p-12 text-center animate-fade-in">
-        <Tag className="w-16 h-16 text-muted-foreground mx-auto mb-4 opacity-50" />
-        <h3 className="text-xl font-medium text-foreground mb-2">
-          {isFiltersActive ? "No promotions found" : "No promotions yet"}
-        </h3>
-        <p className="text-muted-foreground mb-6">
-          {isFiltersActive
-            ? "Try adjusting your search terms or filters"
-            : "Create your first promotion to get started"}
-        </p>
-        {!isFiltersActive && (
-          <button
-            onClick={handleCreateNew}
-            disabled={actionLoading.create}
-            className="bg-primary text-white px-6 py-3 rounded-lg hover:opacity-90 transition-all duration-300 hover-lift font-semibold flex items-center space-x-2 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span>
-              {actionLoading.create ? "Creating..." : "Create Promotion"}
-            </span>
-          </button>
-        )}
-      </div>
+  // Memoize filter check for performance
+  const isFiltersActive = useMemo(() => {
+    return !!(
+      filters.search ||
+      filters.is_active !== null ||
+      filters.promotion_type_id !== null ||
+      filters.exchange ||
+      filters.exchangeFrom ||
+      filters.exchangeTo
     );
-  };
-
-  /**
-   * Render loading skeleton
-   */
-  const renderLoadingSkeleton = () => (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {[...Array(6)].map(() => {
-        const key = crypto.randomUUID();
-        return (
-          <div
-            key={key}
-            className="glass-effect rounded-xl p-6 animate-shimmer"
-          >
-            <div className="space-y-4">
-              <div className="h-6 bg-muted rounded animate-pulse"></div>
-              <div className="h-4 bg-muted rounded animate-pulse"></div>
-              <div className="h-4 bg-muted rounded animate-pulse w-3/4"></div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
+  }, [filters]);
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Background effects */}
+      {/* Background decorative elements */}
       <div className="absolute inset-0 bg-bubble-pattern animate-bubble-shift opacity-40"></div>
       <div className="absolute inset-0 bg-stars-pattern animate-pulse-slow opacity-20"></div>
 
       <div className="relative z-10 p-8 space-y-8">
-        {/* Header section */}
-        <div className="glass-effect-ultra rounded-2xl p-4 sm:p-6 lg:p-8 animate-fade-in-up">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6">
-            <div className="flex-1 min-w-0">
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
-                Promotions Management
-              </h1>
-              <p className="text-muted-foreground text-base sm:text-lg hidden sm:block">
-                Manage promotional campaigns, discounts, and special offers
-              </p>
-              {filteredPromotions.length > 0 && (
-                <p className="text-sm text-muted-foreground mt-2">
-                  {filteredPromotions.length} promotion
-                  {filteredPromotions.length !== 1 ? "s" : ""} found
-                </p>
-              )}
-            </div>
-            <div className="flex items-center space-x-2 sm:space-x-4 self-end sm:self-auto">
-              <button
-                onClick={handleCreateNew}
-                disabled={actionLoading.create}
-                className="bg-primary text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg hover:opacity-90 transition-all duration-300 hover-lift font-semibold flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span className="hidden sm:inline">
-                  {actionLoading.create ? "Creating..." : "Create Promotion"}
-                </span>
-                <span className="sm:hidden">
-                  {actionLoading.create ? "..." : "Create"}
-                </span>
-              </button>
-              <div className="animate-float hidden sm:block">
-                <Tag className="w-12 h-12 sm:w-16 sm:h-16 text-primary opacity-80" />
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* Header - now with meta object support */}
+        <PromotionHeader
+          onCreateNew={handleCreateNew}
+          isCreating={actionLoading.create}
+          meta={meta}
+        />
 
-        {/* Error message */}
-        {error && (
-          <div
-            className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative animate-fade-in"
-            role="alert"
-          >
-            <strong className="font-bold">Error:</strong>
-            <span className="block sm:inline ml-2">
-              {error || "Failed to load promotions."}
-            </span>
-          </div>
-        )}
+        {/* Error Alert */}
+        {error && <ErrorAlert error={error || "Failed to load promotions."} />}
 
         {/* Filters */}
         <PromotionFilters
-          searchTerm={searchTerm}
-          onSearchChange={setSearchTerm}
-          startDateFilter={startDateFilter}
-          onStartDateChange={setStartDateFilter}
-          endDateFilter={endDateFilter}
-          onEndDateChange={setEndDateFilter}
+          searchTerm={filters.search || ""}
+          onSearchChange={handleSearchChange}
+          startDateFilter={filters.startTime ?? null}
+          onStartDateChange={handleStartDateChange}
+          endDateFilter={filters.endTime ?? null}
+          onEndDateChange={handleEndDateChange}
           onResetFilters={handleResetFilters}
-          showAllPromos={showAllPromos}
-          onShowAllPromosChange={handleShowAllPromosChange}
+          isActive={filters.is_active ?? null}
+          onIsActiveChange={handleIsActiveChange}
+          promotionType={filters.promotion_type_id ?? null}
+          onPromotionTypeChange={handlePromotionTypeChange}
+          sortBy={filters.sortBy || "promotion.start_time"}
+          onSortByChange={handleSortByChange}
+          sortOrder={filters.sortOrder || "DESC"}
+          onSortOrderChange={handleSortOrderChange}
+          exchangeTo={filters.exchangeTo ? Number(filters.exchangeTo) : null}
+          onExchangeToChange={handleExchangeToChange}
+          exchangeFrom={
+            filters.exchangeFrom ? Number(filters.exchangeFrom) : null
+          }
+          onExchangeFromChange={handleExchangeFromChange}
+          exchange={filters.exchange ? Number(filters.exchange) : null}
+          onExchangeChange={handleExchangeChange}
         />
 
-        {/* Main content */}
+        {/* Content and Pagination */}
         <div className="space-y-6">
-          {loading ? renderLoadingSkeleton() : renderPromotionsContent()}
+          {/* Promotions Content */}
+          <PromotionContent
+            promotions={promotions}
+            loading={loading}
+            isFiltersActive={isFiltersActive}
+            totalPages={totalPages}
+            currentPage={currentPage}
+            total={total}
+            currentTake={currentTake}
+            actionLoading={actionLoading}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+            onCreateNew={handleCreateNew}
+          />
+
+          {/* Enhanced Pagination Component with Meta Information */}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            currentTake={currentTake}
+            total={total}
+            onPageChange={handlePageChange}
+            onItemsPerPageChange={handleItemsPerPageChange}
+            loading={loading}
+            className="mb-8"
+            meta={meta}
+          />
         </div>
 
-        {/* Modal for create/edit */}
+        {/* Modal */}
         <Modal isOpen={isModalOpen} onClose={handleCloseModal}>
           <PromotionForm
             initialData={editingPromotion || undefined}
             onSubmit={handleSubmit}
             onCancel={handleCloseModal}
             maxHeight="60vh"
+            loading={actionLoading.create || actionLoading.update}
           />
         </Modal>
       </div>

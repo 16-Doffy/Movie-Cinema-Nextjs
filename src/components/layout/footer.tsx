@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 
 export function Footer() {
   return (
-    <footer className="bg-gradient-to-br from-primary/5 via-transparent to-primary/3 text-foreground border-t border-border relative overflow-hidden">
+    <footer className="bg-gradient-to-br from-primary/5 via-transparent to-primary/3 text-foreground border-t border-border relative z-0">
       {/* Ticket pattern background */}
       <div className="absolute inset-0 bg-ticket-pattern opacity-50 animate-bubble-shift" />
       <div className="container mx-auto px-4 py-12 relative">
@@ -28,6 +28,7 @@ export function Footer() {
                 width={180}
                 height={120}
                 className="object-contain"
+                style={{ width: "auto", height: "auto" }}
               />
             </Link>
             <p className="text-sm text-muted-foreground mb-5 leading-relaxed">

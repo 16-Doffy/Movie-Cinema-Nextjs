@@ -10,6 +10,7 @@ import {
   Tag,
   Calendar,
   ShoppingCart,
+  Package,
 } from "lucide-react";
 
 // Admin Navigation Items
@@ -19,54 +20,70 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/employee-booking",
     icon: Users,
     description: "Book tickets",
+    requiredRole: "employee" as const,
   },
   {
     title: "Dashboard",
     href: "/admin",
     icon: LayoutDashboard,
     description: "Overview & metrics",
+    requiredRole: "admin" as const,
   },
   {
     title: "Ticket Management",
     href: "/admin/ticketmanagement",
     icon: Ticket,
     description: "Manage bookings",
+    requiredRole: "employee" as const,
   },
   {
     title: "Order Management",
     href: "/admin/orders",
     icon: ShoppingCart,
     description: "Manage orders",
+    requiredRole: "employee" as const,
   },
   {
     title: "Movie Management",
     href: "/admin/movies",
     icon: Film,
     description: "Manage movies",
+    requiredRole: "employee" as const,
   },
   {
     title: "Schedule Management",
     href: "/admin/schedules",
     icon: Calendar,
     description: "Manage schedules",
+    requiredRole: "employee" as const,
   },
   {
     title: "Cinema Rooms",
     href: "/admin/cinema-rooms",
     icon: Building,
     description: "Manage cinema rooms",
+    requiredRole: "employee" as const,
+  },
+  {
+    title: "Product Management",
+    href: "/admin/products",
+    icon: Package,
+    description: "Manage food & beverages",
+    requiredRole: "employee" as const,
   },
   {
     title: "Promotions",
     href: "/admin/promotions",
     icon: Tag,
     description: "Manage promotions",
+    requiredRole: "employee" as const,
   },
   {
     title: "Analytics",
     href: "/admin/analytics",
     icon: BarChart3,
     description: "Reports & insights",
+    requiredRole: "admin" as const,
   },
 ] as const;
 

@@ -10,6 +10,7 @@ import {
   CheckCircle,
   XCircle,
   Star,
+  RotateCcw,
 } from "lucide-react";
 import { Actor } from "@/api/modules/movies";
 import { formatDate } from "@/lib/utils";
@@ -26,6 +27,7 @@ interface ActorCardProps {
   onEdit: (actor: Actor) => void;
   onDelete: (actor: Actor, type: "soft" | "hard") => void;
   onView: (actor: Actor) => void;
+  onRestore?: (actor: Actor) => void;
 }
 
 export function ActorCard({
@@ -34,6 +36,7 @@ export function ActorCard({
   onEdit,
   onDelete,
   onView,
+  onRestore,
 }: ActorCardProps) {
   const genderInfo = getGenderInfo(actor.gender || "");
   const nationalityFlag = getNationalityFlag(actor.nationality || "");
@@ -166,26 +169,51 @@ export function ActorCard({
               <Eye className="h-4 w-4 mr-1" />
               View
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onEdit(actor)}
-              disabled={actor.is_deleted}
-              className="flex-1 glass-effect border-emerald-600/50 text-emerald-400 hover:bg-emerald-600/20 hover:text-emerald-300 hover:border-emerald-400/70 transition-all duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <Edit className="h-4 w-4 mr-1" />
-              Edit
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                onDelete(actor, actor.is_deleted ? "hard" : "soft")
-              }
-              className="glass-effect border-red-600/50 text-red-400 hover:bg-red-600/20 hover:text-red-300 hover:border-red-400/70 transition-all duration-300 font-semibold"
-            >
-              <Trash2 className="h-4 w-4" />
-            </Button>
+            {!actor.is_deleted && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onEdit(actor)}
+                className="flex-1 glass-effect border-emerald-600/50 text-emerald-400 hover:bg-emerald-600/20 hover:text-emerald-300 hover:border-emerald-400/70 transition-all duration-300 font-semibold"
+              >
+                <Edit className="h-4 w-4 mr-1" />
+                Edit
+              </Button>
+            )}
+            {actor.is_deleted ? (
+              <div className="flex gap-2">
+                {onRestore && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onRestore(actor)}
+                    className="glass-effect border-green-600/50 text-green-400 hover:bg-green-600/20 hover:text-green-300 hover:border-green-400/70 transition-all duration-300 font-semibold"
+                    title="Restore Actor"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onDelete(actor, "hard")}
+                  className="glass-effect border-red-600/50 text-red-400 hover:bg-red-600/20 hover:text-red-300 hover:border-red-400/70 transition-all duration-300 font-semibold"
+                  title="Delete Permanently"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onDelete(actor, "soft")}
+                className="glass-effect border-red-600/50 text-red-400 hover:bg-red-600/20 hover:text-red-300 hover:border-red-400/70 transition-all duration-300 font-semibold"
+                title="Archive Actor"
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            )}
           </div>
         </div>
       </div>

@@ -15,15 +15,9 @@ import {
 } from "./genre-management";
 import { TrendingUp, Grid3x3 } from "lucide-react";
 
-interface GenreManagementProps {
-  genres: Genre[];
-  onGenresChange: (genres: Genre[]) => void;
-}
+interface GenreManagementProps {}
 
-export function GenreManagement({
-  genres,
-  onGenresChange,
-}: GenreManagementProps) {
+export function GenreManagement({}: GenreManagementProps) {
   const {
     // State
     searchTerm,
@@ -38,11 +32,11 @@ export function GenreManagement({
     error,
     showDeleteDialog,
     setShowDeleteDialog,
-    
+
     // Computed
-    filteredGenres,
+    genres,
     stats,
-    
+
     // Actions
     handleCreateClick,
     handleEditClick,
@@ -51,10 +45,11 @@ export function GenreManagement({
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
+    handleRestoreClick,
     handleResetFilters,
     clearSearch,
     dismissError,
-  } = useGenreManagement(genres, onGenresChange);
+  } = useGenreManagement();
 
   return (
     <div className="relative">
@@ -96,22 +91,18 @@ export function GenreManagement({
         )}
 
         {/* Results Info */}
-        {filteredGenres.length > 0 && (
+        {genres.length > 0 && (
           <div className="flex items-center justify-between text-sm animate-slide-up animation-delay-600">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-purple-400" />
               <span className="text-gray-400">
                 Showing{" "}
                 <span className="text-purple-400 font-bold">
-                  {filteredGenres.length}
+                  {genres.length}
                 </span>{" "}
-                of <span className="text-white font-bold">{genres.length}</span>{" "}
+                of <span className="text-white font-bold">{stats.total}</span>{" "}
                 genres
               </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Grid3x3 className="h-4 w-4 text-gray-400" />
-              <span className="text-gray-400">Grid View</span>
             </div>
           </div>
         )}
@@ -119,7 +110,7 @@ export function GenreManagement({
         {/* Genres Grid */}
         {loading && !isCreating && !editingGenre ? (
           <GenreLoadingSkeleton />
-        ) : filteredGenres.length === 0 ? (
+        ) : genres.length === 0 ? (
           <GenreEmptyState
             searchTerm={searchTerm}
             filterStatus={filterStatus}
@@ -127,7 +118,7 @@ export function GenreManagement({
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-slide-up animation-delay-800">
-            {filteredGenres.map((genre, index) => (
+            {genres.map((genre: Genre, index: number) => (
               <div
                 key={genre.id}
                 style={{ animationDelay: `${index * 100 + 800}ms` }}
@@ -137,6 +128,7 @@ export function GenreManagement({
                   genre={genre}
                   onEdit={handleEditClick}
                   onDelete={handleDeleteClick}
+                  onRestore={handleRestoreClick}
                 />
               </div>
             ))}

@@ -46,9 +46,6 @@ export function ActorHeader({ stats, onCreateClick }: ActorHeaderProps) {
                 </div>
               )}
             </div>
-            <p className="text-gray-400 text-sm mt-1">
-              Manage your movie talents and cast members
-            </p>
           </div>
         </div>
 

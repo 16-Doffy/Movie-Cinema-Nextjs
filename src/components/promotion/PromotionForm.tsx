@@ -3,19 +3,18 @@ import { Promotion } from "../../api/types";
 import {
   validatePromotion,
   hasValidationErrors,
-  ValidationErrors, // Import ValidationErrors from the validation utility
+  ValidationErrors,
 } from "../../utils/promotionValidation";
 
-// Remove the local ValidationErrors interface since we're importing it
-// interface ValidationErrors {
-//   [key: string]: string;
-// }
+// Type for API submission (without promotionType)
+type PromotionSubmitData = Omit<Promotion, "promotionType">;
 
 interface PromotionFormProps {
   initialData?: Promotion;
-  onSubmit: (formData: Promotion) => void;
+  onSubmit: (formData: PromotionSubmitData) => void;
   onCancel: () => void;
   maxHeight?: string; // Add this prop
+  loading?: boolean; // Add this prop
 }
 
 const PromotionForm = ({
@@ -23,6 +22,7 @@ const PromotionForm = ({
   onSubmit,
   onCancel,
   maxHeight = "calc(100vh - 200px)",
+  loading,
 }: PromotionFormProps) => {
   const now = new Date();
   const defaultStart = new Date(now.getTime() + 24 * 60 * 60 * 1000); // 1 day from now
@@ -42,6 +42,8 @@ const PromotionForm = ({
       : defaultEnd.toISOString(),
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
+    promotion_type_id: initialData?.promotion_type_id ?? 1,
+    promotionType: initialData?.promotionType ?? null, // <-- Add this line
   });
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -78,8 +80,10 @@ const PromotionForm = ({
         typeof formData.discount === "string"
           ? formData.discount.replace(/^0+(\d)/, "$1")
           : formData.discount,
+      promotionType: formData.promotionType ?? null, // Ensure this is present
     };
 
+    // Validate with the full Promotion object (including promotionType)
     const validationErrors = validatePromotion(safeFormData);
 
     if (hasValidationErrors(validationErrors)) {
@@ -90,8 +94,11 @@ const PromotionForm = ({
 
     setErrors({});
     try {
-      // Call onSubmit (synchronous)
-      onSubmit(safeFormData);
+      // Remove promotionType only before submitting to API
+      const { promotionType, ...submitData } = safeFormData;
+
+      // Call onSubmit with cleaned data
+      onSubmit(submitData);
     } catch (apiError: unknown) {
       console.log("API Error:", apiError); // Debug log
 
@@ -129,9 +136,9 @@ const PromotionForm = ({
       <div
         className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide"
         style={{
-          maxHeight: maxHeight, // Use the prop here
-          scrollbarWidth: "none" /* Firefox */,
-          msOverflowStyle: "none" /* Internet Explorer 10+ */,
+          maxHeight: maxHeight,
+          scrollbarWidth: "none",
+          msOverflowStyle: "none",
         }}
       >
         <style>{`
@@ -203,13 +210,35 @@ const PromotionForm = ({
               <p className="mt-1 text-sm text-white-600">{errors.code}</p>
             )}
           </div>
+          <div>
+            <label
+              htmlFor="type"
+              className="block text-sm font-medium text-foreground mb-2"
+            >
+              Type *
+            </label>
+            <select
+              id="promotion_type_id"
+              value={formData.promotion_type_id ?? 1}
+              onChange={(e) =>
+                handleFieldChange(
+                  "promotion_type_id",
+                  parseInt(e.target.value, 10)
+                )
+              }
+              className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors `}
+            >
+              <option value={1}>Percentage</option>
+              <option value={2}>Amount</option>
+            </select>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label
                 htmlFor="discount"
                 className="block text-sm font-medium text-foreground mb-2"
               >
-                Discount Level (%) *
+                Discount*
               </label>
               <input
                 id="discount"
@@ -264,7 +293,11 @@ const PromotionForm = ({
             <input
               id="start_time"
               type="datetime-local"
-              value={new Date(formData.start_time).toISOString().slice(0, 16)}
+              value={
+                formData.start_time
+                  ? new Date(formData.start_time).toISOString().slice(0, 16)
+                  : ""
+              }
               onChange={(e) =>
                 handleFieldChange(
                   "start_time",
@@ -289,7 +322,11 @@ const PromotionForm = ({
             <input
               id="end_time"
               type="datetime-local"
-              value={new Date(formData.end_time).toISOString().slice(0, 16)}
+              value={
+                formData.end_time
+                  ? new Date(formData.end_time).toISOString().slice(0, 16)
+                  : ""
+              }
               onChange={(e) =>
                 handleFieldChange(
                   "end_time",

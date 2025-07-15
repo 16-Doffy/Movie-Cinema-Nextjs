@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -211,18 +212,18 @@ export function MovieForm({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed mt-8 inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
+  const modalContent = (
+    <div className="fixed inset-0 z-[999999] overflow-y-auto">
+      {/* Enhanced Backdrop with stronger blur */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/85 backdrop-blur-xl transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Content */}
+      {/* Modal Content - Full screen centered */}
       <div className="flex min-h-screen items-center justify-center p-4">
         <div
-          className="w-full max-w-6xl max-h-[95vh] overflow-hidden"
+          className="w-full max-w-7xl max-h-[95vh] overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           <Card className="relative overflow-hidden bg-gradient-to-br from-gray-800/95 to-gray-900/95 border-gray-700/50 backdrop-blur-xl shadow-2xl shadow-black/50">
@@ -718,4 +719,9 @@ export function MovieForm({
       </div>
     </div>
   );
+
+  // Use portal to render modal at document root level
+  return typeof document !== "undefined" 
+    ? createPortal(modalContent, document.body)
+    : null;
 }

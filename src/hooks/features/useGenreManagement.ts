@@ -1,14 +1,20 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Genre, movieApi } from "@/api/modules/movies";
 
 interface GenreFormData {
   genre_name: string;
 }
 
-export function useGenreManagement(
-  genres: Genre[],
-  onGenresChange: (genres: Genre[]) => void
-) {
+interface GenreFilters {
+  search?: string;
+  is_deleted?: boolean;
+  page?: number;
+  take?: number;
+  sortBy?: string;
+  sortOrder?: "ASC" | "DESC";
+}
+
+export function useGenreManagement() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "all" | "active" | "deleted"
@@ -23,28 +29,41 @@ export function useGenreManagement(
     type: "soft" | "hard";
   } | null>(null);
 
-  // Memoized filtered genres for performance
-  const filteredGenres = useMemo(() => {
-    return genres.filter((genre) => {
-      const matchesSearch = genre.genre_name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+  // Server-side data state
+  const [genres, setGenres] = useState<Genre[]>([]);
+  const [totalGenres, setTotalGenres] = useState(0);
+  const [activeCount, setActiveCount] = useState(0);
+  const [deletedCount, setDeletedCount] = useState(0);
 
-      if (filterStatus === "active") return matchesSearch && !genre.is_deleted;
-      if (filterStatus === "deleted") return matchesSearch && genre.is_deleted;
-      return matchesSearch;
-    });
-  }, [genres, searchTerm, filterStatus]);
+  // Build server-side filters
+  const filters = useMemo((): GenreFilters => {
+    const baseFilters: GenreFilters = {
+      page: 1,
+      take: 100,
+      sortBy: "gerne.genre_name",
+      sortOrder: "ASC",
+    };
+
+    // Add search filter
+    if (searchTerm.trim()) {
+      baseFilters.search = searchTerm.trim();
+    }
+
+    // Note: is_deleted filtering is not supported by the genres API
+    // We'll handle status filtering client-side after fetching
+
+    return baseFilters;
+  }, [searchTerm]);
 
   // Memoized stats
   const stats = useMemo(
     () => ({
-      total: genres.length,
-      active: genres.filter((g) => !g.is_deleted).length,
-      deleted: genres.filter((g) => g.is_deleted).length,
-      filtered: filteredGenres.length,
+      total: totalGenres,
+      active: activeCount,
+      deleted: deletedCount,
+      filtered: genres.length,
     }),
-    [genres, filteredGenres]
+    [totalGenres, activeCount, deletedCount, genres.length]
   );
 
   // Memoized callbacks
@@ -67,14 +86,47 @@ export function useGenreManagement(
     setError(null);
   }, []);
 
-  const refreshGenres = useCallback(async () => {
+  // Fetch genres with server-side filtering
+  const fetchGenres = useCallback(async () => {
     try {
-      const updatedGenres = await movieApi.getAllGenres();
-      onGenresChange(updatedGenres);
+      setLoading(true);
+      setError(null);
+
+      const response = await movieApi.getAllGenresAdmin(filters);
+      const allGenres = response.data;
+      
+      // Apply client-side status filtering since API doesn't support is_deleted filter
+      let filteredGenres = allGenres;
+      if (filterStatus === "active") {
+        filteredGenres = allGenres.filter((g) => !g.is_deleted);
+      } else if (filterStatus === "deleted") {
+        filteredGenres = allGenres.filter((g) => g.is_deleted);
+      }
+      
+      setGenres(filteredGenres);
+      
+      // Calculate counts from all genres
+      const activeCount = allGenres.filter((g) => !g.is_deleted).length;
+      const deletedCount = allGenres.filter((g) => g.is_deleted).length;
+      
+      setTotalGenres(allGenres.length);
+      setActiveCount(activeCount);
+      setDeletedCount(deletedCount);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to refresh genres");
+      setError(err instanceof Error ? err.message : "Failed to fetch genres");
+    } finally {
+      setLoading(false);
     }
-  }, [onGenresChange]);
+  }, [filters, filterStatus]);
+
+  // Fetch genres when filters change
+  useEffect(() => {
+    fetchGenres();
+  }, [fetchGenres]);
+
+  const refreshGenres = useCallback(async () => {
+    await fetchGenres();
+  }, [fetchGenres]);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -139,6 +191,20 @@ export function useGenreManagement(
     }
   }, [showDeleteDialog, refreshGenres]);
 
+  const handleRestoreClick = useCallback(async (genre: Genre) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      await movieApi.restoreGenre(genre.id);
+      await refreshGenres();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to restore genre");
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshGenres]);
+
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -163,7 +229,7 @@ export function useGenreManagement(
     setShowDeleteDialog,
 
     // Computed
-    filteredGenres,
+    genres,
     stats,
 
     // Actions
@@ -174,6 +240,7 @@ export function useGenreManagement(
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
+    handleRestoreClick,
     handleResetFilters,
     clearSearch,
     dismissError,

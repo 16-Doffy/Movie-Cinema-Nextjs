@@ -65,7 +65,7 @@ export default function SeatManagement() {
       ]);
 
       setSeats(seatsData || []);
-      setRooms(roomsData?.filter((r) => !r.is_deleted) || []);
+      setRooms(roomsData?.data?.filter((r: any) => !r.is_deleted) || []);
       setSeatTypes(seatTypesData || []);
 
       setError(null);
@@ -221,6 +221,7 @@ export default function SeatManagement() {
         <div className="flex gap-2">
           <Button
             onClick={() => setShowBulkForm(true)}
+            aria-label="Create seats in bulk"
             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
           >
             <Grid3X3 className="h-4 w-4 mr-2" />
@@ -330,6 +331,7 @@ export default function SeatManagement() {
                   size="sm"
                   onClick={() => handleDeleteClick(seat)}
                   disabled={seat.is_deleted}
+                  aria-label={`Delete seat ${seat.id}`}
                   className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
                 >
                   <Trash2 className="h-3 w-3 mr-1" />
@@ -352,7 +354,10 @@ export default function SeatManagement() {
                 : "Get started by creating seats for your cinema rooms."}
             </p>
             {!searchTerm && selectedRoom === "all" && (
-              <Button onClick={() => setShowBulkForm(true)}>
+              <Button
+                onClick={() => setShowBulkForm(true)}
+                aria-label="Create seats in bulk"
+              >
                 <Grid3X3 className="h-4 w-4 mr-2" />
                 Create Seats
               </Button>

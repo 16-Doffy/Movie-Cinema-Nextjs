@@ -74,7 +74,6 @@ export const OrderSummary = ({
     const cartTickets = cart.filter((item) => item.type === "ticket");
     const cartProducts = cart.filter((item) => item.type === "product");
 
-    // If we're on seat selection step and have selectedSeats, prioritize showing selectedSeats over cart tickets
     if (step === "seats" && selectedSeats.length > 0) {
       // Convert selected seats to display format
       const selectedSeatsAsTickets = selectedSeats.map((seat) => {
@@ -606,4 +605,3 @@ export const OrderSummary = ({
     </Card>
   );
 };
-

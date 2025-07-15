@@ -1,11 +1,10 @@
 "use client";
-
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
 import { useHotkeys } from "react-hotkeys-hook";
-import { getAllMovies } from "@/api/modules/search";
 import { MovieSearchResult } from "@/components/features/search/SearchMovie";
+import { getAllMovies } from "@/api/modules/search";
 
 export default function Searchdialog() {
   const [open, setOpen] = useState(false);
@@ -14,17 +13,14 @@ export default function Searchdialog() {
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-
-  /* ⌘/Ctrl + K mở ô search */
   useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
 
-  /* Load danh sách phim khi component mount */
   useEffect(() => {
     const fetchMovies = async () => {
       try {
         setLoading(true);
         const data = await getAllMovies();
-        setMovies(data.filter(movie => movie.is_deleted !== true));
+        setMovies(data.filter((movie) => movie.is_deleted !== true));
       } catch (error) {
         console.error("Error fetching movies:", error);
       } finally {
@@ -41,11 +37,12 @@ export default function Searchdialog() {
     else setQuery("");
   }, [open]);
 
-  const filtered = query.length > 0
-    ? movies.filter(movie => 
-        movie.name?.toLowerCase().includes(query.toLowerCase())
-      )
-    : [];
+  const filtered =
+    query.length > 0
+      ? movies.filter((movie) =>
+          movie.name?.toLowerCase().includes(query.toLowerCase())
+        )
+      : [];
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +116,9 @@ export default function Searchdialog() {
                 <li
                   key={movie.id}
                   onClick={() => {
-                    router.push(`/search?q=${encodeURIComponent(movie.name || "")}`);
+                    router.push(
+                      `/search?q=${encodeURIComponent(movie.name || "")}`
+                    );
                     setOpen(false);
                   }}
                   className="px-3 py-2 text-sm hover:bg-primary/10 cursor-pointer"

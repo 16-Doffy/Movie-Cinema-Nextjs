@@ -11,19 +11,20 @@ import {
   Bell,
   PanelLeftClose,
   PanelLeftOpen,
+  LogOut,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
 import ReactQueryProvider from "@/components/providers/ReactQueryProvider";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
+import { PermissionGuard } from "@/components/admin/PermissionGuard";
 
-export default function AdminLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false); // Mobile sidebar
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false); // Desktop sidebar collapse
+  const { user, hasPermission, logout } = useAdminContext();
 
   const closeSidebar = () => setSidebarOpen(false);
   const openSidebar = () => setSidebarOpen(true);
@@ -44,6 +45,12 @@ export default function AdminLayout({
       JSON.stringify(sidebarCollapsed)
     );
   }, [sidebarCollapsed]);
+
+  // Filter navigation items based on user permissions
+  const filteredNavItems = ADMIN_NAV_ITEMS.filter((item) => {
+    if (!item.requiredRole) return true;
+    return hasPermission(item.requiredRole);
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
@@ -79,8 +86,9 @@ export default function AdminLayout({
                 src="/Logo.png"
                 alt="TixCiné"
                 width={32}
-                height={10}
+                height={32}
                 className="object-contain"
+                style={{ width: "auto", height: "auto" }}
               />
             </div>
 
@@ -127,7 +135,7 @@ export default function AdminLayout({
 
         {/* Navigation */}
         <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-          {ADMIN_NAV_ITEMS.map((item) => {
+          {filteredNavItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
 
@@ -213,7 +221,7 @@ export default function AdminLayout({
                 <span className="text-muted-foreground">Admin</span>
                 <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
                 <span className="text-foreground font-medium">
-                  {ADMIN_NAV_ITEMS.find((item) => item.href === pathname)
+                  {filteredNavItems.find((item) => item.href === pathname)
                     ?.title || "Dashboard"}
                 </span>
               </div>
@@ -230,10 +238,22 @@ export default function AdminLayout({
               </button>
 
               {/* Welcome message */}
-              <div className="hidden md:block text-sm">
+              {/* <div className="hidden md:block text-sm">
                 <span className="text-muted-foreground">Welcome back, </span>
-                <span className="text-foreground font-semibold">Admin</span>
-              </div>
+                <span className="text-foreground font-semibold">
+                  {user?.role === 'admin' ? 'Admin' : 'Staff'}
+                </span>
+              </div> */}
+
+              {/* Logout button */}
+              <button
+                onClick={logout}
+                className="p-2 rounded-xl text-muted-foreground hover:text-red-500 hover:bg-red-50 transition-all duration-200 hover:scale-105"
+                aria-label="Logout"
+                title="Logout"
+              >
+                <LogOut className="w-5 h-5" />
+              </button>
 
               {/* Back to site */}
               <Link
@@ -249,10 +269,30 @@ export default function AdminLayout({
         {/* Page content with enhanced styling */}
         <div className="p-2 sm:p-4 lg:p-6">
           <div className="mx-auto w-full">
-            <ReactQueryProvider>{children}</ReactQueryProvider>
+            <ReactQueryProvider>
+              <PermissionGuard>{children}</PermissionGuard>
+              {/* React Query DevTools - Only in development */}
+              <ReactQueryDevtools
+                initialIsOpen={false}
+                position="bottom"
+                buttonPosition="bottom-right"
+              />
+            </ReactQueryProvider>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <AdminProvider>
+      <AdminLayoutContent>{children}</AdminLayoutContent>
+    </AdminProvider>
   );
 }
