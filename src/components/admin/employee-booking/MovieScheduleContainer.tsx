@@ -8,7 +8,10 @@ import { getCinemaRoomMap } from "@/lib/cinema-rooms";
 import { CinemaRoom } from "@/api/modules/cinema-rooms";
 import { Pagination } from "@/components/ui/pagination";
 import { useEmployeeBookingMovies } from "@/hooks/features/use-employee-booking-movies";
-import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/api/types";
+import type {
+  EmployeeBookingMovie,
+  EmployeeBookingSchedule,
+} from "@/api/types";
 
 interface MovieScheduleContainerProps {
   schedules: EmployeeBookingSchedule[];
@@ -24,7 +27,9 @@ interface MovieScheduleContainerProps {
 }
 
 export const MovieScheduleContainer = (props: MovieScheduleContainerProps) => {
-  const [cinemaRoomMap, setCinemaRoomMap] = useState<Record<number, CinemaRoom>>({});
+  const [cinemaRoomMap, setCinemaRoomMap] = useState<
+    Record<number, CinemaRoom>
+  >({});
   const [roomsLoading, setRoomsLoading] = useState(true);
 
   // Use the new employee booking movies hook with pagination and search
@@ -108,14 +113,12 @@ export const MovieScheduleContainer = (props: MovieScheduleContainerProps) => {
             </button>
           )}
         </div>
-        
+
         {/* Results info */}
         <div className="text-sm text-gray-400">
-          {moviesLoading ? (
-            "Loading..."
-          ) : (
-            `${totalItems} movie${totalItems !== 1 ? 's' : ''} found`
-          )}
+          {moviesLoading
+            ? "Loading..."
+            : `${totalItems} movie${totalItems !== 1 ? "s" : ""} found`}
         </div>
       </div>
 
@@ -159,4 +162,4 @@ export const MovieScheduleContainer = (props: MovieScheduleContainerProps) => {
       )}
     </div>
   );
-}; 
+};
