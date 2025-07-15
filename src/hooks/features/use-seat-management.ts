@@ -36,6 +36,7 @@ interface CoupleSeatWarning {
   isOpen: boolean;
   selectedCount: number;
   onCorrect: () => void;
+  onCancel: () => void;
 }
 
 export const useSeatManagement = ({

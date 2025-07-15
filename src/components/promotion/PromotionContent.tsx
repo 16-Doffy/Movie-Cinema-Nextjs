@@ -62,7 +62,7 @@ export function PromotionContent({
         promotions={promotions}
         onEdit={onEdit}
         onDelete={onDelete}
-        actionLoading={actionLoading}
+        // actionLoading={actionLoading} loi thi unbind cai nay
       />
       {totalPages > 1 && (
         <Pagination

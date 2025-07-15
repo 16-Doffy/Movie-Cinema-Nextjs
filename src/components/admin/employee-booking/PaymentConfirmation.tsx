@@ -4,7 +4,6 @@ import type {
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
 } from "@/api/types";
-import type { BarcodeScanResult } from "@/api/modules/barcode";
 
 interface PaymentConfirmationProps {
   selectedMovie: EmployeeBookingMovie | null;
