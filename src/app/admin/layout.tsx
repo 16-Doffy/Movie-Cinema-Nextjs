@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
-import ReactQueryProvider from "@/components/providers/ReactQueryProvider";
+import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";

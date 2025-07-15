@@ -203,9 +203,18 @@ export const productsApi = {
     }
   },
 
-  // Legacy method for backward compatibility (used by employee booking)
   getAllProducts: async (): Promise<Product[]> => {
-    // Gọi luôn getAllUser để đảm bảo booking dùng đúng API user
-    return await productsApi.getAllUser();
+    try {
+      //Em Trung dau co xai cai api nay dau em Trung sua chi z
+      const data = await fetcher(
+        buildUrl("/products/admin?take=10&is_deleted=false"),
+        {},
+        { auth: true }
+      );
+      return Array.isArray(data?.data) ? data.data : [];
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
   },
 };
