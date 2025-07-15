@@ -39,6 +39,7 @@ export default function BookingHistoryPage() {
   const router = useRouter();
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
   const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
+  const [userScore, setTotalScore] = useState<number | null>(null);
   // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
   // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
   type TabOption = 'upcoming' | 'expired' | 'point';
@@ -88,21 +89,47 @@ const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTick
   const decodedToken: DecodedToken = jwtDecode(token);
   const userID = decodedToken.account_id;
 
-  const fetchOrders = async () => {
+  const fetchAllData = async () => {
     try {
-      const response = await fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
-        method: 'GET',
-        headers: {
-          'accept': '*/*',
-          'Authorization': `Bearer ${token}`,
-        },
-      });
+      const [ordersRes, pointRes, profileRes] = await Promise.all([
+        fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }),
+        fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }),
+        fetch(`https://benestjs-production.up.railway.app/profile`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }),
+      ]);
 
-      if (!response.ok) throw new Error('Failed to fetch orders');
+      if (!ordersRes.ok || !pointRes.ok || !profileRes.ok) {
+        throw new Error('One or more requests failed');
+      }
 
-      const data = await response.json();
+      const [ordersData, pointData, profileData] = await Promise.all([
+        ordersRes.json(),
+        pointRes.json(),
+        profileRes.json()
+      ]);
+      
+      const totalScore = profileData.score ?? 0;
+      setTotalScore(totalScore);
 
-      const mapped: OrderHistory[] = data.data.map((order: any) => {
+      //  orders history
+      const mappedOrders: OrderHistory[] = ordersData.data.map((order: any) => {
         const price = parseFloat(order.total_prices);
         const startTime = order.schedule?.start_time;
         const endTime = order.schedule?.end_time;
@@ -121,56 +148,36 @@ const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTick
         };
       });
 
-      setTicketHistory(mapped);
-    } catch (error) {
-      console.error('Error fetching orders:', error);
-      toast.error('Không thể tải lịch sử vé');
-    }
-  };
+      // point history
+      const mappedPoints: PointHistory[] = pointData.data.map((entry: any) => {
+        const orderDate = entry.order?.order_date;
+        const promotionTitle = entry.order?.promotion?.title || '';
+        const { date: startDate, time: startTime } = splitDateTime(orderDate);
 
-  const fetchPointHistory = async () => {
-    try {
-      const response = await fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
-        method: 'GET',
-        headers: {
-          'accept': '*/*',
-          'Authorization': `Bearer ${token}`,
-        },
+        return {
+          id: entry.id,
+          scoreChange: entry.score_change.toString(),
+          OrderTime: `${startDate} ${startTime}`,
+          rawDate: orderDate,
+          promotion: promotionTitle,
+        };
       });
 
-      if (!response.ok) throw new Error('Failed to fetch point history');
-
-      const data = await response.json();
-
-      const mapped: PointHistory[] = data.data.map((entry: any) => {
-      
-      const orderDate = entry.order?.order_date;
-      const promotionTitle = entry.order?.promotion?.title || '';
-
-      const { date: startDate, time: startTime } = splitDateTime(orderDate);
-
-      return {
-            id: entry.id,
-            scoreChange: entry.score_change.toString(),
-            OrderTime: `${startDate} ${startTime}`,
-            rawDate: orderDate,                                 
-            promotion: promotionTitle,
-          };
-        });
-
-      setPointHistory(mapped);
+      // mapping based on tab
+      if (activeTab === 'point') {
+        setPointHistory(mappedPoints);
+      } else {
+        setTicketHistory(mappedOrders);
+      }
     } catch (error) {
-      console.error('Error fetching point history:', error);
-      toast.error('Không thể tải lịch sử điểm');
+      console.error('Error fetching data:', error);
+      toast.error('Unable to load user data. Please try again later.');
     }
   };
 
-  if (activeTab === 'point') {
-    fetchPointHistory();
-  } else {
-    fetchOrders(); // Covers both 'upcoming' and 'expired'
-  }
+  fetchAllData();
 }, [activeTab]);
+
   
   return (
 
@@ -226,7 +233,7 @@ const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTick
             />
           </div>
           <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
-            User Score:
+            User Score: {userScore}
           </h4> 
           {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
