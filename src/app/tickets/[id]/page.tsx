@@ -21,14 +21,13 @@ type TicketPageProps = {
 function mapOrderToTicket(order: OrderResponse): Ticket {
   return {
     id: String(order.id),
-    movieTitle: order.orderDetails[0]?.movie.name || "",
-    showtime:
-      order.orderDetails[0]
-        ? `${order.orderDetails[0].start_movie_time} - ${order.orderDetails[0].end_movie_time}`
-        : "",
+    movieTitle: order.movie?.name || "",
+    showtime: order.schedule
+      ? `${new Date(order.schedule.start_time).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })} - ${new Date(order.schedule.end_time).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" })}`
+      : "",
     purchaseDate: order.order_date,
     totalAmount: Number(order.total_prices),
-    seats: order.orderDetails.map((d) => d.seat),
+    seats: order.orderDetails?.map((d) => d.seat) || [],
     status: order.status,
   };
 }
