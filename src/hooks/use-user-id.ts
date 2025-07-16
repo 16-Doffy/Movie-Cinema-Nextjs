@@ -5,4 +5,4 @@ export function useUserId() {
   return auth.isAuthenticated && auth.user?.profile?.sub
     ? auth.user.profile.sub
     : null;
-} 
+}

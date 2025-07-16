@@ -41,11 +41,14 @@ export function usePayment() {
 
       // Create order payload
       const orderData = {
-        payment_method_id: paymentMethodId,
+        payment_method_id: parseInt(paymentMethodId, 10), // Convert string to number
         total_prices: totalPrice.toString(),
-        promotion_id: 1, // Default promotion
+        promotion_id: 1, // Use 1 as default promotion ID
         schedule_id: selectedSchedule.id,
-        seats: ticketSeats,
+        seats: ticketSeats.map((seat) => ({
+          id: seat.id,
+          audience_type: seat.audience_type as "adult" | "children" | "student",
+        })), // Simplified structure matching backend SeatInfo
         products: cart
           .filter((item) => item.type === "product")
           .map((item) => ({

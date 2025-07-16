@@ -153,6 +153,7 @@ export default function RoomForm({
               size="sm"
               onClick={handleClose}
               disabled={loading}
+              aria-label="Close form"
               className="text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -248,6 +249,7 @@ export default function RoomForm({
             <Button
               type="submit"
               disabled={loading || !isValid}
+              aria-label={editingRoom ? "Update cinema room" : "Create cinema room"}
               className="flex-1 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 disabled:opacity-50"
             >
               {loading ? (
@@ -271,6 +273,7 @@ export default function RoomForm({
               variant="outline"
               onClick={handleClose}
               disabled={loading}
+              aria-label="Cancel form"
               className="px-6"
             >
               Cancel

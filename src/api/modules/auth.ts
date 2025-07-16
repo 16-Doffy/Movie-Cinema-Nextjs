@@ -60,8 +60,8 @@ export const authApi = {
 
       if (!redirected) {
         // if (role === 1) window.location.href = "/";
-        if (role === 2) window.location.href = "/admin";
-        else if (role === 3) window.location.href = "/admin";
+        if (role === 2) window.location.href = "/admin/employee-booking";
+        else if (role === 3) window.location.href = "/admin/analytics";
 
         sessionStorage.setItem("hasRedirected", "true");
       }

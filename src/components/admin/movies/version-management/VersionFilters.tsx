@@ -1,12 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import {
-  Search,
-  RotateCcw,
-  X as XMarkIcon,
-  Filter,
-} from "lucide-react";
+import { Search, RotateCcw, X as XMarkIcon, Filter } from "lucide-react";
 
 interface VersionFiltersProps {
   searchTerm: string;
@@ -36,15 +31,7 @@ export function VersionFilters({
           <div className="p-2 bg-blue-500/20 rounded-lg">
             <Filter className="h-5 w-5 text-blue-400" />
           </div>
-          <h4 className="text-blue-300 font-bold text-lg">
-            Filter & Search
-          </h4>
-          <Badge
-            variant="outline"
-            className="bg-blue-500/10 text-blue-300 border-blue-500/30"
-          >
-            {stats.filtered} results
-          </Badge>
+          <h4 className="text-blue-300 font-bold text-lg">Filter & Search</h4>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -75,9 +62,7 @@ export function VersionFilters({
             <select
               value={filterStatus}
               onChange={(e) =>
-                setFilterStatus(
-                  e.target.value as "all" | "active" | "deleted"
-                )
+                setFilterStatus(e.target.value as "all" | "active" | "deleted")
               }
               className="flex-1 px-4 py-3 glass-effect bg-gray-800/50 border border-gray-600/50 rounded-xl text-white focus:border-teal-500/70 focus:ring-2 focus:ring-teal-500/20 transition-all duration-300"
             >
@@ -98,4 +83,4 @@ export function VersionFilters({
       </div>
     </Card>
   );
-} 
+}

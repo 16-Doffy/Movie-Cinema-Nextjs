@@ -1,36 +1,143 @@
 import { buildUrl, fetcher, handleApiError } from "../utils";
 import { Promotion } from "../../api/types";
 
-/**
- * API module để quản lý các khuyến mãi
- */
+interface PromotionQueryParams {
+  page?: number;
+  take?: number;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: "ASC" | "DESC";
+  is_active?: boolean | null;
+  endTime?: string | null;
+  startTime?: string | null;
+  promotion_type_id?: number | null;
+  exchangeTo?: number | null;
+  exchangeFrom?: number | null;
+  exchange?: number | null;
+}
+
+interface PromotionResponse {
+  data: Promotion[];
+  total: number;
+  page: number;
+  take: number;
+  totalPages: number;
+}
+
+/* API module để quản lý các khuyến mãi cho admin */
 export const promotionsApi = {
   /**
-   * Lấy danh sách tất cả khuyến mãi
+   * Lấy danh sách tất cả khuyến mãi với phân trang và filters (Admin)
    * @param token - Access token để xác thực
-   * @returns Danh sách khuyến mãi
+   * @param params - Query parameters cho phân trang và filters
+   * @returns Danh sách khuyến mãi với pagination info
    */
-  getAll: async (token: string): Promise<Promotion[]> => {
+  getAll: async (
+    token: string,
+    params: PromotionQueryParams = {}
+  ): Promise<PromotionResponse> => {
     try {
-      return await fetcher(buildUrl("/promotion"), {
+      // Log parameters for debugging
+      console.log("Promotions API Debug - Input params:", params);
+
+      // Specific search logging
+      if (params.search) {
+        console.log("🔍 Search Debug - Search term:", params.search);
+        console.log(
+          "🔍 Search Debug - This should search in promotion title and description fields"
+        );
+      }
+
+      // Build query string from parameters
+      const queryString = new URLSearchParams();
+
+      // Add parameters to query string if they exist
+      if (params.page !== undefined)
+        queryString.append("page", params.page.toString());
+      if (params.take !== undefined)
+        queryString.append("take", params.take.toString());
+      if (params.search) queryString.append("search", params.search);
+      if (params.sortBy) queryString.append("sortBy", params.sortBy);
+      if (params.sortOrder) queryString.append("sortOrder", params.sortOrder);
+      if (params.is_active !== null && params.is_active !== undefined) {
+        queryString.append("is_active", params.is_active.toString());
+      }
+      if (params.endTime) queryString.append("endTime", params.endTime);
+      if (params.startTime) queryString.append("startTime", params.startTime);
+      if (
+        params.promotion_type_id !== null &&
+        params.promotion_type_id !== undefined
+      ) {
+        queryString.append(
+          "promotion_type_id",
+          params.promotion_type_id.toString()
+        );
+      }
+
+      if (params.exchangeTo !== null && params.exchangeTo !== undefined) {
+        queryString.append("exchangeTo", params.exchangeTo.toString());
+      }
+      if (params.exchangeFrom !== null && params.exchangeFrom !== undefined) {
+        queryString.append("exchangeFrom", params.exchangeFrom.toString());
+      }
+      if (params.exchange !== null && params.exchange !== undefined) {
+        queryString.append("exchange", params.exchange.toString());
+      }
+
+      // Use admin endpoint
+      const url = queryString.toString()
+        ? `${buildUrl("/promotion/admin")}?${queryString.toString()}`
+        : buildUrl("/promotion/admin");
+
+      console.log("Promotions API Debug - Final URL:", url);
+      console.log(
+        "Promotions API Debug - Query params:",
+        Object.fromEntries(queryString)
+      );
+
+      const response = await fetcher(url, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
+
+      console.log("Promotions API Debug - Response:", {
+        dataCount: response.data?.length || 0,
+        total: response.total,
+        page: response.page,
+        totalPages: response.totalPages,
+      });
+
+      // Search-specific result logging
+      if (params.search) {
+        console.log(
+          "🔍 Search Results Debug - Found",
+          response.data?.length || 0,
+          "promotions for search term:",
+          params.search
+        );
+        if (response.data && response.data.length > 0) {
+          console.log("🔍 Search Results Debug - First few results:");
+          response.data.slice(0, 3).forEach((promo: any, index: number) => {
+            console.log(
+              `  ${index + 1}. Title: "${
+                promo.title
+              }", Detail: "${promo.detail?.substring(0, 50)}..."`
+            );
+          });
+        }
+      }
+
+      return response;
     } catch (error) {
       handleApiError(error);
       throw error;
     }
   },
 
-  /**
-   * Lấy thông tin chi tiết của một khuyến mãi
-   * @param id ID của khuyến mãi
-   * @param token - Access token để xác thực
-   * @returns Thông tin khuyến mãi
-   */
   getById: async (id: string, token: string): Promise<Promotion> => {
     try {
+      // Use general endpoint for getting by ID (no admin-specific endpoint shown)
       return await fetcher(buildUrl(`/promotion/${id}`), {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -42,17 +149,12 @@ export const promotionsApi = {
     }
   },
 
-  /**
-   * Tạo một khuyến mãi mới
-   * @param data Thông tin khuyến mãi cần tạo (không bao gồm id)
-   * @param token - Access token để xác thực
-   * @returns Thông tin khuyến mãi đã tạo
-   */
   create: async (
     data: Omit<Promotion, "id">,
     token: string
   ): Promise<Promotion> => {
     try {
+      // Use general endpoint for creating (admin only noted in docs)
       return await fetcher(buildUrl("/promotion"), {
         method: "POST",
         headers: {
@@ -67,19 +169,13 @@ export const promotionsApi = {
     }
   },
 
-  /**
-   * Cập nhật thông tin khuyến mãi
-   * @param id ID của khuyến mãi cần cập nhật
-   * @param data Thông tin cần cập nhật
-   * @param token - Access token để xác thực
-   * @returns Thông tin khuyến mãi sau khi cập nhật
-   */
   update: async (
     id: string,
     data: Partial<Promotion>,
     token: string
   ): Promise<Promotion> => {
     try {
+      // Use general endpoint for updating (admin only noted in docs)
       return await fetcher(buildUrl(`/promotion/${id}`), {
         method: "PUT",
         headers: {
@@ -94,14 +190,9 @@ export const promotionsApi = {
     }
   },
 
-  /**
-   * Xóa một khuyến mãi (soft delete)
-   * @param id ID của khuyến mãi cần xóa
-   * @param token - Access token để xác thực
-   * @returns Thông báo kết quả
-   */
   delete: async (id: string, token: string): Promise<{ message: string }> => {
     try {
+      // Use general endpoint for deleting (admin only noted in docs)
       return await fetcher(buildUrl(`/promotion/${id}`), {
         method: "PATCH",
         headers: {
@@ -114,13 +205,7 @@ export const promotionsApi = {
     }
   },
 
-  /**
-   * Kiểm tra tính hợp lệ của mã khuyến mãi
-   * @param code Mã khuyến mãi cần kiểm tra
-   * @param amount Số tiền áp dụng khuyến mãi
-   * @param token - Access token để xác thực
-   * @returns Kết quả kiểm tra và thông tin giảm giá
-   */
+  // These methods below are for regular users, keep the original endpoints
   validateCode: async (
     code: string,
     amount: number,
@@ -146,11 +231,6 @@ export const promotionsApi = {
     }
   },
 
-  /**
-   * Lấy danh sách khuyến mãi đang hoạt động
-   * @param token - Access token để xác thực
-   * @returns Danh sách khuyến mãi đang hoạt động
-   */
   getActive: async (token: string): Promise<Promotion[]> => {
     try {
       return await fetcher(buildUrl("/promotion/active"), {
@@ -164,12 +244,6 @@ export const promotionsApi = {
     }
   },
 
-  /**
-   * Lấy danh sách khuyến mãi theo trạng thái
-   * @param status - Trạng thái khuyến mãi (active, inactive, expired)
-   * @param token - Access token để xác thực
-   * @returns Danh sách khuyến mãi theo trạng thái
-   */
   getByStatus: async (status: string, token: string): Promise<Promotion[]> => {
     try {
       return await fetcher(buildUrl(`/promotion/status/${status}`), {

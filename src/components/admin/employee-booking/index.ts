@@ -7,7 +7,7 @@ export { MovieScheduleContainer } from "./MovieScheduleContainer";
 export { WeeklyScheduleSelector } from "./WeeklyScheduleSelector";
 export { SeatSelection } from "./SeatSelection";
 export { ProductSelection } from "./ProductSelection";
-export { PaymentConfirmation } from "./PaymentConfirmation";
+export { default as PaymentConfirmation } from "./PaymentConfirmation";
 export { PaymentMethodSelect } from "./PaymentMethodSelect";
 export { BookingConfirmationContainer } from "./BookingConfirmationContainer";
 export { OrderSummary } from "./OrderSummary";
