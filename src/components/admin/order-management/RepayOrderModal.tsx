@@ -1,11 +1,16 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { X, CreditCard, AlertCircle, CheckCircle } from "lucide-react";
+import {
+  X,
+  CreditCard,
+  AlertCircle,
+  CheckCircle,
+  ShoppingCart,
+} from "lucide-react";
 import { EnhancedOrder, CreateOrderDto, ordersApi } from "@/api/modules/orders";
 import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
 import {
-  SeatSelection,
   ProductSelection,
   PaymentMethodSelect,
   OrderSummary,
@@ -26,119 +31,43 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
   onSuccess,
   onError,
 }) => {
-  const [step, setStep] = useState<"seats" | "products" | "payment">("seats");
+  const [step, setStep] = useState<"products" | "payment">("products");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1");
   const [isUpdating, setIsUpdating] = useState(false);
   const [customerId, setCustomerId] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [cashPaymentConfirmed, setCashPaymentConfirmed] = useState(false);
+  const [showCashConfirmation, setShowCashConfirmation] = useState(false);
 
-  // Get employee booking hook - pass empty arrays initially and set up schedule manually
+  // Get employee booking hook - only for products and payment
   const {
-    seats,
     products,
-    selectedSeats,
-    setSelectedSeats,
-    selectedSchedule,
-    setSelectedSchedule,
     cart,
     setCart,
     loading,
-    heldSeats,
-    userHeldSeats,
-    orphanWarning,
-    closeOrphanWarning,
-    handleSeatClick,
-    addToCart,
     addProductToCart,
     updateCartQuantity,
     getTotalPrice,
   } = useEmployeeBooking();
 
-  // Set up the schedule for seat loading when order changes
-  useEffect(() => {
-    if (order && isOpen) {
-      console.log("Setting schedule for repay order:", order.schedule.id);
-      console.log("Current selectedSchedule:", selectedSchedule?.id);
-
-      // Only set if different
-      if (!selectedSchedule || selectedSchedule.id !== order.schedule.id) {
-        // Set the schedule in the booking hook to trigger seat loading
-        const scheduleData = {
-          id: order.schedule.id,
-          start_movie_time: order.schedule.start_time,
-          end_movie_time: order.schedule.end_time,
-          movie: {
-            id: order.movie.id,
-            name: order.movie.name,
-            duration: 120,
-            thumbnail: "",
-            from_date: new Date(),
-            to_date: new Date(),
-          },
-          cinema_room_id: order.cinemaroom.id,
-        };
-
-        console.log("Setting schedule data:", scheduleData);
-        setSelectedSchedule(scheduleData);
-      }
-    }
-  }, [order, isOpen, selectedSchedule, setSelectedSchedule]);
-
-  // Pre-populate data when order changes and seats are loaded
+  // Pre-populate data when order changes
   useEffect(() => {
     console.log("Pre-populate effect:", {
       hasOrder: !!order,
       isOpen,
-      seatsCount: seats.length,
-      selectedSeatsCount: selectedSeats.length,
       cartCount: cart.length,
     });
 
-    if (order && isOpen && seats.length > 0) {
+    if (order && isOpen) {
       setCustomerId(order.user?.id || "");
       setErrorMessage("");
 
-      // Pre-populate selected seats - only if we haven't set them yet
-      if (
-        selectedSeats.length === 0 &&
-        order.orderDetails &&
-        order.orderDetails.length > 0
-      ) {
-        console.log("Pre-populating seats for order:", order.id);
-        const existingSeats = order.orderDetails.map((detail) => {
-          // Find the actual seat data to get proper pricing and type info
-          const seatData = seats.find((s) => s.id === detail.seat.id);
-          return {
-            id: detail.seat.id,
-            row: detail.seat.seat_row,
-            column: detail.seat.seat_column,
-            audience_type: "adult" as const,
-            price: seatData?.seat_type
-              ? parseInt(seatData.seat_type.seat_type_price, 10)
-              : parseInt(detail.total_each_ticket, 10),
-            seat_type_id: seatData?.seat_type?.id || 1,
-          };
-        });
-        setSelectedSeats(existingSeats);
-
-        // Also add ticket items to cart to match the employee booking flow
-        const ticketItems = existingSeats.map((seat) => ({
-          type: "ticket" as const,
-          id: seat.id,
-          name: `${seat.row}${seat.column} - Standard`, // You might want to get actual seat type name
-          quantity: 1,
-          price: seat.price,
-          audience_type: seat.audience_type,
-        }));
-
-        // Merge with existing product items
-        const existingProductItems = cart.filter(
-          (item) => item.type === "product"
-        );
-        setCart([...ticketItems, ...existingProductItems]);
+      // Auto-confirm cash payment for repayment mode
+      if (selectedPaymentMethod === "1") {
+        setCashPaymentConfirmed(true);
       }
 
-      // Pre-populate cart with existing products - only once, and merge with ticket items
+      // Pre-populate cart with existing products
       if (order.orderExtras && order.orderExtras.length > 0) {
         console.log("Pre-populating cart for order:", order.id);
         const productItems = order.orderExtras.map((extra) => ({
@@ -149,37 +78,24 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           price: parseFloat(extra.product.price),
         }));
 
-        // Only add product items if cart doesn't already have products
-        const existingProductItems = cart.filter(
-          (item) => item.type === "product"
-        );
-        if (existingProductItems.length === 0) {
-          const ticketItems = cart.filter((item) => item.type === "ticket");
-          setCart([...ticketItems, ...productItems]);
-        }
+        setCart(productItems);
+      } else {
+        setCart([]);
       }
 
-      // Don't reset step here - let user control navigation
-    }
-  }, [
-    order,
-    isOpen,
-    seats,
-    selectedSeats.length,
-    cart.length,
-    setSelectedSeats,
-    setCart,
-  ]);
+      // Pre-populate selected seats for display only (not editable)
+      if (order.orderDetails && order.orderDetails.length > 0) {
+        const existingSeats = order.orderDetails.map((detail) => ({
+          id: detail.seat.id,
+          row: detail.seat.seat_row,
+          column: detail.seat.seat_column,
+          audience_type: "adult" as const,
+          price: parseInt(detail.total_each_ticket, 10),
+          seat_type_id: 1,
+        }));
 
-  // Ensure cart has ticket items when seats are selected
-  useEffect(() => {
-    if (selectedSeats.length > 0) {
-      const currentTicketItems = cart.filter((item) => item.type === "ticket");
-
-      // Only update if ticket items don't match selected seats
-      if (currentTicketItems.length !== selectedSeats.length) {
-        console.log("Syncing cart with selected seats:", selectedSeats.length);
-        const ticketItems = selectedSeats.map((seat) => ({
+        // Add ticket items to cart for display purposes only
+        const ticketItems = existingSeats.map((seat) => ({
           type: "ticket" as const,
           id: seat.id,
           name: `${seat.row}${seat.column} - Standard`,
@@ -194,7 +110,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         setCart([...ticketItems, ...existingProductItems]);
       }
     }
-  }, [selectedSeats, cart, setCart]);
+  }, [order, isOpen, setCart, selectedPaymentMethod]);
 
   const handleUpdateOrder = async () => {
     if (!order) return;
@@ -210,11 +126,52 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         promotion_id: 1, // Required promotion - using default
         schedule_id: order.schedule.id,
         customer_id: customerId || order.user?.id || "", // Ensure it's not undefined
-        seats: selectedSeats.map((seat) => ({
-          id: seat.id.toString(), // Ensure it's a string
-          audience_type:
-            seat.audience_type === "child" ? "children" : seat.audience_type, // Map to backend enum
-        })),
+        seats:
+          order.orderDetails?.map((detail) => {
+            // Validate that ticketType exists
+            if (!detail.ticketType) {
+              console.error("Missing ticketType for detail:", detail);
+              throw new Error(
+                "Invalid order detail: missing ticket type information"
+              );
+            }
+
+            // Check if audience_type exists, if not use a default
+            const audienceTypeFromBackend = detail.ticketType.audience_type;
+            console.log("Audience type from backend:", audienceTypeFromBackend);
+            console.log("Full ticketType object:", detail.ticketType);
+
+            // Map audience type to backend enum values
+            let audienceType: "adult" | "children" | "student";
+            switch (audienceTypeFromBackend) {
+              case "child":
+                audienceType = "children";
+                break;
+              case "adult":
+                audienceType = "adult";
+                break;
+              case "student":
+                audienceType = "student";
+                break;
+              case undefined:
+              case null:
+                console.warn(
+                  "Audience type is undefined/null, defaulting to adult"
+                );
+                audienceType = "adult"; // Default fallback
+                break;
+              default:
+                console.warn(
+                  `Unknown audience type: ${audienceTypeFromBackend}, defaulting to adult`
+                );
+                audienceType = "adult"; // Default fallback
+            }
+
+            return {
+              id: detail.seat.id.toString(), // Keep existing seats
+              audience_type: audienceType,
+            };
+          }) || [],
         products: cart
           .filter((item) => item.type === "product")
           .map((item) => ({
@@ -227,6 +184,9 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
       if (!orderData.customer_id) {
         throw new Error("Customer ID is required");
       }
+      if (!order.orderDetails || order.orderDetails.length === 0) {
+        throw new Error("Order details not found");
+      }
       if (orderData.seats.length === 0) {
         throw new Error("At least one seat must be selected");
       }
@@ -236,11 +196,14 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
 
       console.log("=== REPAYMENT PAYLOAD ===");
       console.log("Order ID:", order.id);
+      console.log("Order Details:", order.orderDetails);
       console.log("Complete Order Data:", JSON.stringify(orderData, null, 2));
-      console.log("Raw Selected Seats:", selectedSeats);
       console.log("Raw Cart Items:", cart);
       console.log("Total Price:", getTotalPrice());
-      console.log("API Endpoint:", `POST /order/admin/update-order/${order.id}`);
+      console.log(
+        "API Endpoint:",
+        `POST /order/admin/update-order/${order.id}`
+      );
       console.log("========================");
 
       const result = await ordersApi.adminUpdateOrder(order.id, orderData);
@@ -267,17 +230,19 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
   const canProceedToNext = () => {
     console.log("canProceedToNext check:", {
       step,
-      selectedSeatsLength: selectedSeats.length,
       selectedPaymentMethod,
       cartLength: cart.length,
+      cashPaymentConfirmed,
     });
 
     switch (step) {
-      case "seats":
-        return selectedSeats.length > 0;
       case "products":
-        return true;
+        return true; // Always allow proceeding from products
       case "payment":
+        // For cash payment, require confirmation
+        if (selectedPaymentMethod === "1") {
+          return cashPaymentConfirmed;
+        }
         return selectedPaymentMethod !== "";
       default:
         return false;
@@ -288,18 +253,9 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
     console.log("nextStep called:", {
       currentStep: step,
       canProceed: canProceedToNext(),
-      selectedSeatsLength: selectedSeats.length,
     });
 
     switch (step) {
-      case "seats":
-        // Hold seats before proceeding to products
-        if (selectedSeats.length > 0) {
-          console.log("Holding seats before proceeding to products step");
-          addToCart(); // This will hold the seats via socket
-        }
-        setStep("products");
-        break;
       case "products":
         setStep("payment");
         break;
@@ -311,9 +267,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
 
   const previousStep = () => {
     switch (step) {
-      case "products":
-        setStep("seats");
-        break;
       case "payment":
         setStep("products");
         break;
@@ -339,99 +292,140 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
     }
   };
 
+  const handlePaymentMethodChange = (paymentMethodId: string) => {
+    setSelectedPaymentMethod(paymentMethodId);
+
+    // If changing to Cash payment, show confirmation dialog
+    if (paymentMethodId === "1") {
+      setShowCashConfirmation(true);
+      setCashPaymentConfirmed(false); // Reset confirmation when changing to cash
+    } else {
+      // For non-cash payments, hide confirmation and reset
+      setShowCashConfirmation(false);
+      setCashPaymentConfirmed(false);
+    }
+  };
+
+  const handleCashPaymentConfirm = () => {
+    setCashPaymentConfirmed(true);
+    setShowCashConfirmation(false);
+  };
+
+  const handleCashPaymentCancel = () => {
+    setShowCashConfirmation(false);
+    setCashPaymentConfirmed(false);
+    // Revert to previous payment method or default
+    setSelectedPaymentMethod("2"); // Default to MoMo
+  };
+
   if (!isOpen || !order) return null;
 
   const renderStepContent = () => {
     const scheduleId = order.schedule.id;
 
     switch (step) {
-      case "seats":
-        return (
-          <SeatSelection
-            seats={seats}
-            selectedSeats={selectedSeats}
-            heldSeats={heldSeats}
-            userHeldSeats={userHeldSeats}
-            cart={cart}
-            onSeatClick={handleSeatClick}
-            onAddToCart={() => {
-              console.log(
-                "onAddToCart called with selectedSeats:",
-                selectedSeats.length
-              );
-              // Ensure cart has ticket items for selected seats
-              const ticketItems = selectedSeats.map((seat) => ({
-                type: "ticket" as const,
-                id: seat.id,
-                name: `${seat.row}${seat.column} - Standard`,
-                quantity: 1,
-                price: seat.price,
-                audience_type: seat.audience_type,
-              }));
-
-              // Keep existing product items and add/update ticket items
-              const existingProductItems = cart.filter(
-                (item) => item.type === "product"
-              );
-              setCart([...ticketItems, ...existingProductItems]);
-
-              console.log("Cart after adding tickets:", [
-                ...ticketItems,
-                ...existingProductItems,
-              ]);
-
-              // Use the employee booking's addToCart function to properly hold seats
-              addToCart();
-
-              // Move to next step
-              setStep("products");
-            }}
-            onBack={() => {}}
-            onNext={() => {
-              console.log(
-                "onNext called with selectedSeats:",
-                selectedSeats.length
-              );
-              // Ensure cart has ticket items before proceeding
-              if (selectedSeats.length > 0) {
-                const ticketItems = selectedSeats.map((seat) => ({
-                  type: "ticket" as const,
-                  id: seat.id,
-                  name: `${seat.row}${seat.column} - Standard`,
-                  quantity: 1,
-                  price: seat.price,
-                  audience_type: seat.audience_type,
-                }));
-
-                const existingProductItems = cart.filter(
-                  (item) => item.type === "product"
-                );
-                setCart([...ticketItems, ...existingProductItems]);
-
-                // Use the employee booking's addToCart function to properly hold seats
-                addToCart();
-
-                setStep("products");
-              }
-            }}
-          />
-        );
       case "products":
         return (
-          <ProductSelection
-            products={products}
-            onProductAdd={addProductToCart}
-            onBack={() => setStep("seats")}
-            onNext={() => setStep("payment")}
-          />
+          <div className="space-y-6">
+            {/* Seat Information Display (Read-only) */}
+            {/* <div className="bg-muted/20 rounded-lg p-4">
+              <h3 className="text-lg font-semibold mb-3 text-foreground">
+                Current Seat Selection
+              </h3>
+              <p className="text-sm text-muted-foreground mb-3">
+                Seat selection cannot be changed during repayment. You can only
+                modify products and payment method.
+              </p>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                {order.orderDetails?.map((detail) => (
+                  <div
+                    key={detail.seat.id}
+                    className="bg-primary/10 border border-primary/20 rounded-lg p-3 text-center"
+                  >
+                    <div className="font-semibold text-primary">
+                      {detail.seat.seat_row}
+                      {detail.seat.seat_column}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {detail.ticketType.audience_type}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div> */}
+
+            <div className="space-y-4">
+              <ProductSelection
+                products={products}
+                onProductAdd={addProductToCart}
+                onBack={() => {}}
+                onNext={() => setStep("payment")}
+              />
+            </div>
+          </div>
         );
       case "payment":
         return (
           <div className="space-y-6">
             <PaymentMethodSelect
               selectedPaymentMethod={selectedPaymentMethod}
-              onPaymentMethodChange={setSelectedPaymentMethod}
+              onPaymentMethodChange={handlePaymentMethodChange}
             />
+
+            {/* Cash Payment Status Indicator */}
+            {selectedPaymentMethod === "1" && (
+              <div
+                className={`rounded-lg p-4 border ${
+                  cashPaymentConfirmed
+                    ? "bg-green-50 border-green-200"
+                    : "bg-amber-50 border-amber-200"
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {cashPaymentConfirmed ? (
+                      <CheckCircle className="w-5 h-5 text-green-600" />
+                    ) : (
+                      <AlertCircle className="w-5 h-5 text-amber-600" />
+                    )}
+                    <div>
+                      <p
+                        className={`font-medium ${
+                          cashPaymentConfirmed
+                            ? "text-green-800"
+                            : "text-amber-800"
+                        }`}
+                      >
+                        {cashPaymentConfirmed
+                          ? "Cash Payment Confirmed ✓"
+                          : "Cash Payment Confirmation Required"}
+                      </p>
+                      <p
+                        className={`text-sm ${
+                          cashPaymentConfirmed
+                            ? "text-green-700"
+                            : "text-amber-700"
+                        }`}
+                      >
+                        {cashPaymentConfirmed
+                          ? "Customer payment has been verified and confirmed."
+                          : "Please confirm that the customer has paid the full amount before proceeding."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {!cashPaymentConfirmed && (
+                    <button
+                      onClick={() => setShowCashConfirmation(true)}
+                      className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors font-medium"
+                    >
+                      Confirm Payment
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+
             <OrderSummary
               selectedMovie={{
                 id: order.movie.id,
@@ -441,7 +435,16 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                 from_date: new Date(),
                 to_date: new Date(),
               }}
-              selectedSeats={selectedSeats}
+              selectedSeats={
+                order.orderDetails?.map((detail) => ({
+                  id: detail.seat.id,
+                  row: detail.seat.seat_row,
+                  column: detail.seat.seat_column,
+                  audience_type: detail.ticketType.audience_type as any,
+                  price: parseInt(detail.total_each_ticket, 10),
+                  seat_type_id: 1,
+                })) || []
+              }
               cart={cart}
               selectedSchedule={{
                 id: scheduleId,
@@ -458,6 +461,8 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                 cinema_room_id: order.cinemaroom.id,
               }}
               step="payment"
+              updateCartQuantity={handleUpdateCartQuantity}
+              isRepaymentMode={true}
             />
           </div>
         );
@@ -466,8 +471,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
 
   const getStepTitle = () => {
     switch (step) {
-      case "seats":
-        return "Update Seat Selection";
       case "products":
         return "Update Products";
       case "payment":
@@ -480,9 +483,9 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
   return (
     <>
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl rounded-3xl max-w-6xl w-full max-h-[95vh] overflow-hidden animate-fade-in-up">
+        <div className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl rounded-3xl max-w-6xl w-full max-h-[95vh] flex flex-col animate-fade-in-up">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-border bg-gradient-to-r from-primary/10 to-transparent">
+          <div className="flex items-center justify-between p-6 border-b border-border bg-gradient-to-r from-primary/10 to-transparent flex-shrink-0">
             <div className="flex items-center gap-3">
               <CreditCard className="w-6 h-6 text-blue-500" />
               <div>
@@ -505,9 +508,9 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           </div>
 
           {/* Progress Steps */}
-          <div className="px-6 py-4 border-b border-border">
+          <div className="px-6 py-4 border-b border-border flex-shrink-0">
             <div className="flex items-center justify-center space-x-8">
-              {["seats", "products", "payment"].map((stepName, index) => (
+              {["products", "payment"].map((stepName, index) => (
                 <div
                   key={stepName}
                   className={`flex items-center space-x-2 ${
@@ -532,7 +535,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           </div>
 
           {/* Content */}
-          <div className="p-6 overflow-y-auto max-h-[calc(95vh-200px)]">
+          <div className="p-6 overflow-y-auto flex-1 min-h-0">
             {errorMessage && (
               <div className="mb-4 p-4 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-red-500" />
@@ -544,9 +547,9 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex justify-between items-center gap-3 p-6 border-t border-border bg-gradient-to-t from-primary/5 to-transparent">
+          <div className="flex justify-between items-center gap-3 p-6 border-t border-border bg-gradient-to-t from-primary/5 to-transparent flex-shrink-0">
             <div className="flex gap-3">
-              {step !== "seats" && (
+              {step !== "products" && (
                 <button
                   onClick={previousStep}
                   disabled={isUpdating}
@@ -589,29 +592,68 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         </div>
       </div>
 
-      {/* Orphan Seat Warning */}
-      {orphanWarning && (
+      {/* Cash Payment Confirmation Dialog */}
+      {showCashConfirmation && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[60]">
           <div className="bg-background border border-border rounded-lg p-6 max-w-md mx-4">
-            <h3 className="text-lg font-semibold mb-4">
-              Seat Selection Warning
-            </h3>
-            <p className="text-muted-foreground mb-4">
-              Selecting this seat may create an orphan seat. Would you like to
-              continue?
-            </p>
-            <div className="flex gap-3 justify-end">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                <CreditCard className="w-5 h-5 text-green-600" />
+              </div>
+              <div>
+                <h3 className="text-lg font-semibold text-foreground">
+                  Cash Payment Confirmation
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  Confirm customer has paid
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-amber-800 mb-2">
+                      Important: Cash Payment Verification
+                    </p>
+                    <ul className="text-sm text-amber-700 space-y-1">
+                      <li>• Verify the customer has paid the full amount</li>
+                      <li>• Confirm payment has been received</li>
+                      <li>• This will immediately complete the order</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-muted/20 rounded-lg p-4">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm font-medium text-foreground">
+                    Total Amount:
+                  </span>
+                  <span className="text-lg font-bold text-primary">
+                    {new Intl.NumberFormat("vi-VN", {
+                      style: "currency",
+                      currency: "VND",
+                    }).format(getTotalPrice())}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 justify-end mt-6">
               <button
-                onClick={closeOrphanWarning}
+                onClick={handleCashPaymentCancel}
                 className="px-4 py-2 text-muted-foreground hover:text-primary bg-primary/10 hover:bg-primary/20 rounded-lg transition-colors"
               >
                 Cancel
               </button>
               <button
-                onClick={closeOrphanWarning}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                onClick={handleCashPaymentConfirm}
+                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors font-medium"
               >
-                Continue
+                Confirm Payment Received
               </button>
             </div>
           </div>

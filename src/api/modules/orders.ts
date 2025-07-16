@@ -128,6 +128,7 @@ export interface BackendOrderDetail {
   };
   ticketType: {
     ticket_name: string;
+    audience_type: string;
   };
   start_movie_time: string;
   end_movie_time: string;
