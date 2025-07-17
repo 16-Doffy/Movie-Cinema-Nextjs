@@ -55,7 +55,6 @@ export function Header() {
           <nav className="hidden md:flex items-center space-x-2 static">
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
-            <NavItem href="/cinemas" label="Cinemas" />
             <NavItem href="/promotions" label="Promotions" />
             <NavItem href="/about" label="About" />
           </nav>
@@ -105,13 +104,8 @@ export function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <MobileNavItem
-              href="/search"
-              label="Movies"
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            <MobileNavItem
-              href="/cinemas"
-              label="Cinemas"
+              href="/booking"
+              label="Booking"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <MobileNavItem
