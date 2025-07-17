@@ -52,8 +52,7 @@ export function Footer() {
             </h3>
             <ul className="space-y-3">
               <FooterLink href="/">Home</FooterLink>
-              <FooterLink href="/movies">Movies</FooterLink>
-              <FooterLink href="/cinemas">Cinemas</FooterLink>
+              <FooterLink href="/search">Movies</FooterLink>
               <FooterLink href="/promotions">Promotions</FooterLink>
               <FooterLink href="/about">About Us</FooterLink>
               <FooterLink href="/contact">Contact Us</FooterLink>
@@ -70,8 +69,6 @@ export function Footer() {
               <FooterLink href="/faq">FAQ</FooterLink>
               <FooterLink href="/terms">Terms of Service</FooterLink>
               <FooterLink href="/privacy">Privacy Policy</FooterLink>
-              <FooterLink href="/refund">Refund Policy</FooterLink>
-              <FooterLink href="/help">Help Center</FooterLink>
             </ul>
           </div>
 
