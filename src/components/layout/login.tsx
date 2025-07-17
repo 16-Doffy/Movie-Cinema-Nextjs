@@ -105,7 +105,7 @@ export default function UserMenu() {
 
             <DropdownMenuItem asChild>
               <Link
-                href="/booking-history"
+                href="/userprofile/bookinghistory"
                 className="flex items-center space-x-2"
               >
                 <Ticket className="w-4 h-4" />
