@@ -242,17 +242,6 @@ export default function PaymentConfirmationClient({
               />
             </div>
           </Card>
-          {/* Enhanced Security Notice */}
-          <div className="glass-effect p-4 rounded-xl border border-green-500/20 bg-gradient-to-r from-green-500/10 to-emerald-600/10 animate-slide-up animation-delay-800">
-            <div className="flex items-center justify-center gap-3 text-green-300">
-              <Shield className="h-5 w-5 text-green-400" />
-              <Lock className="h-4 w-4 text-green-400" />
-              <span className="font-medium">
-                Your booking information is secure and encrypted
-              </span>
-              <CheckCircle className="h-4 w-4 text-green-400" />
-            </div>
-          </div>
         </div>
       </Card>
 
@@ -264,4 +253,4 @@ export default function PaymentConfirmationClient({
       />
     </div>
   );
-} 
+}

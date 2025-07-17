@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import {
   ShoppingCart,
   Plus,
-  Zap,
   Gift,
   Crown,
   Sparkles,
@@ -13,7 +12,6 @@ import {
   TrendingUp,
   Award,
   Percent,
-  Clock,
 } from "lucide-react";
 import type { EmployeeBookingProduct } from "@/api/types";
 
@@ -124,11 +122,6 @@ export const ProductSelection = ({
                     >
                       {products.length} items available
                     </Badge>
-                    <div className="flex items-center gap-1">
-                      <span className="text-orange-300 text-sm font-medium">
-                        Fresh & Delicious
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -187,12 +180,6 @@ export const ProductSelection = ({
                           }{" "}
                           items
                         </Badge>
-                        <div className="flex items-center gap-1">
-                          <Sparkles className="h-4 w-4 text-blue-400" />
-                          <span className="text-blue-200 text-sm">
-                            Refreshing selections
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -340,12 +327,6 @@ export const ProductSelection = ({
                           }{" "}
                           items
                         </Badge>
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-4 w-4 text-orange-400" />
-                          <span className="text-orange-200 text-sm">
-                            Freshly prepared
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
