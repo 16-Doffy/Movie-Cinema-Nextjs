@@ -16,5 +16,10 @@ export const userProfileStyles = {
   buttonContainer: "flex justify-center w-full col-span-full",
   qrCodeContainer: "flex flex-col items-center",
   qrCodeTitle: "text-xl font-semibold mb-4 text-foreground",
-  qrCodeImage: "w-48 h-48 object-contain rounded-lg p-2 invert"
+  qrCodeImage: "w-48 h-48 object-contain rounded-lg p-2 invert",
+  actionContainer: "flex flex-col gap-4 mb-6",
+  actionButtonsWrapper: "flex items-center justify-start",
+  actionButton: "inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base",
+  actionButtonIcon: "h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2",
+  formContent: "space-y-6"
 };
