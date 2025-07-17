@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { getMovieDetails } from "@/api/modules/search";
 import type { Movie } from "../MovieCard/MovieCard.types";
 import styles from '../MovieDetail/MovieDetail.styles'
@@ -77,6 +78,16 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
                 </p>
               </div>
             )}
+          </div>
+          
+          {/* Booking Button */}
+          <div className="mt-8 text-center">
+            <Link
+              href={`/booking/${movie.id}`}
+              className="inline-flex items-center bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors duration-300 shadow-lg hover:shadow-xl"
+            >
+              🎬 Booking Now
+            </Link>
           </div>
         </div>
       </div>
