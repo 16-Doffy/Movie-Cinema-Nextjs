@@ -96,6 +96,7 @@ export function useSocket() {
     onSeatHoldUpdate: (data: {
       seatIds: string[];
       schedule_id: number;
+
       status: number;
     }) => void,
     onSeatCancelHoldUpdate: (data: {
@@ -125,7 +126,7 @@ export function useSocket() {
     socketService.onSeatHoldUpdate(onSeatHoldUpdate);
     socketService.onSeatCancelHoldUpdate(onSeatCancelHoldUpdate);
     socketService.onSeatBookedUpdate(onSeatBookedUpdate);
-    
+
     if (onSeatCancelBookUpdate) {
       socketService.onSeatCancelBookUpdate(onSeatCancelBookUpdate);
     }
@@ -151,7 +152,10 @@ export function useSocket() {
         socketService.off("seat_cancel_book_update", onSeatCancelBookUpdate);
       }
       if (onSeatCancelBookUpdateCron) {
-        socketService.off("seat_cancel_book_update_cron", onSeatCancelBookUpdateCron);
+        socketService.off(
+          "seat_cancel_book_update_cron",
+          onSeatCancelBookUpdateCron
+        );
       }
       if (onJoinedRoom) {
         socketService.off("joined_room", onJoinedRoom);

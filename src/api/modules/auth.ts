@@ -17,10 +17,6 @@ const TOKEN_KEYS = {
 } as const;
 
 export const authApi = {
-  /**
-   * Gửi thông tin user về backend để nhận token BE.
-   * Lưu access & refresh token vào cookie.
-   */
   loginWithOidc: async (profile: any) => {
     if (!profile?.sub || !profile?.email) {
       throw new Error(AUTH_ERRORS.INVALID_PROFILE);
@@ -60,8 +56,8 @@ export const authApi = {
 
       if (!redirected) {
         // if (role === 1) window.location.href = "/";
-        if (role === 2) window.location.href = "/admin/employee-booking";
-        else if (role === 3) window.location.href = "/admin/analytics";
+        if (role === 2) window.location.href = "/admin";
+        else if (role === 3) window.location.href = "/admin";
 
         sessionStorage.setItem("hasRedirected", "true");
       }
@@ -78,75 +74,8 @@ export const authApi = {
     }
   },
 
-  /**
-   * Gửi refresh token để nhận access token mới
-   * @returns new access token hoặc undefined nếu thất bại
-   */
-  refreshToken: async (): Promise<string | undefined> => {
-    const storedRefreshToken = Cookies.get(TOKEN_KEYS.REFRESH);
-
-    if (!storedRefreshToken) {
-      console.warn("❌ No refresh token found in cookies");
-      return;
-    }
-
-    try {
-      // fetcher đã return JSON data, không phải raw response
-      const data = await fetcher(
-        buildUrl("/auth/refreshToken"),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ refreshToken: storedRefreshToken }),
-        },
-        { auth: false }
-      );
-
-      const newAccessToken = data.access_token;
-
-      if (!newAccessToken) {
-        console.error("❌ No access_token received in response");
-        return;
-      }
-
-      Cookies.set(TOKEN_KEYS.ACCESS, newAccessToken, {
-        path: "/",
-        secure: true,
-      });
-
-      console.log("✅ Refreshed access token:", newAccessToken);
-      return newAccessToken;
-    } catch (err) {
-      console.error("❌ Failed to refresh token:", err);
-      // Clear tokens khi refresh thất bại
-      Cookies.remove(TOKEN_KEYS.ACCESS);
-      Cookies.remove(TOKEN_KEYS.REFRESH);
-      handleApiError(err);
-    }
-  },
-
-  /**
-   * Gọi để logout user
-   */
-
   logout: async () => {
     const refreshToken = Cookies.get(TOKEN_KEYS.REFRESH) ?? "";
-    const accessToken = Cookies.get("accessToken") ?? "";
-
-    if (!accessToken) {
-      console.warn("Access token không có, thử refresh...");
-      const newAccessToken = await authApi.refreshToken();
-
-      if (!newAccessToken) {
-        console.warn("Không có access token sau khi refresh");
-        return;
-      }
-
-      Cookies.set(TOKEN_KEYS.ACCESS, newAccessToken, {
-        path: "/",
-        secure: true,
-      });
-    }
 
     try {
       const data = await fetcher(buildUrl("/auth/logout"), {
@@ -160,7 +89,6 @@ export const authApi = {
       console.log("Logout thành công:", data);
     } catch (error) {
       console.error("Failed", AUTH_ERRORS.LOGOUT_FAILED, error);
-      handleApiError(error);
     } finally {
       Cookies.remove(TOKEN_KEYS.ACCESS);
       Cookies.remove(TOKEN_KEYS.REFRESH);
