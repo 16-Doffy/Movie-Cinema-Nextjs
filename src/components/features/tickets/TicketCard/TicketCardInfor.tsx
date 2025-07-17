@@ -3,7 +3,7 @@ import React, { memo, useRef, useState, useEffect } from "react";
 import { getOrderByOrderId, OrderResponse } from "../../../../api/modules/order";
 import { TicketCardProps } from "./TicketCardInfor.types";
 import { ticketCardStyles } from "./TicketCardInfor.styles";
-import { Calendar, Ticket, DollarSign, Building, Download, AlertCircle } from "lucide-react";
+import { Calendar, Ticket, DollarSign, Building, Download, AlertCircle, Armchair, CreditCard } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { movieApi } from "../../../../api/modules/movies";
 
@@ -176,7 +176,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                         </span>
                       </div>
                       <div className={ticketCardStyles.infoItem}>
-                        <Building className={ticketCardStyles.icon} />
+                        <CreditCard className={ticketCardStyles.icon} />
                         <span className={ticketCardStyles.label}>Payment:</span>
                         <span className="ml-2 font-medium text-zinc-100">
                           {orderState.order.transaction?.PaymentMethod?.method_name}
@@ -205,18 +205,21 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                   <Ticket className={ticketCardStyles.icon + " mr-2"} />
                   Ticket detail
                 </div>
-                <div className="grid grid-cols-1 gap-6">
-                  {(orderState.order?.orderDetails || ticket.orderDetails || []).map((detail, idx) => (
-                    <div key={detail.id || idx} className={ticketCardStyles.ticketDetailCard}>
+                {(() => {
+                  const details = orderState.order?.orderDetails || ticket.orderDetails || [];
+                  if (details.length === 0) return null;
+                  const first = details[0];
+                  return (
+                    <div className={ticketCardStyles.ticketDetailCard}>
                       <div className={ticketCardStyles.infoItem}>
                         <Ticket className={ticketCardStyles.icon} />
-                        <span className="font-semibold text-zinc-200">{detail.ticketType?.ticket_name}</span>
+                        <span className="font-semibold text-zinc-200">{first.ticketType?.ticket_name}</span>
                       </div>
                       <div className={ticketCardStyles.infoItem}>
                         <Calendar className={ticketCardStyles.icon} />
-                        <span className="text-zinc-100">
-                          {orderState.order?.schedule?.start_time && orderState.order?.schedule?.end_time
-                            ? <>
+                        Time: <span className="ml-1 font-bold">
+                          {orderState.order?.schedule?.start_time && orderState.order?.schedule?.end_time ? (
+                            <>
                               {new Date(orderState.order.schedule.start_time).toLocaleTimeString("vi-VN", {
                                 hour: "2-digit",
                                 minute: "2-digit",
@@ -231,24 +234,46 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                                 year: "numeric",
                               })}
                             </>
-                            : ""}
+                          ) : ""}
                         </span>
                       </div>
                       <div className={ticketCardStyles.infoItem}>
                         <Building className={ticketCardStyles.icon} />
                         <span className="text-zinc-100">
-                          Seat: <span className="font-bold">{detail.seat?.seat_row}{detail.seat?.seat_column}</span>
+                          Room:
+                          <span className="ml-4 font-bold">
+                            {orderState.order?.cinemaroom?.name}
+                          </span>
+                        </span>
+                      </div>
+                      <div className={ticketCardStyles.infoItem}>
+                        <Armchair className={ticketCardStyles.icon} />
+                        <span className="text-zinc-100">
+                          Seat:
+                          <span className="ml-6 font-bold">
+                            {(orderState.order?.orderDetails || ticket.orderDetails || [])
+                              .map((d) =>
+                                d.seat?.seat_row && d.seat?.seat_column
+                                  ? `${d.seat.seat_row}${d.seat.seat_column}`
+                                  : d.seat?.id
+                              )
+                              .filter(Boolean)
+                              .join(", ")}
+                          </span>
                         </span>
                       </div>
                       <div className={ticketCardStyles.infoItem}>
                         <DollarSign className={ticketCardStyles.icon} />
-                        <span className="text-zinc-100 font-bold">
-                          {parseFloat(detail.total_each_ticket).toLocaleString("vi-VN")} VND
+                        <span className="text-zinc-100">
+                          Ticket:
+                          <span className="ml-4 font-bold">
+                            {parseFloat(first.total_each_ticket).toLocaleString("vi-VN")} VND
+                          </span>
                         </span>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  );
+                })()}
               </section>
 
               {/* Extra */}

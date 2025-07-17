@@ -11,7 +11,7 @@ export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
   } = useQuery({
     queryKey: ["employee-booking-products"],
     queryFn: async () => {
-      const data = await productsApi.getAllProducts();
+      const data = await productsApi.getAllProductsForUser();
       // Transform Product[] to EmployeeBookingProduct[]
       return (data || []).map((product: Product) => ({
         id: product.id,

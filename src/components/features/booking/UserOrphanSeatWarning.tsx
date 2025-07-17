@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 interface UserOrphanSeatWarningProps {
   isOpen: boolean;
   onClose: () => void;
+  onConfirm: () => void;
   seatId: string;
   orphanSeat: string;
   alternatives: string[];
@@ -13,6 +14,7 @@ interface UserOrphanSeatWarningProps {
 export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
   isOpen,
   onClose,
+  onConfirm,
   seatId,
   orphanSeat,
   alternatives,
@@ -33,7 +35,7 @@ export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
           </div>
         </div>
         {/* Content */}
-        <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl m-4">
+        <div className="p-4 bg-red-500 border border-red-500/20 rounded-xl m-4">
           <p className="text-gray-300 leading-relaxed">
             Việc chọn ghế <span className="font-bold text-red-400">{seatId}</span> sẽ tạo ra ghế lẻ <span className="font-bold text-red-400">({orphanSeat})</span> không thể bán được.
           </p>
@@ -48,10 +50,21 @@ export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
             </div>
           )}
         </div>
-        {/* Actions */}
-        <div className="flex gap-3 p-6 border-t border-gray-700/50 justify-end">
-          <Button onClick={onClose} variant="outline" className="bg-gray-800/50 border-gray-600 hover:bg-gray-700/50 text-gray-300 hover:text-white">
-            Đóng
+        
+        {/* Action Buttons */}
+        <div className="flex gap-3 p-6 border-t border-gray-700">
+          <Button
+            onClick={onClose}
+            variant="outline"
+            className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white"
+          >
+            Chọn ghế khác
+          </Button>
+          <Button
+            onClick={onConfirm}
+            className="flex-1 bg-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold"
+          >
+            Vẫn chọn ghế này
           </Button>
         </div>
       </div>

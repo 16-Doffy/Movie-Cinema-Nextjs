@@ -205,13 +205,27 @@ export const productsApi = {
 
   getAllProducts: async (): Promise<Product[]> => {
     try {
-      //Em Trung dau co xai cai api nay dau em Trung sua chi z
       const data = await fetcher(
         buildUrl("/products/admin?take=10&is_deleted=false"),
         {},
         { auth: true }
       );
       return Array.isArray(data?.data) ? data.data : [];
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get all products for user access (no admin required)
+  getAllProductsForUser: async (): Promise<Product[]> => {
+    try {
+      const data = await fetcher(
+        buildUrl("/products/user"),
+        {},
+        { auth: true }
+      );
+      return Array.isArray(data) ? data : [];
     } catch (error) {
       handleApiError(error);
       throw error;
