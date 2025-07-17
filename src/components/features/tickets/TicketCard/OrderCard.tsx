@@ -23,27 +23,36 @@ export const OrderCard: React.FC<TicketCardClick> = ({
     {/* Left Column */}
     <div className="flex flex-col gap-6 flex-1">
       {/* Date */}
-      <div className="flex gap-1">
-        <Calendar className="w-5 h-5 text-[#ff1667]" />
+      <div className="flex items-center gap-2">
+        <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
         <span className={style.OrderDate}>{ticket.date}</span>
+      </div>
+      <div className="flex items-center gap-2">
+        <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
+        <span className={style.OrderDate}>
+          {ticket.startTime} - {ticket.endTime}
+        </span>
       </div>
     </div>
 
     {/* Right Column */}
     <div className="flex flex-col gap-6 flex-1">
       {/* Price */}
-      <div className="flex" >
-        <DollarSign className="w-5 h-5 text-[#ff1667]" />
-        <span className={style.OrderDate}>{ticket.price.toLocaleString()} đ</span>
+      <div className="flex items-center gap-2">
+        <DollarSign className="w-5 h-5 mr-1 text-[#ff1667]" />
+        <span className={style.OrderDate}>{ticket.price.toLocaleString()} </span>
       </div>
 
       {/* Promotion */}
-      {ticket.promotion && (
-        <div className="flex ">
-          <Ticket className="w-5 h-5 text-[#ff1667]" />
-          <span  className={style.OrderDate}>{ticket.promotion}</span>
-        </div>
-      )}
+      <div className="flex items-center gap-2">
+        <Ticket className="w-5 h-5 mr-1 text-[#ff1667]" />
+        <span className={style.OrderDate}>{ticket.promotion}</span>
+      </div>
+
+      {/* Promotion */}
+      {/* {ticket.promotion && (
+        
+      )} */}
     </div>
   </div>
 </div>

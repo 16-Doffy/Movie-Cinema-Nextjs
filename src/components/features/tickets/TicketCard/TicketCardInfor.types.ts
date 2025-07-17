@@ -56,10 +56,28 @@ export interface Promotion {
 export interface OrderHistory {
   id: number;
   date: string;
-  // rawDate: string; // ISO date string
+  startTime: string; 
+  endTime: string;
+  rawDate: string; // ISO date string
   price: number;
   score: number;
   status: 'pending' | 'success';
   promotion: string;
   movieName: string;
+}
+
+export interface PointHistory {
+  id: number;
+  scoreChange: string;
+  OrderTime: string; 
+  rawDate: string; // ISO date string
+  price: number;
+  totalScore: number;
+  status: 'pending' | 'success';
+  promotion: string;
+
+}
+export interface PointCardClick { // ticket is replace with order
+  score: PointHistory;
+  onClick?: (ticketId: string) => void;
 }

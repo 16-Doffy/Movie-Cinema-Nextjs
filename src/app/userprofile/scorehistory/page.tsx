@@ -1,188 +1,209 @@
 "use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
-// import { toast } from 'react-hot-toast';
+import {  Film, Sparkles, Star } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Sidebar } from '@/components/layout/Sidebar'; 
+import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+// import { FilterDropdown } from "@/components/ui/Dropdown";
+import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
+import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
+import Button from "@/components/common/Button"; // Import Button component
+import { toast } from 'react-hot-toast';
+import { useAuth } from 'react-oidc-context';
+import Cookies from 'js-cookie';
 
-type Ticket = {
-  id: number;
-  movieName: string;
-  date: string;
-  time: string;
-  seats: string[];
-  theater: string;
-  version: string;
-  status: string;
-  score: number;
+
+const formatDate = (isoString: string): string => {
+  return isoString.split("T")[0]; // returns "2025-06-23"
 };
 
+
+
 export default function ScoreHistoryPage() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-const [selectedOption, setSelectedOption] = useState('Medium');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const router = useRouter();
+  const accessToken = ""; // test access token, replace with actual token logic
+  const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
+  const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
+  const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
+  const hadTicket = ticketHistory.length;
 
-const ticketHistory: Ticket[] = [
-    {
-      id: 1,
-      movieName: 'Guardians of the Cosmos',
-      date: '2024-06-10',
-      time: '18:30',
-      seats: ['A1', 'A2'],
-      theater: 'TX Cine - London',
-      version: '2D',
-      status: 'Booked',
-      score: 4.5,
-    },
-    {
-      id: 2,
-      movieName: 'The Last Sorcerer',
-      date: '2023-09-15',
-      time: '20:00',
-      seats: ['B5'],
-      theater: 'TX Cine - Manchester',
-      version: '3D',
-      status: 'Cancelled',
-      score: 4.0,
-    },
-  ];
-
+  // use for real api call
+    useEffect(() => {
+      if (typeof window === 'undefined') return;
+  
+      const token = Cookies.get('accessToken');
+      if (!token) {
+        toast.error('Vui lòng đăng nhập để xem lịch sử vé');
+        return;
+      }
+  
+      const fetchOrders = async () => {
+        try {
+          const response = await fetch('https://benestjs-production.up.railway.app/order/getorderbyUserID/798fdb86-cfe1-4971-9ab6-c889c38f2212?sortOrder=ASC&limit=10&page=1', {
+            method: 'GET',
+            headers: {
+              'accept': '*/*',
+              'Authorization': `Bearer ${token}`
+            }
+          });
+  
+          if (!response.ok) {
+            throw new Error('Failed to fetch orders');
+          }
+  
+          const data = await response.json();
+          
+  
+          const mapped: OrderHistory[] = data.data.map((order: any) => {
+            const price = parseFloat(order.total_prices);
+            return {
+              id: order.id,
+              date: formatDate(order.order_date),
+              rawDate: order.order_date,
+              price,
+              score: Math.floor(price / 1000), // 1 point per 1000 units
+              status: order.status,
+              promotion: order.promotion?.title ?? "",
+              movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
+            };
+          });
+  
+          setTicketHistory(mapped);
+        } catch (error) {
+          console.error('Error fetching orders:', error);
+          toast.error('Không thể tải lịch sử vé');
+        }
+      };
+  
+      fetchOrders();
+    }, []);
   
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
-      {/* Enhanced Background Patterns */}
-      <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
-      <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
-
-      {/* Floating Elements - Hidden on mobile */}
-      <div className="hidden md:block">
-        <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
-          <Film className="h-16 w-16" />
-        </div>
-        <div className="absolute bottom-32 left-16 glass-effect rounded-full p-3 text-muted-foreground/30 animate-bubble-float animation-delay-300">
-          <Star className="h-12 w-12" />
-        </div>
-        <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
-          <Sparkles className="h-10 w-10" />
-        </div>
-      </div>
-
-      <div className="container mx-auto px-4 py-4 md:py-8 relative">
-        {/* Back Button */}
-        <div className="mb-4 md:mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
-          >
-            <ArrowLeft className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Home
-          </Link>
-        </div>
-
-        {/* Logo Section */}
-        <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-            <Image
-              src="/Logo.png"
-              alt="TixCiné"
-              width={48}
-              height={48}
-              className="object-contain md:w-[60px] md:h-[60px]"
-            />
-          </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
-            Score History
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground">
-            View your TixCiné score history
-          </p>
-        </div>
-
-        <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
-          {/* Sidebar */}
-          <div 
-            className={`glass-effect-ultra border-b md:border-r border-primary/20 w-full md:w-64 flex-shrink-0 md:min-h-full ${isSidebarOpen ? '' : 'hidden'}`}
-          >
-            <div className="p-4 h-full">
-              <h2 className="text-xl font-semibold mb-6 text-foreground">Menu</h2>
-              <nav className="space-y-4">
-              <Link 
-                  href="/userprofile" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Profile
-                </Link>
-                <Link 
-                  href="/userprofile/bookinghistory" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10  text-foreground"
-                >
-                  Booking History
-                </Link>
-                <Link 
-                  href="/userprofile/scorehistory" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 bg-primary/20 text-foreground"
-                >
-                  Score History
-                </Link>
-              </nav>
+          {/* Enhanced Background Patterns */}
+          <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
+          <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
+    
+          {/* Floating Elements - Hidden on mobile */}
+          <div className="hidden md:block">
+            <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
+              <Film className="h-16 w-16" />
+            </div>
+            <div className="absolute bottom-32 left-16 glass-effect rounded-full p-3 text-muted-foreground/30 animate-bubble-float animation-delay-300">
+              <Star className="h-12 w-12" />
+            </div>
+            <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
+              <Sparkles className="h-10 w-10" />
             </div>
           </div>
-
-          {/* Main Content */}
-          <div className="flex-1 p-4 md:p-6">
-            <div className="max-w-2xl mx-auto">
-              <div className="flex items-center gap-4 mb-8">
-                <button 
-                  onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-                  className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
-                >
-                  ☰
-                </button>
+    
+          <div className="container mx-auto px-4 py-4 md:py-8 relative">
+            {/* Back Button */}
+            {/* <div className="mb-4 md:mb-8">
+              <BackButton href="/" label="Go Back" />
+            </div> */}
+            {/* <button 
+              onClick={() => setIsSidebarOpen(true)} 
+              className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
+            >
+              ☰ Menu
+            </button> */}
+            {/* <Button
+              onClick={() => setIsSidebarOpen(true)}
+              size="order"
+            >
+              ☰ Menu
+            </Button> */}
+                        
+            {/* Sidebar */}          
+            <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  />
+    
+            {/* Logo Section */}
+            <div className="text-center mb-6 md:mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
+                <Image
+                  src="/Logo.png"
+                  alt="TixCiné"
+                  width={48}
+                  height={48}
+                  className="object-contain md:w-[60px] md:h-[60px]"
+                />
               </div>
-              {/* Bắt đầu code ở đây */}
-              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-semibold text-foreground">Score History</h2>
-                  <div className="flex space-x-4">
-                    <label className="flex items-center space-x-1">
-                      <input 
-                        type="radio"
-                        name="size"
-                        value="Regular"
-                        checked={selectedOption === 'Regular'}
-                        onChange={(e) => setSelectedOption(e.target.value)}
-                      />
-                      <span>Add</span>
-                    </label>
-                    <label className="flex items-center space-x-1">
-                      <input
-                        type="radio"
-                        name="size"
-                        value="Medium"
-                        checked={selectedOption === 'Medium'}
-                        onChange={(e) => setSelectedOption(e.target.value)}
-                      />
-                      <span>Use</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  {ticketHistory.map((ticket) => (
-                    <div key={ticket.id} className="flex justify-between items-center p-3 border rounded-md bg-background">
-                      <div>
-                        <div className="font-medium">{ticket.movieName}</div>
-                        <div className="text-sm">{ticket.date}</div>
+              <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
+                User Score:
+              </h4> 
+              {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
+                Booking History
+              </h1> */}
+               
+                
+              <div className="flex justify-center mb-6 md:mb-8 ">
+                <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
+                      <div className="w-1/2">
+                      <Button
+                        onClick={() => setActiveTab('upcoming')}                    
+                        size="order"
+                        highlighted={activeTab === 'upcoming'}
+                      >
+                        Upcoming
+                      </Button>
                       </div>
-                      <div className="text-blue-600 font-semibold text-lg">{ticket.score}</div>
-                    </div>
-                  ))}
+                      <div className="w-1/2">
+                      <Button
+                        onClick={() => setActiveTab('expired')}                    
+                        size="order"
+                        highlighted={activeTab === 'expired'}
+                      >
+                        Expired
+                      </Button>
+                      </div>
+                    </div>  
+                </div>     
+            </div>
+            {/* <button 
+              onClick={() => setIsSidebarOpen(true)} 
+              className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
+            >
+              ☰
+            </button> */}
+    
+            <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
+              
+    
+              {/* Main Content */}
+              <div className="flex-1 p-4 md:p-6">
+                <div className="w-full rounded-lg">              
+                  {/* ticket history section */}
+    
+                  {/* Ticket History Section - Mobile Focused with Tabs */}
+                  {/* <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 "> */}
+                    {/* Tabs for Upcoming & Expired */}
+                    
+    
+                    {/* Ticket List */}
+                    {hadTicket === 0 ? (
+                      <div className="text-center text-muted-foreground text-white">
+                        You have not purchased any tickets yet.
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {filteredTickets.map((ticket) => (
+                          <TicketCard
+                            key={ticket.id}
+                            ticket={ticket}
+                            onClick={() => handleClick(ticket.id.toString())}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  {/* </div> */}
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
   );
 }
