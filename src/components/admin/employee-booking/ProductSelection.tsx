@@ -3,7 +3,6 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   ShoppingCart,
-  Star,
   Plus,
   Zap,
   Gift,
@@ -11,11 +10,9 @@ import {
   Sparkles,
   Coffee,
   Utensils,
-  Package,
   TrendingUp,
   Award,
   Percent,
-  Heart,
   Clock,
 } from "lucide-react";
 import type { EmployeeBookingProduct } from "@/api/types";
@@ -36,20 +33,6 @@ export const ProductSelection = ({
     return amount.toLocaleString("vi-VN") + " đ";
   };
 
-  // Enhanced product icon selector with better variety
-  const getProductIcon = (category: string, type: string, name: string) => {
-    if (type?.toLowerCase() === "combo") return <Gift className="h-6 w-6" />;
-    if (category?.toLowerCase() === "beverage") {
-      if (name.toLowerCase().includes("coffee"))
-        return <Coffee className="h-6 w-6" />;
-      return <Coffee className="h-6 w-6" />; // Default beverage icon
-    }
-    if (category?.toLowerCase().includes("snack"))
-      return <Package className="h-6 w-6" />;
-    return <Utensils className="h-6 w-6" />;
-  };
-
-  // Enhanced emoji selector for better visual appeal
   const getProductEmoji = (category: string, type: string, name: string) => {
     if (type?.toLowerCase() === "combo") return "🎁";
     if (category?.toLowerCase() === "beverage") {
@@ -657,4 +640,3 @@ export const ProductSelection = ({
     </div>
   );
 };
-

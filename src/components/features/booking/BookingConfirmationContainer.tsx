@@ -43,35 +43,7 @@ export function BookingConfirmationContainer({
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Customer Information */}
-        <Card className="bg-gray-800/50">
-          <CardHeader>
-            <CardTitle className="text-white flex items-center gap-2">
-              <User className="w-5 h-5" />
-              Thông Tin Khách Hàng
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="customerId" className="text-gray-300">
-                Mã Khách Hàng (Tùy chọn)
-              </Label>
-              <Input
-                id="customerId"
-                type="text"
-                placeholder="Nhập mã khách hàng để tích điểm"
-                value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
-                className="bg-gray-700 border-gray-600 text-white"
-              />
-              <p className="text-xs text-gray-400">
-                Để trống nếu không có mã khách hàng
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
+      <div className="grid grid-cols-1ap-6">
         {/* Payment Method */}
         <Card className="bg-gray-800/50">
           <CardHeader>

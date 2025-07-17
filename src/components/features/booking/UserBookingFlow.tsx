@@ -121,6 +121,7 @@ export function UserBookingFlow({
             orphanSeat={booking.orphanWarning.orphanSeat}
             alternatives={booking.orphanWarning.alternatives}
             onClose={booking.closeOrphanWarning}
+            onConfirm={booking.orphanWarning.onConfirm}
           />
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { Version, movieApi } from "@/api/modules/movies";
 
 interface VersionFormData {
@@ -6,9 +6,20 @@ interface VersionFormData {
   language: string;
 }
 
-export function useVersionManagement(versions: Version[], onVersionsChange: (versions: Version[]) => void) {
+interface VersionFilters {
+  search?: string;
+  is_deleted?: boolean;
+  page?: number;
+  take?: number;
+  sortBy?: string;
+  sortOrder?: "ASC" | "DESC";
+}
+
+export function useVersionManagement() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<"all" | "active" | "deleted">("active");
+  const [filterStatus, setFilterStatus] = useState<
+    "all" | "active" | "deleted"
+  >("active");
   const [editingVersion, setEditingVersion] = useState<Version | null>(null);
   const [isCreating, setIsCreating] = useState(false);
   const [formData, setFormData] = useState<VersionFormData>({
@@ -22,31 +33,97 @@ export function useVersionManagement(versions: Version[], onVersionsChange: (ver
     type: "soft" | "hard";
   } | null>(null);
 
-  // Memoized filtered versions for performance
-  const filteredVersions = useMemo(() => {
-    return versions.filter((version) => {
-      const matchesSearch = version.name
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+  // Server-side data state
+  const [versions, setVersions] = useState<Version[]>([]);
+  const [totalVersions, setTotalVersions] = useState(0);
+  const [activeCount, setActiveCount] = useState(0);
+  const [deletedCount, setDeletedCount] = useState(0);
 
-      if (filterStatus === "active")
-        return matchesSearch && !version.is_deleted;
-      if (filterStatus === "deleted")
-        return matchesSearch && version.is_deleted;
-      return matchesSearch;
-    });
-  }, [versions, searchTerm, filterStatus]);
+  // Build server-side filters
+  const filters = useMemo((): VersionFilters => {
+    const baseFilters: VersionFilters = {
+      page: 1,
+      take: 100,
+      sortBy: "version.name",
+      sortOrder: "ASC",
+    };
+
+    // Add search filter
+    if (searchTerm.trim()) {
+      baseFilters.search = searchTerm.trim();
+    }
+
+    // Add status filter
+    if (filterStatus === "active") {
+      baseFilters.is_deleted = false;
+    } else if (filterStatus === "deleted") {
+      baseFilters.is_deleted = true;
+    }
+    // For "all", don't set is_deleted filter
+
+    return baseFilters;
+  }, [searchTerm, filterStatus]);
 
   // Memoized stats
   const stats = useMemo(
     () => ({
-      total: versions.length,
-      active: versions.filter((v) => !v.is_deleted).length,
-      deleted: versions.filter((v) => v.is_deleted).length,
-      filtered: filteredVersions.length,
+      total: totalVersions,
+      active: activeCount,
+      deleted: deletedCount,
+      filtered: versions.length,
     }),
-    [versions, filteredVersions]
+    [totalVersions, activeCount, deletedCount, versions.length]
   );
+
+  // Fetch versions with server-side filtering
+  const fetchVersions = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+
+      const response = await movieApi.getAllVersionsAdmin(filters);
+      setVersions(response.data);
+
+      // Update counts - fetch active and deleted counts separately
+      const [activeResponse, deletedResponse] = await Promise.all([
+        movieApi.getAllVersionsAdmin({
+          page: 1,
+          take: 100, // Maximum allowed by backend
+          sortBy: "version.name",
+          sortOrder: "ASC",
+          is_deleted: false,
+        }),
+        movieApi.getAllVersionsAdmin({
+          page: 1,
+          take: 100, // Maximum allowed by backend
+          sortBy: "version.name",
+          sortOrder: "ASC",
+          is_deleted: true,
+        }),
+      ]);
+
+      // Use meta.total from responses for accurate counts
+      const activeTotal = activeResponse.meta?.total || 0;
+      const deletedTotal = deletedResponse.meta?.total || 0;
+
+      setActiveCount(activeTotal);
+      setDeletedCount(deletedTotal);
+      setTotalVersions(activeTotal + deletedTotal);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to fetch versions");
+    } finally {
+      setLoading(false);
+    }
+  }, [filters]);
+
+  // Fetch versions when filters change
+  useEffect(() => {
+    fetchVersions();
+  }, [fetchVersions]);
+
+  const refreshVersions = useCallback(async () => {
+    await fetchVersions();
+  }, [fetchVersions]);
 
   // Memoized callbacks
   const handleCreateClick = useCallback(() => {
@@ -86,20 +163,10 @@ export function useVersionManagement(versions: Version[], onVersionsChange: (ver
     setError(null);
   }, []);
 
-  const refreshVersions = useCallback(async () => {
-    try {
-      const updatedVersions = await movieApi.getAllVersions();
-      onVersionsChange(updatedVersions);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to refresh versions"
-      );
-    }
-  }, [onVersionsChange]);
-
-  const handleSubmit = useCallback(
+    const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
+      
       if (!formData.format.trim() || !formData.language.trim()) {
         setError("Format and language are required");
         return;
@@ -109,16 +176,16 @@ export function useVersionManagement(versions: Version[], onVersionsChange: (ver
         setLoading(true);
         setError(null);
 
+        const versionName = `${formData.format} - ${formData.language}`;
         if (isCreating) {
           await movieApi.createVersion({
-            name: `${formData.format} - ${formData.language}`,
+            name: versionName,
           });
         } else if (editingVersion) {
           await movieApi.updateVersion(editingVersion.id, {
-            name: `${formData.format} - ${formData.language}`,
+            name: versionName,
           });
         }
-
         await refreshVersions();
         handleCancelEdit();
       } catch (err) {
@@ -160,6 +227,20 @@ export function useVersionManagement(versions: Version[], onVersionsChange: (ver
     }
   }, [showDeleteDialog, refreshVersions]);
 
+  const handleRestoreClick = useCallback(async (version: Version) => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      await movieApi.restoreVersion(version.id);
+      await refreshVersions();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to restore version");
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshVersions]);
+
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("all");
@@ -182,11 +263,11 @@ export function useVersionManagement(versions: Version[], onVersionsChange: (ver
     error,
     showDeleteDialog,
     setShowDeleteDialog,
-    
+
     // Computed
-    filteredVersions,
+    versions,
     stats,
-    
+
     // Actions
     handleCreateClick,
     handleEditClick,
@@ -195,8 +276,9 @@ export function useVersionManagement(versions: Version[], onVersionsChange: (ver
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
+    handleRestoreClick,
     handleResetFilters,
     clearSearch,
     dismissError,
   };
-} 
+}

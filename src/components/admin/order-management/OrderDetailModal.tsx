@@ -19,6 +19,7 @@ interface OrderDetailModalProps {
   isOpen: boolean;
   order: EnhancedOrder | null;
   onClose: () => void;
+  onRepayOrder?: (order: EnhancedOrder) => void;
   getStatusColor: (status: string) => string;
   formatCurrency: (amount: string | number) => string;
   formatDate: (dateString: string) => string;
@@ -28,6 +29,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   isOpen,
   order,
   onClose,
+  onRepayOrder,
   getStatusColor,
   formatCurrency,
   formatDate,
@@ -54,37 +56,38 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden bg-white dark:bg-gray-900 animate-fade-in-up">
+    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+      <div className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden animate-fade-in-up">
         {/* Header */}
-        <div className="flex items-center justify-between p-8 border-b border-border/50 bg-gradient-to-r from-primary/10 to-transparent">
+        <div className="flex items-center justify-between p-8 border-b border-border bg-gradient-to-r from-primary/10 to-transparent">
           <div className="flex items-center gap-3">
             <Receipt className="w-7 h-7 text-blue-500" />
             <div>
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-foreground">
                 Order #{order.id}
               </h2>
-              <p className="text-base text-gray-500 dark:text-gray-400">
+              <p className="text-base text-muted-foreground">
                 Order Details and Information
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
+            aria-label="Close order details"
             className="p-2 hover:bg-primary/10 rounded-lg transition-colors"
           >
-            <X className="w-6 h-6 text-gray-500 dark:text-gray-400" />
+            <X className="w-6 h-6 text-muted-foreground hover:text-foreground" />
           </button>
         </div>
 
         {/* Content */}
-        <div className="p-8 overflow-y-auto max-h-[calc(90vh-120px)] bg-white dark:bg-gray-900">
+        <div className="p-8 overflow-y-auto max-h-[calc(90vh-120px)]">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Left Column - Order Summary */}
             <div className="space-y-6">
               {/* Order Status */}
               <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
+                <h3 className="text-lg font-semibold text-foreground mb-3">
                   Order Status
                 </h3>
                 <div className="flex items-center justify-between">
@@ -96,10 +99,10 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                     {order.status.toUpperCase()}
                   </span>
                   <div className="text-right">
-                    <p className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                    <p className="text-3xl font-bold text-blue-400">
                       {formatCurrency(order.total_prices)}
                     </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                    <p className="text-sm text-muted-foreground">
                       {formatDate(order.order_date)}
                     </p>
                   </div>
@@ -108,19 +111,19 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
               {/* Customer Information */}
               <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
                   <User className="w-5 h-5" /> Customer Information
                 </h3>
                 <div className="space-y-2">
-                  <p className="text-gray-700 dark:text-gray-300">
+                  <p className="text-foreground">
                     <span className="font-medium">Username:</span>{" "}
                     {order.user?.username || "Unknown"}
                   </p>
-                  <p className="text-gray-700 dark:text-gray-300">
+                  <p className="text-foreground">
                     <span className="font-medium">Email:</span>{" "}
                     {order.user?.email || "N/A"}
                   </p>
-                  <p className="text-gray-700 dark:text-gray-300">
+                  <p className="text-foreground">
                     <span className="font-medium">User ID:</span>{" "}
                     {order.user?.id || "N/A"}
                   </p>
@@ -129,11 +132,11 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
               {/* Payment Information */}
               <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
                   <CreditCard className="w-5 h-5" /> Payment Information
                 </h3>
                 <div className="space-y-2">
-                  <p className="text-gray-700 dark:text-gray-300 flex items-center gap-2">
+                  <p className="text-foreground flex items-center gap-2">
                     <span className="font-medium">Method:</span>{" "}
                     {getPaymentMethodIcon(
                       order.transaction?.PaymentMethod?.method_name || "Unknown"
@@ -143,15 +146,15 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                   </p>
                   {order.transaction && (
                     <>
-                      <p className="text-gray-700 dark:text-gray-300">
+                      <p className="text-foreground">
                         <span className="font-medium">Transaction Code:</span>{" "}
                         {order.transaction.transaction_code || "N/A"}
                       </p>
-                      <p className="text-gray-700 dark:text-gray-300">
+                      <p className="text-foreground">
                         <span className="font-medium">Transaction Date:</span>{" "}
                         {formatDate(order.transaction.transaction_date)}
                       </p>
-                      <p className="text-gray-700 dark:text-gray-300">
+                      <p className="text-foreground">
                         <span className="font-medium">Status:</span>{" "}
                         {order.transaction.status || "N/A"}
                       </p>
@@ -162,12 +165,12 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 
               {/* Promotion Information */}
               {order.promotion && (
-                <div className="glass-effect border border-green-200 dark:border-green-800 shadow-md bg-gradient-to-br from-green-100/30 to-green-200/10 dark:from-green-900/20 dark:to-green-800/10 p-6 rounded-2xl">
-                  <h3 className="text-lg font-semibold text-green-800 dark:text-green-200 mb-3 flex items-center gap-2">
+                <div className="glass-effect border border-green-500/30 shadow-md bg-gradient-to-br from-green-500/10 to-green-500/5 p-6 rounded-2xl">
+                  <h3 className="text-lg font-semibold text-green-400 mb-3 flex items-center gap-2">
                     <Tag className="w-5 h-5" /> Promotion Applied
                   </h3>
                   <div className="space-y-2">
-                    <p className="text-green-700 dark:text-green-300">
+                    <p className="text-green-300">
                       <span className="font-medium">Title:</span>{" "}
                       {order.promotion.title}
                     </p>
@@ -180,18 +183,18 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
             <div className="space-y-6">
               {/* Cinema & Movie */}
               <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Film className="w-5 h-5" /> Cinema & Movie
                 </h3>
-                <div className="mb-4 p-3 bg-white dark:bg-gray-600 rounded-md">
-                  <p className="font-medium text-gray-900 dark:text-white">
+                <div className="mb-4 p-3 bg-muted rounded-md">
+                  <p className="font-medium text-foreground">
                     {order.orderDetails[0]?.movie?.name || "Unknown Movie"}
                   </p>
-                  <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mt-1">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                     <MapPin className="w-4 h-4" />
                     {order.cinemaroom?.name || "Unknown Cinema Room"}
                   </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="w-4 h-4" />
                     {order.orderDetails[0]?.start_movie_time &&
                       formatDate(order.orderDetails[0].start_movie_time)}{" "}
@@ -202,23 +205,21 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </div>
                 {/* Seats */}
                 <div className="space-y-2">
-                  <h4 className="font-medium text-gray-900 dark:text-white">
-                    Seats:
-                  </h4>
+                  <h4 className="font-medium text-foreground">Seats:</h4>
                   <div className="grid grid-cols-2 gap-2">
                     {order.orderDetails.map((detail, index) => (
                       <div
                         key={index}
-                        className="bg-white dark:bg-gray-600 p-2 rounded-md border"
+                        className="bg-muted p-2 rounded-md border border-border"
                       >
                         <div className="flex items-center gap-2">
                           <Ticket className="w-4 h-4 text-blue-500" />
-                          <span className="font-medium text-gray-900 dark:text-white">
+                          <span className="font-medium text-foreground">
                             {detail.seat?.seat_row}
                             {detail.seat?.seat_column}
                           </span>
                         </div>
-                        <p className="text-xs text-gray-600 dark:text-gray-400">
+                        <p className="text-xs text-muted-foreground">
                           {detail.ticketType?.ticket_name} -{" "}
                           {formatCurrency(detail.total_each_ticket || "0")}
                         </p>
@@ -231,34 +232,34 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               {/* Products */}
               {order.orderExtras && order.orderExtras.length > 0 && (
                 <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
                     <ShoppingBag className="w-5 h-5" /> Products
                   </h3>
                   <div className="space-y-2">
                     {order.orderExtras.map((extra, index) => (
                       <div
                         key={index}
-                        className="bg-white dark:bg-gray-600 p-3 rounded-md border flex items-center justify-between"
+                        className="bg-muted p-3 rounded-md border border-border flex items-center justify-between"
                       >
                         <div>
-                          <p className="font-medium text-gray-900 dark:text-white">
+                          <p className="font-medium text-foreground">
                             {extra.product?.name || "Unknown Product"}
                           </p>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">
+                          <p className="text-sm text-muted-foreground">
                             {extra.product?.type} - Qty: {extra.quantity}
                           </p>
-                          <p className="text-xs text-gray-500 dark:text-gray-500">
+                          <p className="text-xs text-muted-foreground">
                             Status: {extra.status}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="font-medium text-gray-900 dark:text-white">
+                          <p className="font-medium text-foreground">
                             {formatCurrency(
                               parseFloat(extra.unit_price || "0") *
                                 extra.quantity
                             )}
                           </p>
-                          <p className="text-xs text-gray-600 dark:text-gray-400">
+                          <p className="text-xs text-muted-foreground">
                             {formatCurrency(extra.unit_price || "0")} each
                           </p>
                         </div>
@@ -271,11 +272,11 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
               {/* QR Code */}
               {order.qr_code && (
                 <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl flex flex-col items-center">
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
                     <QrCode className="w-5 h-5" /> QR Code
                   </h3>
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-40 h-40 flex items-center justify-center bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-primary/20 mb-2">
+                    <div className="w-40 h-40 flex items-center justify-center bg-background rounded-xl shadow-lg border border-primary/20 mb-2">
                       <Image
                         src={order.qr_code}
                         alt="QR Code"
@@ -292,10 +293,19 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t border-border/50 bg-gradient-to-t from-primary/5 to-transparent">
+        <div className="flex justify-end gap-3 p-6 border-t border-border bg-gradient-to-t from-primary/5 to-transparent">
+          {order.status === "pending" && onRepayOrder && (
+            <button
+              onClick={() => onRepayOrder(order)}
+              className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 hover:scale-105"
+            >
+              <CreditCard className="w-4 h-4" />
+              Repay Order
+            </button>
+          )}
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-primary font-semibold rounded-lg transition-colors bg-primary/10 hover:bg-primary/20"
+            className="px-4 py-2 text-muted-foreground hover:text-primary font-semibold rounded-lg transition-colors bg-primary/10 hover:bg-primary/20"
           >
             Close
           </button>

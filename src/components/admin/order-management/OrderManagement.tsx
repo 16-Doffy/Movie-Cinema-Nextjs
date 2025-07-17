@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useOrderManagement } from "@/hooks/features/useOrderManagement";
 import {
   OrderCard,
@@ -10,16 +10,13 @@ import {
   OrderFilters,
 } from "./index";
 import ViewModeToggle from "./ViewModeToggle";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
-import {
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
-  TrendingUp,
-  DollarSign,
-} from "lucide-react";
+import { CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
+import { TrendingUp } from "lucide-react";
 import OrderTable from "./OrderTable";
+import { OrderCancelModal } from "./OrderCancelModal";
+import { RepayOrderModal } from "./RepayOrderModal";
+import { EnhancedOrder } from "@/api/modules/orders";
 
 const OrderManagement: React.FC = () => {
   const {
@@ -40,6 +37,7 @@ const OrderManagement: React.FC = () => {
     sortOrder,
     selectedOrder,
     showOrderDetail,
+    cancelModalOrder,
     actions: {
       setSearchTerm,
       setStatusFilter,
@@ -52,11 +50,19 @@ const OrderManagement: React.FC = () => {
       viewOrderDetail,
       closeOrderDetail,
       refreshOrders,
+      adminCancelOrder,
+      handleCancelOrder,
+      closeCancelModal,
+      confirmCancelOrder,
     },
     helpers: { getStatusColor, formatCurrency, formatDate },
+    mutations: { adminCancelOrder: adminCancelOrderMutation },
   } = useOrderManagement();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [repayModalOrder, setRepayModalOrder] = useState<EnhancedOrder | null>(null);
+  const [showRepayModal, setShowRepayModal] = useState(false);
+  
   const hasActiveFilters =
     searchTerm ||
     statusFilter !== "all" ||
@@ -64,40 +70,26 @@ const OrderManagement: React.FC = () => {
     endDate ||
     paymentMethodFilter;
 
-  // Memoize pagination buttons for performance
-  const paginationButtons = useMemo(() => {
-    const buttons = [];
-    const showButtons = Math.min(5, totalPages);
+  // Repay modal handlers
+  const handleRepayOrder = (order: EnhancedOrder) => {
+    setRepayModalOrder(order);
+    setShowRepayModal(true);
+  };
 
-    let startPage;
-    if (totalPages <= 5) {
-      startPage = 1;
-    } else if (currentPage <= 3) {
-      startPage = 1;
-    } else if (currentPage >= totalPages - 2) {
-      startPage = totalPages - 4;
-    } else {
-      startPage = currentPage - 2;
-    }
+  const closeRepayModal = () => {
+    setShowRepayModal(false);
+    setRepayModalOrder(null);
+  };
 
-    for (let i = 0; i < showButtons; i++) {
-      const pageNum = startPage + i;
-      buttons.push(
-        <button
-          key={pageNum}
-          onClick={() => setCurrentPage(pageNum)}
-          className={`px-4 py-2 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg ${
-            currentPage === pageNum
-              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-500/25 border-2 border-blue-400/50"
-              : "glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 hover:shadow-gray-500/20"
-          }`}
-        >
-          {pageNum}
-        </button>
-      );
-    }
-    return buttons;
-  }, [currentPage, totalPages, setCurrentPage]);
+  const handleRepaySuccess = () => {
+    refreshOrders();
+    closeRepayModal();
+  };
+
+  const handleRepayError = (error: string) => {
+    console.error("Repay error:", error);
+    // Could show a toast notification here
+  };
 
   return (
     <div className="relative min-h-screen">
@@ -108,9 +100,13 @@ const OrderManagement: React.FC = () => {
         <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/3 rounded-full blur-3xl animate-pulse animation-delay-4000" />
       </div>
 
-      <div className="relative container mx-auto p-6 space-y-8">
+      <main className="relative container mx-auto p-6 space-y-8" role="main">
+        <h1 className="sr-only">Order Management Dashboard</h1>
         {/* Enhanced Header Card */}
-        <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up">
+        <section
+          className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up"
+          aria-labelledby="order-stats-heading"
+        >
           <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
           <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
@@ -123,7 +119,7 @@ const OrderManagement: React.FC = () => {
               formatCurrency={formatCurrency}
             />
           </div>
-        </div>
+        </section>
 
         {/* Enhanced Filters Card */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -146,7 +142,6 @@ const OrderManagement: React.FC = () => {
           </div>
         </div>
 
-        {/* Results Info */}
         {orders.length > 0 && (
           <div className="flex flex-col gap-2 animate-slide-up animation-delay-800">
             <div className="flex items-center justify-between text-sm">
@@ -170,8 +165,6 @@ const OrderManagement: React.FC = () => {
           </div>
         )}
 
-        {/* Enhanced Results Card */}
-        {/* <Card className="glass-effect-strong border border-blue-500/20 shadow-xl shadow-blue-500/5 backdrop-blur-xl animate-fade-in animation-delay-1000"> */}
         <CardContent>
           {loading ? (
             <OrderLoadingSkeleton />
@@ -201,85 +194,60 @@ const OrderManagement: React.FC = () => {
                 <OrderTable
                   orders={orders}
                   onViewDetails={viewOrderDetail}
+                  onRepay={handleRepayOrder}
                   formatCurrency={formatCurrency}
                   formatDate={formatDate}
                   sortBy={sortBy}
                   sortOrder={sortOrder}
                   onSortChange={setSorting}
+                  onCancel={handleCancelOrder}
                 />
               )}
 
               {/* Enhanced Pagination */}
               {totalPages > 1 && (
-                <div className="mt-8 pt-6 border-t border-blue-500/20">
-                  <div className="flex items-center justify-center gap-3 flex-wrap">
-                    <button
-                      onClick={() => setCurrentPage(1)}
-                      disabled={currentPage === 1}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="First page"
-                    >
-                      <ChevronsLeft className="h-5 w-5" />
-                    </button>
-
-                    <button
-                      onClick={() => setCurrentPage(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="Previous page"
-                    >
-                      <ChevronLeft className="h-5 w-5" />
-                    </button>
-
-                    {paginationButtons}
-
-                    <button
-                      onClick={() => setCurrentPage(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="Next page"
-                    >
-                      <ChevronRight className="h-5 w-5" />
-                    </button>
-
-                    <button
-                      onClick={() => setCurrentPage(totalPages)}
-                      disabled={currentPage === totalPages}
-                      className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
-                      title="Last page"
-                    >
-                      <ChevronsRight className="h-5 w-5" />
-                    </button>
-                  </div>
-
-                  <div className="mt-4 text-center text-sm text-gray-400">
-                    <select
-                      value={itemsPerPage}
-                      onChange={(e) => setItemsPerPage(Number(e.target.value))}
-                      className="glass-effect border border-gray-600/50 rounded-lg px-3 py-2 text-white bg-gray-800/50 focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
-                    >
-                      <option value={10}>10 per page</option>
-                      <option value={25}>25 per page</option>
-                      <option value={50}>50 per page</option>
-                      <option value={100}>100 per page</option>
-                    </select>
-                  </div>
+                <div className="flex justify-center ">
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                    itemsPerPage={itemsPerPage}
+                    onItemsPerPageChange={setItemsPerPage}
+                    totalItems={totalItems}
+                  />
                 </div>
               )}
             </>
           )}
         </CardContent>
-        {/* </Card> */}
-      </div>
+      </main>
 
-      {/* Enhanced Order Detail Modal */}
       <OrderDetailModal
         isOpen={showOrderDetail}
         order={selectedOrder}
         onClose={closeOrderDetail}
+        onRepayOrder={handleRepayOrder}
         getStatusColor={getStatusColor}
         formatCurrency={formatCurrency}
         formatDate={formatDate}
+      />
+      
+      {/* Cancel Order Modal */}
+      <OrderCancelModal
+        open={!!cancelModalOrder}
+        order={cancelModalOrder}
+        onCancel={closeCancelModal}
+        onConfirm={confirmCancelOrder}
+        loading={adminCancelOrderMutation.isPending}
+      />
+
+      {/* Repay Order Modal */}
+      <RepayOrderModal
+        isOpen={showRepayModal}
+        order={repayModalOrder}
+        onClose={closeRepayModal}
+        onSuccess={handleRepaySuccess}
+        onError={handleRepayError}
       />
     </div>
   );

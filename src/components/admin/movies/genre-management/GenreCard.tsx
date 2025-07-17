@@ -8,6 +8,7 @@ import {
   Tag,
   Archive,
   Star,
+  RotateCcw,
 } from "lucide-react";
 import { Genre } from "@/api/modules/movies";
 
@@ -15,10 +16,11 @@ interface GenreCardProps {
   genre: Genre;
   onEdit: (genre: Genre) => void;
   onDelete: (genre: Genre, type: "soft" | "hard") => void;
+  onRestore?: (genre: Genre) => void;
 }
 
 export const GenreCard = React.memo(
-  ({ genre, onEdit, onDelete }: GenreCardProps) => {
+  ({ genre, onEdit, onDelete, onRestore }: GenreCardProps) => {
     const handleEdit = useCallback(() => onEdit(genre), [genre, onEdit]);
     const handleSoftDelete = useCallback(
       () => onDelete(genre, "soft"),
@@ -27,6 +29,10 @@ export const GenreCard = React.memo(
     const handleHardDelete = useCallback(
       () => onDelete(genre, "hard"),
       [genre, onDelete]
+    );
+    const handleRestore = useCallback(
+      () => onRestore?.(genre),
+      [genre, onRestore]
     );
 
     return (
@@ -109,14 +115,16 @@ export const GenreCard = React.memo(
 
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <Button
-              size="sm"
-              onClick={handleEdit}
-              className="flex-1 bg-gradient-to-r from-indigo-600/80 to-purple-600/80 hover:from-indigo-600 hover:to-purple-600 text-white font-semibold border-0 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-300 transform hover:scale-105"
-            >
-              <Edit className="h-4 w-4 mr-2" />
-              Edit
-            </Button>
+            {!genre.is_deleted && (
+              <Button
+                size="sm"
+                onClick={handleEdit}
+                className="flex-1 bg-gradient-to-r from-indigo-600/80 to-purple-600/80 hover:from-indigo-600 hover:to-purple-600 text-white font-semibold border-0 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-300 transform hover:scale-105"
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                Edit
+              </Button>
+            )}
 
             {!genre.is_deleted ? (
               <Button
@@ -129,15 +137,28 @@ export const GenreCard = React.memo(
                 <Archive className="h-4 w-4" />
               </Button>
             ) : (
-              <Button
-                size="sm"
-                onClick={handleHardDelete}
-                variant="outline"
-                className="bg-gradient-to-r from-red-600/20 to-red-700/20 border-red-500/40 text-red-400 hover:bg-gradient-to-r hover:from-red-600/30 hover:to-red-700/30 hover:border-red-400/60 hover:text-red-300 transition-all duration-300 px-4 shadow-lg shadow-red-500/10 hover:shadow-red-500/20"
-                title="Delete Permanently"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
+              <div className="flex gap-2">
+                {onRestore && (
+                  <Button
+                    size="sm"
+                    onClick={handleRestore}
+                    variant="outline"
+                    className="bg-gradient-to-r from-green-600/20 to-emerald-600/20 border-green-500/40 text-green-400 hover:bg-gradient-to-r hover:from-green-600/30 hover:to-emerald-600/30 hover:border-green-400/60 hover:text-green-300 transition-all duration-300 px-4 shadow-lg shadow-green-500/10 hover:shadow-green-500/20"
+                    title="Restore Genre"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={handleHardDelete}
+                  variant="outline"
+                  className="bg-gradient-to-r from-red-600/20 to-red-700/20 border-red-500/40 text-red-400 hover:bg-gradient-to-r hover:from-red-600/30 hover:to-red-700/30 hover:border-red-400/60 hover:text-red-300 transition-all duration-300 px-4 shadow-lg shadow-red-500/10 hover:shadow-red-500/20"
+                  title="Delete Permanently"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             )}
           </div>
         </div>

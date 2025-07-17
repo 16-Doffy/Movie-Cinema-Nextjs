@@ -6,6 +6,7 @@ import { ConditionalLayout } from "@/components/layout/conditional-layout";
 import { Toaster } from "react-hot-toast";
 import { AuthProviderWrapper } from "./auth-provider";
 import AuthHandler from "./AuthHandler";
+import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -449,10 +450,12 @@ export default function RootLayout({
         )}
       >
         <div className="fixed inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
-        <AuthProviderWrapper>
-          <AuthHandler />
-          <ConditionalLayout>{children}</ConditionalLayout>
-        </AuthProviderWrapper>
+        <ReactQueryProvider>
+          <AuthProviderWrapper>
+            <AuthHandler />
+            <ConditionalLayout>{children}</ConditionalLayout>
+          </AuthProviderWrapper>
+        </ReactQueryProvider>
         <Toaster />
       </body>
     </html>

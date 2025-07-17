@@ -1,12 +1,9 @@
-import { Button } from "@/components/ui/button";
 import {
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
-  MoreHorizontal,
 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface PaginationProps {
   currentPage: number;
@@ -16,6 +13,7 @@ interface PaginationProps {
   onPageChange: (page: number) => void;
   onItemsPerPageChange?: (itemsPerPage: number) => void;
   showItemsPerPage?: boolean;
+  itemsPerPageOptions?: number[];
 }
 
 export function Pagination({
@@ -26,51 +24,58 @@ export function Pagination({
   onPageChange,
   onItemsPerPageChange,
   showItemsPerPage = true,
+  itemsPerPageOptions = [10, 12, 20, 40],
 }: PaginationProps) {
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
-  const getVisiblePages = () => {
-    const delta = 2;
-    const range = [];
-    const rangeWithDots = [];
+  // Memoize pagination buttons for performance (similar to OrderManagement)
+  const paginationButtons = () => {
+    const buttons = [];
+    const showButtons = Math.min(5, totalPages);
 
-    for (
-      let i = Math.max(2, currentPage - delta);
-      i <= Math.min(totalPages - 1, currentPage + delta);
-      i++
-    ) {
-      range.push(i);
-    }
-
-    if (currentPage - delta > 2) {
-      rangeWithDots.push(1, "...");
+    let startPage;
+    if (totalPages <= 5) {
+      startPage = 1;
+    } else if (currentPage <= 3) {
+      startPage = 1;
+    } else if (currentPage >= totalPages - 2) {
+      startPage = totalPages - 4;
     } else {
-      rangeWithDots.push(1);
+      startPage = currentPage - 2;
     }
 
-    rangeWithDots.push(...range);
-
-    if (currentPage + delta < totalPages - 1) {
-      rangeWithDots.push("...", totalPages);
-    } else {
-      rangeWithDots.push(totalPages);
+    for (let i = 0; i < showButtons; i++) {
+      const pageNum = startPage + i;
+      buttons.push(
+        <button
+          key={pageNum}
+          onClick={() => onPageChange(pageNum)}
+          className={`px-4 py-2 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg ${
+            currentPage === pageNum
+              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-500/25 border-2 border-blue-400/50"
+              : "glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 hover:shadow-gray-500/20"
+          }`}
+        >
+          {pageNum}
+        </button>
+      );
     }
-
-    return rangeWithDots;
+    return buttons;
   };
-
-  const visiblePages = totalPages > 1 ? getVisiblePages() : [];
 
   if (totalPages <= 1) {
     return (
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mt-4">
         <div className="text-sm text-muted-foreground">
           Showing {totalItems} {totalItems === 1 ? "item" : "items"}
         </div>
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <label htmlFor="items-per-page-select" className="text-sm text-muted-foreground">
+            <label
+              htmlFor="items-per-page-select"
+              className="text-sm text-muted-foreground"
+            >
               Items per page:
             </label>
             <select
@@ -80,10 +85,11 @@ export function Pagination({
               className="px-3 py-1 bg-background border border-border rounded-md text-sm text-foreground focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
               aria-label="Select number of items to display per page"
             >
-              <option value={3}>3</option>
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
+              {itemsPerPageOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
             </select>
           </div>
         )}
@@ -92,29 +98,39 @@ export function Pagination({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
       {/* Items info and per-page selector */}
       <div className="flex items-center space-x-4">
-        <div className="text-sm text-muted-foreground" role="status" aria-live="polite">
-          Showing {startItem} to {endItem} of {totalItems} items
+        <div className="text-sm text-gray-400" role="status" aria-live="polite">
+          {totalItems === 0 ? (
+            "No items to display"
+          ) : (
+            <>
+              Showing {startItem} to {endItem} of {totalItems} items
+            </>
+          )}
         </div>
 
         {showItemsPerPage && onItemsPerPageChange && (
           <div className="flex items-center space-x-2">
-            <label htmlFor="pagination-items-per-page" className="text-sm text-muted-foreground">
+            <label
+              htmlFor="pagination-items-per-page"
+              className="text-sm text-gray-400"
+            >
               Items per page:
             </label>
             <select
               id="pagination-items-per-page"
               value={itemsPerPage}
               onChange={(e) => onItemsPerPageChange(parseInt(e.target.value))}
-              className="px-3 py-1 bg-background border border-border rounded-md text-sm text-foreground focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background focus:outline-none"
+              className="glass-effect border border-gray-600/50 rounded-lg px-3 py-2 text-white bg-gray-800/50 focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/20 transition-all duration-300"
               aria-label="Select number of items to display per page"
             >
-              <option value={3}>3</option>
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={20}>20</option>
+              {itemsPerPageOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
             </select>
           </div>
         )}
@@ -122,88 +138,49 @@ export function Pagination({
 
       {/* Pagination controls */}
       <nav role="navigation" aria-label="Pagination Navigation">
-        <div className="flex items-center space-x-1">
+        <div className="flex items-center gap-3 flex-wrap">
           {/* First page */}
-          <Button
-            variant="outline"
-            size="sm"
+          <button
             onClick={() => onPageChange(1)}
             disabled={currentPage === 1}
-            className="h-8 w-8 p-0 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-            aria-label="Go to first page"
-            title="Go to first page"
+            className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
+            title="First page"
           >
-            <ChevronsLeft className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            <ChevronsLeft className="h-5 w-5" />
+          </button>
 
           {/* Previous page */}
-          <Button
-            variant="outline"
-            size="sm"
+          <button
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage === 1}
-            className="h-8 w-8 p-0 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-            aria-label="Go to previous page"
-            title="Go to previous page"
+            className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
+            title="Previous page"
           >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            <ChevronLeft className="h-5 w-5" />
+          </button>
 
           {/* Page numbers */}
-          {visiblePages.map((page, index) => (
-            <div key={index}>
-              {page === "..." ? (
-                <div 
-                  className="flex h-8 w-8 items-center justify-center"
-                  aria-hidden="true"
-                  role="presentation"
-                >
-                  <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-                </div>
-              ) : (
-                <Button
-                  variant={currentPage === page ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => onPageChange(page as number)}
-                  className={cn(
-                    "h-8 w-8 p-0 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background",
-                    currentPage === page && "bg-primary text-primary-foreground"
-                  )}
-                  aria-label={`Go to page ${page}`}
-                  aria-current={currentPage === page ? "page" : undefined}
-                  title={`Go to page ${page}`}
-                >
-                  {page}
-                </Button>
-              )}
-            </div>
-          ))}
+          {paginationButtons()}
 
           {/* Next page */}
-          <Button
-            variant="outline"
-            size="sm"
+          <button
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage === totalPages}
-            className="h-8 w-8 p-0 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-            aria-label="Go to next page"
-            title="Go to next page"
+            className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
+            title="Next page"
           >
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            <ChevronRight className="h-5 w-5" />
+          </button>
 
           {/* Last page */}
-          <Button
-            variant="outline"
-            size="sm"
+          <button
             onClick={() => onPageChange(totalPages)}
             disabled={currentPage === totalPages}
-            className="h-8 w-8 p-0 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-            aria-label="Go to last page"
-            title="Go to last page"
+            className="p-3 rounded-xl glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 shadow-lg hover:shadow-xl"
+            title="Last page"
           >
-            <ChevronsRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
+            <ChevronsRight className="h-5 w-5" />
+          </button>
         </div>
       </nav>
     </div>

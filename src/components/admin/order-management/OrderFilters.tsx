@@ -1,4 +1,4 @@
-import React, { memo, useState } from "react";
+import React, { useState } from "react";
 import {
   Search,
   Filter,
@@ -179,6 +179,8 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
             )}
             <button
               onClick={() => setIsExpanded(!isExpanded)}
+              aria-label={isExpanded ? "Collapse filters" : "Expand filters"}
+              aria-expanded={isExpanded}
               className="p-2 hover:bg-blue-500/10 rounded-lg transition-all duration-300 glass-effect border border-gray-600/50"
             >
               <ChevronDown
@@ -201,22 +203,28 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Enhanced Search */}
             <div className="relative group animate-slide-up">
-              <label className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <label
+                htmlFor="search-orders"
+                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+              >
                 <Search className="w-4 h-4 text-blue-400" />
                 Search Orders
               </label>
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-blue-400 transition-colors duration-300" />
                 <input
+                  id="search-orders"
                   type="text"
                   placeholder="Search by customer, movie, order ID..."
                   value={searchTerm}
                   onChange={(e) => onSearchChange(e.target.value)}
+                  aria-label="Search orders by customer, movie, or order ID"
                   className="pl-10 pr-4 py-3 rounded-xl glass-effect border border-gray-600/50 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 bg-gray-800/50 text-white placeholder-gray-400 w-full transition-all duration-300 hover:border-gray-500/50 focus-glow text-left"
                 />
                 {searchTerm && (
                   <button
                     onClick={() => onSearchChange("")}
+                    aria-label="Clear search"
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 hover:bg-gray-600/50 rounded-full transition-colors duration-300"
                   >
                     <X className="w-4 h-4 text-gray-400 hover:text-red-400" />
@@ -227,16 +235,21 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
 
             {/* Enhanced Status Filter */}
             <div className="relative group animate-slide-up animation-delay-100">
-              <label className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <label
+                htmlFor="status-filter"
+                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+              >
                 <Badge className="w-4 h-4 text-green-400" />
                 Order Status
               </label>
               <div className="relative">
                 <select
+                  id="status-filter"
                   value={statusFilter}
                   onChange={(e) =>
                     onStatusChange(e.target.value as OrderStatusWithAll)
                   }
+                  aria-label="Filter orders by status"
                   className="appearance-none pl-10 pr-10 py-3 rounded-xl glass-effect border border-gray-600/50 focus:border-green-500/50 focus:ring-2 focus:ring-green-500/20 bg-gray-800/50 text-white w-full transition-all duration-300 hover:border-gray-500/50 focus-glow text-left"
                 >
                   {statusOptions.map((opt) => (
@@ -264,14 +277,19 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
 
             {/* Enhanced Payment Method Filter */}
             <div className="relative group animate-slide-up animation-delay-200">
-              <label className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <label
+                htmlFor="payment-method-filter"
+                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+              >
                 <CreditCard className="w-4 h-4 text-purple-400" />
                 Payment Method
               </label>
               <div className="relative">
                 <select
+                  id="payment-method-filter"
                   value={paymentMethodFilter}
                   onChange={(e) => onPaymentMethodChange(e.target.value)}
+                  aria-label="Filter orders by payment method"
                   className="appearance-none pl-10 pr-10 py-3 rounded-xl glass-effect border border-gray-600/50 focus:border-purple-500/50 focus:ring-2 focus:ring-purple-500/20 bg-gray-800/50 text-white w-full transition-all duration-300 hover:border-gray-500/50 focus-glow text-left"
                 >
                   {paymentMethods.map((opt) => (
@@ -298,10 +316,15 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
               </label>
               <div className="flex gap-3 items-center">
                 <div className="relative flex-1">
+                  <label htmlFor="start-date" className="sr-only">
+                    Start date
+                  </label>
                   <input
+                    id="start-date"
                     type="date"
                     value={startDate}
                     onChange={(e) => onDateRangeChange(e.target.value, endDate)}
+                    aria-label="Start date for order filter"
                     className={`group flex items-center gap-2 px-3 py-3 rounded-lg text-md font-medium transition-all duration-300 border animate-slide-up ${
                       startDate
                         ? "bg-indigo-500/20 border-indigo-500/30 text-indigo-400 shadow-lg"
@@ -313,12 +336,17 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                   <span className="text-gray-400 font-medium">to</span>
                 </div>
                 <div className="relative flex-1">
+                  <label htmlFor="end-date" className="sr-only">
+                    End date
+                  </label>
                   <input
+                    id="end-date"
                     type="date"
                     value={endDate}
                     onChange={(e) =>
                       onDateRangeChange(startDate, e.target.value)
                     }
+                    aria-label="End date for order filter"
                     className={`group flex items-center gap-2 px-3 py-3 rounded-lg text-md font-medium transition-all duration-300 border animate-slide-up ${
                       endDate
                         ? "bg-indigo-500/20 border-indigo-500/30 text-indigo-400 shadow-lg"

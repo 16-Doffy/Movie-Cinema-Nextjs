@@ -4,11 +4,13 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { SeatLegend } from "./SeatLegend";
 
 interface SeatSelectionProps {
   seats: any[];
   selectedSeats: any[];
   heldSeats: string[];
+  userHeldSeats?: string[]; // Seats held by current user
   cart: any[];
   onSeatClick: (seat: any) => void;
   onAddToCart: () => void;
@@ -39,12 +41,50 @@ function SeatIcon({ color, selected, ...props }: { color: string; selected?: boo
   );
 }
 
+// Enhanced seat type styling with distinct visual indicators
+const getSeatTypeStyle = (seatType?: any) => {
+  if (!seatType) return {
+    color: "#22c55e", // green-500
+    typeName: "Standard",
+    price: "45,000"
+  };
+
+  const typeName = seatType.seat_type_name?.toLowerCase() || "";
+  const price = parseInt(seatType.seat_type_price || "45000").toLocaleString();
+  
+  // VIP seats - Purple theme
+  if (typeName.includes("vip") || typeName.includes("premium")) {
+    return {
+      color: "#8b5cf6", // purple-500
+      typeName: seatType.seat_type_name,
+      price
+    };
+  }
+  
+  // Child seats - Pink theme
+  if (typeName.includes("child") || typeName.includes("kid")) {
+    return {
+      color: "#ec4899", // pink-500
+      typeName: seatType.seat_type_name,
+      price
+    };
+  }
+  
+  // Standard/Adult seats - Teal theme
+  return {
+    color: "#14b8a6", // teal-500
+    typeName: seatType.seat_type_name,
+    price
+  };
+};
+
 function getSeatColor(status: string) {
   switch (status) {
-    case "selected": return "#2563eb"; // blue-600
-    case "held": return "#facc15"; // yellow-400
+    case "selected": 
+    case "user-held": return "#2563eb"; // blue-600 (user's selection - both selected and held)
+    case "held": return "#d97706"; // amber-600 (held by others)
     case "occupied": return "#ef4444"; // red-500
-    default: return "#22c55e"; // green-500
+    default: return "#22c55e"; // green-500 (available)
   }
 }
 
@@ -52,6 +92,7 @@ export function SeatSelection({
   seats,
   selectedSeats,
   heldSeats,
+  userHeldSeats,
   cart,
   onSeatClick,
   onAddToCart,
@@ -72,13 +113,18 @@ export function SeatSelection({
   const getSeatStatus = (seat: any) => {
     if (seat.status === "occupied") return "occupied";
     const isSelected = selectedSeats.find(s => s.id === seat.id);
+    const isUserHeld = userHeldSeats?.includes(seat.id);
     console.log('Seat:', seat.id, 'Selected seats:', selectedSeats.map(s => s.id), 'Is selected:', !!isSelected);
     if (isSelected) return "selected";
-    if (heldSeats.includes(seat.id)) return "held";
+    if (isUserHeld) return "user-held";
+    // Updated to check both Redis holds and database status 2 (reserved)
+    if (heldSeats.includes(seat.id) || seat.status === "reserved") return "held";
     return "available";
   };
 
   const canProceed = selectedSeats.length > 0;
+
+
 
   return (
     <div className="flex flex-col items-center w-full">
@@ -98,25 +144,17 @@ export function SeatSelection({
         </div>
       </div>
 
-      {/* Legend đẹp */}
-      <div className="flex gap-6 mb-6 bg-gray-800/80 rounded-xl px-8 py-4 shadow-lg">
-        <div className="flex items-center gap-2">
-          <SeatIcon color="#22c55e" />
-          <span className="text-gray-200">Có sẵn</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <SeatIcon color="#2563eb" />
-          <span className="text-gray-200">Đã chọn</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <SeatIcon color="#facc15" />
-          <span className="text-gray-200">Đang giữ</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <SeatIcon color="#ef4444" />
-          <span className="text-gray-200">Đã bán</span>
-        </div>
-      </div>
+      {/* Seat Legend */}
+      <SeatLegend seatTypes={Array.from(
+        new Set(seats.map(seat => seat.seat_type?.seat_type_name).filter(Boolean))
+      ).map(typeName => {
+        const seatWithType = seats.find(seat => seat.seat_type?.seat_type_name === typeName);
+        return {
+          id: (seatWithType?.seat_type?.id || typeName || 'unknown').toString(),
+          seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Tiêu chuẩn',
+          seat_type_price: seatWithType?.seat_type?.seat_type_price || "45000"
+        };
+      })} />
 
       {/* Màn hình nổi bật */}
       <div className="w-full flex flex-col items-center mb-8">
@@ -135,17 +173,50 @@ export function SeatSelection({
               {(rowSeats as any[])
                 .slice()
                 .sort((a: any, b: any) => Number(a.column) - Number(b.column))
-                .map((seat: any) => (
-                  <button
-                    key={seat.id}
-                    className="focus:outline-none"
-                    onClick={() => getSeatStatus(seat) !== 'occupied' && onSeatClick(seat)}
-                    title={`${row}${seat.column} - ${seat.seat_type?.name || 'Standard'}`}
-                    style={{ cursor: getSeatStatus(seat) === 'occupied' ? 'not-allowed' : 'pointer' }}
-                  >
-                    <SeatIcon color={getSeatColor(getSeatStatus(seat))} selected={getSeatStatus(seat) === 'selected'} />
-                  </button>
-                ))}
+                .map((seat: any) => {
+                  const seatStatus = getSeatStatus(seat);
+                  const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
+                  
+                  return (
+                    <button
+                      key={seat.id}
+                      className="focus:outline-none relative group"
+                      onClick={() => {
+                        if (seatStatus === 'occupied') return;
+                        if (seatStatus === 'held') {
+                          alert('Ghế này đang được người khác giữ và không thể chọn.');
+                          return;
+                        }
+                        onSeatClick(seat);
+                      }}
+                      title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
+                        seatStatus === 'held' ? ' (Người khác giữ)' : 
+                        seatStatus === 'user-held' ? ' (Ghế của bạn)' : ''
+                      }`}
+                      style={{ 
+                        cursor: seatStatus === 'occupied' || seatStatus === 'held' 
+                          ? 'not-allowed' 
+                          : 'pointer' 
+                      }}
+                    >
+                      <SeatIcon 
+                        color={getSeatColor(seatStatus)} 
+                        selected={seatStatus === 'selected'} 
+                      />
+                      
+                      {/* Small circle represents SEAT TYPE */}
+                      <div 
+                        className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800"
+                        style={{ backgroundColor: seatTypeStyle.color }}
+                      />
+                      
+                      {/* Price tooltip on hover */}
+                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                        {seatTypeStyle.price} VNĐ
+                      </div>
+                    </button>
+                  );
+                })}
             </div>
           </div>
         ))}
@@ -159,24 +230,30 @@ export function SeatSelection({
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
-              {selectedSeats.map((seat: any) => (
-                <div key={seat.id} className="flex items-center justify-between p-2 bg-gray-700/50 rounded">
-                  <div className="flex items-center gap-2">
-                    <SeatIcon color="#2563eb" selected />
-                    <span className="text-white">
-                      {seat.row}{seat.column} - {seat.audience_type}
-                    </span>
+              {selectedSeats.map((seat: any) => {
+                const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
+                return (
+                  <div key={seat.id} className="flex items-center justify-between p-2 bg-gray-700/50 rounded">
+                    <div className="flex items-center gap-2">
+                      <SeatIcon color="#2563eb" selected />
+                      <div className="text-left">
+                        <span className="text-white">
+                          {seat.row}{seat.column} - {seat.audience_type}
+                        </span>
+                        <div className="text-gray-400 text-sm">{seatTypeStyle.typeName}</div>
+                      </div>
+                    </div>
+                    <Badge variant="secondary">
+                      {seat.price.toLocaleString()} VNĐ
+                    </Badge>
                   </div>
-                  <Badge variant="secondary">
-                    {seat.price.toLocaleString()} VNĐ
-                  </Badge>
-                </div>
-              ))}
+                );
+              })}
               <div className="border-t border-gray-600 pt-2 mt-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-white font-semibold">Tổng:</span>
-                  <span className="text-white font-bold">
-                    {selectedSeats.reduce((sum: number, seat: any) => sum + seat.price, 0).toLocaleString()} VNĐ
+                  <span className="text-white font-semibold">Tổng cộng:</span>
+                  <span className="text-white font-bold text-lg">
+                    {selectedSeats.reduce((total: number, seat: any) => total + seat.price, 0).toLocaleString()} VNĐ
                   </span>
                 </div>
               </div>
