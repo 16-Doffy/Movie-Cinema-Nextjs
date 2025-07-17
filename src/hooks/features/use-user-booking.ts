@@ -123,7 +123,8 @@ export function useUserBooking(
 
       const orphanCheck = seats.checkOrphanSeatRule(seat);
 
-      if (orphanCheck.hasOrphan && !orphanCheck.isNearSoldOut) {
+      // Luôn hiển thị cảnh báo khi có ghế lẻ, không phụ thuộc vào occupancy rate
+      if (orphanCheck.hasOrphan) {
         flow.showOrphanWarning({
           seatId: `${seat.row}${seat.column}`,
           orphanSeat: orphanCheck.orphanSeat || "",
@@ -145,6 +146,7 @@ export function useUserBooking(
         return;
       }
 
+      // Cho phép chọn ghế bình thường nếu không tạo ra ghế lẻ
       const newSeat = {
         id: seat.id,
         row: seat.row,

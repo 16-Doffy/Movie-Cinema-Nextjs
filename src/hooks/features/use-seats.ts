@@ -98,8 +98,9 @@ export function useSeats(scheduleId: number | null) {
         s.status === "available" &&
         !selectedSeats.find((sel) => sel.id === s.id)
     ).length;
-    const occupancyRate = ((totalSeats - availableSeats) / totalSeats) * 100;
-    const isNearSoldOut = occupancyRate >= 85;
+    const occupancyRate = ((totalSeats - availableSeats) / totalSeats) * 10;
+    // Tăng ngưỡng từ85% lên 90% để ít cảnh báo hơn
+    const isNearSoldOut = occupancyRate >= 90;
 
     const seatStatusMap = new Map<
       string,
@@ -168,7 +169,8 @@ export function useSeats(scheduleId: number | null) {
       orphanSeat: orphanSeats[0],
       isNearSoldOut,
       alternatives: [...new Set(alternatives)],
-      severity: hasOrphan ? (isNearSoldOut ? "warning" : "warning") : "none",
+      // Luôn cảnh báo khi có ghế lẻ, không phụ thuộc vào occupancy rate
+      severity: hasOrphan ? "warning" : "none",
     };
   };
 

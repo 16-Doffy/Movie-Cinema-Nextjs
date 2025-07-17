@@ -92,13 +92,6 @@ export const BookingSummary = ({
                 </span>
               ))}
             </div>
-            {/* Total ticket price */}
-            <div className="flex justify-between items-center mt-2">
-              <span className="text-white font-semibold">Tổng tiền vé</span>
-              <span className="text-base font-bold text-purple-300">
-                {selectedSeats.reduce((sum, seat) => sum + (seat.seat_type && seat.seat_type.seat_type_price ? Number(seat.seat_type.seat_type_price) : 0), 0).toLocaleString()} VNĐ
-              </span>
-            </div>
           </div>
         )}
 

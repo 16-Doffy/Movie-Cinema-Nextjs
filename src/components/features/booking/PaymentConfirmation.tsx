@@ -290,37 +290,6 @@ export const PaymentConfirmation = ({
           </div>
         )}
 
-        {/* Enhanced Customer ID Section */}
-        <div className="p-5 bg-gradient-to-r from-purple-500/10 to-purple-700/10 border border-purple-500/30 rounded-xl">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="p-2 bg-purple-500/20 rounded-full">
-              <User className="h-5 w-5 text-purple-400" />
-            </div>
-            <div>
-              <p className="text-purple-300 font-semibold">
-                Thành viên
-              </p>
-              <p className="text-purple-200 text-xs">
-                Nhập ID để tích điểm và hưởng ưu đãi
-              </p>
-            </div>
-            <Star className="h-4 w-4 text-purple-400 animate-pulse" />
-          </div>
-          <Input
-            type="text"
-            placeholder="Nhập ID thành viên để tích điểm..."
-            value={customerId}
-            onChange={(e) => onCustomerIdChange(e.target.value)}
-            className="bg-gray-800/50 border-gray-600 text-white placeholder-gray-400 focus:border-purple-500 focus:ring-1 focus:ring-purple-500/50 transition-all duration-200"
-          />
-          {customerId && (
-            <div className="mt-2 flex items-center gap-2 text-xs text-purple-300">
-              <Star className="h-3 w-3" />
-              Thành viên sẽ được tích điểm cho lần mua này
-            </div>
-          )}
-        </div>
-
         {/* Enhanced Payment Method Selection */}
         <div className="p-5 bg-gradient-to-r from-blue-500/10 to-blue-700/10 border border-blue-500/30 rounded-xl">
           <div className="flex items-center gap-3 mb-4">
