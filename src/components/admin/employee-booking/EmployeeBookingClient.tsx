@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
-import { isMovieActive } from "@/hooks/features/use-movies";
 import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
 import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
 import {
@@ -14,56 +13,18 @@ import {
   BookingConfirmationContainer,
   OrderSummary,
 } from "@/components/admin/employee-booking";
-import { Movie } from "@/api/modules/movies";
-import { Product } from "@/api/modules/products";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
-interface EmployeeBookingClientProps {
-  initialMovies?: Movie[];
-  initialProducts?: Product[];
-}
-
-export function EmployeeBookingClient({
-  initialMovies = [],
-  initialProducts = [],
-}: EmployeeBookingClientProps) {
+export function EmployeeBookingClient() {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
-  // Filter movies to only show currently active ones (from_date <= now <= to_date)
-  const activeMovies = initialMovies.filter(
-    (movie) => isMovieActive(movie as any) // Type conversion needed since Movie and EmployeeBookingMovie have slight differences
-  );
-
-  // Filter and transform products to match EmployeeBookingProduct interface
-  const transformedProducts = initialProducts
-    .filter(
-      (
-        product
-      ): product is Required<
-        Pick<Product, "id" | "name" | "price" | "category" | "type">
-      > &
-        Product =>
-        product.id !== undefined &&
-        product.name !== undefined &&
-        product.price !== undefined &&
-        product.category !== undefined &&
-        product.type !== undefined
-    )
-    .map((product) => ({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      category: product.category,
-      type: product.type,
-      discount: product.discount || null,
-    }));
+  // Products will be fetched and transformed by the useEmployeeBooking hook
 
   const {
-    movies,
     schedules,
     schedulesTimeout,
     selectedDate,
@@ -82,6 +43,7 @@ export function EmployeeBookingClient({
     step,
     setStep,
     heldSeats,
+    userHeldSeats,
     orphanWarning,
     closeOrphanWarning,
     handleSeatClick,
@@ -91,7 +53,7 @@ export function EmployeeBookingClient({
     getTotalPrice,
     handlePayment,
     resetBooking,
-  } = useEmployeeBooking(activeMovies, transformedProducts);
+  } = useEmployeeBooking([], []);
 
   const handleBack = (targetStep: EmployeeBookingStep) => {
     const currentIndex = EMPLOYEE_BOOKING_STEPS.indexOf(step);
@@ -169,7 +131,6 @@ export function EmployeeBookingClient({
           {/* Step 1: Enhanced Movie Selection */}
           {step === "movie" && (
             <MovieScheduleContainer
-              movies={movies}
               schedules={schedules}
               schedulesTimeout={schedulesTimeout}
               selectedDate={selectedDate || ""}
@@ -189,6 +150,7 @@ export function EmployeeBookingClient({
               seats={seats}
               selectedSeats={selectedSeats}
               heldSeats={heldSeats}
+              userHeldSeats={userHeldSeats}
               cart={cart}
               onSeatClick={handleSeatClick}
               onAddToCart={addToCart}

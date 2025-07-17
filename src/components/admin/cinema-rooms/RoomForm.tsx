@@ -14,10 +14,10 @@ import {
   AlertCircle,
   CheckCircle,
 } from "lucide-react";
-import { 
-  CinemaRoom, 
-  CreateCinemaRoomDto, 
-  UpdateCinemaRoomDto 
+import {
+  CinemaRoom,
+  CreateCinemaRoomDto,
+  UpdateCinemaRoomDto,
 } from "@/api/modules/cinema-rooms";
 
 interface RoomFormProps {
@@ -78,7 +78,7 @@ export default function RoomForm({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    
+
     // Clear error when user starts typing
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
@@ -94,7 +94,7 @@ export default function RoomForm({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validate all fields
     const newErrors: Record<string, string> = {};
     Object.keys(formData).forEach((key) => {
@@ -142,10 +142,9 @@ export default function RoomForm({
                   {editingRoom ? "Edit Cinema Room" : "Create Cinema Room"}
                 </CardTitle>
                 <p className="text-sm text-muted-foreground">
-                  {editingRoom 
-                    ? "Update the cinema room information" 
-                    : "Add a new cinema room to your theater"
-                  }
+                  {editingRoom
+                    ? "Update the cinema room information"
+                    : "Add a new cinema room to your theater"}
                 </p>
               </div>
             </div>
@@ -154,6 +153,7 @@ export default function RoomForm({
               size="sm"
               onClick={handleClose}
               disabled={loading}
+              aria-label="Close form"
               className="text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -166,7 +166,10 @@ export default function RoomForm({
           <CardContent className="p-6 space-y-6">
             {/* Room Name Field */}
             <div className="space-y-2">
-              <label htmlFor="cinema_room_name" className="text-sm font-medium flex items-center gap-2">
+              <label
+                htmlFor="cinema_room_name"
+                className="text-sm font-medium flex items-center gap-2"
+              >
                 <Building2 className="h-4 w-4 text-red-500" />
                 Room Name
                 <span className="text-red-500">*</span>
@@ -189,23 +192,29 @@ export default function RoomForm({
                 disabled={loading}
                 autoFocus
               />
-              
+
               {/* Field Status */}
               <div className="flex items-center gap-2 min-h-[20px]">
                 {errors.cinema_room_name && touched.cinema_room_name ? (
                   <>
                     <AlertCircle className="h-4 w-4 text-red-500" />
-                    <span className="text-sm text-red-500">{errors.cinema_room_name}</span>
+                    <span className="text-sm text-red-500">
+                      {errors.cinema_room_name}
+                    </span>
                   </>
                 ) : isValid ? (
                   <>
                     <CheckCircle className="h-4 w-4 text-green-500" />
-                    <span className="text-sm text-green-600">Room name looks good!</span>
+                    <span className="text-sm text-green-600">
+                      Room name looks good!
+                    </span>
                   </>
                 ) : touched.cinema_room_name ? (
                   <>
                     <AlertCircle className="h-4 w-4 text-amber-500" />
-                    <span className="text-sm text-muted-foreground">Please enter a room name</span>
+                    <span className="text-sm text-muted-foreground">
+                      Please enter a room name
+                    </span>
                   </>
                 ) : null}
               </div>
@@ -214,13 +223,17 @@ export default function RoomForm({
             {/* Preview */}
             {formData.cinema_room_name.trim() && (
               <div className="p-4 rounded-lg bg-gradient-to-r from-red-50 to-rose-50 border border-red-100">
-                <h4 className="text-sm font-medium text-red-800 mb-2">Preview</h4>
+                <h4 className="text-sm font-medium text-red-800 mb-2">
+                  Preview
+                </h4>
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-red-100">
                     <Building2 className="h-4 w-4 text-red-600" />
                   </div>
                   <div>
-                    <p className="font-medium text-red-900">{formData.cinema_room_name}</p>
+                    <p className="font-medium text-red-900">
+                      {formData.cinema_room_name}
+                    </p>
                     <p className="text-xs text-red-600">Cinema Room</p>
                   </div>
                   <Badge className="ml-auto bg-green-100 text-green-800 border-green-200">
@@ -229,17 +242,6 @@ export default function RoomForm({
                 </div>
               </div>
             )}
-
-            {/* Examples */}
-            <div className="p-4 rounded-lg bg-muted/50">
-              <h4 className="text-sm font-medium mb-2">Examples:</h4>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <span className="px-2 py-1 rounded bg-background border">Room A</span>
-                <span className="px-2 py-1 rounded bg-background border">Hall 1</span>
-                <span className="px-2 py-1 rounded bg-background border">IMAX Theater</span>
-                <span className="px-2 py-1 rounded bg-background border">VIP Lounge</span>
-              </div>
-            </div>
           </CardContent>
 
           {/* Actions */}
@@ -247,6 +249,7 @@ export default function RoomForm({
             <Button
               type="submit"
               disabled={loading || !isValid}
+              aria-label={editingRoom ? "Update cinema room" : "Create cinema room"}
               className="flex-1 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 disabled:opacity-50"
             >
               {loading ? (
@@ -256,7 +259,11 @@ export default function RoomForm({
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  {editingRoom ? <Edit className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+                  {editingRoom ? (
+                    <Edit className="h-4 w-4" />
+                  ) : (
+                    <Plus className="h-4 w-4" />
+                  )}
                   <span>{editingRoom ? "Update Room" : "Create Room"}</span>
                 </div>
               )}
@@ -266,6 +273,7 @@ export default function RoomForm({
               variant="outline"
               onClick={handleClose}
               disabled={loading}
+              aria-label="Cancel form"
               className="px-6"
             >
               Cancel
@@ -275,4 +283,4 @@ export default function RoomForm({
       </Card>
     </div>
   );
-} 
+}

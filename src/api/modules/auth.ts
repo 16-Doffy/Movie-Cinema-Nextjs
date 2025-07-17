@@ -60,8 +60,8 @@ export const authApi = {
 
       if (!redirected) {
         // if (role === 1) window.location.href = "/";
-        if (role === 2) window.location.href = "/admin";
-        else if (role === 3) window.location.href = "/admin";
+        if (role === 2) window.location.href = "/admin/employee-booking";
+        else if (role === 3) window.location.href = "/admin/analytics";
 
         sessionStorage.setItem("hasRedirected", "true");
       }
@@ -91,7 +91,8 @@ export const authApi = {
     }
 
     try {
-      const res = await fetcher(
+      // fetcher đã return JSON data, không phải raw response
+      const data = await fetcher(
         buildUrl("/auth/refreshToken"),
         {
           method: "POST",
@@ -101,12 +102,6 @@ export const authApi = {
         { auth: false }
       );
 
-      if (!res.ok) {
-        const errorText = await res.text();console.error(`❌ Refresh failed: ${res.status} - ${errorText}`);
-        throw new Error(AUTH_ERRORS.REFRESH_FAILED);
-      }
-
-      const data = await res.json();
       const newAccessToken = data.access_token;
 
       if (!newAccessToken) {
@@ -123,6 +118,9 @@ export const authApi = {
       return newAccessToken;
     } catch (err) {
       console.error("❌ Failed to refresh token:", err);
+      // Clear tokens khi refresh thất bại
+      Cookies.remove(TOKEN_KEYS.ACCESS);
+      Cookies.remove(TOKEN_KEYS.REFRESH);
       handleApiError(err);
     }
   },

@@ -1,16 +1,18 @@
 import { Card } from "@/components/ui/card";
 import { Ticket } from "lucide-react";
 import { SeatIcon } from "./SeatIcon";
+import { SeatLegend } from "./server/SeatLegend";
 import type {
   EmployeeBookingSeat,
   EmployeeBookingSelectedSeat,
   EmployeeBookingCartItem,
-} from "@/types";
+} from "@/api/types";
 
 interface SeatSelectionProps {
   seats: EmployeeBookingSeat[];
   selectedSeats: EmployeeBookingSelectedSeat[];
   heldSeats: string[];
+  userHeldSeats?: string[]; // Seats held by the current user
   cart: EmployeeBookingCartItem[];
   onSeatClick: (seat: EmployeeBookingSeat) => void;
   onAddToCart: () => void;
@@ -18,68 +20,149 @@ interface SeatSelectionProps {
   onNext: () => void;
 }
 
+// Enhanced seat type styling with distinct visual indicators
+const getSeatTypeStyle = (seatType?: any) => {
+  if (!seatType)
+    return {
+      baseColor: "text-gray-500",
+      baseFill: "#6B7280",
+      borderColor: "border-gray-400",
+      bgGradient: "from-gray-500/10 to-gray-600/10",
+      typeName: "Standard",
+      price: "45,000",
+    };
+
+  const typeName = seatType.seat_type_name?.toLowerCase() || "";
+  const price = parseInt(seatType.seat_type_price || "45000").toLocaleString();
+
+  // VIP seats - Purple/Gold theme
+  if (typeName.includes("vip") || typeName.includes("premium")) {
+    return {
+      baseColor: "text-purple-500",
+      baseFill: "#8B5CF6",
+      borderColor: "border-purple-400",
+      bgGradient: "from-purple-500/10 to-purple-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
+  }
+
+  // Child seats - Pink/Light theme
+  if (typeName.includes("child") || typeName.includes("kid")) {
+    return {
+      baseColor: "text-pink-500",
+      baseFill: "#EC4899",
+      borderColor: "border-pink-400",
+      bgGradient: "from-pink-500/10 to-pink-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
+  }
+
+  // Standard/Adult seats - Teal theme
+  return {
+    baseColor: "text-teal-500",
+    baseFill: "#14B8A6",
+    borderColor: "border-teal-400",
+    bgGradient: "from-teal-500/10 to-teal-600/10",
+    typeName: seatType.seat_type_name,
+    price,
+  };
+};
+
 export const SeatSelection = ({
   seats,
   selectedSeats,
   heldSeats,
+  userHeldSeats = [],
   onSeatClick,
 }: SeatSelectionProps) => {
   const renderSeat = (seat: EmployeeBookingSeat) => {
     const isSelected = selectedSeats.find((s) => s.id === seat.id);
     const seatStatus = seat.status;
     const isDisabled = seatStatus == "occupied";
-    const isHeld = heldSeats.includes(seat.id);
+    const isHeldByUser = userHeldSeats.includes(seat.id);
+    // Only check Redis holds - ignore database "reserved" status as it's now interactable
+    const isHeldByOther = heldSeats.includes(seat.id) && !isHeldByUser;
 
-    let iconColor = "text-gray-500"; // Available (default)
-    let fillColor = "#6B7280"; // Available fill
+    const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
 
-    // Status-based styling with more distinct colors
+    // Seat color represents STATUS
+    let iconColor = "text-emerald-500"; // Available (default)
+    let fillColor = "#10B981";
+
+    // Status-based styling for main seat
     if (seatStatus === "occupied") {
       iconColor = "text-red-500"; // Red for occupied
       fillColor = "#DC2626";
-    } else if (seatStatus === "reserved" || isHeld) {
-      iconColor = "text-yellow-500"; // Yellow for reserved/held
-      fillColor = "#EAB308";
-    } else if (seatStatus === "available") {
-      iconColor = "text-emerald-500"; // Green for available
-      fillColor = "#10B981";
+    } else if (isHeldByOther) {
+      iconColor = "text-amber-600"; // Amber for seats held by others
+      fillColor = "#D97706";
+    } else if (isSelected || isHeldByUser) {
+      // Both selected and user-held seats should appear as selected (blue)
+      iconColor = "text-blue-500"; // Blue for user's selection (both held and selected)
+      fillColor = "#3B82F6";
     }
 
-    // Override with selection style
-    if (isSelected) {
-      iconColor = "text-orange-500";
-      fillColor = "#F97316";
-    }
+    // Determine cursor and interaction state
+    // Any seat with blue line (selected or user-held) should be interactive
+    const hasBlueLineIndicator = isSelected || isHeldByUser;
+    const isInteractable =
+      hasBlueLineIndicator || (!isDisabled && !isHeldByOther);
 
     return (
       <button
         key={seat.id}
         onClick={() => onSeatClick(seat)}
-        disabled={isDisabled}
+        disabled={!isInteractable}
         className={`relative transition-all duration-300 ${
-          !isDisabled ? "hover:scale-110" : "cursor-not-allowed opacity-75"
-        } p-1`}
-        aria-label={`Seat ${seat.row}${seat.column} - ${seatStatus}`}
-        title={`${seat.row}${seat.column} - ${seatStatus}${
-          isHeld ? " (held)" : ""
+          isInteractable ? "hover:scale-110" : "cursor-not-allowed opacity-75"
+        } p-1 group`}
+        aria-label={`Seat ${seat.row}${seat.column} - ${seatTypeStyle.typeName} - ${seatTypeStyle.price} VND`}
+        title={`${seat.row}${seat.column} - ${seatTypeStyle.typeName} (${
+          seatTypeStyle.price
+        } VND)${
+          isHeldByOther
+            ? " - Held by another user"
+            : isHeldByUser
+            ? " - Held by you (click to release)"
+            : isSelected
+            ? " - Selected (click to deselect)"
+            : ""
         }`}
       >
         <SeatIcon
-          className={`w-8 h-8 ${iconColor} drop-shadow-sm`}
+          className={`w-8 h-8 ${iconColor} drop-shadow-sm transition-all duration-300`}
           fill={fillColor}
         />
-        {/* Status indicator */}
+
+        {/* Small circle represents SEAT TYPE */}
         <div
-          className={`absolute -top-1 -right-1 w-3 h-3 rounded-full ${
-            seatStatus === "occupied"
-              ? "bg-red-500"
-              : seatStatus === "reserved" || isHeld
-              ? "bg-yellow-500"
-              : seatStatus === "available"
-              ? "bg-emerald-500"
-              : "bg-gray-500"
-          }`}
+          className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800`}
+          style={{ backgroundColor: seatTypeStyle.baseFill }}
+          onClick={(e) => {
+            // Ensure clicking the circle triggers the button's onClick
+            e.stopPropagation();
+            if (e.currentTarget.parentElement) {
+              e.currentTarget.parentElement.click();
+            }
+          }}
         />
+
+        {/* Enhanced visual indicator for user-held seats */}
+        {isHeldByUser && !isSelected && (
+          <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-blue-500 border-2 border-gray-800 animate-pulse" />
+        )}
+
+        {/* Simple blue line below selected seats */}
+        {(isSelected || isHeldByUser) && (
+          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50" />
+        )}
+
+        {/* Price tooltip on hover */}
+        <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+          {seatTypeStyle.price} VND
+        </div>
       </button>
     );
   };
@@ -104,48 +187,34 @@ export const SeatSelection = ({
             SCREEN
           </p>
         </div>
-        <div className="flex flex-wrap justify-center gap-6 text-sm">
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-full border border-green-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-emerald-500 drop-shadow-lg"
-                fill="#10B981"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/50" />
-            </div>
-            <span className="text-emerald-300 font-medium">Available</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 rounded-full border border-yellow-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-yellow-500 drop-shadow-lg"
-                fill="#EAB308"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-yellow-500 shadow-lg shadow-yellow-500/50" />
-            </div>
-            <span className="text-yellow-300 font-medium">Reserved/Held</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-red-500/10 to-red-600/10 rounded-full border border-red-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-red-500 drop-shadow-lg"
-                fill="#DC2626"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-red-500 shadow-lg shadow-red-500/50" />
-            </div>
-            <span className="text-red-300 font-medium">Occupied</span>
-          </div>
-          <div className="flex items-center gap-3 px-4 py-2 bg-gradient-to-r from-orange-500/10 to-orange-600/10 rounded-full border border-orange-500/30">
-            <div className="relative">
-              <SeatIcon
-                className="w-6 h-6 text-orange-500 drop-shadow-lg"
-                fill="#F97316"
-              />
-              <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-orange-500 shadow-lg shadow-orange-500/50" />
-            </div>
-            <span className="text-orange-300 font-medium">Selected</span>
-          </div>
-        </div>
+
+        {/* Seat Legend */}
+        <SeatLegend
+          seatTypes={Array.from(
+            new Set(
+              seats
+                .map((seat) => seat.seat_type?.seat_type_name)
+                .filter(Boolean)
+            )
+          ).map((typeName) => {
+            const seatWithType = seats.find(
+              (seat) => seat.seat_type?.seat_type_name === typeName
+            );
+            return {
+              id: (
+                seatWithType?.seat_type?.id ||
+                typeName ||
+                "unknown"
+              ).toString(),
+              seat_type_name:
+                seatWithType?.seat_type?.seat_type_name ||
+                typeName ||
+                "Standard",
+              seat_type_price:
+                seatWithType?.seat_type?.seat_type_price || "45000",
+            };
+          })}
+        />
       </div>
 
       {/* Seat Map */}
@@ -155,54 +224,94 @@ export const SeatSelection = ({
             <p className="text-gray-400">Loading seats...</p>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-4 max-w-none">
-            {Object.entries(
-              seats.reduce((acc, seat) => {
-                if (!acc[seat.row]) acc[seat.row] = [];
-                acc[seat.row].push(seat);
-                return acc;
-              }, {} as Record<string, typeof seats>)
-            )
-              .sort(([rowA], [rowB]) => rowA.localeCompare(rowB))
-              .map(([row, seatsInRow]) => {
-                const sortedSeats = seatsInRow.sort(
-                  (a, b) => parseInt(a.column) - parseInt(b.column)
-                );
-                const midPoint = Math.floor(sortedSeats.length / 2);
-                const leftSeats = sortedSeats.slice(0, midPoint);
-                const rightSeats = sortedSeats.slice(midPoint);
+          (() => {
+            // Find all unique rows and columns (columns as numbers)
+            const rowSet = new Set(seats.map((s) => s.row));
+            const colSet = new Set(seats.map((s) => Number(s.column)));
+            const rows = Array.from(rowSet).sort();
+            const cols = Array.from(colSet).sort((a, b) => a - b);
 
-                return (
-                  <div
-                    key={row}
-                    className="flex items-center justify-center gap-2 w-full max-w-none"
+            // Build a map: { [row]: { [column]: seat } }
+            const seatMap: Record<
+              string,
+              Record<string, EmployeeBookingSeat>
+            > = {};
+            seats.forEach((seat) => {
+              if (!seatMap[seat.row]) seatMap[seat.row] = {};
+              seatMap[seat.row][seat.column] = seat;
+            });
+
+            // Helper for column legend
+            const renderColLegend = (keyPrefix: string) => (
+              <div className="flex flex-row items-center gap-0 space-x-2 my-10">
+                <span className="w-4 h-8" />
+                {cols.map((col) => (
+                  <span
+                    key={`${keyPrefix}-col-${col}`}
+                    className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-gray-400"
                   >
-                    <span className="w-4 text-sm font-medium text-gray-400">
-                      {row}
-                    </span>
-                    <div
-                      className="flex justify-end gap-1 min-w-0"
-                      style={{ flex: "1 1 auto" }}
-                    >
-                      {leftSeats.map((seat) => renderSeat(seat))}
-                    </div>
-                    <div
-                      className="w-8 md:w-12 flex-shrink-0"
-                      aria-hidden="true"
-                    ></div>
-                    <div
-                      className="flex justify-start gap-1 min-w-0"
-                      style={{ flex: "1 1 auto" }}
-                    >
-                      {rightSeats.map((seat) => renderSeat(seat))}
-                    </div>
-                    <span className="w-4 text-sm font-medium text-gray-400">
-                      {row}
-                    </span>
+                    {col}
+                  </span>
+                ))}
+                <span className="w-4 h-8" />
+              </div>
+            );
+
+            return (
+              <div className="flex flex-col items-center gap-0">
+                {/* Top column legend */}
+                {/* Seat grid with row legends */}
+                <div className="flex flex-row items-center gap-0">
+                  {/* Left row legend */}
+                  <div className="flex flex-col justify-center gap-0 mr-32 space-y-2">
+                    {rows.map((row) => (
+                      <span
+                        key={`legend-left-${row}`}
+                        className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
+                      >
+                        {row}
+                      </span>
+                    ))}
                   </div>
-                );
-              })}
-          </div>
+                  {/* Seat grid */}
+                  <div className="flex flex-col items-center gap-0">
+                    {rows.map((row) => (
+                      <div
+                        key={row}
+                        className="flex flex-row items-center gap-0 space"
+                      >
+                        {cols.map((col) => {
+                          const seat = seatMap[row]?.[String(col)];
+                          return seat ? (
+                            renderSeat(seat)
+                          ) : (
+                            <div
+                              key={`empty-${row}-${col}`}
+                              className="w-8 h-8"
+                              aria-hidden="true"
+                            />
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                  {/* Right row legend */}
+                  <div className="flex flex-col justify-center gap-0 ml-32 space-y-2">
+                    {rows.map((row) => (
+                      <span
+                        key={`legend-right-${row}`}
+                        className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
+                      >
+                        {row}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                {/* Bottom column legend */}
+                {renderColLegend("bottom")}
+              </div>
+            );
+          })()
         )}
       </div>
     </Card>

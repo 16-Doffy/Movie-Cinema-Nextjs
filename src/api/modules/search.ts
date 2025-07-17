@@ -5,14 +5,11 @@ const BASE_URL = 'https://benestjs-production.up.railway.app';
 
 export const getAllMovies = async (): Promise<MovieSearchResult[]> => {
   try {
-    const response = await axios.get(`${BASE_URL}/movies`);
+    const response = await axios.get(`${BASE_URL}/movies/user`);
     console.log('API Response:', response.data);
-    
-    // Ensure we return an array
     if (Array.isArray(response.data)) {
       return response.data;
     } else if (response.data && Array.isArray(response.data.data)) {
-      // If the API returns { data: [...] }
       return response.data.data;
     } else {
       console.error('API response is not an array:', response.data);

@@ -9,8 +9,9 @@ import {
   Sparkles,
   Film,
   Award,
+
 } from "lucide-react";
-import { SITE_STATS } from "@/constants";
+import Link from "next/link";
 
 export function HeroSection() {
   return (
@@ -56,26 +57,25 @@ export function HeroSection() {
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 pt-4">
-              <Button
-                size="lg"
-                className="px-8 py-6 text-lg rounded-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-xl shadow-primary/20 hover:shadow-2xl hover:shadow-primary/25 transition-all duration-300 transform hover:scale-105"
-              >
-                <Play className="h-5 w-5 mr-2" />
-                Book Tickets Now
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="px-8 py-6 text-lg rounded-full border-2 border-primary/50 hover:border-primary hover:bg-primary/10 text-foreground hover:text-primary transition-all duration-300"
-              >
-                <Film className="h-5 w-5 mr-2" />
-                Explore Movies
-              </Button>
-            </div>
+ <div className="flex flex-col sm:flex-row gap-4 pt-4">
+  <Link
+    href="/booking"
+    className="flex items-center px-8 py-3 text-lg rounded-full bg-gradient-to-r from-red-700 to-black transition-all duration-300 hover:scale-105"
+  >
+    <Ticket className="h-5 w-5 mr-2" />
+    Book Tickets Now
+  </Link>
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-3 gap-8 pt-8 border-t border-border/50">
+  <Link
+    href="/search"
+    className="flex items-center px-8 py-3 text-lg rounded-full bg-gradient-to-r from-red-700 to-black transition-all duration-300 hover:scale-105"
+  >
+    <Film className="h-5 w-5 mr-2" /> {/* Hoặc Search */}
+    Explore Movies
+  </Link>
+</div>
+
+            {/* <div className="grid grid-cols-3 gap-8 pt-8 border-t border-border/50">
               <div className="text-center">
                 <div className="text-2xl font-bold text-primary">{SITE_STATS.customers}</div>
                 <div className="text-sm text-muted-foreground">
@@ -90,7 +90,7 @@ export function HeroSection() {
                 <div className="text-2xl font-bold text-primary">{SITE_STATS.rating}</div>
                 <div className="text-sm text-muted-foreground">Rating</div>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Visual Section */}
@@ -161,4 +161,4 @@ export function HeroSection() {
       </div>
     </section>
   );
-} 
+}

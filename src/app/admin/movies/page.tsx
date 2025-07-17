@@ -1,5 +1,6 @@
 import { MovieManagementClient } from "./MovieManagementClient";
 import { movieServerApi } from "@/api/modules/movies-server";
+import { actorsApi } from "@/api/modules/actors";
 import { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Movies Management | Admin",
@@ -7,27 +8,11 @@ export const metadata: Metadata = {
 };
 export default async function AdminMoviesPage() {
   try {
-    const [moviesData, genresData, actorsData] = await Promise.all([
-      movieServerApi.getAllMovies(1, 1000), // Fetch all movies with high limit
-      movieServerApi.getAllGenres(),
-      movieServerApi.getAllActors(),
-    ]);
-
-    // Filter active data
-    const activeGenres = genresData.filter((genre) => !genre.is_deleted);
-    const activeActors = actorsData.filter((actor) => !actor.is_deleted);
-
     // Versions require authentication, so we'll fetch them on the client-side
-    const activeVersions: any[] = [];
 
     return (
       <div className="container mx-auto px-4 py-8">
-        <MovieManagementClient
-          initialMovies={moviesData}
-          initialGenres={activeGenres}
-          initialActors={activeActors}
-          initialVersions={activeVersions}
-        />
+        <MovieManagementClient />
       </div>
     );
   } catch (error) {

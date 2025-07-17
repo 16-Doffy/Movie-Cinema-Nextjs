@@ -1,4 +1,4 @@
-import { Ticket } from "@/types";
+import { Ticket } from "@/api/types";
 import { formatDate, formatTime, generateId } from "@/lib/utils";
 
 // Error handling for admin operations

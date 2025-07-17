@@ -2,7 +2,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, CheckCircle, Clock, Film, Monitor } from "lucide-react";
 import { WeeklyScheduleSelector } from "./WeeklyScheduleSelector";
-import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/types";
+import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/api/types";
 import { formatVietnameseDate, formatVietnameseTime } from "@/lib/utils";
 import Image from "next/image";
 

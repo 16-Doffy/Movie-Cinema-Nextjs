@@ -1,4 +1,4 @@
-import { buildUrl, fetcher } from '../utils';
+import { buildUrl, fetcher } from "../utils";
 
 // Định nghĩa kiểu dữ liệu cho response của order
 export interface OrderResponse {
@@ -19,6 +19,15 @@ export interface OrderResponse {
     id: number;
     name: string;
   };
+  schedule?: {
+    id: number;
+    start_time: string;
+    end_time: string;
+  };
+  movie?: {
+    id: number;
+    name: string;
+  };
   orderDetails: Array<{
     id: string;
     total_each_ticket: string;
@@ -31,16 +40,10 @@ export interface OrderResponse {
     ticketType: {
       ticket_name: string;
     };
-    start_movie_time: string;
-    end_movie_time: string;
-    movie: {
-      id: number;
-      name: string;
-    };
   }>;
   orderExtras: Array<{
     id: string;
-    quantity: string;
+    quantity: number;
     unit_price: string;
     status: string;
     product: {
@@ -49,18 +52,10 @@ export interface OrderResponse {
       type: string;
       price: string;
     };
-    ticketType: {
-      ticket_name: string;
-    };
-    start_movie_time: string;
-    end_movie_time: string;
-    movie: {
-      id: number;
-      name: string;
-    };
   }>;
   transaction: {
     transaction_code: string;
+    transaction_date?: string;
     status: string;
     PaymentMethod: {
       method_name: string;
@@ -73,11 +68,13 @@ export interface OrderResponse {
  * @param id Order ID
  * @returns OrderResponse hoặc undefined nếu lỗi
  */
-export const getOrderByOrderId = async (id: string | number): Promise<OrderResponse | undefined> => {
+export const getOrderByOrderId = async (
+  id: string | number
+): Promise<OrderResponse | undefined> => {
   try {
     return await fetcher(buildUrl(`/order/${id}`));
   } catch (error) {
-    console.error('Error fetching order:', error);
+    console.error("Error fetching order:", error);
     return undefined;
   }
 };

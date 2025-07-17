@@ -8,9 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import Spinner from "@/components/ui/Spinner";
 import Modal from "@/components/ui/Modal/Modal";
 import {
-  Plus,
   Search,
-  Edit,
   Trash2,
   Armchair,
   AlertCircle,
@@ -21,12 +19,12 @@ import {
 import {
   seatsApi,
   cinemaRoomsApi,
+  seatTypesApi,
   Seat,
   CinemaRoom,
   SeatType,
   BulkCreateSeatDto,
-  CreateSeatDto,
-  UpdateSeatDto,
+  SeatSectionDto,
 } from "@/api/modules/cinema-rooms";
 
 export default function SeatManagement() {
@@ -41,24 +39,18 @@ export default function SeatManagement() {
 
   // Modal states
   const [showBulkForm, setShowBulkForm] = useState(false);
-  const [showSeatForm, setShowSeatForm] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [editingSeat, setEditingSeat] = useState<Seat | null>(null);
   const [seatToDelete, setSeatToDelete] = useState<Seat | null>(null);
 
   // Form data
   const [bulkFormData, setBulkFormData] = useState<BulkCreateSeatDto>({
-    seat_rows: 5,
     seat_column: 8,
-    seat_type_id: 1,
-    cinema_room_id: "",
-  });
-
-  const [seatFormData, setSeatFormData] = useState<CreateSeatDto>({
-    id: "",
-    seat_row: "",
-    seat_column: "",
-    seat_type_id: 1,
+    sections: [
+      {
+        seat_type_id: seatTypes[0]?.id || 1,
+        seat_rows: 5,
+      },
+    ],
     cinema_room_id: "",
   });
 
@@ -66,35 +58,15 @@ export default function SeatManagement() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [seatsData, roomsData] = await Promise.all([
+      const [seatsData, roomsData, seatTypesData] = await Promise.all([
         seatsApi.getAll(),
         cinemaRoomsApi.getAll(),
+        seatTypesApi.getAll(),
       ]);
 
       setSeats(seatsData || []);
-      setRooms(roomsData?.filter((r) => !r.is_deleted) || []);
-
-      // Set default seat types
-      setSeatTypes([
-        {
-          id: 1,
-          seat_type_name: "Standard",
-          seat_type_price: 100000,
-          seat_type_description: "Standard seat",
-        },
-        {
-          id: 2,
-          seat_type_name: "VIP",
-          seat_type_price: 150000,
-          seat_type_description: "VIP seat",
-        },
-        {
-          id: 3,
-          seat_type_name: "Premium",
-          seat_type_price: 200000,
-          seat_type_description: "Premium seat",
-        },
-      ]);
+      setRooms(roomsData?.data?.filter((r: any) => !r.is_deleted) || []);
+      setSeatTypes(seatTypesData || []);
 
       setError(null);
     } catch (err) {
@@ -136,9 +108,13 @@ export default function SeatManagement() {
       await loadData();
       setShowBulkForm(false);
       setBulkFormData({
-        seat_rows: 5,
         seat_column: 8,
-        seat_type_id: 1,
+        sections: [
+          {
+            seat_type_id: seatTypes[0]?.id || 1,
+            seat_rows: 5,
+          },
+        ],
         cinema_room_id: "",
       });
       setError(null);
@@ -148,62 +124,6 @@ export default function SeatManagement() {
     } finally {
       setLoading(false);
     }
-  };
-
-  // Handle individual seat submission
-  const handleSeatSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (
-      !seatFormData.cinema_room_id ||
-      !seatFormData.seat_row ||
-      !seatFormData.seat_column
-    ) {
-      setError("All fields are required");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      if (editingSeat) {
-        await seatsApi.update(editingSeat.id, {
-          seat_row: seatFormData.seat_row,
-          seat_column: seatFormData.seat_column,
-          seat_type_id: seatFormData.seat_type_id,
-        });
-      } else {
-        await seatsApi.create(seatFormData);
-      }
-
-      await loadData();
-      setShowSeatForm(false);
-      setEditingSeat(null);
-      setSeatFormData({
-        id: "",
-        seat_row: "",
-        seat_column: "",
-        seat_type_id: 1,
-        cinema_room_id: "",
-      });
-      setError(null);
-    } catch (err) {
-      setError(editingSeat ? "Failed to update seat" : "Failed to create seat");
-      console.error("Error submitting seat:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Handle edit
-  const handleEdit = (seat: Seat) => {
-    setEditingSeat(seat);
-    setSeatFormData({
-      id: seat.id,
-      seat_row: seat.seat_row,
-      seat_column: seat.seat_column,
-      seat_type_id: seat.seatType?.id || 1,
-      cinema_room_id: seat.cinemaRoom?.id.toString() || "",
-    });
-    setShowSeatForm(true);
   };
 
   // Handle delete
@@ -300,19 +220,12 @@ export default function SeatManagement() {
         {/* Action Buttons */}
         <div className="flex gap-2">
           <Button
-            onClick={() => setShowSeatForm(true)}
-            variant="outline"
-            className="border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
-          >
-            <Plus className="h-4 w-4 mr-2" />
-            Add Seat
-          </Button>
-          <Button
             onClick={() => setShowBulkForm(true)}
+            aria-label="Create seats in bulk"
             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
           >
             <Grid3X3 className="h-4 w-4 mr-2" />
-            Bulk Create
+            Create Seats
           </Button>
         </div>
       </div>
@@ -416,22 +329,13 @@ export default function SeatManagement() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => handleEdit(seat)}
-                  disabled={seat.is_deleted}
-                  className="flex-1"
-                >
-                  <Edit className="h-3 w-3 mr-1" />
-                  Edit
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
                   onClick={() => handleDeleteClick(seat)}
                   disabled={seat.is_deleted}
+                  aria-label={`Delete seat ${seat.id}`}
                   className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
                 >
-                  <Trash2 className="h-3 w-3" />
+                  <Trash2 className="h-3 w-3 mr-1" />
+                  Delete
                 </Button>
               </div>
             </CardContent>
@@ -450,20 +354,23 @@ export default function SeatManagement() {
                 : "Get started by creating seats for your cinema rooms."}
             </p>
             {!searchTerm && selectedRoom === "all" && (
-              <Button onClick={() => setShowBulkForm(true)}>
+              <Button
+                onClick={() => setShowBulkForm(true)}
+                aria-label="Create seats in bulk"
+              >
                 <Grid3X3 className="h-4 w-4 mr-2" />
-                Bulk Create Seats
+                Create Seats
               </Button>
             )}
           </CardContent>
         </Card>
       )}
 
-      {/* Bulk Create Form Modal */}
+      {/* Create Seats Form Modal */}
       <Modal
         isOpen={showBulkForm}
         onClose={() => setShowBulkForm(false)}
-        title="Bulk Create Seats"
+        title="Create Seats"
       >
         <form onSubmit={handleBulkSubmit} className="space-y-4">
           <div>
@@ -499,11 +406,16 @@ export default function SeatManagement() {
                 type="number"
                 min="1"
                 max="26"
-                value={bulkFormData.seat_rows}
+                value={bulkFormData.sections[0]?.seat_rows || 5}
                 onChange={(e) =>
                   setBulkFormData({
                     ...bulkFormData,
-                    seat_rows: parseInt(e.target.value) || 1,
+                    sections: [
+                      {
+                        ...bulkFormData.sections[0],
+                        seat_rows: parseInt(e.target.value) || 1,
+                      },
+                    ],
                   })
                 }
                 required
@@ -535,11 +447,16 @@ export default function SeatManagement() {
               Seat Type *
             </label>
             <select
-              value={bulkFormData.seat_type_id}
+              value={bulkFormData.sections[0]?.seat_type_id || 1}
               onChange={(e) =>
                 setBulkFormData({
                   ...bulkFormData,
-                  seat_type_id: parseInt(e.target.value),
+                  sections: [
+                    {
+                      ...bulkFormData.sections[0],
+                      seat_type_id: parseInt(e.target.value),
+                    },
+                  ],
                 })
               }
               className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
@@ -558,10 +475,11 @@ export default function SeatManagement() {
             <p className="text-sm text-muted-foreground">
               This will create{" "}
               <strong>
-                {bulkFormData.seat_rows * bulkFormData.seat_column}
+                {(bulkFormData.sections[0]?.seat_rows || 0) *
+                  bulkFormData.seat_column}
               </strong>{" "}
-              seats ({bulkFormData.seat_rows} rows × {bulkFormData.seat_column}{" "}
-              columns)
+              seats ({bulkFormData.sections[0]?.seat_rows || 0} rows ×{" "}
+              {bulkFormData.seat_column} columns)
             </p>
           </div>
 
@@ -577,139 +495,6 @@ export default function SeatManagement() {
               type="button"
               variant="outline"
               onClick={() => setShowBulkForm(false)}
-              disabled={loading}
-            >
-              Cancel
-            </Button>
-          </div>
-        </form>
-      </Modal>
-
-      {/* Individual Seat Form Modal */}
-      <Modal
-        isOpen={showSeatForm}
-        onClose={() => setShowSeatForm(false)}
-        title={editingSeat ? "Edit Seat" : "Create Seat"}
-      >
-        <form onSubmit={handleSeatSubmit} className="space-y-4">
-          {!editingSeat && (
-            <div>
-              <label className="block text-sm font-medium mb-2">
-                Seat ID *
-              </label>
-              <Input
-                type="text"
-                value={seatFormData.id}
-                onChange={(e) =>
-                  setSeatFormData({ ...seatFormData, id: e.target.value })
-                }
-                placeholder="e.g., A1, B5"
-                required
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Cinema Room *
-            </label>
-            <select
-              value={seatFormData.cinema_room_id}
-              onChange={(e) =>
-                setSeatFormData({
-                  ...seatFormData,
-                  cinema_room_id: e.target.value,
-                })
-              }
-              className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-              required
-              disabled={!!editingSeat}
-            >
-              <option value="">Select a room</option>
-              {rooms.map((room) => (
-                <option key={room.id} value={room.id.toString()}>
-                  {room.cinema_room_name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium mb-2">Row *</label>
-              <Input
-                type="text"
-                value={seatFormData.seat_row}
-                onChange={(e) =>
-                  setSeatFormData({
-                    ...seatFormData,
-                    seat_row: e.target.value,
-                  })
-                }
-                placeholder="A, B, C..."
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Column *</label>
-              <Input
-                type="text"
-                value={seatFormData.seat_column}
-                onChange={(e) =>
-                  setSeatFormData({
-                    ...seatFormData,
-                    seat_column: e.target.value,
-                  })
-                }
-                placeholder="1, 2, 3..."
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Seat Type *
-            </label>
-            <select
-              value={seatFormData.seat_type_id}
-              onChange={(e) =>
-                setSeatFormData({
-                  ...seatFormData,
-                  seat_type_id: parseInt(e.target.value),
-                })
-              }
-              className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
-              required
-            >
-              {seatTypes.map((type) => (
-                <option key={type.id} value={type.id}>
-                  {type.seat_type_name} -{" "}
-                  {type.seat_type_price.toLocaleString()} VND
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex gap-3 pt-4">
-            <Button
-              type="submit"
-              disabled={loading}
-              className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-            >
-              {loading ? (
-                <Spinner />
-              ) : editingSeat ? (
-                "Update Seat"
-              ) : (
-                "Create Seat"
-              )}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowSeatForm(false)}
               disabled={loading}
             >
               Cancel

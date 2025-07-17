@@ -19,7 +19,7 @@ import type {
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
   EmployeeBookingSelectedSeat,
-} from "@/types";
+} from "@/api/types";
 
 // interface OrderSummaryItem extends EmployeeBookingCartItem {
 //   isTemporary?: boolean;
@@ -48,6 +48,8 @@ interface OrderSummaryProps {
   onPaymentMethodChange?: (paymentMethodId: string) => void;
   // Quantity management functions
   updateCartQuantity?: (itemId: string | number, newQuantity: number) => void;
+  // Repayment mode flag
+  isRepaymentMode?: boolean;
 }
 
 export const OrderSummary = ({
@@ -68,13 +70,13 @@ export const OrderSummary = ({
   selectedPaymentMethod,
   onPayment,
   updateCartQuantity,
+  isRepaymentMode = false,
 }: OrderSummaryProps) => {
   // Get combined order items for display (cart + currently selected seats)
   const getOrderSummaryItems = () => {
     const cartTickets = cart.filter((item) => item.type === "ticket");
     const cartProducts = cart.filter((item) => item.type === "product");
 
-    // If we're on seat selection step and have selectedSeats, prioritize showing selectedSeats over cart tickets
     if (step === "seats" && selectedSeats.length > 0) {
       // Convert selected seats to display format
       const selectedSeatsAsTickets = selectedSeats.map((seat) => {
@@ -320,9 +322,9 @@ export const OrderSummary = ({
                         </div>
                       </div>
 
-                      {/* Quantity controls */}
+                      {/* Enhanced Quantity controls */}
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           <Button
                             onClick={() =>
                               updateCartQuantity &&
@@ -333,17 +335,17 @@ export const OrderSummary = ({
                             }
                             variant="outline"
                             size="sm"
-                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                            className="h-8 w-8 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300 transition-colors"
                             disabled={item.quantity <= 1}
                           >
                             {item.quantity <= 1 ? (
-                              <Trash2 className="h-3 w-3" />
+                              <Trash2 className="h-4 w-4" />
                             ) : (
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-4 w-4" />
                             )}
                           </Button>
 
-                          <div className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded border border-orange-500/30 min-w-[2.5rem] text-center font-medium">
+                          <div className="px-4 py-2 bg-orange-500/20 text-orange-300 text-base rounded-lg border border-orange-500/30 min-w-[3rem] text-center font-bold">
                             {item.quantity}
                           </div>
 
@@ -354,9 +356,9 @@ export const OrderSummary = ({
                             }
                             variant="outline"
                             size="sm"
-                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                            className="h-8 w-8 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300 transition-colors"
                           >
-                            <Plus className="h-3 w-3" />
+                            <Plus className="h-4 w-4" />
                           </Button>
                         </div>
 
@@ -366,10 +368,10 @@ export const OrderSummary = ({
                           }
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                          className="h-8 px-3 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors"
                         >
-                          <Trash2 className="h-3 w-3 mr-1" />
-                          <span className="text-xs">Remove</span>
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          <span className="text-sm font-medium">Remove</span>
                         </Button>
                       </div>
                     </div>
@@ -561,7 +563,7 @@ export const OrderSummary = ({
             )}
 
             {/* Payment Step */}
-            {step === "payment" && (
+            {step === "payment" && !isRepaymentMode && (
               <div className="space-y-3">
                 <Button
                   onClick={onPaymentBack}

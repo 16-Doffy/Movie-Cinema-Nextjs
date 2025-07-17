@@ -1,247 +1,272 @@
-import { useState, useEffect, useMemo } from "react";
-import { Ticket, TicketFilter } from "@/types";
-import Cookies from "js-cookie";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
+import {
+  ticketsApi,
+  TicketFilters,
+  BackendTicket,
+} from "@/api/modules/tickets";
+import { Ticket } from "@/api/types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
+export interface TicketManagementState {
+  tickets: Ticket[];
+  loading: boolean;
+  error: string | null;
+  searchTerm: string;
+  statusFilter: "all" | "valid" | "used";
+  currentPage: number;
+  itemsPerPage: number;
+  totalPages: number;
+  totalItems: number;
+  startDate: string;
+  endDate: string;
+  selectedTicket: Ticket | null;
+  showPrintModal: boolean;
+}
 
-export function useTickets() {
-  const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [filters, setFilters] = useState<TicketFilter>({});
-
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(3);
-
-  useEffect(() => {
-    const fetchTickets = async () => {
-      try {
-        setLoading(true);
-        const token = Cookies.get("accessToken");
-
-        if (!token) {
-          throw new Error("No authentication token found");
-        }
-
-        const response = await fetch(`${API_URL}/ticket`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        // Transform and validate the data to match our Ticket interface
-        const transformedTickets = (Array.isArray(data) ? data : [])
-          .map((item: any) => {
-            // Only process paid tickets
-            if (!item.status) {
-              return null;
-            }
-
-            // Extract nested data
-            const schedule = item.schedule || {};
-            const movie = schedule.movie || {};
-            const cinemaRoom = schedule.cinemaRoom || {};
-            const seat = item.seat || {};
-
-            // Build seat number from seat object
-            const seatNumber =
-              typeof item.seat?.id === "string"
-                ? item.seat.id
-                : seat.row && seat.column
-                ? `${seat.row}${seat.column}`
-                : "N/A";
-
-            // Get movie title
-            const movieTitle = movie.name || "Unknown Movie";
-
-            // Get theater name
-            const theaterName = cinemaRoom.name || "Unknown Theater";
-
-            // Get showtime
-            const showtime = schedule.start_movie_time
-              ? new Date(schedule.start_movie_time)
-              : new Date();
-
-            // Get valid until date and time
-            const validUntil = schedule.end_movie_time
-              ? new Date(schedule.end_movie_time)
-              : new Date();
-
-            // Determine ticket status based on is_used
-            const ticketStatus = item.is_used ? "used" : "valid";
-
-            // Extract seat type and ticket type
-            const seatType = item.seat_type
-              ? {
-                  id: item.seat_type.id,
-                  name: item.seat_type.name,
-                }
-              : undefined;
-
-            const ticketType = item.ticketType
-              ? {
-                  id: item.ticketType.id,
-                  name: item.ticketType.name,
-                }
-              : undefined;
-
-            return {
-              id: item.id || "",
-              movieTitle,
-              theaterName,
-              showtime,
-              seatNumber,
-
-              status: ticketStatus,
-              validUntil,
-              seatType,
-              ticketType,
-            };
-          })
-          .filter((ticket): ticket is Ticket => ticket !== null);
-
-        setTickets(transformedTickets);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to fetch tickets"
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchTickets();
-  }, []);
-
-  // Reset to first page when filters change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filters]);
-
-  // Reset to first page when items per page changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [itemsPerPage]);
-
-  // Filter tickets based on current filters
-  const filteredTickets = useMemo(() => {
-    return tickets.filter((ticket) => {
-      if (filters.status && ticket.status !== filters.status) return false;
-      if (filters.dateFrom && new Date(ticket.showtime) < filters.dateFrom)
-        return false;
-      if (filters.dateTo && new Date(ticket.showtime) > filters.dateTo)
-        return false;
-      if (filters.searchTerm) {
-        const searchLower = filters.searchTerm.toLowerCase();
-        return (
-          (ticket.movieTitle || "").toLowerCase().includes(searchLower) ||
-          (ticket.id || "").toLowerCase().includes(searchLower) ||
-          (ticket.seatNumber || "").toLowerCase().includes(searchLower)
-        );
-      }
-      return true;
-    });
-  }, [tickets, filters]);
-
-  const paginationInfo = useMemo(() => {
-    const totalItems = filteredTickets.length;
-    const totalPages = Math.ceil(totalItems / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedTickets = filteredTickets.slice(startIndex, endIndex);
-
-    return {
-      totalItems,
-      totalPages,
-      currentPage,
-      itemsPerPage,
-      paginatedTickets,
-      hasNextPage: currentPage < totalPages,
-      hasPrevPage: currentPage > 1,
-      startItem: startIndex + 1,
-      endItem: Math.min(endIndex, totalItems),
-    };
-  }, [filteredTickets, currentPage, itemsPerPage]);
-
-  const stats = useMemo(() => {
-    const total = tickets.length;
-    const valid = tickets.filter((t) => t.status === "valid").length;
-    const used = tickets.filter((t) => t.status === "used").length;
-
-    return { total, valid, used };
-  }, [tickets]);
-
-  const updateTicketStatus = async (
-    ticketId: string,
-    status: Ticket["status"]
-  ) => {
-    try {
-      const token = Cookies.get("accessToken");
-      if (!token) {
-        throw new Error("No authentication token found");
-      }
-
-      if (status === "used") {
-        const response = await fetch(`${API_URL}/ticket/tickets/mark-used`, {
-          method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ seatIds: [ticketId] }),
-        });
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-      }
-
-      setTickets((prev) =>
-        prev.map((ticket) =>
-          ticket.id === ticketId ? { ...ticket, status } : ticket
-        )
-      );
-      return true;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to update ticket");
-      return false;
-    }
-  };
-
-  const handlePageChange = (page: number) => {
-    if (page >= 1 && page <= paginationInfo.totalPages) {
-      setCurrentPage(page);
-    }
-  };
-
-  const handleItemsPerPageChange = (newItemsPerPage: number) => {
-    setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1); // Reset to first page
-  };
+// Transform BackendTicket to Ticket - Updated for new backend structure
+const transformBackendTicket = (backendTicket: BackendTicket): Ticket => {
+  const schedule = backendTicket.schedule;
+  const movie = schedule?.movie;
+  const seat = backendTicket.seat;
+  const seatType = backendTicket.seat_type;
+  const ticketType = backendTicket.ticketType;
 
   return {
-    tickets: paginationInfo.paginatedTickets,
-    filteredTickets,
-    allTickets: tickets,
-    loading,
-    error,
-    filters,
-    setFilters,
-    stats,
-    updateTicketStatus,
-
-    pagination: paginationInfo,
-    currentPage,
-    itemsPerPage,
-    handlePageChange,
-    handleItemsPerPageChange,
+    id: backendTicket.id,
+    movieTitle: movie?.name || "Unknown Movie",
+    theaterName: schedule?.cinemaRoom?.name || "Unknown Theater",
+    showtime: new Date(schedule?.start_movie_time || new Date()),
+    seatNumber: seat?.id || `${seat?.row || ""}${seat?.column || ""}`,
+    status: backendTicket.is_used ? "used" : "valid",
+    issuedAt: new Date(),
+    validUntil: new Date(schedule?.end_movie_time || new Date()),
+    seatType: seatType?.id
+      ? {
+          id: String(seatType.id),
+          name: seatType.name,
+          basePrice: 0,
+          description: seatType.name,
+        }
+      : undefined,
+    ticketType: ticketType?.id
+      ? {
+          id: Number(ticketType.id),
+          name: ticketType.name,
+        }
+      : undefined,
   };
-}
+};
+
+// Note: Basic hooks removed to avoid unnecessary API calls
+// All ticket management functionality is now handled by useTicketManagement hook
+// which includes tickets data, pagination, filtering, and statistics in a single fetch
+
+// For user tickets, create a separate specialized hook when needed:
+// export function useUserTickets(filters: TicketFilters = {}) {
+//   return useQuery({
+//     queryKey: ["user-tickets", filters],
+//     queryFn: () => ticketsApi.getUserTickets(filters),
+//     retry: 3,
+//     staleTime: 5 * 60 * 1000,
+//     gcTime: 10 * 60 * 1000,
+//   });
+// }
+
+// Comprehensive management hook for ticket management interface
+export const useTicketManagement = () => {
+  const [state, setState] = useState<TicketManagementState>({
+    tickets: [],
+    loading: false,
+    error: null,
+    searchTerm: "",
+    statusFilter: "all",
+    currentPage: 1,
+    itemsPerPage: 10,
+    totalPages: 0,
+    totalItems: 0,
+    startDate: "",
+    endDate: "",
+    selectedTicket: null,
+    showPrintModal: false,
+  });
+
+  // Track previous total for conditional re-rendering
+  const previousTotalRef = useRef(0);
+
+  // Build filters for API call - Updated to use 'take' instead of 'limit'
+  const buildFilters = useCallback(
+    (): TicketFilters => ({
+      page: state.currentPage,
+      take: state.itemsPerPage, // Changed from 'limit' to 'take'
+      is_used:
+        state.statusFilter === "used"
+          ? true
+          : state.statusFilter === "valid"
+          ? false
+          : undefined,
+      search: state.searchTerm || undefined,
+      startDate: state.startDate || undefined,
+      endDate: state.endDate || undefined,
+    }),
+    [
+      state.currentPage,
+      state.itemsPerPage,
+      state.statusFilter,
+      state.searchTerm,
+      state.startDate,
+      state.endDate,
+    ]
+  );
+
+  // Fetch tickets with React Query - Updated to use getAllAdmin
+  const {
+    data: ticketsResponse,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ["tickets", buildFilters()],
+    queryFn: () => ticketsApi.getAllAdmin(buildFilters()),
+    staleTime: 30000, // 30 seconds
+    refetchOnWindowFocus: false,
+  });
+
+  // Update state when data changes
+  useEffect(() => {
+    if (ticketsResponse) {
+      setState((prev) => ({
+        ...prev,
+        tickets: ticketsResponse.data.map(transformBackendTicket),
+        totalPages: ticketsResponse.meta.totalPages || 0,
+        totalItems: ticketsResponse.meta.total || 0,
+        loading: false,
+        error: null,
+      }));
+    }
+  }, [ticketsResponse]);
+
+  // Update loading state
+  useEffect(() => {
+    setState((prev) => ({ ...prev, loading: isLoading }));
+  }, [isLoading]);
+
+  // Update error state
+  useEffect(() => {
+    if (error) {
+      setState((prev) => ({
+        ...prev,
+        error: error.message || "Failed to fetch tickets",
+      }));
+      console.error("Failed to fetch tickets:", error);
+    }
+  }, [error]);
+
+  // Actions
+  const setSearchTerm = useCallback((searchTerm: string) => {
+    setState((prev) => ({ ...prev, searchTerm, currentPage: 1 }));
+  }, []);
+
+  const setStatusFilter = useCallback((status: "all" | "valid" | "used") => {
+    setState((prev) => ({ ...prev, statusFilter: status, currentPage: 1 }));
+  }, []);
+
+  const setCurrentPage = useCallback((page: number) => {
+    setState((prev) => ({ ...prev, currentPage: page }));
+  }, []);
+
+  const setItemsPerPage = useCallback((itemsPerPage: number) => {
+    setState((prev) => ({ ...prev, itemsPerPage, currentPage: 1 }));
+  }, []);
+
+  const setDateFilter = useCallback((startDate: string, endDate: string) => {
+    setState((prev) => ({ ...prev, startDate, endDate, currentPage: 1 }));
+  }, []);
+
+  const clearFilters = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      searchTerm: "",
+      statusFilter: "all",
+      startDate: "",
+      endDate: "",
+      currentPage: 1,
+    }));
+  }, []);
+
+  const viewTicketDetail = useCallback((ticket: Ticket) => {
+    setState((prev) => ({
+      ...prev,
+      selectedTicket: ticket,
+      showPrintModal: true,
+    }));
+  }, []);
+
+  const closeTicketDetail = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      selectedTicket: null,
+      showPrintModal: false,
+    }));
+  }, []);
+
+  const refreshTickets = useCallback(() => {
+    refetch();
+  }, [refetch]);
+
+  // Memoized statistics that only update when current total is smaller than new total
+  const statistics = useMemo(() => {
+    if (!ticketsResponse) {
+      return {
+        totalValid: 0,
+        totalUsed: 0,
+        totalRevenue: 0,
+        total: 0,
+      };
+    }
+
+    const newTotal = ticketsResponse.meta.total || 0;
+
+    // Only update if current total is smaller than new total
+    // This prevents unnecessary re-renders when numbers haven't increased
+    if (previousTotalRef.current < newTotal) {
+      previousTotalRef.current = newTotal;
+      return {
+        totalValid: ticketsResponse.meta.totalAvailable || 0,
+        totalUsed: ticketsResponse.meta.totalUsedActive || 0,
+        totalRevenue: ticketsResponse.meta.revenue || 0,
+        total: newTotal,
+      };
+    }
+
+    // Return previous values to prevent re-render
+    return {
+      totalValid:
+        previousTotalRef.current > 0
+          ? ticketsResponse.meta.totalAvailable || 0
+          : 0,
+      totalUsed:
+        previousTotalRef.current > 0
+          ? ticketsResponse.meta.totalUsedActive || 0
+          : 0,
+      totalRevenue:
+        previousTotalRef.current > 0 ? ticketsResponse.meta.revenue || 0 : 0,
+      total: previousTotalRef.current,
+    };
+  }, [ticketsResponse]);
+
+  return {
+    ...state,
+    statistics,
+    actions: {
+      setSearchTerm,
+      setStatusFilter,
+      setCurrentPage,
+      setItemsPerPage,
+      setDateFilter,
+      clearFilters,
+      viewTicketDetail,
+      closeTicketDetail,
+      refreshTickets,
+    },
+  };
+};

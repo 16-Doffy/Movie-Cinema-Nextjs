@@ -1,36 +1,149 @@
-// hooks/usePromotions.ts
-import { useEffect, useState } from "react";
-import { Promotion } from "../types/index";
+import { useEffect, useState, useCallback } from "react";
+import { Promotion } from "../../api/types";
+import { promotionsApi } from "../../api/modules/promotions";
 
-const API_BASE = "https://benestjs-production.up.railway.app/promotion";
+export interface PromotionFilters {
+  page?: number;
+  take?: number;
+  search?: string;
+  sortBy?: string;
+  sortOrder?: "ASC" | "DESC";
+  is_active?: boolean | null;
+  endTime?: string | null;
+  startTime?: string | null;
+  promotion_type_id?: number | null;
+  exchangeTo?: number | null;
+  exchangeFrom?: number | null;
+  exchange?: number | null;
+}
 
-const DEFAULT_ACCESS_TOKEN =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2NvdW50X2lkIjoiN2IyNTgzOTQtNDhiZS0xMWYwLTkyM2MtYTJhYWNmMWE0YjhjIiwidXNlcm5hbWUiOiJ1c2VyMDIiLCJyb2xlX2lkIjozLCJpYXQiOjE3NTAxMzY1MTQsImV4cCI6MTc1MDE0NzMxNH0.qcJp1IE06_jQ2SG13JYFkkOGk86620w8aCPkcsb918A";
+export interface PromotionMeta {
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+  activeCount: number;
+  deletedCount: number;
+}
 
-export const usePromotions = (accessToken: string = DEFAULT_ACCESS_TOKEN) => {
+export interface PromotionResponse {
+  data: Promotion[];
+  total: number;
+  page: number;
+  take: number;
+  totalPages: number;
+  meta?: PromotionMeta;
+}
+
+/**
+ * Custom hook để quản lý state của promotions với backend pagination
+ * @param accessToken - Token xác thực
+ * @param filters - Filters và pagination parameters
+ * @returns Object chứa promotions data, loading state, error, meta information, và refetch function
+ */
+export const usePromotions = (
+  accessToken: string,
+  filters: PromotionFilters = {}
+) => {
   const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [currentTake, setCurrentTake] = useState(10);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [meta, setMeta] = useState<PromotionMeta>({
+    total: 0,
+    page: 1,
+    pageSize: 10,
+    totalPages: 0,
+    activeCount: 0,
+    deletedCount: 0,
+  });
 
-  const fetchPromotions = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch(API_BASE, {
-        headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
-      });
-      if (!response.ok) throw new Error("Failed to fetch promotions");
-      const data: Promotion[] = await response.json();
-      setPromotions(data);
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const fetchPromotions = useCallback(
+    async (customFilters?: PromotionFilters) => {
+      if (!accessToken) {
+        setError("Access token is required");
+        setLoading(false);
+        return;
+      }
+
+      try {
+        setLoading(true);
+        setError(null);
+
+        // Merge filters with custom filters
+        const finalFilters = { ...filters, ...customFilters };
+
+        // Set default values
+        const queryParams = {
+          page: finalFilters.page ?? 1,
+          take: finalFilters.take ?? 10,
+          search: finalFilters.search ?? "",
+          sortBy: finalFilters.sortBy ?? "promotion.start_time",
+          sortOrder: finalFilters.sortOrder ?? ("ASC" as const),
+          is_active: finalFilters.is_active,
+          endTime: finalFilters.endTime,
+          startTime: finalFilters.startTime,
+          promotion_type_id: finalFilters.promotion_type_id,
+          exchangeTo: finalFilters.exchangeTo ?? null,
+          exchangeFrom: finalFilters.exchangeFrom ?? null,
+          exchange: finalFilters.exchange ?? null,
+        };
+
+        const response: PromotionResponse = await promotionsApi.getAll(
+          accessToken,
+          queryParams
+        );
+
+        setPromotions(response.data);
+        setTotal(response.total);
+        setTotalPages(response.totalPages);
+        setCurrentPage(response.page);
+        setCurrentTake(response.take);
+
+        // Update meta information
+        if (response.meta) {
+          setMeta(response.meta);
+        }
+      } catch (err: any) {
+        console.error("Error fetching promotions:", err);
+        setError(err.message ?? "Failed to fetch promotions");
+        setPromotions([]);
+        setTotal(0);
+        setTotalPages(0);
+        setMeta({
+          total: 0,
+          page: 1,
+          pageSize: 10,
+          totalPages: 0,
+          activeCount: 0,
+          deletedCount: 0,
+        });
+      } finally {
+        setLoading(false);
+      }
+    },
+    [accessToken, filters]
+  );
 
   useEffect(() => {
     fetchPromotions();
-  }, [accessToken]);
+  }, [fetchPromotions]);
 
-  return { promotions, loading, error, refetch: fetchPromotions };
+  return {
+    promotions,
+    total,
+    totalPages,
+    currentPage,
+    currentTake,
+    loading,
+    error,
+    meta,
+    refetch: fetchPromotions,
+    activeCount: meta.activeCount,
+    deletedCount: meta.deletedCount,
+    pageSize: meta.pageSize,
+  };
 };

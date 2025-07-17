@@ -1,30 +1,36 @@
-import { ModalSize } from './Modal.types';
+import { ModalSize } from "./Modal.types";
 
-const baseStyles = 'fixed inset-0 z-50 overflow-y-auto';
+const baseStyles = "fixed inset-0 z-50 overflow-y-auto";
 
-const overlayStyles = 'fixed inset-0 bg-black bg-opacity-50 transition-opacity';
+const overlayStyles =
+  "fixed inset-0 bg-black/60 backdrop-blur-md transition-all duration-300 ease-out";
 
-const containerStyles = 'flex min-h-screen items-center justify-center p-4 text-center';
+const containerStyles =
+  "flex min-h-screen items-center justify-center p-4 text-center";
 
-const contentStyles = 'relative transform overflow-hidden rounded-lg bg-white text-left shadow-xl transition-all';
+const contentStyles =
+  "relative transform overflow-hidden rounded-xl bg-background/80 backdrop-blur-xl text-left shadow-2xl shadow-black/25 transition-all duration-300 ease-out border border-white/20 dark:border-white/10";
 
 const sizes: Record<ModalSize, string> = {
-  sm: 'max-w-sm',
-  md: 'max-w-md',
-  lg: 'max-w-lg',
-  xl: 'max-w-xl',
-  full: 'max-w-full'
+  sm: "max-w-sm",
+  md: "max-w-md",
+  lg: "max-w-lg",
+  xl: "max-w-xl",
+  full: "max-w-full",
 };
 
-const headerStyles = 'flex items-center justify-between border-b border-gray-200 px-4 py-3';
+const headerStyles =
+  "flex items-center justify-between border-b border-white/20 dark:border-white/10 px-6 py-4 bg-background/40 backdrop-blur-sm";
 
-const titleStyles = 'text-lg font-medium text-gray-900';
+const titleStyles = "text-xl font-bold text-foreground bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text tracking-tight";
 
-const closeButtonStyles = 'rounded-md text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2';
+const closeButtonStyles =
+  "rounded-lg p-1 text-muted-foreground hover:text-foreground hover:bg-white/10 dark:hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 focus:ring-offset-transparent transition-all duration-200";
 
-const bodyStyles = 'px-4 py-3';
+const bodyStyles = "px-6 py-4 bg-background/20 backdrop-blur-sm";
 
-const footerStyles = 'border-t border-gray-200 px-4 py-3';
+const footerStyles =
+  "border-t border-white/20 dark:border-white/10 px-6 py-4 bg-background/40 backdrop-blur-sm";
 
 export const modalStyles = {
   base: baseStyles,
@@ -36,5 +42,5 @@ export const modalStyles = {
   title: titleStyles,
   closeButton: closeButtonStyles,
   body: bodyStyles,
-  footer: footerStyles
+  footer: footerStyles,
 }; 

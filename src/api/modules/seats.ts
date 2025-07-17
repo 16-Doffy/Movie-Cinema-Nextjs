@@ -32,6 +32,18 @@ export interface CreateSeatDto {
   seat_type_id: number;
 }
 
+export interface SeatSectionDto {
+  seat_type_id: number;
+  seat_rows?: number;
+  seat_ids?: string[];
+}
+
+export interface BulkCreateSeatDto {
+  seat_column: number;
+  sections: SeatSectionDto[];
+  cinema_room_id: string;
+}
+
 export interface UpdateSeatDto {
   seat_row?: string;
   seat_column?: string;
@@ -163,6 +175,22 @@ export const seatsApi = {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(seatData),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Create seats in bulk (admin only) - POST /seat/bulk
+  async createSeatsBulk(bulkData: BulkCreateSeatDto): Promise<Seat[]> {
+    try {
+      return await fetcher(buildUrl("/seat/bulk"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(bulkData),
       });
     } catch (error) {
       handleApiError(error);

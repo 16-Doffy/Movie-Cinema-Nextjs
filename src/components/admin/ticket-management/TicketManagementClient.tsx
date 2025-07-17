@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Ticket, TicketFilter } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
-import { TicketCard } from "@/components/admin/ticket-card";
-import { TicketFilters } from "@/components/admin/ticket-filters";
-import { PrintTicket } from "@/components/admin/print-ticket";
+import { TicketCard } from "@/components/admin/ticket-management/ticket-card";
+import { TicketFilters } from "@/components/admin/ticket-management/ticket-filters";
+import { PrintTicket } from "@/components/admin/ticket-management/print-ticket";
+import { useTicketManagement } from "@/hooks/features/use-tickets";
 import {
   Download,
   RefreshCw,
@@ -25,75 +26,48 @@ import {
   AdminError,
 } from "@/lib/admin-utils";
 
-interface TicketManagementClientProps {
-  initialTickets: Ticket[];
-  initialStats: {
-    valid: number;
-    used: number;
-    total: number;
-  };
-  error?: string;
-}
+export default function TicketManagementClient() {
+  const {
+    tickets,
+    loading,
+    error: queryError,
+    currentPage,
+    totalPages,
+    totalItems,
+    itemsPerPage,
+    searchTerm,
+    statusFilter,
+    startDate,
+    endDate,
+    selectedTicket,
+    showPrintModal,
+    statistics,
+    actions: {
+      setSearchTerm,
+      setStatusFilter,
+      setCurrentPage,
+      setItemsPerPage,
+      setDateFilter,
+      clearFilters,
+      viewTicketDetail,
+      closeTicketDetail,
+      refreshTickets,
+    },
+  } = useTicketManagement();
 
-export default function TicketManagementClient({
-  initialTickets,
-  initialStats,
-  error: initialError,
-}: TicketManagementClientProps) {
-  const [tickets] = useState<Ticket[]>(initialTickets);
-  const [error] = useState<string | null>(initialError || null);
-  const [filters, setFilters] = useState<TicketFilter>({});
+  const error = queryError;
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
-  const [showPrintModal, setShowPrintModal] = useState(false);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(3);
-
-  // Filter tickets based on current filters
-  const filteredTickets = useMemo(() => {
-    return tickets.filter((ticket) => {
-      if (filters.status && ticket.status !== filters.status) return false;
-      if (filters.dateFrom && new Date(ticket.showtime) < filters.dateFrom)
-        return false;
-      if (filters.dateTo && new Date(ticket.showtime) > filters.dateTo)
-        return false;
-      if (filters.searchTerm) {
-        const searchLower = filters.searchTerm.toLowerCase();
-        return (
-          (ticket.movieTitle || "").toLowerCase().includes(searchLower) ||
-          (ticket.id || "").toLowerCase().includes(searchLower) ||
-          (ticket.seatNumber || "").toLowerCase().includes(searchLower)
-        );
-      }
-      return true;
-    });
-  }, [tickets, filters]);
-
-  const paginationInfo = useMemo(() => {
-    const totalItems = filteredTickets.length;
-    const totalPages = Math.ceil(totalItems / itemsPerPage);
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    const endIndex = startIndex + itemsPerPage;
-    const paginatedTickets = filteredTickets.slice(startIndex, endIndex);
-
-    return {
-      totalItems,
-      totalPages,
-      currentPage,
-      itemsPerPage,
-      paginatedTickets,
-      hasNextPage: currentPage < totalPages,
-      hasPrevPage: currentPage > 1,
-      startItem: startIndex + 1,
-      endItem: Math.min(endIndex, totalItems),
-    };
-  }, [filteredTickets, currentPage, itemsPerPage]);
+  // Build filters object for TicketFilters component
+  const filters: TicketFilter = {
+    searchTerm,
+    status: statusFilter === "all" ? undefined : statusFilter,
+    dateFrom: startDate ? new Date(startDate) : undefined,
+    dateTo: endDate ? new Date(endDate) : undefined,
+  };
 
   const handlePrintTicket = (ticket: Ticket) => {
-    setSelectedTicket(ticket);
-    setShowPrintModal(true);
+    viewTicketDetail(ticket);
     logAdminAction("Print ticket requested", {
       ticketId: ticket.id,
       movieTitle: ticket.movieTitle,
@@ -108,19 +82,23 @@ export default function TicketManagementClient({
   };
 
   const handleClearFilters = () => {
-    setFilters({});
-    setCurrentPage(1);
+    clearFilters();
     logAdminAction("Filters cleared");
+  };
+
+  const handleRefresh = () => {
+    refreshTickets();
+    logAdminAction("Tickets refreshed");
   };
 
   const handleExportData = () => {
     try {
       logAdminAction("CSV export initiated", {
-        totalTickets: filteredTickets.length,
+        totalTickets: tickets.length,
       });
-      exportTicketsToCSV(filteredTickets);
+      exportTicketsToCSV(tickets);
       logAdminAction("CSV export successful", {
-        exportedCount: filteredTickets.length,
+        exportedCount: tickets.length,
       });
     } catch (error) {
       if (error instanceof AdminError) {
@@ -144,12 +122,21 @@ export default function TicketManagementClient({
 
   const handleItemsPerPageChange = (newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
   };
 
   const handleFiltersChange = (newFilters: TicketFilter) => {
-    setFilters(newFilters);
-    setCurrentPage(1);
+    setSearchTerm(newFilters.searchTerm || "");
+    setStatusFilter(newFilters.status || "all");
+
+    // Handle date filters safely to avoid date picker issues
+    const newStartDate = newFilters.dateFrom
+      ? newFilters.dateFrom.toISOString().split("T")[0]
+      : "";
+    const newEndDate = newFilters.dateTo
+      ? newFilters.dateTo.toISOString().split("T")[0]
+      : "";
+
+    setDateFilter(newStartDate, newEndDate);
   };
 
   if (error) {
@@ -170,7 +157,7 @@ export default function TicketManagementClient({
             </p>
           </div>
           <Button
-            onClick={() => window.location.reload()}
+            onClick={handleRefresh}
             className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80"
           >
             <RefreshCw className="h-4 w-4 mr-2" />
@@ -182,175 +169,221 @@ export default function TicketManagementClient({
   }
 
   return (
-    <div className="space-y-8">
-      {/* Enhanced Header */}
-      <div className="border-b bg-gradient-to-r from-card via-card to-card/95 shadow-lg rounded-lg">
-        <div className="px-6 py-8">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
-                <TicketIcon className="h-8 w-8 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-4xl font-bold text-foreground bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+    <main className="space-y-8" role="main">
+      <h1 className="sr-only">Ticket Management Dashboard</h1>
+      <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
+        <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-primary/8" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
+        {/* Subtle moving grid pattern */}
+        <div
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: `linear-gradient(90deg, currentColor 1px, transparent 1px), linear-gradient(currentColor 1px, transparent 1px)`,
+            backgroundSize: "20px 20px",
+            animation: "grid-move 20s linear infinite",
+          }}
+        />
+        <div className="relative p-8 md:p-12 group">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="space-y-4">
+              <div className="flex items-center gap-4">
+                <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
                   Ticket Management
-                </h1>
-                <p className="text-muted-foreground mt-2 text-lg">
-                  Comprehensive ticket management and analytics platform
-                </p>
-                <div className="flex items-center gap-4 mt-3">
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
-                    <span>Live Data</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <TicketIcon className="h-4 w-4" />
-                    <span>{initialStats.total} Total Tickets</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Users className="h-4 w-4" />
-                    <span>{initialStats.valid + initialStats.used} Active</span>
-                  </div>
-                </div>
+                </h2>
               </div>
+              <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
+                Comprehensive ticket management with all cinema details in one
+                powerful dashboard
+              </p>
             </div>
-
-            <div className="flex items-center space-x-3">
-              <Button
+            <div className="flex items-center gap-4">
+              {/* <Button
+                onClick={handleRefresh}
+                disabled={loading}
                 variant="outline"
+                className="border-primary/20 text-primary hover:bg-primary/10"
+              >
+                <RefreshCw
+                  className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
+                />
+                {loading ? "Refreshing..." : "Refresh"}
+              </Button> */}
+              <Button
                 onClick={handleExportData}
-                className="hidden sm:flex bg-gradient-to-r from-emerald-50 to-emerald-100 border-emerald-200 text-emerald-700 hover:from-emerald-100 hover:to-emerald-200 hover:border-emerald-300 transition-all duration-300 hover:scale-105"
+                aria-label="Export tickets to CSV file"
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
               >
                 <Download className="h-4 w-4 mr-2" />
-                Export ({paginationInfo.totalItems} items)
+                Export CSV
               </Button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Filters */}
-      <TicketFilters
-        filters={filters}
-        onFiltersChange={handleFiltersChange}
-        onClearFilters={handleClearFilters}
-      />
-
-      {/* Enhanced Tickets Section */}
-      <div className="space-y-6">
-        {/* Section Header */}
-        <div className="flex items-center justify-between p-6 bg-gradient-to-r from-card via-card to-card/95 rounded-2xl border border-border/50 shadow-lg">
+      {/* Stats Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-gradient-to-br from-blue-500/10 to-blue-600/10 border border-blue-500/20 rounded-xl p-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20">
-              <BarChart3 className="h-6 w-6 text-primary" />
+            <div className="p-3 bg-blue-500/20 rounded-lg">
+              <TicketIcon className="h-6 w-6 text-blue-500" />
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-foreground flex items-center gap-3">
-                Tickets
-                <span className="inline-flex items-center justify-center px-3 py-1 text-sm font-bold text-white bg-gradient-to-r from-primary to-secondary rounded-full">
-                  {paginationInfo.totalItems}
-                </span>
-              </h2>
-              <p className="text-muted-foreground mt-1">
-                {paginationInfo.totalItems === 0
-                  ? "No tickets found matching your filters"
-                  : `Showing ${paginationInfo.startItem} to ${paginationInfo.endItem} of ${paginationInfo.totalItems} tickets`}
+              <p className="text-sm text-blue-400 font-medium">Total Tickets</p>
+              <p className="text-2xl font-bold text-blue-500">
+                {statistics.total}
               </p>
             </div>
           </div>
-
-          <div className="flex items-center space-x-3">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Filter className="h-4 w-4" />
-              <span>View Mode:</span>
+        </div>
+        <div className="bg-gradient-to-br from-green-500/10 to-green-600/10 border border-green-500/20 rounded-xl p-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-green-500/20 rounded-lg">
+              <Users className="h-6 w-6 text-green-500" />
             </div>
-            <div className="flex items-center bg-muted/50 rounded-lg p-1">
-              <Button
-                variant={viewMode === "grid" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setViewMode("grid")}
-                className={`transition-all duration-300 ${
-                  viewMode === "grid"
-                    ? "bg-gradient-to-r from-primary to-primary/90 shadow-md"
-                    : "hover:bg-muted"
-                }`}
-              >
-                <Grid className="h-4 w-4" />
-              </Button>
-              <Button
-                variant={viewMode === "list" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setViewMode("list")}
-                className={`transition-all duration-300 ${
-                  viewMode === "list"
-                    ? "bg-gradient-to-r from-primary to-primary/90 shadow-md"
-                    : "hover:bg-muted"
-                }`}
-              >
-                <List className="h-4 w-4" />
-              </Button>
+            <div>
+              <p className="text-sm text-green-400 font-medium">
+                Valid Tickets
+              </p>
+              <p className="text-2xl font-bold text-green-500">
+                {statistics.totalValid}
+              </p>
             </div>
           </div>
         </div>
-
-        {/* Tickets Grid/List */}
-        {paginationInfo.paginatedTickets.length > 0 ? (
-          <>
-            <div
-              className={
-                viewMode === "grid"
-                  ? "grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8"
-                  : "space-y-6"
-              }
-            >
-              {paginationInfo.paginatedTickets.map((ticket) => (
-                <TicketCard
-                  key={ticket.id}
-                  ticket={ticket}
-                  onPrint={handlePrintTicket}
-                />
-              ))}
+        <div className="bg-gradient-to-br from-orange-500/10 to-orange-600/10 border border-orange-500/20 rounded-xl p-6">
+          <div className="flex items-center gap-4">
+            <div className="p-3 bg-orange-500/20 rounded-lg">
+              <BarChart3 className="h-6 w-6 text-orange-500" />
             </div>
-
-            {/* Pagination */}
-            <div className="mt-8">
-              <Pagination
-                currentPage={paginationInfo.currentPage}
-                totalPages={paginationInfo.totalPages}
-                totalItems={paginationInfo.totalItems}
-                itemsPerPage={paginationInfo.itemsPerPage}
-                onPageChange={handlePageChange}
-                onItemsPerPageChange={handleItemsPerPageChange}
-              />
-            </div>
-          </>
-        ) : (
-          <div className="text-center py-16">
-            <div className="max-w-md mx-auto space-y-6">
-              <div className="w-24 h-24 bg-gradient-to-br from-muted to-muted/50 rounded-full flex items-center justify-center mx-auto">
-                <TicketIcon className="h-12 w-12 text-muted-foreground/50" />
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-xl font-semibold text-foreground">
-                  No Tickets Found
-                </h3>
-              </div>
-              <div className="flex items-center justify-center gap-3">
-                <Button
-                  variant="outline"
-                  onClick={handleClearFilters}
-                  className="bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200 text-blue-700 hover:from-blue-100 hover:to-blue-200"
-                >
-                  <Filter className="h-4 w-4 mr-2" />
-                  Clear Filters
-                </Button>
-              </div>
+            <div>
+              <p className="text-sm text-orange-400 font-medium">
+                Used Tickets
+              </p>
+              <p className="text-2xl font-bold text-orange-500">
+                {statistics.totalUsed}
+              </p>
             </div>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Enhanced Print Modal */}
+      {/* Filters and View Toggle */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex-1">
+          <TicketFilters
+            filters={filters}
+            onFiltersChange={handleFiltersChange}
+            onClearFilters={handleClearFilters}
+          />
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-1">
+            <Button
+              variant={viewMode === "grid" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("grid")}
+              aria-label="Grid view"
+              aria-pressed={viewMode === "grid"}
+              className="h-8 w-8 p-0"
+            >
+              <Grid className="h-4 w-4" />
+            </Button>
+            <Button
+              variant={viewMode === "list" ? "default" : "ghost"}
+              size="sm"
+              onClick={() => setViewMode("list")}
+              aria-label="List view"
+              aria-pressed={viewMode === "list"}
+              className="h-8 w-8 p-0"
+            >
+              <List className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Results Info */}
+      {tickets.length > 0 && (
+        <div className="flex items-center justify-between text-sm">
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <span className="text-muted-foreground">
+              Showing{" "}
+              <span className="text-foreground font-bold">
+                {(currentPage - 1) * itemsPerPage + 1}-
+                {Math.min(currentPage * itemsPerPage, totalItems)}
+              </span>{" "}
+              of <span className="text-foreground font-bold">{totalItems}</span>{" "}
+              tickets
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-muted-foreground">
+              Page {currentPage} of {totalPages}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Tickets Grid/List */}
+      {loading && !tickets.length ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div
+              key={i}
+              className="h-64 bg-muted/20 rounded-lg animate-pulse"
+            />
+          ))}
+        </div>
+      ) : tickets.length === 0 ? (
+        <div className="text-center py-12">
+          <div className="w-20 h-20 bg-muted/20 rounded-full flex items-center justify-center mx-auto mb-4">
+            <TicketIcon className="h-10 w-10 text-muted-foreground" />
+          </div>
+          <h3 className="text-lg font-semibold text-foreground mb-2">
+            No tickets found
+          </h3>
+          <p className="text-muted-foreground">
+            {searchTerm || statusFilter !== "all" || startDate || endDate
+              ? "Try adjusting your filters"
+              : "No tickets have been created yet"}
+          </p>
+        </div>
+      ) : (
+        <div
+          className={
+            viewMode === "grid"
+              ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              : "space-y-4"
+          }
+        >
+          {tickets.map((ticket) => (
+            <TicketCard
+              key={ticket.id}
+              ticket={ticket}
+              onPrint={() => handlePrintTicket(ticket)}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex justify-center">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            itemsPerPage={itemsPerPage}
+            onItemsPerPageChange={handleItemsPerPageChange}
+            totalItems={totalItems}
+          />
+        </div>
+      )}
+
+      {/* Print Modal */}
       {showPrintModal && selectedTicket && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-background rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto shadow-2xl border border-border/50">
@@ -371,6 +404,7 @@ export default function TicketManagementClient({
               <div className="flex items-center space-x-3">
                 <Button
                   onClick={handlePrint}
+                  aria-label="Print ticket"
                   className="print:hidden bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
                 >
                   <Printer className="h-4 w-4 mr-2" />
@@ -378,7 +412,8 @@ export default function TicketManagementClient({
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => setShowPrintModal(false)}
+                  onClick={closeTicketDetail}
+                  aria-label="Close print modal"
                   className="print:hidden hover:bg-muted transition-all duration-300"
                 >
                   <X className="h-4 w-4" />
@@ -392,6 +427,6 @@ export default function TicketManagementClient({
           </div>
         </div>
       )}
-    </div>
+    </main>
   );
-} 
+}

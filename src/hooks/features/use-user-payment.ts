@@ -10,7 +10,7 @@ export function useUserPayment() {
     selectedSchedule: any,
     customerId: string | null,
     paymentMethodId: string,
-    onSuccess: () => void,
+    onSuccess: (orderResponse: any) => void,
     onError: (error: string) => void,
     paymentMethod: string
   ) => {
@@ -71,7 +71,7 @@ export function useUserPayment() {
           return;
         }
         // For cash payments or if no payment URL is provided, complete immediately
-        onSuccess();
+        onSuccess(orderResponse);
       }
     } catch (error) {
       onError(

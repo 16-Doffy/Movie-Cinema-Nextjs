@@ -25,17 +25,18 @@ import {
   List,
   RefreshCw,
   AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 import { useAdminSchedules } from "@/hooks/features/use-admin-schedules";
 import { Schedule } from "@/api/types";
+import { ScheduleFilters } from "@/api/modules/schedules";
 import ScheduleForm from "@/components/admin/schedules/ScheduleForm";
 import ScheduleDetails from "@/components/admin/schedules/ScheduleDetails";
 import { formatDate, formatTime } from "@/lib/utils";
 import { movieServerApi } from "@/api/modules/movies-server";
 import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
 import { Movie } from "@/api/modules/movies";
-import { CinemaRoom } from "@/api/modules/cinema-rooms";
-import { CinemaRoom as CinemaRoomType } from "@/api/types";
+import { CinemaRoom } from "@/api/types";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -47,31 +48,92 @@ function useDebounce<T>(value: T, delay: number): T {
 }
 
 export default function ScheduleManagementClient() {
-  const {
-    schedules,
-    loading,
-    error,
-    createSchedule,
-    updateSchedule,
-    softDeleteSchedule,
-  } = useAdminSchedules();
-
+  // Server-side filter states
+  const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
   const [searchTerm, setSearchTerm] = useState("");
+  const [filterMovie, setFilterMovie] = useState<string>("all");
+  const [filterRoom, setFilterRoom] = useState<string>("all");
+  const [filterDate, setFilterDate] = useState<string>("");
+  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("schedule.id");
+  const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
+  const [showDeleted, setShowDeleted] = useState<boolean>(false);
+
+  // UI states
   const [showForm, setShowForm] = useState(false);
   const [editingSchedule, setEditingSchedule] = useState<Schedule | null>(null);
   const [viewingSchedule, setViewingSchedule] = useState<Schedule | null>(null);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [cinemaRooms, setCinemaRooms] = useState<CinemaRoom[]>([]);
-  const [filterMovie, setFilterMovie] = useState<string>("all");
-  const [filterRoom, setFilterRoom] = useState<string>("all");
-  const [filterDate, setFilterDate] = useState<string>("");
-  const [filterStatus, setFilterStatus] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(8);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
+
+  // Build filters for API
+  const filters: ScheduleFilters = useMemo(() => {
+    const baseFilters: ScheduleFilters = {
+      page,
+      take: itemsPerPage,
+      sortBy,
+      sortOrder,
+      is_deleted: showDeleted,
+    };
+
+    // Priority: Specific movie filter takes precedence over search term
+    if (filterMovie !== "all") {
+      // Filter by specific movie (when user selects a movie from dropdown)
+      const selectedMovie = movies.find((m) => m.id.toString() === filterMovie);
+      if (selectedMovie) {
+        baseFilters.movieName = selectedMovie.name;
+      }
+    } else if (debouncedSearchTerm) {
+      // Search term for movie name (only when no specific movie is selected)
+      baseFilters.movieName = debouncedSearchTerm;
+    }
+
+    // Filter by cinema room
+    if (filterRoom !== "all") {
+      baseFilters.cinemaRoomName = cinemaRooms.find(
+        (r) => r.id.toString() === filterRoom
+      )?.cinema_room_name;
+    }
+
+    // Filter by date
+    if (filterDate) {
+      baseFilters.scheduleStartTime = filterDate;
+    }
+
+    return baseFilters;
+  }, [
+    page,
+    itemsPerPage,
+    debouncedSearchTerm,
+    filterMovie,
+    filterRoom,
+    filterDate,
+    sortBy,
+    sortOrder,
+    showDeleted,
+    movies,
+    cinemaRooms,
+  ]);
+
+  // Use the hook with server-side filters
+  const {
+    schedules,
+    pagination,
+    loading,
+    error,
+    searchLoading,
+    createSchedule,
+    updateSchedule,
+    softDeleteSchedule,
+    restoreSchedule,
+    searchSchedules,
+    refreshSchedules,
+  } = useAdminSchedules(filters);
 
   const getScheduleStatus = useCallback((schedule: Schedule) => {
     const now = new Date();
@@ -82,63 +144,23 @@ export default function ScheduleManagementClient() {
     return "completed";
   }, []);
 
+  // Client-side filtering for status (since backend doesn't have this filter)
   const filteredSchedules = useMemo(() => {
-    return schedules.filter((schedule) => {
-      const matchesSearch = schedule.movie.name
-        .toLowerCase()
-        .includes(debouncedSearchTerm.toLowerCase());
-      const matchesMovie =
-        filterMovie === "all" || schedule.movie.id.toString() === filterMovie;
-      const matchesRoom =
-        filterRoom === "all" ||
-        schedule.cinema_room_id.toString() === filterRoom;
-      const matchesDate =
-        !filterDate ||
-        formatDate(schedule.start_movie_time).includes(filterDate);
-      const matchesStatus =
-        filterStatus === "all" || getScheduleStatus(schedule) === filterStatus;
-      return (
-        matchesSearch &&
-        matchesMovie &&
-        matchesRoom &&
-        matchesDate &&
-        matchesStatus
-      );
-    });
-  }, [
-    schedules,
-    debouncedSearchTerm,
-    filterMovie,
-    filterRoom,
-    filterDate,
-    filterStatus,
-    getScheduleStatus,
-  ]);
+    // Ensure schedules is always an array
+    const schedulesArray = Array.isArray(schedules) ? schedules : [];
+    if (filterStatus === "all") return schedulesArray;
+    return schedulesArray.filter(
+      (schedule) => getScheduleStatus(schedule) === filterStatus
+    );
+  }, [schedules, filterStatus, getScheduleStatus]);
 
-  const totalPages = useMemo(
-    () => Math.ceil(filteredSchedules.length / itemsPerPage),
-    [filteredSchedules.length, itemsPerPage]
-  );
-  const startIndex = useMemo(
-    () => (currentPage - 1) * itemsPerPage,
-    [currentPage, itemsPerPage]
-  );
-  const endIndex = useMemo(
-    () => startIndex + itemsPerPage,
-    [startIndex, itemsPerPage]
-  );
-  const paginatedSchedules = useMemo(
-    () => filteredSchedules.slice(startIndex, endIndex),
-    [filteredSchedules, startIndex, endIndex]
-  );
-
-  const handlePageChange = useCallback((page: number) => {
-    setCurrentPage(page);
+  const handlePageChange = useCallback((newPage: number) => {
+    setPage(newPage);
   }, []);
 
   const handleItemsPerPageChange = useCallback((newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1);
+    setPage(1);
   }, []);
 
   const handleCreate = useCallback(() => {
@@ -162,6 +184,15 @@ export default function ScheduleManagementClient() {
       }
     },
     [softDeleteSchedule]
+  );
+
+  const handleRestore = useCallback(
+    async (id: number) => {
+      if (window.confirm("Are you sure you want to restore this schedule?")) {
+        await restoreSchedule(id);
+      }
+    },
+    [restoreSchedule]
   );
 
   const handleFormSubmit = useCallback(
@@ -199,27 +230,43 @@ export default function ScheduleManagementClient() {
     setFilterRoom("all");
     setFilterDate("");
     setFilterStatus("all");
+    setShowDeleted(false);
+    setPage(1);
   }, []);
+
+  const handleSearch = useCallback(
+    async (term: string) => {
+      if (term.trim()) {
+        setSearchTerm(term);
+        setPage(1);
+        await searchSchedules(term);
+      }
+    },
+    [searchSchedules]
+  );
+
+  // Reset page when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearchTerm, filterMovie, filterRoom, filterDate, showDeleted]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const [moviesData, roomsData] = await Promise.all([
           movieServerApi.getAllMovies(),
-          cinemaRoomsApi.getAll(),
+          cinemaRoomsApi.getAllUser(),
         ]);
-        setMovies(moviesData || []);
-        setCinemaRooms(roomsData || []);
+        setMovies(Array.isArray(moviesData) ? moviesData : []);
+        setCinemaRooms(
+          (Array.isArray(roomsData) ? roomsData : []) as CinemaRoom[]
+        );
       } catch (error) {
         console.error("Error fetching data:", error);
       }
     };
     fetchData();
   }, []);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [searchTerm, filterMovie, filterRoom, filterDate, filterStatus]);
 
   const getRoomName = (roomId: number) => {
     const room = cinemaRooms.find((r) => r.id === roomId);
@@ -259,14 +306,20 @@ export default function ScheduleManagementClient() {
     );
   };
 
-  const getStatusCounts = () => ({
-    upcoming: schedules.filter((s) => getScheduleStatus(s) === "upcoming")
-      .length,
-    nowplaying: schedules.filter((s) => getScheduleStatus(s) === "nowplaying")
-      .length,
-    completed: schedules.filter((s) => getScheduleStatus(s) === "completed")
-      .length,
-  });
+  const getStatusCounts = () => {
+    const schedulesArray = Array.isArray(schedules) ? schedules : [];
+    return {
+      upcoming: schedulesArray.filter(
+        (s) => getScheduleStatus(s) === "upcoming"
+      ).length,
+      nowplaying: schedulesArray.filter(
+        (s) => getScheduleStatus(s) === "nowplaying"
+      ).length,
+      completed: schedulesArray.filter(
+        (s) => getScheduleStatus(s) === "completed"
+      ).length,
+    };
+  };
 
   const statusCounts = getStatusCounts();
 
@@ -292,10 +345,15 @@ export default function ScheduleManagementClient() {
           <Button
             onClick={handleCreate}
             type="button"
-            className="w-16 h-16 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-2xl shadow-indigo-500/30 hover:shadow-indigo-500/50 border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer"
+            className="w-16 h-16 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white shadow-2xl shadow-indigo-500/30 hover:shadow-indigo-500/50 border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-500/50 focus:ring-offset-2 focus:ring-offset-background"
             style={{ pointerEvents: "auto" }}
+            aria-label="Create new schedule"
+            title="Create new schedule"
           >
-            <Plus className="h-6 w-6 transition-transform duration-300 group-hover:scale-110 pointer-events-none" />
+            <Plus
+              className="h-6 w-6 transition-transform duration-300 group-hover:scale-110 pointer-events-none"
+              aria-hidden="true"
+            />
           </Button>
           {/* Tooltip */}
           <div className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20">
@@ -343,11 +401,13 @@ export default function ScheduleManagementClient() {
             <div className="flex flex-wrap">
               <button
                 onClick={() => setFilterStatus("nowplaying")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 ${
+                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                   filterStatus === "nowplaying"
                     ? "bg-gradient-to-r from-emerald-600/15 via-emerald-500/10 to-transparent text-emerald-300 glass-effect-strong"
                     : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                 }`}
+                aria-label="Filter by now playing schedules"
+                aria-pressed={filterStatus === "nowplaying"}
               >
                 <div
                   className={`p-2 rounded-lg ${
@@ -368,11 +428,12 @@ export default function ScheduleManagementClient() {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">Now Playing</span>
                     <Badge
-                      className={`${
+                      className={`text-xs font-medium border ${
                         filterStatus === "nowplaying"
-                          ? "bg-emerald-500/30 text-emerald-200"
-                          : "bg-accent/50 text-muted-foreground"
+                          ? "bg-emerald-500/20 text-emerald-100 border-emerald-400/30"
+                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                       }`}
+                      aria-label={`${statusCounts.nowplaying} now playing schedules`}
                     >
                       {statusCounts.nowplaying}
                     </Badge>
@@ -385,11 +446,13 @@ export default function ScheduleManagementClient() {
 
               <button
                 onClick={() => setFilterStatus("upcoming")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 ${
+                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                   filterStatus === "upcoming"
                     ? "bg-gradient-to-r from-blue-600/15 via-blue-500/10 to-transparent text-blue-300 glass-effect-strong"
                     : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                 }`}
+                aria-label="Filter by upcoming schedules"
+                aria-pressed={filterStatus === "upcoming"}
               >
                 <div
                   className={`p-2 rounded-lg ${
@@ -410,11 +473,12 @@ export default function ScheduleManagementClient() {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">Upcoming</span>
                     <Badge
-                      className={`${
+                      className={`text-xs font-medium border ${
                         filterStatus === "upcoming"
-                          ? "bg-blue-500/30 text-blue-200"
-                          : "bg-accent/50 text-muted-foreground"
+                          ? "bg-blue-500/20 text-blue-100 border-blue-400/30"
+                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                       }`}
+                      aria-label={`${statusCounts.upcoming} upcoming schedules`}
                     >
                       {statusCounts.upcoming}
                     </Badge>
@@ -427,11 +491,13 @@ export default function ScheduleManagementClient() {
 
               <button
                 onClick={() => setFilterStatus("completed")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 ${
+                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                   filterStatus === "completed"
                     ? "bg-gradient-to-r from-purple-600/15 via-purple-500/10 to-transparent text-purple-300 glass-effect-strong"
                     : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                 }`}
+                aria-label="Filter by completed schedules"
+                aria-pressed={filterStatus === "completed"}
               >
                 <div
                   className={`p-2 rounded-lg ${
@@ -452,11 +518,12 @@ export default function ScheduleManagementClient() {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">Completed</span>
                     <Badge
-                      className={`${
+                      className={`text-xs font-medium border ${
                         filterStatus === "completed"
-                          ? "bg-purple-500/30 text-purple-200"
-                          : "bg-accent/50 text-muted-foreground"
+                          ? "bg-purple-500/20 text-purple-100 border-purple-400/30"
+                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                       }`}
+                      aria-label={`${statusCounts.completed} completed schedules`}
                     >
                       {statusCounts.completed}
                     </Badge>
@@ -469,11 +536,13 @@ export default function ScheduleManagementClient() {
 
               <button
                 onClick={() => setFilterStatus("all")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 flex-1 min-w-0 ${
+                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                   filterStatus === "all"
                     ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
                     : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
                 }`}
+                aria-label="Show all schedules"
+                aria-pressed={filterStatus === "all"}
               >
                 <div
                   className={`p-2 rounded-lg ${
@@ -492,11 +561,12 @@ export default function ScheduleManagementClient() {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">All Schedules</span>
                     <Badge
-                      className={`${
+                      className={`text-xs font-medium border ${
                         filterStatus === "all"
-                          ? "bg-primary/30 text-primary-foreground"
-                          : "bg-accent/50 text-muted-foreground"
+                          ? "bg-primary/20 text-primary border-primary/30"
+                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                       }`}
+                      aria-label={`${schedules.length} total schedules`}
                     >
                       {schedules.length}
                     </Badge>
@@ -518,293 +588,216 @@ export default function ScheduleManagementClient() {
                 <Search className="h-5 w-5 text-primary" />
                 Search & Filter
               </CardTitle>
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 glass-effect border border-border/50 rounded-lg p-1">
-                  <Button
-                    variant={viewMode === "grid" ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setViewMode("grid")}
-                    className={`transition-all duration-300 ${
-                      viewMode === "grid"
-                        ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
-                        : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
-                    }`}
-                  >
-                    <Grid3X3 className="h-4 w-4" />
-                  </Button>
-                  <Button
-                    variant={viewMode === "list" ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setViewMode("list")}
-                    className={`transition-all duration-300 ${
-                      viewMode === "list"
-                        ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
-                        : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
-                    }`}
-                  >
-                    <List className="h-4 w-4" />
-                  </Button>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300"
-                >
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filters
-                  <ChevronDown
-                    className={`h-4 w-4 ml-2 transition-transform duration-300 ${
-                      showFilters ? "rotate-180" : ""
-                    }`}
-                  />
-                </Button>
-              </div>
+              <Button
+                onClick={handleCreate}
+                className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105"
+              >
+                <Plus className="h-4 w-4 mr-2" />
+                Add Schedule
+              </Button>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="relative group">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
-              <Input
-                placeholder="Search by movie name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 glass-effect border border-border/50 text-foreground placeholder-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong focus:glass-effect-strong transition-all duration-300 relative overflow-hidden"
-              />
-              {/* Search highlighting effect */}
-              {searchTerm && (
-                <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-md">
-                  <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-shimmer"></div>
-                </div>
-              )}
-              {/* Search results preview */}
-              {searchTerm && filteredSchedules.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-2 p-2 glass-effect-strong border border-primary/30 rounded-lg shadow-xl z-20 backdrop-blur-xl">
-                  <div className="text-xs text-muted-foreground mb-1">
-                    Found {filteredSchedules.length} schedule
-                    {filteredSchedules.length === 1 ? "" : "s"} matching &ldquo;
-                    {searchTerm}&rdquo;
+          <CardContent className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="relative group">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
+                <Input
+                  placeholder="Search by movie name..."
+                  value={searchTerm}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    // Clear movie filter when user starts typing to avoid conflicts
+                    if (e.target.value && filterMovie !== "all") {
+                      setFilterMovie("all");
+                    }
+                  }}
+                  className="pl-10 glass-effect border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong focus:glass-effect-strong"
+                  aria-label="Search schedules by movie name"
+                />
+                {/* Search highlighting effect */}
+                {searchTerm && (
+                  <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-md">
+                    <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-shimmer"></div>
                   </div>
-                  <div className="space-y-1 max-h-32 overflow-y-auto">
-                    {filteredSchedules.slice(0, 3).map((schedule) => (
-                      <div
-                        key={schedule.id}
-                        className="text-sm text-foreground p-1 hover:bg-primary/10 rounded transition-colors duration-200"
-                      >
-                        <span className="font-medium">
-                          {schedule.movie.name}
-                        </span>
-                        <span className="text-muted-foreground ml-2">
-                          {getRoomName(schedule.cinema_room_id)} •{" "}
-                          {formatDate(schedule.start_movie_time)}
-                        </span>
-                      </div>
-                    ))}
-                    {filteredSchedules.length > 3 && (
-                      <div className="text-xs text-muted-foreground text-center py-1 border-t border-border/50">
-                        +{filteredSchedules.length - 3} more results
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {showFilters && (
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6 glass-effect rounded-xl border border-border/30 animate-fade-in">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Movie
-                  </label>
-                  <select
-                    value={filterMovie}
-                    onChange={(e) => setFilterMovie(e.target.value)}
-                    className="w-full rounded-lg border border-border/50 glass-effect px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong transition-all duration-300"
-                  >
-                    <option value="all">All Movies</option>
-                    {movies.map((movie) => (
-                      <option key={movie.id} value={movie.id.toString()}>
-                        {movie.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Cinema Room
-                  </label>
-                  <select
-                    value={filterRoom}
-                    onChange={(e) => setFilterRoom(e.target.value)}
-                    className="w-full rounded-lg border border-border/50 glass-effect px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong transition-all duration-300"
-                  >
-                    <option value="all">All Rooms</option>
-                    {cinemaRooms.map((room) => (
-                      <option key={room.id} value={room.id.toString()}>
-                        {room.cinema_room_name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Date
-                  </label>
-                  <Input
-                    type="date"
-                    value={filterDate}
-                    onChange={(e) => setFilterDate(e.target.value)}
-                    className="glass-effect border border-border/50 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong transition-all duration-300"
-                  />
-                </div>
-                <div className="flex items-end">
-                  <Button
-                    variant="outline"
-                    onClick={clearFilters}
-                    className="w-full glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg"
-                  >
-                    <RefreshCw className="h-4 w-4 mr-2" />
-                    Clear Filters
-                  </Button>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Enhanced Error Display */}
-        {error && (
-          <Card className="glass-effect border border-red-500/30 shadow-xl shadow-red-500/10 backdrop-blur-xl animate-fade-in">
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-3 p-4 bg-red-500/10 rounded-lg">
-                <div className="p-2 bg-red-500/20 rounded-full">
-                  <AlertTriangle className="h-5 w-5 text-red-400" />
-                </div>
-                <p className="text-red-300 font-medium">{error}</p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        {/* Enhanced Schedules Display */}
-        <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-800">
-          <CardHeader>
-            <CardTitle className="text-foreground flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                Schedules ({filteredSchedules.length})
-              </span>
-              {filteredSchedules.length > 0 && (
-                <div className="flex items-center gap-2 px-3 py-1 glass-effect border border-border/30 rounded-full">
-                  <div className="w-2 h-2 bg-primary rounded-full animate-pulse" />
-                  <span className="text-sm text-muted-foreground">
-                    {paginatedSchedules.length} of {filteredSchedules.length}{" "}
-                    shown
-                  </span>
-                </div>
-              )}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="flex justify-center py-12">
-                <Spinner />
-              </div>
-            ) : filteredSchedules.length === 0 ? (
-              <div className="relative overflow-hidden rounded-2xl glass-effect-strong border border-border/50 backdrop-blur-xl shadow-2xl">
-                {/* Animated background elements */}
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-10 left-10 w-20 h-20 bg-primary/5 rounded-full blur-2xl animate-pulse" />
-                  <div className="absolute bottom-10 right-10 w-16 h-16 bg-violet-500/5 rounded-full blur-xl animate-pulse animation-delay-2000" />
-                  <div className="absolute top-1/2 left-1/2 w-24 h-24 bg-rose-500/5 rounded-full blur-2xl animate-pulse animation-delay-4000" />
-                </div>
-
-                <div className="relative p-16 text-center">
-                  <div className="flex flex-col items-center gap-8 max-w-lg mx-auto">
-                    {/* Enhanced icon with animation */}
-                    <div className="relative">
-                      <div className="p-8 bg-gradient-to-br from-primary/10 to-violet-500/10 rounded-full glass-effect-strong shadow-2xl group">
-                        <Calendar className="h-16 w-16 text-primary group-hover:scale-110 group-hover:rotate-12 transition-transform duration-500" />
-                        {/* Floating elements around icon */}
-                        <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary/20 rounded-full animate-float"></div>
-                        <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-violet-500/20 rounded-full animate-float animation-delay-2000"></div>
-                        <div className="absolute top-1/2 -right-3 w-2 h-2 bg-rose-500/20 rounded-full animate-float animation-delay-1000"></div>
-                      </div>
-                      {/* Pulsing ring */}
-                      <div className="absolute inset-0 rounded-full border-2 border-primary/20 animate-ping"></div>
+                )}
+                {/* Search results preview */}
+                {searchTerm && filteredSchedules.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-2 p-2 glass-effect-strong border border-primary/30 rounded-lg shadow-xl z-20 backdrop-blur-xl">
+                    <div className="text-xs text-muted-foreground mb-1">
+                      Found {filteredSchedules.length} schedule
+                      {filteredSchedules.length === 1 ? "" : "s"} matching
+                      &ldquo;
+                      {searchTerm}&rdquo;
                     </div>
-
-                    <div className="space-y-4 animate-fade-in-up animation-delay-200">
-                      <h3 className="text-3xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
-                        {searchTerm ||
-                        filterMovie !== "all" ||
-                        filterRoom !== "all" ||
-                        filterDate
-                          ? "No matching schedules"
-                          : "No schedules yet"}
-                      </h3>
-                      <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
-                        {searchTerm ||
-                        filterMovie !== "all" ||
-                        filterRoom !== "all" ||
-                        filterDate
-                          ? "No schedules match your current filters. Try adjusting your search criteria or create a new schedule."
-                          : "Ready to create your first schedule? Start organizing movie showtimes and bring your cinema to life."}
-                      </p>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-400">
-                      {searchTerm ||
-                      filterMovie !== "all" ||
-                      filterRoom !== "all" ||
-                      filterDate ? (
-                        <>
-                          <Button
-                            onClick={clearFilters}
-                            variant="outline"
-                            className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300 px-6 py-3"
-                          >
-                            <RefreshCw className="h-4 w-4 mr-2" />
-                            Clear Filters
-                          </Button>
-                        </>
-                      ) : (
-                        <Button
-                          onClick={handleCreate}
-                          className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-300 hover:scale-105 px-8 py-4 text-lg relative overflow-hidden group"
+                    <div className="space-y-1 max-h-32 overflow-y-auto">
+                      {filteredSchedules.slice(0, 3).map((schedule) => (
+                        <div
+                          key={schedule.id}
+                          className="text-sm text-foreground p-1 hover:bg-primary/10 rounded transition-colors duration-200"
                         >
-                          <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -skew-x-12 transform -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                          <Plus className="h-5 w-5 mr-2 relative z-10" />
-                          <span className="relative z-10">
-                            Create First Schedule
+                          <span className="font-medium">
+                            {schedule.movie.name}
                           </span>
-                        </Button>
+                          <span className="text-muted-foreground ml-2">
+                            {getRoomName(schedule.cinema_room_id)} •{" "}
+                            {formatDate(schedule.start_movie_time)}
+                          </span>
+                        </div>
+                      ))}
+                      {filteredSchedules.length > 3 && (
+                        <div className="text-xs text-muted-foreground text-center py-1 border-t border-border/50">
+                          +{filteredSchedules.length - 3} more results
+                        </div>
                       )}
                     </div>
                   </div>
-                </div>
+                )}
               </div>
-            ) : (
-              <>
+              <select
+                value={filterMovie}
+                onChange={(e) => {
+                  setFilterMovie(e.target.value);
+                  // Clear search term when selecting a specific movie to avoid conflicts
+                  if (e.target.value !== "all") {
+                    setSearchTerm("");
+                  }
+                }}
+                className="glass-effect border border-border/50 rounded-lg px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                aria-label="Filter by movie"
+              >
+                <option value="all">All Movies</option>
+                {movies.map((movie) => (
+                  <option key={movie.id} value={movie.id.toString()}>
+                    {movie.name}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={filterRoom}
+                onChange={(e) => setFilterRoom(e.target.value)}
+                className="glass-effect border border-border/50 rounded-lg px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
+                aria-label="Filter by cinema room"
+              >
+                <option value="all">All Rooms</option>
+                {cinemaRooms.map((room) => (
+                  <option key={room.id} value={room.id.toString()}>
+                    {room.cinema_room_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Input
+                type="date"
+                value={filterDate}
+                onChange={(e) => setFilterDate(e.target.value)}
+                className="glass-effect border-border/50 focus:border-primary focus:ring-2 focus:ring-primary/20"
+                aria-label="Filter by date"
+              />
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowDeleted(!showDeleted)}
+                  className={`glass-effect border-border/50 hover:border-primary/50 transition-all duration-300 ${
+                    showDeleted
+                      ? "bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20"
+                      : "hover:bg-primary/10"
+                  }`}
+                  aria-label={`${showDeleted ? "Hide" : "Show"} deleted schedules`}
+                  aria-pressed={showDeleted}
+                >
+                  {showDeleted ? (
+                    <Eye className="h-4 w-4 mr-2" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 mr-2" />
+                  )}
+                  {showDeleted ? "Active" : "Deleted"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={clearFilters}
+                  className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
+                  aria-label="Clear all filters"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Clear
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setViewMode(viewMode === "grid" ? "list" : "grid")
+                  }
+                  className="glass-effect border-border/50 hover:border-primary/50 transition-all duration-300"
+                  aria-label={`Switch to ${
+                    viewMode === "grid" ? "list" : "grid"
+                  } view`}
+                  aria-pressed={viewMode === "grid"}
+                >
+                  {viewMode === "grid" ? (
+                    <List className="h-4 w-4" />
+                  ) : (
+                    <Grid3X3 className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Enhanced Results Section */}
+        {filteredSchedules.length > 0 ? (
+          <>
+            <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-800">
+              <CardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <span>
+                      {filteredSchedules.length === 0 ? (
+                        "No schedules to display"
+                      ) : (
+                        <>
+                          Showing {filteredSchedules.length} of{" "}
+                          {Array.isArray(schedules) ? schedules.length : 0}{" "}
+                          schedules
+                          {filterStatus !== "all" && (
+                            <span className="ml-2 px-2 py-1 bg-primary/10 text-primary rounded-md text-xs">
+                              Filtered by: {filterStatus}
+                            </span>
+                          )}
+                          {showDeleted && (
+                            <span className="ml-2 px-2 py-1 bg-red-500/10 text-red-400 border border-red-500/30 rounded-md text-xs">
+                              Showing deleted schedules
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </span>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
                 {viewMode === "grid" ? (
-                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {paginatedSchedules.map((schedule, index) => (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    {filteredSchedules.map((schedule, index) => (
                       <Card
                         key={schedule.id}
-                        className="glass-effect border border-border/50 min-h-[160px] transition-shadow duration-300 group"
+                        className="glass-effect border border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 backdrop-blur-sm hover:glass-effect-strong group animate-fade-in-up"
+                        style={{ animationDelay: `${index * 50}ms` }}
                       >
-                        <CardContent className="p-6">
+                        <CardContent className="p-4">
                           <div className="space-y-4">
-                            {/* Enhanced Movie Title & Status */}
                             <div className="flex items-start justify-between">
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors duration-300">
                                   <Film className="h-4 w-4 text-primary flex-shrink-0" />
                                 </div>
-                                <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors duration-300">
+                                <h4 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors duration-300">
                                   {schedule.movie.name}
-                                </h3>
+                                </h4>
                                 {getScheduleStatus(schedule) ===
                                   "completed" && (
                                   <div
@@ -866,9 +859,14 @@ export default function ScheduleManagementClient() {
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleView(schedule)}
-                                className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300 hover:shadow-lg"
+                                className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                                aria-label={`View details for ${schedule.movie.name}`}
+                                title={`View details for ${schedule.movie.name}`}
                               >
-                                <Eye className="h-3 w-3 mr-1" />
+                                <Eye
+                                  className="h-3 w-3 mr-1"
+                                  aria-hidden="true"
+                                />
                                 View
                               </Button>
                               {getScheduleStatus(schedule) !== "completed" && (
@@ -876,21 +874,48 @@ export default function ScheduleManagementClient() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => handleEdit(schedule)}
-                                  className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-blue-500/10 hover:border-blue-500/50 hover:text-blue-400 transition-all duration-300 hover:shadow-lg"
+                                  className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-blue-500/10 hover:border-blue-500/50 hover:text-blue-400 transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                                  aria-label={`Edit ${schedule.movie.name} schedule`}
+                                  title={`Edit ${schedule.movie.name} schedule`}
                                 >
-                                  <Edit className="h-3 w-3 mr-1" />
+                                  <Edit
+                                    className="h-3 w-3 mr-1"
+                                    aria-hidden="true"
+                                  />
                                   Edit
                                 </Button>
                               )}
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDelete(schedule.id)}
-                                className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300 hover:shadow-lg"
-                              >
-                                <Trash2 className="h-3 w-3 mr-1" />
-                                Delete
-                              </Button>
+                              {schedule.is_deleted ? (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleRestore(schedule.id)}
+                                  className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-green-500/10 hover:border-green-500/50 hover:text-green-400 transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                                  aria-label={`Restore ${schedule.movie.name} schedule`}
+                                  title={`Restore ${schedule.movie.name} schedule`}
+                                >
+                                  <RotateCcw
+                                    className="h-3 w-3 mr-1"
+                                    aria-hidden="true"
+                                  />
+                                  Restore
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => handleDelete(schedule.id)}
+                                  className="flex-1 glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                                  aria-label={`Delete ${schedule.movie.name} schedule`}
+                                  title={`Delete ${schedule.movie.name} schedule`}
+                                >
+                                  <Trash2
+                                    className="h-3 w-3 mr-1"
+                                    aria-hidden="true"
+                                  />
+                                  Delete
+                                </Button>
+                              )}
                             </div>
                           </div>
                         </CardContent>
@@ -899,7 +924,7 @@ export default function ScheduleManagementClient() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {paginatedSchedules.map((schedule, index) => (
+                    {filteredSchedules.map((schedule, index) => (
                       <Card
                         key={schedule.id}
                         className="glass-effect border border-border/50 hover:border-primary/50 transition-all duration-300 hover:shadow-lg hover:shadow-primary/10 backdrop-blur-sm hover:glass-effect-strong group animate-fade-in-up"
@@ -912,9 +937,9 @@ export default function ScheduleManagementClient() {
                                 <div className="p-2 bg-primary/10 rounded-lg group-hover:bg-primary/20 transition-colors duration-300">
                                   <Film className="h-5 w-5 text-primary flex-shrink-0" />
                                 </div>
-                                <h3 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors duration-300">
+                                <h4 className="font-semibold text-foreground truncate group-hover:text-primary transition-colors duration-300">
                                   {schedule.movie.name}
-                                </h3>
+                                </h4>
                                 {getScheduleStatus(schedule) ===
                                   "completed" && (
                                   <div
@@ -969,8 +994,10 @@ export default function ScheduleManagementClient() {
                                   variant="outline"
                                   onClick={() => handleView(schedule)}
                                   className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300"
+                                  aria-label={`View details for ${schedule.movie.name}`}
+                                  title={`View details for ${schedule.movie.name}`}
                                 >
-                                  <Eye className="h-3 w-3" />
+                                  <Eye className="h-3 w-3" aria-hidden="true" />
                                 </Button>
                                 {getScheduleStatus(schedule) !==
                                   "completed" && (
@@ -979,18 +1006,44 @@ export default function ScheduleManagementClient() {
                                     variant="outline"
                                     onClick={() => handleEdit(schedule)}
                                     className="glass-effect border-border/50 text-muted-foreground hover:bg-blue-500/10 hover:border-blue-500/50 hover:text-blue-400 transition-all duration-300"
+                                    aria-label={`Edit ${schedule.movie.name} schedule`}
+                                    title={`Edit ${schedule.movie.name} schedule`}
                                   >
-                                    <Edit className="h-3 w-3" />
+                                    <Edit
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
                                   </Button>
                                 )}
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  onClick={() => handleDelete(schedule.id)}
-                                  className="glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300"
-                                >
-                                  <Trash2 className="h-3 w-3" />
-                                </Button>
+                                {schedule.is_deleted ? (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleRestore(schedule.id)}
+                                    className="glass-effect border-border/50 text-muted-foreground hover:bg-green-500/10 hover:border-green-500/50 hover:text-green-400 transition-all duration-300"
+                                    aria-label={`Restore ${schedule.movie.name} schedule`}
+                                    title={`Restore ${schedule.movie.name} schedule`}
+                                  >
+                                    <RotateCcw
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => handleDelete(schedule.id)}
+                                    className="glass-effect border-border/50 text-muted-foreground hover:bg-red-500/10 hover:border-red-500/50 hover:text-red-400 transition-all duration-300"
+                                    aria-label={`Delete ${schedule.movie.name} schedule`}
+                                    title={`Delete ${schedule.movie.name} schedule`}
+                                  >
+                                    <Trash2
+                                      className="h-3 w-3"
+                                      aria-hidden="true"
+                                    />
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           </div>
@@ -1000,45 +1053,133 @@ export default function ScheduleManagementClient() {
                   </div>
                 )}
 
-                {/* Pagination */}
-                {totalPages > 1 && (
+                {/* Pagination - Only show if we have server-side pagination and no client-side filtering */}
+                {(pagination?.total || 0) > itemsPerPage && filterStatus === "all" && (
                   <div className="mt-8 pt-6 border-t border-border/50">
                     <Pagination
-                      currentPage={currentPage}
-                      totalPages={totalPages}
-                      totalItems={filteredSchedules.length}
+                      currentPage={page}
+                      totalPages={pagination?.totalPages || 1}
+                      totalItems={pagination?.total || 0}
                       itemsPerPage={itemsPerPage}
                       onPageChange={handlePageChange}
                       onItemsPerPageChange={handleItemsPerPageChange}
                       showItemsPerPage={true}
+                      itemsPerPageOptions={[6, 12, 24, 48]}
                     />
                   </div>
                 )}
-              </>
-            )}
-          </CardContent>
-        </Card>
+                
+                {/* Show simplified pagination info when client-side filtering is active */}
+                {filterStatus !== "all" && filteredSchedules.length > 0 && (
+                  <div className="mt-8 pt-6 border-t border-border/50 text-center">
+                    <p className="text-sm text-muted-foreground">
+                      Showing {filteredSchedules.length} {filterStatus} schedule{filteredSchedules.length === 1 ? '' : 's'} 
+                      {Array.isArray(schedules) && schedules.length > 0 && (
+                        <span> out of {schedules.length} total</span>
+                      )}
+                    </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </>
+        ) : (
+          <div className="relative overflow-hidden rounded-2xl glass-effect-strong border border-border/50 backdrop-blur-xl shadow-2xl">
+            {/* Animated background elements */}
+            <div className="absolute inset-0 pointer-events-none">
+              <div className="absolute top-10 left-10 w-20 h-20 bg-primary/5 rounded-full blur-2xl animate-pulse" />
+              <div className="absolute bottom-10 right-10 w-16 h-16 bg-violet-500/5 rounded-full blur-xl animate-pulse animation-delay-2000" />
+              <div className="absolute top-1/2 left-1/2 w-24 h-24 bg-rose-500/5 rounded-full blur-2xl animate-pulse animation-delay-4000" />
+            </div>
 
-        {/* Form Modal */}
-        {showForm && (
-          <ScheduleForm
-            schedule={editingSchedule}
-            onSubmit={handleFormSubmit}
-            onCancel={handleFormCancel}
-            loading={loading}
-            movies={movies}
-            cinemaRooms={cinemaRooms as CinemaRoomType[]}
-          />
-        )}
+            <div className="relative p-16 text-center">
+              <div className="flex flex-col items-center gap-8 max-w-lg mx-auto">
+                {/* Enhanced icon with animation */}
+                <div className="relative">
+                  <div className="p-8 bg-gradient-to-br from-primary/10 to-violet-500/10 rounded-full glass-effect-strong shadow-2xl group">
+                    <Calendar className="h-16 w-16 text-primary group-hover:scale-110 group-hover:rotate-12 transition-transform duration-500" />
+                    {/* Floating elements around icon */}
+                    <div className="absolute -top-2 -right-2 w-4 h-4 bg-primary/20 rounded-full animate-float"></div>
+                    <div className="absolute -bottom-1 -left-1 w-3 h-3 bg-violet-500/20 rounded-full animate-float animation-delay-2000"></div>
+                    <div className="absolute top-1/2 -right-3 w-2 h-2 bg-rose-500/20 rounded-full animate-float animation-delay-1000"></div>
+                  </div>
+                  {/* Pulsing ring */}
+                  <div className="absolute inset-0 rounded-full border-2 border-primary/20 animate-ping"></div>
+                </div>
 
-        {/* Details Modal */}
-        {viewingSchedule && (
-          <ScheduleDetails
-            schedule={viewingSchedule}
-            onClose={() => setViewingSchedule(null)}
-          />
+                <div className="space-y-4 animate-fade-in-up animation-delay-200">
+                  <h2 className="text-3xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent">
+                    {searchTerm ||
+                    filterMovie !== "all" ||
+                    filterRoom !== "all" ||
+                    filterDate
+                      ? "No matching schedules"
+                      : "No schedules yet"}
+                  </h2>
+                  <p className="text-muted-foreground text-lg leading-relaxed max-w-md">
+                    {searchTerm ||
+                    filterMovie !== "all" ||
+                    filterRoom !== "all" ||
+                    filterDate
+                      ? "No schedules match your current filters. Try adjusting your search criteria or create a new schedule."
+                      : "Ready to create your first schedule? Start organizing movie showtimes and bring your cinema to life."}
+                  </p>
+                </div>
+
+                {/* Action buttons */}
+                <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up animation-delay-400">
+                  {searchTerm ||
+                  filterMovie !== "all" ||
+                  filterRoom !== "all" ||
+                  filterDate ? (
+                    <>
+                      <Button
+                        onClick={clearFilters}
+                        variant="outline"
+                        className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all duration-300 px-6 py-3"
+                      >
+                        <RefreshCw className="h-4 w-4 mr-2" />
+                        Clear Filters
+                      </Button>
+                    </>
+                  ) : (
+                    <Button
+                      onClick={handleCreate}
+                      className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-semibold shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-300 hover:scale-105 px-8 py-4 text-lg relative overflow-hidden group"
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -skew-x-12 transform -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
+                      <Plus className="h-5 w-5 mr-2 relative z-10" />
+                      <span className="relative z-10">
+                        Create First Schedule
+                      </span>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         )}
       </div>
+
+      {/* Form Modal */}
+      {showForm && (
+        <ScheduleForm
+          schedule={editingSchedule}
+          onSubmit={handleFormSubmit}
+          onCancel={handleFormCancel}
+          loading={loading}
+          movies={movies}
+          cinemaRooms={cinemaRooms}
+        />
+      )}
+
+      {/* Details Modal */}
+      {viewingSchedule && (
+        <ScheduleDetails
+          schedule={viewingSchedule}
+          onClose={() => setViewingSchedule(null)}
+        />
+      )}
     </div>
   );
 }

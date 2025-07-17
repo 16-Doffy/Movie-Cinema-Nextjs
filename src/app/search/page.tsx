@@ -1,9 +1,12 @@
 "use client";
+import { Suspense } from "react";
 import SearchMovie from "@/components/features/search/SearchMovie";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import useSWR from "swr";
 
 export default function SearchPage() {
-  return <SearchMovie />;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SearchMovie />
+    </Suspense>
+  );
 }

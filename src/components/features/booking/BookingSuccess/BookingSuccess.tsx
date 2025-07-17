@@ -12,7 +12,11 @@ import { CheckCircle2, Ticket, Home } from 'lucide-react';
 import { BookingSuccessProps } from './BookingSuccess.types';
 import { bookingSuccessStyles } from './BookingSuccess.styles';
 
-const BookingSuccess: React.FC<BookingSuccessProps> = ({ ticket, backHref = '/', homeHref = '/' }) => {
+interface BookingSuccessPropsWithOrderId extends BookingSuccessProps {
+  orderIdFromUrl?: string | null;
+}
+
+const BookingSuccess: React.FC<BookingSuccessPropsWithOrderId> = ({ ticket, backHref = '/', homeHref = '/', orderIdFromUrl }) => {
   return (
     <div className={bookingSuccessStyles.container}>
       {/* Success Header */}
@@ -74,7 +78,7 @@ const BookingSuccess: React.FC<BookingSuccessProps> = ({ ticket, backHref = '/',
                 variant="outline"
                 className={bookingSuccessStyles.outlineButton}
               >
-                <Link href={`/tickets/${ticket.ticketId}`}>
+                <Link href={`/tickets/${orderIdFromUrl || ticket.ticketId}`}>
                   Xem chi tiết vé
                 </Link>
               </Button>

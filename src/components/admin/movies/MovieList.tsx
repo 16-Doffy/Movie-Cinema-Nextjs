@@ -23,8 +23,6 @@ import {
   Grid3X3,
   List,
   ChevronDown,
-  Star,
-  Sparkles,
 } from "lucide-react";
 import {
   Movie,
@@ -33,15 +31,15 @@ import {
   Version,
   CreateMovieDto,
   UpdateMovieDto,
+  MetadataResponse,
 } from "@/api/modules/movies";
 import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";
 import { VersionManagement } from "./VersionManagement";
+import { ActorManagement } from "./ActorManagement";
 import { formatDate, toDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
 import Image from "next/image";
-
-// Error Boundary Component for better error handling
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback?: React.ReactNode },
   { hasError: boolean; error?: Error }
@@ -103,25 +101,43 @@ class ErrorBoundary extends React.Component<
     return this.props.children;
   }
 }
-
-// Enhanced TypeScript interfaces for better type safety
 interface MovieListProps {
   movies: Movie[];
   genres: Genre[];
   actors: Actor[];
   versions: Version[];
+  metadata?: MetadataResponse;
   loading: boolean;
+  metadataLoading?: boolean;
   error: string | null;
   onCreateMovie: (data: CreateMovieDto) => Promise<boolean>;
   onUpdateMovie: (id: number, data: UpdateMovieDto) => Promise<boolean>;
   onDeleteMovie: (id: number) => Promise<boolean>;
   onSoftDeleteMovie: (id: number) => Promise<boolean>;
+  onRestoreMovie?: (id: number) => Promise<boolean>;
   onClearError: () => void;
   onGenresChange: (genres: Genre[]) => void;
+  onActorsChange: (actors: Actor[]) => void;
   onVersionsChange: (versions: Version[]) => void;
+  onRestoreGenre?: (id: number) => Promise<boolean>;
+  onRestoreActor?: (id: number) => Promise<boolean>;
+  onRestoreVersion?: (id: number) => Promise<boolean>;
+  currentPage?: number;
+  itemsPerPage?: number;
+  totalItems?: number;
+  totalPages?: number;
+  activeCount?: number;
+  deletedCount?: number;
+  onPageChange?: (page: number) => void;
+  onItemsPerPageChange?: (itemsPerPage: number) => void;
+  filters?: any;
+  onApplyFilters?: (filters: any) => void;
+  onClearFilters?: () => void;
+  isUsingCachedData?: boolean;
+  cachedPages?: number[];
 }
 
-type TabType = "movies" | "genres" | "versions";
+type TabType = "movies" | "genres" | "versions" | "actors";
 
 interface DeleteDialogState {
   movie: Movie;
@@ -138,7 +154,6 @@ interface OptimizedImageProps {
   fallbackComponent?: React.ReactNode;
 }
 
-// Enhanced image component with better error handling and accessibility
 const OptimizedImage: React.FC<OptimizedImageProps> = ({
   src,
   alt,
@@ -235,15 +250,31 @@ export function MovieList({
   genres,
   actors,
   versions,
+  metadata, // New: metadata for badge stats
   loading,
+  metadataLoading = false, // New: metadata loading state
   error,
   onCreateMovie,
   onUpdateMovie,
   onDeleteMovie,
   onSoftDeleteMovie,
+  onRestoreMovie,
   onClearError,
   onGenresChange,
+  onActorsChange,
   onVersionsChange,
+  onRestoreGenre,
+  onRestoreActor,
+  onRestoreVersion,
+  currentPage = 1,
+  itemsPerPage = 12,
+  totalItems = 0,
+  totalPages = 0,
+  deletedCount = 0,
+  onPageChange,
+  onItemsPerPageChange,
+  onApplyFilters,
+  onClearFilters,
 }: MovieListProps) {
   const [activeTab, setActiveTab] = useState<TabType>("movies");
   const [searchTerm, setSearchTerm] = useState("");
@@ -261,10 +292,6 @@ export function MovieList({
   const [sortBy, setSortBy] = useState<"name" | "date" | "status">("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
-
   // Helper function for status sorting
   const getMovieStatusPriority = useCallback((movie: Movie) => {
     if (movie.is_deleted) return 4;
@@ -280,6 +307,12 @@ export function MovieList({
 
   // Memoized filtered and sorted movies for performance
   const allFilteredMovies = useMemo(() => {
+    // If we have server-side pagination props, use the movies as-is (already filtered by server)
+    if (totalItems !== undefined && totalPages !== undefined) {
+      return movies;
+    }
+
+    // Fallback to client-side filtering when no server pagination is provided
     const filtered = movies.filter((movie) => {
       const matchesSearch =
         movie.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -326,13 +359,15 @@ export function MovieList({
     sortBy,
     sortOrder,
     getMovieStatusPriority,
+    totalItems,
+    totalPages,
   ]);
 
   // Memoized statistics for performance
   const movieStats = useMemo(() => {
     const now = new Date();
     return {
-      total: allFilteredMovies.length,
+      total: totalItems || allFilteredMovies.length,
       nowShowing: allFilteredMovies.filter((movie) => {
         const startDate = toDate(movie.from_date);
         const endDate = toDate(movie.to_date);
@@ -342,29 +377,49 @@ export function MovieList({
         const startDate = toDate(movie.from_date);
         return startDate && now < startDate;
       }).length,
-      deleted: movies.filter((movie) => movie.is_deleted).length,
+      deleted:
+        deletedCount || movies.filter((movie) => movie.is_deleted).length,
     };
-  }, [allFilteredMovies, movies]);
+  }, [allFilteredMovies, movies, totalItems, deletedCount]);
 
-  // Pagination logic
-  const totalItems = allFilteredMovies.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  // Pagination logic - use props from hook if available, otherwise use local state
+  const effectiveTotalItems = totalItems || allFilteredMovies.length;
+  const effectiveTotalPages =
+    totalPages || Math.ceil(effectiveTotalItems / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const filteredMovies = allFilteredMovies.slice(startIndex, endIndex);
+  const filteredMovies =
+    totalItems !== undefined
+      ? movies
+      : allFilteredMovies.slice(startIndex, endIndex);
 
   // Optimized handlers with useCallback for performance
-  const handleSearchChange = useCallback((value: string) => {
-    setSearchTerm(value);
-    setCurrentPage(1);
-  }, []);
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setSearchTerm(value);
+      // Use server-side filtering if available, otherwise reset to page 1
+      if (onApplyFilters) {
+        onApplyFilters({ search: value });
+      } else {
+        onPageChange?.(1);
+      }
+    },
+    [onApplyFilters, onPageChange]
+  );
 
   const handleFilterChange = useCallback(
     (value: "all" | "active" | "deleted") => {
       setFilterStatus(value);
-      setCurrentPage(1);
+      // Use server-side filtering if available, otherwise reset to page 1
+      if (onApplyFilters) {
+        const isDeleted =
+          value === "deleted" ? true : value === "active" ? false : undefined;
+        onApplyFilters({ is_deleted: isDeleted });
+      } else {
+        onPageChange?.(1);
+      }
     },
-    []
+    [onApplyFilters, onPageChange]
   );
 
   const handleSortChange = useCallback(
@@ -375,9 +430,22 @@ export function MovieList({
         setSortBy(newSortBy);
         setSortOrder("asc");
       }
-      setCurrentPage(1);
+      // Use server-side filtering if available, otherwise reset to page 1
+      if (onApplyFilters) {
+        const sortByMapping = {
+          name: "movie.name",
+          date: "movie.from_date",
+          status: "movie.is_deleted",
+        };
+        onApplyFilters({
+          sortBy: sortByMapping[newSortBy],
+          sortOrder: sortOrder === "asc" ? "ASC" : "DESC",
+        });
+      } else {
+        onPageChange?.(1);
+      }
     },
-    [sortBy, sortOrder]
+    [sortBy, sortOrder, onApplyFilters, onPageChange]
   );
 
   const handleResetFilters = useCallback(() => {
@@ -385,8 +453,13 @@ export function MovieList({
     setFilterStatus("all");
     setSortBy("name");
     setSortOrder("asc");
-    setCurrentPage(1);
-  }, []);
+    // Use server-side filtering if available, otherwise reset to page 1
+    if (onClearFilters) {
+      onClearFilters();
+    } else {
+      onPageChange?.(1);
+    }
+  }, [onClearFilters, onPageChange]);
 
   const handleCreateClick = useCallback(() => {
     setSelectedMovie(null);
@@ -434,6 +507,18 @@ export function MovieList({
     }
   }, [showDeleteDialog, onSoftDeleteMovie, onDeleteMovie]);
 
+  const handleRestoreClick = useCallback(
+    async (movie: Movie) => {
+      if (onRestoreMovie) {
+        const success = await onRestoreMovie(movie.id);
+        if (!success) {
+          console.error("Failed to restore movie");
+        }
+      }
+    },
+    [onRestoreMovie]
+  );
+
   const getStatusBadge = (movie: Movie) => {
     if (movie.is_deleted) {
       return (
@@ -477,29 +562,91 @@ export function MovieList({
     }
   };
 
-  const tabs = [
-    {
-      id: "movies" as TabType,
-      label: "Movies",
-      icon: Film,
-      description: "Manage movie catalog",
-      count: movies.filter((m) => !m.is_deleted).length,
+  // Add keyboard navigation for tabs
+  const handleTabKeyDown = useCallback(
+    (event: React.KeyboardEvent, tabId: TabType) => {
+      const tabs = ["movies", "genres", "actors", "versions"] as TabType[];
+      const currentIndex = tabs.indexOf(tabId);
+      let nextIndex = currentIndex;
+
+      switch (event.key) {
+        case "ArrowRight":
+          event.preventDefault();
+          nextIndex = (currentIndex + 1) % tabs.length;
+          setActiveTab(tabs[nextIndex]);
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          nextIndex = currentIndex === 0 ? tabs.length - 1 : currentIndex - 1;
+          setActiveTab(tabs[nextIndex]);
+          break;
+        case "Home":
+          event.preventDefault();
+          setActiveTab(tabs[0]);
+          break;
+        case "End":
+          event.preventDefault();
+          setActiveTab(tabs[tabs.length - 1]);
+          break;
+      }
     },
-    {
-      id: "genres" as TabType,
-      label: "Genres",
-      icon: Tag,
-      description: "Manage movie genres",
-      count: genres.filter((g) => !g.is_deleted).length,
-    },
-    {
-      id: "versions" as TabType,
-      label: "Versions",
-      icon: Monitor,
-      description: "Manage movie formats",
-      count: versions.filter((v) => !v.is_deleted).length,
-    },
-  ];
+    []
+  );
+
+  // Use metadata for optimized badge counts, fallback to filtered arrays
+  const tabs = useMemo(
+    () => [
+      {
+        id: "movies" as TabType,
+        label: "Movies",
+        icon: Film,
+        description: "Manage movie catalog",
+        count:
+          metadata?.movies?.active ??
+          movies.filter((m) => !m.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "genres" as TabType,
+        label: "Genres",
+        icon: Tag,
+        description: "Manage movie categories",
+        count:
+          metadata?.genres?.active ??
+          genres.filter((g) => !g.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "actors" as TabType,
+        label: "Actors",
+        icon: Users,
+        description: "Manage movie actors",
+        count:
+          metadata?.actors?.active ??
+          actors.filter((a) => !a.is_deleted).length,
+        loading: metadataLoading,
+      },
+      {
+        id: "versions" as TabType,
+        label: "Versions",
+        icon: Monitor,
+        description: "Manage movie formats",
+        count:
+          metadata?.versions?.active ??
+          versions.filter((v) => !v.is_deleted).length,
+        loading: metadataLoading,
+      },
+    ],
+    [metadata, metadataLoading, movies, genres, actors, versions]
+  );
+
+  useEffect(() => {
+    // On mount, always show active movies by default
+    setFilterStatus("active");
+    if (onApplyFilters) {
+      onApplyFilters({ is_deleted: false });
+    }
+  }, []);
 
   return (
     <ErrorBoundary>
@@ -522,9 +669,11 @@ export function MovieList({
             <div className="relative p-8 md:p-12 group">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div className="space-y-4">
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
-                    Movie Management
-                  </h1>
+                  <div className="flex items-center gap-4">
+                    <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
+                      Movie Management
+                    </h1>
+                  </div>
                   <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
                     Comprehensive movie management with genres, versions, and
                     all cinema details in one powerful dashboard
@@ -534,67 +683,79 @@ export function MovieList({
             </div>
           </div>
 
-          {/* Tab Navigation with accessibility */}
+          {/* Enhanced Tab Navigation with proper ARIA accessibility */}
           <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200">
             <div className="bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
               <div
                 className="flex"
                 role="tablist"
                 aria-label="Movie management sections"
+                aria-orientation="horizontal"
               >
-                {tabs.map((tab) => {
+                {tabs.map((tab, index) => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
                   return (
                     <button
                       key={tab.id}
+                      id={`tab-${tab.id}`}
                       onClick={() => setActiveTab(tab.id)}
-                      className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative ${
+                      onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
+                      className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                         isActive
                           ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
-                          : "text-muted-foreground"
+                          : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
                       }`}
                       role="tab"
                       aria-selected={isActive}
                       aria-controls={`${tab.id}-panel`}
-                      aria-label={`${tab.label} - ${tab.description} (${tab.count} items)`}
+                      aria-describedby={`${tab.id}-desc`}
+                      tabIndex={isActive ? 0 : -1}
+                      type="button"
                     >
                       <div
-                        className={`p-2 rounded-lg ${
+                        className={`p-2 rounded-lg transition-colors duration-300 ${
                           isActive ? "bg-primary/20" : "bg-accent/50"
                         }`}
                       >
                         <Icon
-                          className={`h-5 w-5 ${
-                            isActive
-                              ? `${
-                                  tab.id === "movies"
-                                    ? "text-primary"
-                                    : tab.id === "genres"
-                                    ? "text-primary"
-                                    : "text-primary"
-                                }`
-                              : "text-muted-foreground"
+                          className={`h-5 w-5 transition-colors duration-300 ${
+                            isActive ? "text-primary" : "text-muted-foreground"
                           }`}
+                          aria-hidden="true"
                         />
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2">
                           <span className="font-semibold">{tab.label}</span>
                           <Badge
-                            className={`${
+                            className={`text-xs font-medium border transition-colors duration-300 ${
                               isActive
-                                ? "bg-primary text-primary-foreground border-primary"
-                                : "bg-accent text-muted-foreground border-border"
+                                ? "bg-primary/20 text-primary border-primary/30"
+                                : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                             }`}
+                            aria-label={`${
+                              tab.loading ? "Loading" : tab.count
+                            } ${tab.label.toLowerCase()}`}
                           >
-                            {tab.count}
+                            {tab.loading ? (
+                              <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
+                            ) : (
+                              tab.count
+                            )}
                           </Badge>
                         </div>
-                        <p className="text-sm text-muted-foreground">
+                        <p
+                          id={`${tab.id}-desc`}
+                          className="text-sm text-muted-foreground"
+                        >
                           {tab.description}
                         </p>
                       </div>
+                      {/* Visual indicator for active tab */}
+                      {isActive && (
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                      )}
                     </button>
                   );
                 })}
@@ -612,9 +773,15 @@ export function MovieList({
             />
           )}
 
-          {/* Tab Content */}
+          {/* Enhanced Tab Panels with proper ARIA */}
           {activeTab === "movies" && (
-            <>
+            <div
+              role="tabpanel"
+              id="movies-panel"
+              aria-labelledby="tab-movies"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
               {/* Movies Content */}
               {showForm ? (
                 <MovieForm
@@ -633,8 +800,11 @@ export function MovieList({
               ) : (
                 <>
                   {/* Enhanced Movie Filters and Controls */}
-                  <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
+                  <Card className="glass-effect border mb-8 border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
                     <div className="p-6">
+                      <h2 className="text-2xl font-bold mb-6 text-foreground">
+                        Movie Collection
+                      </h2>
                       {/* Main Controls Row */}
                       <div className="flex flex-col lg:flex-row gap-4 mb-4">
                         <div className="flex-1">
@@ -656,7 +826,7 @@ export function MovieList({
                             {searchTerm && (
                               <button
                                 onClick={() => handleSearchChange("")}
-                                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors duration-300 hover:glass-effect rounded-full"
+                                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors duration-300 hover:glass-effect rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                                 aria-label="Clear search"
                                 title="Clear search"
                               >
@@ -690,7 +860,7 @@ export function MovieList({
                               }
                               size="sm"
                               onClick={() => setViewMode("grid")}
-                              className={`transition-all duration-300 ${
+                              className={`transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                                 viewMode === "grid"
                                   ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
                                   : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
@@ -707,7 +877,7 @@ export function MovieList({
                               }
                               size="sm"
                               onClick={() => setViewMode("list")}
-                              className={`transition-all duration-300 ${
+                              className={`transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                                 viewMode === "list"
                                   ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
                                   : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
@@ -725,7 +895,7 @@ export function MovieList({
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowFilters(!showFilters)}
-                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300"
+                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                             aria-expanded={showFilters}
                             aria-controls="advanced-filters"
                             aria-label={`${
@@ -738,18 +908,29 @@ export function MovieList({
                               className={`h-4 w-4 ml-2 transition-transform duration-300 ${
                                 showFilters ? "rotate-180" : ""
                               }`}
+                              aria-hidden="true"
                             />
                           </Button>
 
                           <Button
                             onClick={handleResetFilters}
                             variant="outline"
-                            className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg"
+                            className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
                             aria-label="Reset all filters and search"
                             title="Reset all filters and search"
                           >
                             <RotateCcw className="h-4 w-4 mr-2" />
                             Reset
+                          </Button>
+
+                          <Button
+                            onClick={handleCreateClick}
+                            className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+                            aria-label="Add new movie"
+                            title="Add new movie"
+                          >
+                            <Plus className="h-4 w-4 mr-2" />
+                            Add Movie
                           </Button>
                         </div>
                       </div>
@@ -992,31 +1173,44 @@ export function MovieList({
                                     >
                                       <Edit className="h-4 w-4" />
                                     </Button>
-                                    <Button
-                                      size="sm"
-                                      onClick={() =>
-                                        movie.is_deleted
-                                          ? handleDeleteClick(movie, "hard")
-                                          : handleDeleteClick(movie, "soft")
-                                      }
-                                      className={`${
-                                        movie.is_deleted
-                                          ? "bg-red-600/90 hover:bg-red-500 border-red-500/50"
-                                          : "bg-amber-600/90 hover:bg-amber-500 border-amber-500/50"
-                                      } text-white shadow-lg backdrop-blur-sm`}
-                                      aria-label={
-                                        movie.is_deleted
-                                          ? `Permanently delete movie: ${movie.name}`
-                                          : `Archive movie: ${movie.name}`
-                                      }
-                                      title={
-                                        movie.is_deleted
-                                          ? `Permanently delete movie: ${movie.name}`
-                                          : `Archive movie: ${movie.name}`
-                                      }
-                                    >
-                                      <Trash2 className="h-4 w-4" />
-                                    </Button>
+                                    {movie.is_deleted ? (
+                                      <>
+                                        <Button
+                                          size="sm"
+                                          onClick={() =>
+                                            handleRestoreClick(movie)
+                                          }
+                                          className="bg-green-600/90 hover:bg-green-500 text-white border-green-500/50 shadow-lg backdrop-blur-sm"
+                                          aria-label={`Restore movie: ${movie.name}`}
+                                          title={`Restore movie: ${movie.name}`}
+                                        >
+                                          <RotateCcw className="h-4 w-4" />
+                                        </Button>
+                                        <Button
+                                          size="sm"
+                                          onClick={() =>
+                                            handleDeleteClick(movie, "hard")
+                                          }
+                                          className="bg-red-600/90 hover:bg-red-500 border-red-500/50 text-white shadow-lg backdrop-blur-sm"
+                                          aria-label={`Permanently delete movie: ${movie.name}`}
+                                          title={`Permanently delete movie: ${movie.name}`}
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      </>
+                                    ) : (
+                                      <Button
+                                        size="sm"
+                                        onClick={() =>
+                                          handleDeleteClick(movie, "soft")
+                                        }
+                                        className="bg-amber-600/90 hover:bg-amber-500 border-amber-500/50 text-white shadow-lg backdrop-blur-sm"
+                                        aria-label={`Archive movie: ${movie.name}`}
+                                        title={`Archive movie: ${movie.name}`}
+                                      >
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                    )}
                                   </div>
                                 </div>
                               </div>
@@ -1249,32 +1443,47 @@ export function MovieList({
                                       >
                                         <Edit className="h-4 w-4" />
                                       </Button>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() =>
-                                          movie.is_deleted
-                                            ? handleDeleteClick(movie, "hard")
-                                            : handleDeleteClick(movie, "soft")
-                                        }
-                                        className={`${
-                                          movie.is_deleted
-                                            ? "border-red-600/50 text-red-400 hover:bg-red-600/20 hover:border-red-500 hover:text-red-300"
-                                            : "border-amber-600/50 text-amber-400 hover:bg-amber-600/20 hover:border-amber-500 hover:text-amber-300"
-                                        } transition-all duration-300`}
-                                        aria-label={
-                                          movie.is_deleted
-                                            ? `Permanently delete movie: ${movie.name}`
-                                            : `Archive movie: ${movie.name}`
-                                        }
-                                        title={
-                                          movie.is_deleted
-                                            ? `Permanently delete movie: ${movie.name}`
-                                            : `Archive movie: ${movie.name}`
-                                        }
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
+                                      {movie.is_deleted ? (
+                                        <>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                              handleRestoreClick(movie)
+                                            }
+                                            className="border-green-600/50 text-green-400 hover:bg-green-600/20 hover:border-green-500 hover:text-green-300 transition-all duration-300"
+                                            aria-label={`Restore movie: ${movie.name}`}
+                                            title={`Restore movie: ${movie.name}`}
+                                          >
+                                            <RotateCcw className="h-4 w-4" />
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() =>
+                                              handleDeleteClick(movie, "hard")
+                                            }
+                                            className="border-red-600/50 text-red-400 hover:bg-red-600/20 hover:border-red-500 hover:text-red-300 transition-all duration-300"
+                                            aria-label={`Permanently delete movie: ${movie.name}`}
+                                            title={`Permanently delete movie: ${movie.name}`}
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </Button>
+                                        </>
+                                      ) : (
+                                        <Button
+                                          size="sm"
+                                          variant="outline"
+                                          onClick={() =>
+                                            handleDeleteClick(movie, "soft")
+                                          }
+                                          className="border-amber-600/50 text-amber-400 hover:bg-amber-600/20 hover:border-amber-500 hover:text-amber-300 transition-all duration-300"
+                                          aria-label={`Archive movie: ${movie.name}`}
+                                          title={`Archive movie: ${movie.name}`}
+                                        >
+                                          <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
@@ -1289,59 +1498,75 @@ export function MovieList({
                   {/* Enhanced Pagination */}
                   {!loading &&
                     allFilteredMovies.length > 0 &&
-                    totalPages > 1 && (
-                      <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in">
-                        <div className="p-6">
-                          <div className="flex items-center justify-between mb-4">
-                            <div className="text-sm text-muted-foreground">
-                              Showing {startIndex + 1} to{" "}
-                              {Math.min(endIndex, totalItems)} of {totalItems}{" "}
-                              movies
-                            </div>
-                            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                              <span>Items per page:</span>
-                              <select
-                                value={itemsPerPage}
-                                onChange={(e) =>
-                                  setItemsPerPage(Number(e.target.value))
-                                }
-                                className="glass-effect border border-border/50 rounded-lg px-2 py-1 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"
-                              >
-                                <option value={12}>12</option>
-                                <option value={24}>24</option>
-                                <option value={48}>48</option>
-                                <option value={96}>96</option>
-                              </select>
-                            </div>
-                          </div>
+                    effectiveTotalPages > 1 && (
+                      <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in mt-3">
+                        <div className="p-3">
                           <Pagination
                             currentPage={currentPage}
-                            totalPages={totalPages}
-                            totalItems={totalItems}
+                            totalPages={effectiveTotalPages}
+                            totalItems={effectiveTotalItems}
                             itemsPerPage={itemsPerPage}
-                            onPageChange={setCurrentPage}
-                            onItemsPerPageChange={setItemsPerPage}
-                            showItemsPerPage={false}
+                            onPageChange={onPageChange || (() => {})}
+                            onItemsPerPageChange={
+                              onItemsPerPageChange || (() => {})
+                            }
+                            showItemsPerPage={true}
+                            itemsPerPageOptions={[6, 12, 24, 48]}
                           />
                         </div>
                       </Card>
                     )}
                 </>
               )}
-            </>
+            </div>
           )}
 
-          {/* Genre Management Tab */}
+          {/* Genre Management Tab Panel */}
           {activeTab === "genres" && (
-            <GenreManagement genres={genres} onGenresChange={onGenresChange} />
+            <div
+              role="tabpanel"
+              id="genres-panel"
+              aria-labelledby="tab-genres"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
+                Genre Management
+              </h2>
+              <GenreManagement />
+            </div>
           )}
 
-          {/* Version Management Tab */}
+          {/* Actor Management Tab Panel */}
+          {activeTab === "actors" && (
+            <div
+              role="tabpanel"
+              id="actors-panel"
+              aria-labelledby="tab-actors"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
+                Actor Management
+              </h2>
+              <ActorManagement />
+            </div>
+          )}
+
+          {/* Version Management Tab Panel */}
           {activeTab === "versions" && (
-            <VersionManagement
-              versions={versions}
-              onVersionsChange={onVersionsChange}
-            />
+            <div
+              role="tabpanel"
+              id="versions-panel"
+              aria-labelledby="tab-versions"
+              tabIndex={0}
+              className="focus:outline-none"
+            >
+              <h2 className="text-2xl font-bold mb-6 text-foreground">
+                Version Management
+              </h2>
+              <VersionManagement />
+            </div>
           )}
 
           {/* Delete Confirmation Modal */}
@@ -1397,7 +1622,7 @@ export function MovieList({
               <Button
                 onClick={handleCreateClick}
                 type="button"
-                className="w-16 h-16 rounded-full text-white shadow-2xl border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-indigo-500/30 hover:shadow-indigo-500/50"
+                className="w-16 h-16 rounded-full text-white shadow-2xl border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-indigo-500/30 hover:shadow-indigo-500/50 focus:outline-none focus:ring-4 focus:ring-indigo-500/50 focus:ring-offset-2 focus:ring-offset-background"
                 style={{ pointerEvents: "auto" }}
                 aria-label="Add new movie"
                 title="Add new movie"

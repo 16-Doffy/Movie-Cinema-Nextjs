@@ -2,9 +2,9 @@ import Image from "next/image";
 import { useState } from "react";
 import MovieDetail from "../MovieDetail";
 import type { Movie } from "../MovieCard/MovieCard.types";
-import styles from '../MovieCard/MovieCard.styles'
+import styles from "../MovieCard/MovieCard.styles";
 interface MovieCardProps {
-  movie?: Movie; 
+  movie?: Movie;
 }
 
 const MovieCard = ({ movie }: MovieCardProps) => {
@@ -39,29 +39,28 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     return `https://www.youtube.com/embed/${videoId}`;
   };
 
-  // Format display text safely
-const formatListText = (
-  items: Array<{ name?: string; genre_name?: string }> | undefined,
-  maxItems: number
-) => {
-  if (!items || items.length === 0) return "N/A";
-  
-  return (
-    items
-      .slice(0, maxItems)
-      .map((item) => {
 
-        return item.name || item.genre_name || "";
-      })
-      .filter(Boolean) 
-      .join(", ") + (items.length > maxItems ? "..." : "")
-  );
-};
+  const formatListText = (
+    items: Array<{ name?: string; genre_name?: string }> | undefined,
+    maxItems: number
+  ) => {
+    if (!items || items.length === 0) return "N/A";
+
+    return (
+      items
+        .slice(0, maxItems)
+        .map((item) => {
+          return item.name || item.genre_name || "";
+        })
+        .filter(Boolean)
+        .join(", ") + (items.length > maxItems ? "..." : "")
+    );
+  };
 
   const actorsText = formatListText(movie.actors, 2);
   const genresText = formatListText(movie.gernes, 2);
   const versionsText = movie.versions?.[0]?.name || "N/A";
-console.log(movie)
+  console.log(movie);
   return (
     <>
       <div className={styles.containerPage}>
@@ -73,45 +72,44 @@ console.log(movie)
             className="object-cover"
             sizes={styles.image}
           />
+
           <div className={styles.containerButton}>
             {movie.trailer && (
-              <button
-                onClick={toggleTrailer}
-                className={styles.ButtonTrailer}
-              >
+              <button onClick={toggleTrailer} className={styles.ButtonTrailer}>
                 <PlayIcon />
                 Trailer
               </button>
             )}
-            <button
-              onClick={toggleDetail}
-              className={styles.ButtonDetails}
-            >
+            <button onClick={toggleDetail} className={styles.ButtonDetails}>
               Chi tiết
             </button>
           </div>
         </div>
 
         <div className={styles.body}>
-          <h3 className={styles.nameMovies}>
-            {movie.name}
-          </h3>
+          <h3 className={styles.nameMovies}>{movie.name}</h3>
 
           <div className={styles.body2}>
-            <p> <span className={styles.dv}>Diễn viên: </span> {actorsText || "N/A"}</p>
-            <p><span className={styles.tl}>Thể loại </span>: {genresText || "N/A"}
+            <p>
+              {" "}
+              <span className={styles.dv}>Diễn viên: </span>{" "}
+              {actorsText || "N/A"}
             </p>
-            <p> <span className={styles.pb}>Phiên bản: </span> {versionsText || "N/A"}</p>
+            <p>
+              <span className={styles.tl}>Thể loại </span>:{" "}
+              {genresText || "N/A"}
+            </p>
+            <p>
+              {" "}
+              <span className={styles.pb}>Phiên bản: </span>{" "}
+              {versionsText || "N/A"}
+            </p>
           </div>
 
           <div className={styles.nadu}>
-            {movie.nation && (
-              <span className={styles.na}>{movie.nation}</span>
-            )}
+            {movie.nation && <span className={styles.na}>{movie.nation}</span>}
             {movie.duration && (
-              <span className={styles.du}>
-                {movie.duration}m
-              </span>
+              <span className={styles.du}>{movie.duration}m</span>
             )}
             {movie.from_date && (
               <span className={styles.date}>
@@ -126,10 +124,7 @@ console.log(movie)
       {showDetail && (
         <div className={styles.Modal}>
           <div className={styles.Modal1}>
-            <button
-              onClick={toggleDetail}
-              className={styles.Modal2}
-            >
+            <button onClick={toggleDetail} className={styles.Modal2}>
               <p className={styles.Modal3}>&times;</p>
             </button>
             <MovieDetail movieId={movie.id.toString()} />

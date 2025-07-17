@@ -1,17 +1,53 @@
 import React from 'react';
-import { TicketListProps, Ticket } from './TicketList.types';
+import { Ticket } from './TicketList.types';
 import { ticketListStyles } from './TicketList.styles';
+import { TicketsResponse, BackendTicket } from '@/api/modules/tickets';
 
 import Alert from '@/components/ui/Alert';
 import Spinner from '@/components/common/Spinner';
 import { Button } from '@/components/ui';
 
+interface TicketListProps {
+  ticketsResponse?: TicketsResponse;
+  tickets?: Ticket[]; // For backward compatibility
+  isLoading?: boolean;
+  error?: string;
+  onCancel?: (ticketId: string) => void;
+}
+
+// Transform BackendTicket to Ticket
+const transformBackendTicket = (backendTicket: BackendTicket): Ticket => {
+  const schedule = backendTicket.schedule || {};
+  const movie = (schedule as any).movie || {};
+  const seat = backendTicket.seat || {};
+  
+  return {
+    id: backendTicket.id,
+    movieTitle: (movie as any).name || "Unknown Movie",
+    showtime: (schedule as any).start_movie_time || new Date().toISOString(),
+    purchaseDate: new Date().toISOString(), // Backend doesn't provide this
+    totalAmount: 0, // Backend doesn't provide this
+    status: backendTicket.is_used ? 'used' : 'active',
+    seats: [{
+      row: (seat as any).seat_row || '',
+      number: parseInt((seat as any).seat_column || '0'),
+      type: backendTicket.seat_type?.name || 'Standard'
+    }]
+  };
+};
+
 const TicketList: React.FC<TicketListProps> = ({
-  tickets,
+  ticketsResponse,
+  tickets: legacyTickets = [],
   onCancel,
-  isLoading,
-  error
+  isLoading = false,
+  error = ''
 }) => {
+  // Transform backend tickets to frontend tickets
+  const transformedTickets = ticketsResponse?.data 
+    ? ticketsResponse.data.map(transformBackendTicket)
+    : legacyTickets;
+
   if (isLoading) {
     return (
       <div className={ticketListStyles.loading}>
@@ -28,7 +64,7 @@ const TicketList: React.FC<TicketListProps> = ({
     );
   }
 
-  if (!tickets.length) {
+  if (!transformedTickets.length) {
     return (
       <div className={ticketListStyles.empty}>
         <p>No tickets found</p>
@@ -38,7 +74,7 @@ const TicketList: React.FC<TicketListProps> = ({
 
   return (
     <div className={ticketListStyles.container}>
-      {tickets.map((ticket) => (
+      {transformedTickets.map((ticket) => (
         <div key={ticket.id} className={ticketListStyles.ticket}>
           <div className={ticketListStyles.header}>
             <h3 className={ticketListStyles.title}>{ticket.movieTitle}</h3>
@@ -73,7 +109,7 @@ const TicketList: React.FC<TicketListProps> = ({
               {ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}
             </span>
             <div className={ticketListStyles.actions}>
-              {ticket.status === 'active' && (
+              {ticket.status === 'active' && onCancel && (
                 <Button
                   variant="destructive"
                   size="sm"

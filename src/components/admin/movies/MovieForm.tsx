@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { FileUpload } from "@/components/ui/FileUpload";
 
 // Note: Select component import removed as it's not used in this file
 import { X, Film, Image, Save, Loader2 } from "lucide-react";
@@ -22,6 +24,7 @@ import {
   ValidationErrors,
 } from "@/lib/validation";
 import { formatDateForInput } from "@/lib/utils";
+
 import {
   SearchableMultiSelect,
   SelectOption,
@@ -71,6 +74,10 @@ export function MovieForm({
   });
 
   const [errors, setErrors] = useState<ValidationErrors<CreateMovieDto>>({});
+  const [uploadedImages, setUploadedImages] = useState<{
+    thumbnail?: string;
+    banner?: string;
+  }>({});
 
   // Handle escape key and body scroll
   useEffect(() => {
@@ -90,6 +97,20 @@ export function MovieForm({
       document.body.style.overflow = "unset";
     };
   }, [isOpen, onClose]);
+
+  // Reset uploaded images tracking when form is closed
+  useEffect(() => {
+    if (!isOpen) {
+      setUploadedImages({});
+    }
+  }, [isOpen, uploadedImages]);
+
+  // Reset uploaded images tracking when form opens
+  useEffect(() => {
+    if (isOpen) {
+      setUploadedImages({});
+    }
+  }, [isOpen]);
 
   // Reset form when modal opens/closes or movie changes
   useEffect(() => {
@@ -112,6 +133,8 @@ export function MovieForm({
           id_Actor: movie.actors?.map((a) => a.id) || [],
           id_Version: movie.versions?.map((v) => v.id) || [],
         });
+        // Don't track existing images as uploaded
+        setUploadedImages({});
       } else {
         setFormData({
           // Required fields
@@ -132,6 +155,7 @@ export function MovieForm({
           id_Actor: [],
           id_Version: [],
         });
+        setUploadedImages({});
       }
       setErrors({});
     }
@@ -180,24 +204,26 @@ export function MovieForm({
 
     const success = await onSubmit(formData);
     if (success) {
+      // Clear uploaded images tracking since they were saved
+      setUploadedImages({});
       onClose();
     }
   };
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed mt-8 inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
+  const modalContent = (
+    <div className="fixed inset-0 z-[999999] overflow-y-auto">
+      {/* Enhanced Backdrop with stronger blur */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/85 backdrop-blur-xl transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Content */}
+      {/* Modal Content - Full screen centered */}
       <div className="flex min-h-screen items-center justify-center p-4">
         <div
-          className="w-full max-w-6xl max-h-[95vh] overflow-hidden"
+          className="w-full max-w-7xl max-h-[95vh] overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           <Card className="relative overflow-hidden bg-gradient-to-br from-gray-800/95 to-gray-900/95 border-gray-700/50 backdrop-blur-xl shadow-2xl shadow-black/50">
@@ -465,15 +491,52 @@ export function MovieForm({
 
                     <div>
                       <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Thumbnail URL
+                        Movie Thumbnail
                       </label>
-                      <Input
-                        value={formData.thumbnail}
-                        onChange={(e) =>
-                          handleInputChange("thumbnail", e.target.value)
+                      {isEditing &&
+                      formData.thumbnail &&
+                      !uploadedImages.thumbnail ? (
+                        <div className="space-y-2">
+                          <Input
+                            value={formData.thumbnail}
+                            onChange={(e) =>
+                              handleInputChange("thumbnail", e.target.value)
+                            }
+                            placeholder="Enter thumbnail URL"
+                            className="bg-gray-600/50 border-gray-500 text-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                          />
+                          <p className="text-xs text-gray-400">
+                            Edit URL manually or click "Change Image" below to
+                            upload a new thumbnail
+                          </p>
+                        </div>
+                      ) : null}
+                      <FileUpload
+                        label={
+                          isEditing && formData.thumbnail
+                            ? "Change Thumbnail"
+                            : "Movie Thumbnail"
                         }
-                        placeholder="https://example.com/thumbnail.jpg"
-                        className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
+                        onUpload={(url) => {
+                          handleInputChange("thumbnail", url);
+                          setUploadedImages((prev) => ({
+                            ...prev,
+                            thumbnail: url,
+                          }));
+                        }}
+                        onRemove={() => {
+                          handleInputChange("thumbnail", "");
+                          setUploadedImages((prev) => ({
+                            ...prev,
+                            thumbnail: undefined,
+                          }));
+                        }}
+                        currentUrl={
+                          uploadedImages.thumbnail || formData.thumbnail
+                        }
+                        accept="image/*"
+                        maxSize={5}
+                        className="text-gray-300"
                       />
                       {errors.thumbnail && (
                         <p className="text-red-400 text-sm mt-1">
@@ -484,15 +547,50 @@ export function MovieForm({
 
                     <div>
                       <label className="block text-sm font-medium text-gray-300 mb-2">
-                        Banner URL
+                        Movie Banner
                       </label>
-                      <Input
-                        value={formData.banner}
-                        onChange={(e) =>
-                          handleInputChange("banner", e.target.value)
+                      {isEditing &&
+                      formData.banner &&
+                      !uploadedImages.banner ? (
+                        <div className="space-y-2">
+                          <Input
+                            value={formData.banner}
+                            onChange={(e) =>
+                              handleInputChange("banner", e.target.value)
+                            }
+                            placeholder="Enter banner URL"
+                            className="bg-gray-600/50 border-gray-500 text-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+                          />
+                          <p className="text-xs text-gray-400">
+                            Edit URL manually or click "Change Image" below to
+                            upload a new banner
+                          </p>
+                        </div>
+                      ) : null}
+                      <FileUpload
+                        label={
+                          isEditing && formData.banner
+                            ? "Change Banner"
+                            : "Movie Banner"
                         }
-                        placeholder="https://example.com/banner.jpg"
-                        className="bg-gray-700/50 border-gray-600 text-white placeholder-gray-400 focus:border-red-500"
+                        onUpload={(url) => {
+                          handleInputChange("banner", url);
+                          setUploadedImages((prev) => ({
+                            ...prev,
+                            banner: url,
+                          }));
+                        }}
+                        onRemove={() => {
+                          handleInputChange("banner", "");
+                          setUploadedImages((prev) => ({
+                            ...prev,
+                            banner: undefined,
+                          }));
+                        }}
+                        currentUrl={uploadedImages.banner || formData.banner}
+                        accept="image/*"
+                        maxSize={10}
+                        className="text-gray-300"
                       />
                       {errors.banner && (
                         <p className="text-red-400 text-sm mt-1">
@@ -621,4 +719,9 @@ export function MovieForm({
       </div>
     </div>
   );
+
+  // Use portal to render modal at document root level
+  return typeof document !== "undefined" 
+    ? createPortal(modalContent, document.body)
+    : null;
 }
