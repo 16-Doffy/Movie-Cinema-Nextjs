@@ -24,7 +24,6 @@ import {
   CinemaRoom,
   SeatType,
   BulkCreateSeatDto,
-  SeatSectionDto,
 } from "@/api/modules/cinema-rooms";
 
 export default function SeatManagement() {

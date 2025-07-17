@@ -488,7 +488,7 @@ export const ProductSelection = ({
                     </div>
                     <div>
                       <h3 className="font-bold text-2xl text-purple-300 mb-1">
-                        Exclusive Combo Deals
+                        Combo Deals
                       </h3>
                       <div className="flex items-center gap-3">
                         <Badge
@@ -502,12 +502,6 @@ export const ProductSelection = ({
                           }{" "}
                           special offers
                         </Badge>
-                        <div className="flex items-center gap-1">
-                          <Zap className="h-4 w-4 text-purple-400 animate-pulse" />
-                          <span className="text-purple-200 text-sm">
-                            Best value packages
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -542,14 +536,6 @@ export const ProductSelection = ({
                               .replace("/15", ", 0.15)")})`,
                           }}
                         >
-                          {/* Special Combo Badge */}
-                          <div className="absolute top-4 right-4">
-                            <Badge className="bg-gradient-to-r from-purple-500/90 to-indigo-600/90 text-purple-100 border-purple-400/60 shadow-lg shadow-purple-500/25">
-                              <Crown className="h-3 w-3 mr-1" />
-                              COMBO
-                            </Badge>
-                          </div>
-
                           <div className="space-y-4">
                             {/* Product Header */}
                             <div className="flex items-start justify-between">
