@@ -72,6 +72,79 @@ export const OrderSummary = ({
   updateCartQuantity,
   isRepaymentMode = false,
 }: OrderSummaryProps) => {
+  // Helper function to group couple seats together
+  const groupCoupleSeats = (tickets: any[]) => {
+    const groupedTickets: any[] = [];
+    const processedIds = new Set<string>();
+
+    tickets.forEach((ticket) => {
+      if (processedIds.has(ticket.id)) return;
+
+      const seatName = ticket.name.trim();
+      const row = seatName.slice(0, -1); // Extract row (e.g., "A" from "A1")
+      const col = parseInt(seatName.slice(-1)); // Extract column (e.g., 1 from "A1")
+
+      // Check if this is a couple seat or adjacent to one
+      const isCoupleSeat =
+        ticket.name.toLowerCase().includes("couple") ||
+        ticket.name.toLowerCase().includes("đôi");
+
+      if (isCoupleSeat) {
+        // Find the adjacent seat
+        const adjacentSeat = tickets.find((t) => {
+          const tSeatName = t.name.trim();
+          const tRow = tSeatName.slice(0, -1);
+          const tCol = parseInt(tSeatName.slice(-1));
+          return tRow === row && tCol === col + 1 && !processedIds.has(t.id);
+        });
+
+        if (adjacentSeat) {
+          // Group them together
+          groupedTickets.push({
+            type: "ticket" as const,
+            id: `${ticket.id}-${adjacentSeat.id}`,
+            name: `${row}${col}-${row}${col + 1}`,
+            quantity: 2,
+            price: ticket.price + adjacentSeat.price,
+            audience_type: ticket.audience_type,
+            isTemporary: ticket.isTemporary || adjacentSeat.isTemporary,
+            isCoupleSeat: true,
+            originalSeats: [ticket, adjacentSeat],
+          });
+          processedIds.add(ticket.id);
+          processedIds.add(adjacentSeat.id);
+        } else {
+          // Single couple seat (shouldn't happen but handle gracefully)
+          groupedTickets.push({ ...ticket, isCoupleSeat: false });
+          processedIds.add(ticket.id);
+        }
+      } else {
+        // Check if this seat is adjacent to a couple seat
+        const isAdjacentToCouple = tickets.find((t) => {
+          const tSeatName = t.name.trim();
+          const tRow = tSeatName.slice(0, -1);
+          const tCol = parseInt(tSeatName.slice(-1));
+          const isCouple =
+            t.name.toLowerCase().includes("couple") ||
+            t.name.toLowerCase().includes("đôi"); 
+          return (
+            tRow === row &&
+            (tCol === col - 1 || tCol === col + 1) &&
+            isCouple &&
+            !processedIds.has(t.id)
+          );
+        });
+
+        if (!isAdjacentToCouple) {
+          groupedTickets.push({ ...ticket, isCoupleSeat: false });
+          processedIds.add(ticket.id);
+        }
+      }
+    });
+
+    return groupedTickets;
+  };
+
   // Get combined order items for display (cart + currently selected seats)
   const getOrderSummaryItems = () => {
     const cartTickets = cart.filter((item) => item.type === "ticket");
@@ -84,7 +157,7 @@ export const OrderSummary = ({
         return {
           type: "ticket" as const,
           id: seat.id,
-          name: `${seat.row}${seat.column} - Standard`,
+          name: `${seat.row}${seat.column}`,
           quantity: 1,
           price: seat.price,
           audience_type: seat.audience_type,
@@ -104,14 +177,13 @@ export const OrderSummary = ({
         isTemporary: false,
       }));
 
+      const allTickets = [...selectedSeatsAsTickets, ...cartTicketsNotSelected];
+      const groupedTickets = groupCoupleSeats(allTickets);
+
       return {
-        tickets: [...selectedSeatsAsTickets, ...cartTicketsNotSelected],
+        tickets: groupedTickets,
         products: cartProductsWithFlag,
-        all: [
-          ...selectedSeatsAsTickets,
-          ...cartTicketsNotSelected,
-          ...cartProductsWithFlag,
-        ],
+        all: [...groupedTickets, ...cartProductsWithFlag],
       };
     } else {
       // For other steps, show cart items normally
@@ -124,10 +196,12 @@ export const OrderSummary = ({
         isTemporary: false,
       }));
 
+      const groupedTickets = groupCoupleSeats(cartTicketsWithFlag);
+
       return {
-        tickets: cartTicketsWithFlag,
+        tickets: groupedTickets,
         products: cartProductsWithFlag,
-        all: [...cartTicketsWithFlag, ...cartProductsWithFlag],
+        all: [...groupedTickets, ...cartProductsWithFlag],
       };
     }
   };
@@ -237,6 +311,8 @@ export const OrderSummary = ({
                     className={`flex items-center justify-between p-3 rounded-lg border ${
                       item.isTemporary
                         ? "bg-yellow-500/10 border-yellow-500/20" // Temporary selection styling
+                        : item.isCoupleSeat
+                        ? "bg-purple-500/10 border-purple-500/20" // Couple seat styling
                         : "bg-amber-500/10 border-amber-500/20" // In cart styling
                     }`}
                   >
@@ -245,6 +321,8 @@ export const OrderSummary = ({
                         className={`min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap ${
                           item.isTemporary
                             ? "bg-yellow-500/20 text-yellow-300"
+                            : item.isCoupleSeat
+                            ? "bg-purple-500/20 text-purple-300"
                             : "bg-amber-500/20 text-amber-300"
                         }`}
                       >
@@ -255,6 +333,11 @@ export const OrderSummary = ({
                           Selected
                         </span>
                       )}
+                      {item.isCoupleSeat && (
+                        <span className="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30">
+                          Couple Seat
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-right">
@@ -262,6 +345,8 @@ export const OrderSummary = ({
                         className={`font-bold text-sm ${
                           item.isTemporary
                             ? "text-yellow-400"
+                            : item.isCoupleSeat
+                            ? "text-purple-400"
                             : "text-amber-400"
                         }`}
                       >

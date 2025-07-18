@@ -13,6 +13,7 @@ import {
   BookingConfirmationContainer,
   OrderSummary,
 } from "@/components/admin/employee-booking";
+import CoupleSeatWarningModal from "../cinema-rooms/CoupleSeatWarningModal";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
@@ -45,6 +46,7 @@ export function EmployeeBookingClient() {
     heldSeats,
     userHeldSeats,
     orphanWarning,
+    coupleSeatWarning,
     closeOrphanWarning,
     handleSeatClick,
     addToCart,
@@ -225,6 +227,15 @@ export function EmployeeBookingClient() {
           orphanSeat={orphanWarning.orphanSeat}
           alternatives={orphanWarning.alternatives}
           isNearSoldOut={orphanWarning.isNearSoldOut}
+        />
+      )}
+
+      {/* Couple Seat Warning Modal */}
+      {coupleSeatWarning && (
+        <CoupleSeatWarningModal
+          isOpen={coupleSeatWarning.isOpen}
+          selectedCount={coupleSeatWarning.selectedCount}
+          onCorrect={coupleSeatWarning.onCorrect}
         />
       )}
     </>

@@ -39,7 +39,7 @@ export function useSeats(scheduleId: number | null) {
           case 1:
             return "available";
           case 2:
-            return "reserved";
+            return "reserved"; // This will be handled by getComprehensiveSeatStatus
           case 3:
             return "occupied";
           default:
@@ -254,10 +254,13 @@ export function useSeats(scheduleId: number | null) {
     // Check if held by current user (Redis)
     if (userHeldSeats.includes(seatId)) return "user-held";
 
-    // Only check Redis holds for "held" status - ignore database "reserved" status
+    // Check if held by others (Redis)
     if (heldSeats.includes(seatId)) return "held";
 
-    // Otherwise available (including "reserved" seats which are now interactable)
+    // Check if seat has status = 2 (pending order) - treat as held by others
+    if (seat.status === "reserved") return "held";
+
+    // Otherwise available
     return "available";
   };
 
