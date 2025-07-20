@@ -10,6 +10,7 @@ export const OrderCard: React.FC<TicketCardClick> = ({
   ticket,
   onClick,
 }) => {
+  // console.log("Ticket passed to OrderCard:", ticket);
   return (
     <div
   className="bg-[#18171c] border border-[#ff1667] rounded-xl p-4 space-y-4 text-sm text-muted-foreground cursor-pointer hover:shadow transition-shadow"
@@ -48,6 +49,7 @@ export const OrderCard: React.FC<TicketCardClick> = ({
         <Ticket className="w-5 h-5 mr-1 text-[#ff1667]" />
         <span className={style.OrderDate}>{ticket.promotion}</span>
       </div>
+      
 
       {/* Promotion */}
       {/* {ticket.promotion && (

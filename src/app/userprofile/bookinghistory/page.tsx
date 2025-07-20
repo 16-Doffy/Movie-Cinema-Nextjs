@@ -61,8 +61,9 @@ interface DecodedToken {
   exp: number;
 }
   
-const handleClick = (id:string ) => {
-  router.push(`/tickets/${id}`); //padth to ticket/id 
+const handleClick = (id: string) => {
+  // console.log('Navigating to:', `/tickets/${id}`); // for debugging
+  router.push(`/tickets/${id}`);
 }; 
 
 
@@ -166,6 +167,7 @@ const loadMoreTickets = async (token: string, page: number) => {
     if (didCancel) return;
 
     const mapped = data.data.map((order: any) => {
+      const ticketId = order.id;
       const price = parseFloat(order.total_prices);
       const startTime = order.schedule?.start_time;
       const endTime = order.schedule?.end_time;
@@ -173,6 +175,7 @@ const loadMoreTickets = async (token: string, page: number) => {
       const { date: endDate, time: endClock } = splitDateTime(endTime);
 
       return {
+        id: ticketId,
         date: startDate,
         startTime: startClock,
         endTime: endClock,
@@ -563,7 +566,11 @@ useEffect(() => {
                         <OrderCard
                           key={ticket.id}
                           ticket={ticket}
-                          onClick={() => handleClick(ticket.id.toString())}
+                          onClick={() =>
+                          {
+                            // console.log('Clicked ticket:', ticket.id);
+                            handleClick(ticket.id.toString());
+                          } }
                         />
                       ))}
                     </div>
