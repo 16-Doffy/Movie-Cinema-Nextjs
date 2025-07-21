@@ -12,52 +12,61 @@ export const OrderCard: React.FC<TicketCardClick> = ({
 }) => {
   // console.log("Ticket passed to OrderCard:", ticket);
   return (
-    <div
-  className="bg-[#18171c] border border-[#ff1667] rounded-xl p-4 space-y-4 text-sm text-muted-foreground cursor-pointer hover:shadow transition-shadow"
-  onClick={() => onClick?.(ticket.id.toString())}
->
-  {/* Title */}
-  <p className={style.OrderTitle}>{ticket.movieName}</p>
+    <div className="relative bg-[#18171c] border border-[#ff1667] rounded-xl p-4 pt-12 space-y-4 text-sm text-muted-foreground cursor-pointer hover:shadow transition-shadow" onClick={() => onClick?.(ticket.id.toString())}>
+  {/* Title Label on Border */}
+  <p className={style.OrderTitle}>
+    {ticket.movieName}
+  </p>
 
-  {/* Two Columns */}
-  <div className="grid grid-cols-2 gap-y-4 gap-x-8">
-    {/* Left Column */}
-    <div className="flex flex-col gap-6 flex-1">
-      {/* Date */}
-      <div className="flex items-center gap-2">
-        <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
-        <span className={style.OrderDate}>{ticket.date}</span>
+  {/* 3 Columns Layout */}
+  <div className="flex items-stretch gap-x-4">
+    {/* Left 2/3 Columns */}
+    <div className="grid grid-cols-2 gap-y-4 gap-x-6 flex-1">
+      {/* Left Column */}
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <Calendar className="shrink-0 w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-[#ff1667]" />
+          <span className={`${style.OrderDate} leading-none`}>
+            {ticket.date}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Calendar className="shrink-0 w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-[#ff1667]" />
+          <span className={`${style.OrderDate} leading-none`}>
+            {ticket.startTime} - {ticket.endTime}
+          </span>
+        </div>
       </div>
-      <div className="flex items-center gap-2">
-        <Calendar className="w-5 h-5 mr-1 text-[#ff1667]" />
-        <span className={style.OrderDate}>
-          {ticket.startTime} - {ticket.endTime}
-        </span>
+
+      {/* Middle Column */}
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-2">
+          <DollarSign className="shrink-0 w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-[#ff1667]" />
+          <span className={`${style.OrderDate} leading-none`}>
+            {ticket.price.toLocaleString()} VND
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Ticket className="shrink-0 w-4 h-4 sm:w-5 sm:h-5 md:w-6 md:h-6 text-[#ff1667]" />
+          <span className={`${style.OrderDate} leading-none`}>
+            {ticket.promotion}
+          </span>
+        </div>
       </div>
     </div>
 
-    {/* Right Column */}
-    <div className="flex flex-col gap-6 flex-1">
-      {/* Price */}
-      <div className="flex items-center gap-2">
-        <DollarSign className="w-5 h-5 mr-1 text-[#ff1667]" />
-        <span className={style.OrderDate}>{ticket.price.toLocaleString()} </span>
-      </div>
+    {/* Divider and Status */}
+    <div className="relative w-[80px] flex items-center justify-center pl-2 ">
+      {/* Long Vertical Divider */}
+      <div className="absolute top-0 bottom-0 left-0 w-px bg-[#ff1667]" />
 
-      {/* Promotion */}
-      <div className="flex items-center gap-2">
-        <Ticket className="w-5 h-5 mr-1 text-[#ff1667]" />
-        <span className={style.OrderDate}>{ticket.promotion}</span>
-      </div>
-      
-
-      {/* Promotion */}
-      {/* {ticket.promotion && (
-        
-      )} */}
+      <span className={`${style.OrderDate} leading-none`}>
+        {ticket.status}
+      </span>
     </div>
   </div>
 </div>
+
 
   );
 };
