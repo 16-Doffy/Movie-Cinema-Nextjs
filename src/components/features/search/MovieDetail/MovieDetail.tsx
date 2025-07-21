@@ -80,15 +80,7 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
             )}
           </div>
           
-          {/* Booking Button */}
-          <div className="mt-8 text-center">
-            <Link
-              href={`/booking/${movie.id}`}
-              className="inline-flex items-center bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg text-lg transition-colors duration-300 shadow-lg hover:shadow-xl"
-            >
-              🎬 Booking Now
-            </Link>
-          </div>
+
         </div>
       </div>
     </div>
