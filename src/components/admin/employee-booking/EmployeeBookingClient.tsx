@@ -13,6 +13,7 @@ import {
   BookingConfirmationContainer,
   OrderSummary,
 } from "@/components/admin/employee-booking";
+import CoupleSeatWarningModal from "../cinema-rooms/CoupleSeatWarningModal";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
@@ -20,7 +21,7 @@ export function EmployeeBookingClient() {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
   // Payment method state
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("6"); // Default to Cash
 
   // Products will be fetched and transformed by the useEmployeeBooking hook
 
@@ -45,6 +46,7 @@ export function EmployeeBookingClient() {
     heldSeats,
     userHeldSeats,
     orphanWarning,
+    coupleSeatWarning,
     closeOrphanWarning,
     handleSeatClick,
     addToCart,
@@ -225,6 +227,15 @@ export function EmployeeBookingClient() {
           orphanSeat={orphanWarning.orphanSeat}
           alternatives={orphanWarning.alternatives}
           isNearSoldOut={orphanWarning.isNearSoldOut}
+        />
+      )}
+
+      {/* Couple Seat Warning Modal */}
+      {coupleSeatWarning && (
+        <CoupleSeatWarningModal
+          isOpen={coupleSeatWarning.isOpen}
+          selectedCount={coupleSeatWarning.selectedCount}
+          onCorrect={coupleSeatWarning.onCorrect}
         />
       )}
     </>

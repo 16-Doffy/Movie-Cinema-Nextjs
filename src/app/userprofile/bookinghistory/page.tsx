@@ -14,21 +14,27 @@ import {
   OrderHistory,
 } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
-import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
 import { toast } from "react-hot-toast";
 import { useAuth } from "react-oidc-context";
 import Cookies from "js-cookie";
-import { ordersApi } from "@/api";
 
-const formatDate = (isoString: string): string => {
-  return isoString.split("T")[0]; // returns "2025-06-23"
+const splitDateTime = (isoString: string): { date: string; time: string } => {
+  if (!isoString || typeof isoString !== "string" || !isoString.includes("T")) {
+    return { date: "Invalid Date", time: "" };
+  }
+
+  const [datePart, timePart] = isoString.split("T"); // e.g., "2025-07-08", "09:13:00.000Z"
+  const [year, month, day] = datePart.split("-"); // "2025", "07", "08"
+  const formattedDate = `${day}/${month}/${year}`; // "08/07/2025"
+  const time = timePart?.substring(0, 5) ?? ""; // "09:13"
+
+  return { date: formattedDate, time };
 };
 
 export default function BookingHistoryPage() {
-  // return <BookingHistoryClient />;
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
   const accessToken = ""; // test access token, replace with actual token logic
   const activePath: string = "/userprofile/bookinghistory"; // Current active path for the sidebar
@@ -118,24 +124,33 @@ export default function BookingHistoryPage() {
       return;
     }
 
-    const userId = Cookies.get("userId"); // hoặc lấy từ localStorage, auth context,...
-    if (!userId) {
-      toast.error("Không tìm thấy thông tin người dùng.");
-      return;
-    }
-
     const fetchOrders = async () => {
       try {
-        const data = await ordersApi.getOrdersByUserId(userId); // <-- API sử dụng lại
+        const response = await fetch(
+          "https://benestjs-production.up.railway.app/order/getorderbyUserID/798fdb86-cfe1-4971-9ab6-c889c38f2212?sortOrder=ASC&limit=10&page=1",
+          {
+            method: "GET",
+            headers: {
+              accept: "*/*",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
 
-        const mapped: OrderHistory[] = data.map((order: any) => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch orders");
+        }
+
+        const data = await response.json();
+
+        const mapped: OrderHistory[] = data.data.map((order: any) => {
           const price = parseFloat(order.total_prices);
           return {
             id: order.id,
             date: formatDate(order.order_date),
             rawDate: order.order_date,
             price,
-            score: Math.floor(price / 1000),
+            score: Math.floor(price / 1000), // 1 point per 1000 units
             status: order.status,
             promotion: order.promotion?.title ?? "",
             movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
