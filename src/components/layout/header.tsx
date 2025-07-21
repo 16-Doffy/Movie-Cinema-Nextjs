@@ -8,8 +8,6 @@ import { useAuth } from "react-oidc-context";
 import UserMenu from "./login";
 import Searchdialog from "../features/search/MovieCard/Searchdialog";
 
-
-
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -42,7 +40,7 @@ export function Header() {
                 <Image
                   src="/Logo.png"
                   alt="TixCiné"
-                  width={140}
+                  width={100}
                   height={40}
                   className="object-contain transition-transform duration-300 group-hover:scale-105"
                   style={{ width: "auto", height: "auto" }}
@@ -60,14 +58,15 @@ export function Header() {
           </nav>
 
           {/* Right actions */}
-        
-          < div>
 
-    <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
-  <Searchdialog />
-  <UserMenu />
-</div>
-
+          <div>
+            <div
+              className="hidden sm:flex items-center space-x-5"
+              suppressHydrationWarning
+            >
+              <Searchdialog />
+              <UserMenu />
+            </div>
 
             {/* Mobile toggle menu button */}
             <button

@@ -29,7 +29,7 @@ export interface Order {
   payment_method_id: number; // Backend uses number
   promotion_id?: number;
   schedule_id: number;
-  user_id: number;
+  user_id: string;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
@@ -275,7 +275,7 @@ export const ordersApi = {
   // Get orders by user ID - GET /order/getorderbyUserID/:id
   async getOrdersByUserId(userId: string): Promise<Booking[]> {
     try {
-      return await fetcher(buildUrl(`/order/getorderbyUserID/${userId}`));
+      return await fetcher(buildUrl(`/order/getOrdersByUserId/${userId}`));
     } catch (error) {
       handleApiError(error);
       throw error;
