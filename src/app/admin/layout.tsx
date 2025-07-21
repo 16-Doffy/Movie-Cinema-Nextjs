@@ -425,7 +425,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
           logout={logout}
         />
 
-        <main className="p-4 lg:p-6">
+        <main className="p-2 lg:p-4">
           <PermissionGuard>{children}</PermissionGuard>
         </main>
       </div>

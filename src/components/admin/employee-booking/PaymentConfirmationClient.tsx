@@ -8,9 +8,7 @@ import {
   CreditCard,
   User,
   Star,
-  Receipt,
   Zap,
-  Shield,
   Award,
   Crown,
   Lock,
@@ -74,7 +72,7 @@ export default function PaymentConfirmationClient({
         <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl animate-pulse animation-delay-4000" />
       </div>
 
-      <Card className="relative p-8 glass-effect border border-green-500/20 backdrop-blur-xl shadow-2xl shadow-green-500/10 rounded-3xl w-full max-w-none overflow-hidden animate-fade-in">
+      <Card className="relative p-8  border border-green-500/20 backdrop-blur-xl shadow-2xl shadow-green-500/10 rounded-3xl w-full max-w-none overflow-visible animate-fade-in">
         {/* Enhanced Header with Advanced Animation */}
         <div className="relative text-center mb-10">
           <div className="relative z-10">
@@ -87,26 +85,12 @@ export default function PaymentConfirmationClient({
             <h2 className="text-4xl font-bold mb-3 bg-gradient-to-r from-white via-green-100 to-emerald-200 bg-clip-text text-transparent">
               Payment Confirmation
             </h2>
-            <div className="flex items-center justify-center gap-3">
-              <div className="flex items-center gap-2 glass-effect px-4 py-2 rounded-xl border border-green-500/30">
-                <Receipt className="h-4 w-4 text-green-400" />
-                <span className="text-green-300 text-sm font-medium">
-                  Secure Checkout
-                </span>
-              </div>
-              <div className="flex items-center gap-2 glass-effect px-4 py-2 rounded-xl border border-amber-500/30">
-                <Shield className="h-4 w-4 text-amber-400" />
-                <span className="text-amber-300 text-sm font-medium">
-                  Protected
-                </span>
-              </div>
-            </div>
           </div>
         </div>
 
-        <div className="space-y-8">
+        <div className="space-y-8 overflow-visible">
           {/* Enhanced Customer ID Section */}
-          <Card className="p-6 glass-effect border border-purple-500/30 backdrop-blur-xl shadow-xl shadow-purple-500/10 rounded-2xl hover:glass-effect-strong transition-all duration-500 animate-slide-up animation-delay-400">
+          <Card className="p-6  border border-purple-500/30 backdrop-blur-xl shadow-xl shadow-purple-500/10 rounded-2xl hover:-strong transition-all duration-500 animate-slide-up animation-delay-400">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-xl bg-gradient-to-br from-purple-600/20 to-purple-700/20 border border-purple-500/30 shadow-lg shadow-purple-500/25">
@@ -136,7 +120,7 @@ export default function PaymentConfirmationClient({
                     placeholder="Enter customer ID to earn member points and unlock rewards..."
                     value={customerId}
                     onChange={(e) => onCustomerIdChange(e.target.value)}
-                    className="flex-1 glass-effect bg-gray-800/50 border-purple-500/30 text-white placeholder-gray-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 py-3 text-lg rounded-xl"
+                    className="flex-1  bg-gray-800/50 border-purple-500/30 text-white placeholder-gray-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 py-3 text-lg rounded-xl"
                   />
                   <Button
                     onClick={() => setIsScannerOpen(true)}
@@ -148,7 +132,7 @@ export default function PaymentConfirmationClient({
 
                 {/* Scan Status Display */}
                 {scannedUser && (
-                  <div className="glass-effect p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
+                  <div className=" p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-green-500/20 rounded-lg">
                         <CheckCircle2 className="h-5 w-5 text-green-400" />
@@ -169,7 +153,7 @@ export default function PaymentConfirmationClient({
                 )}
 
                 {scanError && (
-                  <div className="glass-effect p-4 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-500/10 to-red-600/10">
+                  <div className=" p-4 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-500/10 to-red-600/10">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-red-500/20 rounded-lg">
                         <AlertCircle className="h-5 w-5 text-red-400" />
@@ -186,7 +170,7 @@ export default function PaymentConfirmationClient({
 
                 {/* Manual Entry Status */}
                 {customerId && !scannedUser && !scanError && (
-                  <div className="glass-effect p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
+                  <div className=" p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-green-500/20 rounded-lg">
                         <Star className="h-5 w-5 text-green-400" />
@@ -208,7 +192,7 @@ export default function PaymentConfirmationClient({
           </Card>
 
           {/* Enhanced Payment Method Selection */}
-          <Card className="p-6 glass-effect border border-blue-500/30 backdrop-blur-xl shadow-xl shadow-blue-500/10 rounded-2xl hover:glass-effect-strong transition-all duration-500 animate-slide-up animation-delay-600">
+          <Card className="p-6  border border-blue-500/30 backdrop-blur-xl shadow-xl shadow-blue-500/10 rounded-2xl hover:-strong transition-all duration-500 animate-slide-up animation-delay-600 overflow-visible">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-3">
                 <div className="p-3 rounded-xl bg-gradient-to-br from-blue-600/20 to-blue-700/20 border border-blue-500/30 shadow-lg shadow-blue-500/25">
@@ -229,7 +213,7 @@ export default function PaymentConfirmationClient({
               </div>
             </div>
 
-            <div className="glass-effect p-4 rounded-xl border border-blue-500/20">
+            <div className=" p-5 rounded-xl border border-blue-500/20 overflow-visible">
               <PaymentMethodSelect
                 selectedPaymentMethod={selectedPaymentMethod}
                 onPaymentMethodChange={onPaymentMethodChange}
