@@ -85,92 +85,116 @@ export function useSeats(scheduleId: number | null) {
     gcTime: 20 * 60 * 1000,
   });
 
-  // Check orphan seat rule
+  // Check same row rule - người dùng chỉ được chọn ghế trong cùng một hàng
+  const checkSameRowRule = (targetSeat: EmployeeBookingSeat) => {
+    // Nếu chưa có ghế nào được chọn, cho phép chọn
+    if (selectedSeats.length === 0) {
+      return {
+        isValid: true,
+        message: "",
+        selectedRow: targetSeat.row,
+      };
+    }
+
+    // Kiểm tra xem có ghế nào đã được chọn ở hàng khác không
+    const firstSelectedSeat = selectedSeats[0];
+    const firstSelectedRow = firstSelectedSeat.row;
+    const targetRow = targetSeat.row;
+
+    // Nếu đang chọn ghế ở hàng khác với ghế đầu tiên đã chọn
+    if (firstSelectedRow !== targetRow) {
+      return {
+        isValid: false,
+        message: `Bạn đã chọn ghế ở hàng ${firstSelectedRow}. Vui lòng chỉ chọn ghế trong cùng một hàng.`,
+        selectedRow: firstSelectedRow,
+        targetRow: targetRow,
+      };
+    }
+
+    // Nếu cùng hàng, cho phép chọn
+    return {
+      isValid: true,
+      message: "",
+      selectedRow: targetRow,
+    };
+  };
+
+  // Check orphan seat rule - cho admin (giữ nguyên logic cũ)
   const checkOrphanSeatRule = (targetSeat: EmployeeBookingSeat) => {
-    const sameRowSeats = seats.filter((s) => s.row === targetSeat.row);
-    const sortedRowSeats = sameRowSeats.sort(
-      (a, b) => parseInt(a.column) - parseInt(b.column)
-    );
+    if (selectedSeats.length === 0) {
+      return {
+        hasOrphan: false,
+        orphanSeat: null,
+        isNearSoldOut: false,
+        alternatives: [],
+        severity: "none" as const,
+      };
+    }
 
-    const totalSeats = seats.length;
-    const availableSeats = seats.filter(
-      (s) =>
-        s.status === "available" &&
-        !selectedSeats.find((sel) => sel.id === s.id)
-    ).length;
-    const occupancyRate = ((totalSeats - availableSeats) / totalSeats) * 10;
-    // Tăng ngưỡng từ85% lên 90% để ít cảnh báo hơn
-    const isNearSoldOut = occupancyRate >= 90;
+    // Find all seats in the same row as the target seat
+    const sameRowSeats = seats.filter((seat) => seat.row === targetSeat.row);
+    const availableSeats = sameRowSeats.filter((seat) => seat.status === "available");
+    const selectedSeatsInRow = selectedSeats.filter((seat) => seat.row === targetSeat.row);
 
-    const seatStatusMap = new Map<
-      string,
-      "available" | "selected" | "occupied" | "reserved"
-    >();
+    // Calculate occupancy rate
+    const totalSeatsInRow = sameRowSeats.length;
+    const occupiedSeatsInRow = sameRowSeats.filter((seat) => seat.status === "occupied").length;
+    const selectedSeatsInRowCount = selectedSeatsInRow.length;
+    const occupancyRate = (occupiedSeatsInRow + selectedSeatsInRowCount) / totalSeatsInRow;
 
-    sortedRowSeats.forEach((seat) => {
-      if (
-        selectedSeats.find((s) => s.id === seat.id) ||
-        seat.id === targetSeat.id
-      ) {
-        seatStatusMap.set(seat.id, "selected");
-      } else if (seat.status === "occupied" || seat.status === "reserved") {
-        seatStatusMap.set(seat.id, seat.status);
-      } else {
-        seatStatusMap.set(seat.id, "available");
-      }
+    // Check if adding this seat would create orphan seats
+    const wouldCreateOrphan = selectedSeatsInRowCount > 0 && 
+      selectedSeatsInRow.some((selected) => {
+        const selectedIndex = sameRowSeats.findIndex((seat) => seat.id === selected.id);
+        const targetIndex = sameRowSeats.findIndex((seat) => seat.id === targetSeat.id);
+        
+        // Check if there are gaps between selected seats
+        const minIndex = Math.min(selectedIndex, targetIndex);
+        const maxIndex = Math.max(selectedIndex, targetIndex);
+        
+        for (let i = minIndex + 1; i < maxIndex; i++) {
+          const seat = sameRowSeats[i];
+          if (seat.status === "available" && !selectedSeatsInRow.find(s => s.id === seat.id)) {
+            return true; // Found a gap, would create orphan
+          }
+        }
+        return false;
+      });
+
+    // Find orphan seats and alternatives
+    const orphanSeats = availableSeats.filter((seat) => {
+      if (selectedSeatsInRow.find(s => s.id === seat.id)) return false;
+      
+      const seatIndex = sameRowSeats.findIndex((s) => s.id === seat.id);
+      const hasAdjacentSelected = selectedSeatsInRow.some((selected) => {
+        const selectedIndex = sameRowSeats.findIndex((s) => s.id === selected.id);
+        return Math.abs(seatIndex - selectedIndex) === 1;
+      });
+      
+      return !hasAdjacentSelected;
     });
 
-    let orphanSeats: string[] = [];
-    let alternatives: string[] = [];
-
-    for (let i = 0; i < sortedRowSeats.length; i++) {
-      const currentSeat = sortedRowSeats[i];
-      const currentStatus = seatStatusMap.get(currentSeat.id);
-
-      if (currentStatus !== "available") continue;
-
-      const leftSeat = i > 0 ? sortedRowSeats[i - 1] : null;
-      const rightSeat =
-        i < sortedRowSeats.length - 1 ? sortedRowSeats[i + 1] : null;
-
-      const leftStatus = leftSeat ? seatStatusMap.get(leftSeat.id) : "occupied";
-      const rightStatus = rightSeat
-        ? seatStatusMap.get(rightSeat.id)
-        : "occupied";
-
-      const isOrphaned =
-        leftStatus !== "available" && rightStatus !== "available";
-
-      if (isOrphaned) {
-        orphanSeats.push(`${currentSeat.row}${currentSeat.column}`);
-      }
-    }
-
-    const targetIndex = sortedRowSeats.findIndex((s) => s.id === targetSeat.id);
-    if (targetIndex !== -1) {
-      const leftSeat = targetIndex > 0 ? sortedRowSeats[targetIndex - 1] : null;
-      const rightSeat =
-        targetIndex < sortedRowSeats.length - 1
-          ? sortedRowSeats[targetIndex + 1]
-          : null;
-
-      if (leftSeat && leftSeat.status === "available") {
-        alternatives.push(`${leftSeat.row}${leftSeat.column}`);
-      }
-      if (rightSeat && rightSeat.status === "available") {
-        alternatives.push(`${rightSeat.row}${rightSeat.column}`);
-      }
-    }
+    const alternatives = availableSeats.filter((seat) => {
+      if (selectedSeatsInRow.find(s => s.id === seat.id)) return false;
+      
+      const seatIndex = sameRowSeats.findIndex((s) => s.id === seat.id);
+      const hasAdjacentSelected = selectedSeatsInRow.some((selected) => {
+        const selectedIndex = sameRowSeats.findIndex((s) => s.id === selected.id);
+        return Math.abs(seatIndex - selectedIndex) === 1;
+      });
+      
+      return hasAdjacentSelected;
+    });
 
     const hasOrphan = orphanSeats.length > 0;
+    const isNearSoldOut = occupancyRate > 0.8;
 
     return {
       hasOrphan,
-      orphanSeat: orphanSeats[0],
+      orphanSeat: orphanSeats[0] || null,
       isNearSoldOut,
       alternatives: [...new Set(alternatives)],
-      // Luôn cảnh báo khi có ghế lẻ, không phụ thuộc vào occupancy rate
-      severity: hasOrphan ? "warning" : "none",
+      severity: hasOrphan ? "warning" as const : "none" as const,
     };
   };
 
@@ -349,6 +373,7 @@ export function useSeats(scheduleId: number | null) {
     isSeatOwnedByUser,
     isSeatHeldByOther,
     getComprehensiveSeatStatus,
+    checkSameRowRule,
     checkOrphanSeatRule,
     handleSeatTypeChange,
     resetSeats,
@@ -356,5 +381,6 @@ export function useSeats(scheduleId: number | null) {
     clearSelectedSeats,
     fetchSeatTypes,
     seatTypesLoading,
+    fetchSeats, // expose fetchSeats
   };
 }
