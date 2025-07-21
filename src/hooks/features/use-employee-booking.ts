@@ -585,11 +585,7 @@ export function useEmployeeBooking(
     // Release ALL previously held seats first
     if (previouslyHeldSeats.length > 0) {
       console.log("Releasing ALL previously held seats:", previouslyHeldSeats);
-      // socket.releaseSeats(
-      //   schedules.selectedSchedule.id,
-      //   previouslyHeldSeats,
-      //   userId || undefined
-      // );
+      socket.releaseSeats(schedules.selectedSchedule.id, previouslyHeldSeats);
       seats.updateUserHeldSeats(previouslyHeldSeats, "remove");
     }
 
@@ -598,11 +594,7 @@ export function useEmployeeBooking(
       "Holding ALL current selected seats as new payload:",
       selectedSeatIds
     );
-    // socket.holdSeats(
-    //   schedules.selectedSchedule.id,
-    //   selectedSeatIds,
-    //   userId || undefined
-    // );
+    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
     seats.updateUserHeldSeats(selectedSeatIds, "add");
 
     // Console log for Redis key check
@@ -642,11 +634,7 @@ export function useEmployeeBooking(
       () => {
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
-          // socket.releaseSeats(
-          //   schedules.selectedSchedule.id,
-          //   seats.heldSeats,
-          //   userId || undefined
-          // );
+          socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
           seats.updateHeldSeats(seats.heldSeats, "remove");
           seats.updateUserHeldSeats(seats.heldSeats, "remove");
           setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
@@ -670,11 +658,7 @@ export function useEmployeeBooking(
   // Reset entire booking flow
   const resetBooking = () => {
     if (schedules.selectedSchedule && seats.userHeldSeats.length > 0) {
-      // socket.releaseSeats(
-      //   schedules.selectedSchedule.id,
-      //   seats.userHeldSeats,
-      //   userId || undefined
-      // );
+      socket.releaseSeats(schedules.selectedSchedule.id, seats.userHeldSeats);
       seats.updateUserHeldSeats(seats.userHeldSeats, "remove");
     }
 
