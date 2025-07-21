@@ -77,7 +77,7 @@ export interface PointHistory {
   promotion: string;
 
 }
-export interface PointCardClick { // ticket is replace with order
+export interface PointCardClick { 
   score: PointHistory;
   onClick?: (ticketId: string) => void;
 }

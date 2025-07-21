@@ -18,6 +18,7 @@ import { useAuth } from 'react-oidc-context';
 import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
 import { date } from 'zod';
+import { useRef } from 'react';
 
 
 
@@ -60,8 +61,9 @@ interface DecodedToken {
   exp: number;
 }
   
-const handleClick = (id:string ) => {
-  router.push(`/tickets/${id}`); //padth to ticket/id 
+const handleClick = (id: string) => {
+  // console.log('Navigating to:', `/tickets/${id}`); // for debugging
+  router.push(`/tickets/${id}`);
 }; 
 
 
@@ -75,110 +77,146 @@ const isExpiredEmpty = expiredTickets.length === 0;
 const isPointEmpty = pointHistory.length === 0;
 
 const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTickets;
-  
-// use for real api call
-  useEffect(() => {
+
+// pagination
+const [ticketPage, setTicketPage] = useState(1);
+const [pointPage, setPointPage] = useState(1);
+const [hasMoreTickets, setHasMoreTickets] = useState(true);
+const [hasMorePoints, setHasMorePoints] = useState(true);
+const [token, setToken] = useState<string | null>(null);
+
+
+const pageSizeTicket = 10;
+const pageSizePoint = 5;
+
+useEffect(() => {
   if (typeof window === 'undefined') return;
 
-  const token = Cookies.get('accessToken');
-  if (!token) {
+  const t = Cookies.get('accessToken');
+  if (!t) {
     toast.error('Vui lòng đăng nhập để xem thông tin');
     return;
   }
 
-  const decodedToken: DecodedToken = jwtDecode(token);
-  const userID = decodedToken.account_id;
+  setToken(t);
+}, []);
 
-  const fetchAllData = async () => {
-    try {
-      const [ordersRes, pointRes, profileRes] = await Promise.all([
-        fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`,
-          },
-        }),
-        fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`,
-          },
-        }),
-        fetch(`https://benestjs-production.up.railway.app/profile`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`,
-          },
-        }),
-      ]);
-
-      if (!ordersRes.ok || !pointRes.ok || !profileRes.ok) {
-        throw new Error('One or more requests failed');
+const loadMoreTickets = async () => {
+  try {
+    const res = await fetch(
+      `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${ticketPage}&take=${pageSizeTicket}`,
+      {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${token}`,
+        },
       }
+    );
+    const data = await res.json();
+    const mapped = data.data.map((order: any) => {
+      const ticketId = order.id;
+      const price = parseFloat(order.total_prices);
+      const startTime = order.schedule?.start_time;
+      const endTime = order.schedule?.end_time;
+      const { date: startDate, time: startClock } = splitDateTime(startTime);
+      const { date: endDate, time: endClock } = splitDateTime(endTime);
+      const status = order.status;
 
-      const [ordersData, pointData, profileData] = await Promise.all([
-        ordersRes.json(),
-        pointRes.json(),
-        profileRes.json()
-      ]);
-      
-      const totalScore = profileData.score ?? 0;
-      setTotalScore(totalScore);
+      return {
+        id: ticketId,
+        date: startDate,
+        startTime: startClock,
+        endTime: endClock,
+        rawDate: startTime,
+        price,
+        score: Math.floor(price / 1000),
+        promotion: order.promotion?.title ?? '',
+        movieName: order.movie?.name ?? 'Unknown',
+        status,
+      };
+    });
 
-      //  orders history
-      const mappedOrders: OrderHistory[] = ordersData.data.map((order: any) => {
-        const price = parseFloat(order.total_prices);
-        const startTime = order.schedule?.start_time;
-        const endTime = order.schedule?.end_time;
-        const { date: startDate, time: startClock } = splitDateTime(startTime);
-        const { date: endDate, time: endClock } = splitDateTime(endTime);
+    setTicketHistory(prev => [...prev, ...mapped]);
 
-        return {
-          date: startDate,
-          startTime: startClock,
-          endTime: endClock,
-          rawDate: startTime,
-          price,
-          score: Math.floor(price / 1000),
-          promotion: order.promotion?.title ?? '',
-          movieName: order.movie?.name ?? 'Unknown',
-        };
-      });
-
-      // point history
-      const mappedPoints: PointHistory[] = pointData.data.map((entry: any) => {
-        const orderDate = entry.order?.order_date;
-        const promotionTitle = entry.order?.promotion?.title || '';
-        const { date: startDate, time: startTime } = splitDateTime(orderDate);
-
-        return {
-          id: entry.id,
-          scoreChange: entry.score_change.toString(),
-          OrderTime: `${startDate} ${startTime}`,
-          rawDate: orderDate,
-          promotion: promotionTitle,
-        };
-      });
-
-      // mapping based on tab
-      if (activeTab === 'point') {
-        setPointHistory(mappedPoints);
-      } else {
-        setTicketHistory(mappedOrders);
-      }
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      toast.error('Unable to load user data. Please try again later.');
+    if (data.data.length < pageSizeTicket) {
+      setHasMoreTickets(false);
+    } else {
+      setTicketPage(prev => prev + 1);
     }
-  };
+  } catch (err) {
+    console.error('Failed to load tickets', err);
+  }
+};
 
-  fetchAllData();
+const loadMorePoints = async () => {
+  try {
+    const res = await fetch(
+      `https://benestjs-production.up.railway.app/history-score/user?page=${pointPage}&take=${pageSizePoint}`,
+      {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${token}`,
+        },
+      }
+    );
+    const data = await res.json();
+    const mapped = data.data.map((entry: any) => {
+      const orderDate = entry.order?.order_date;
+      const promotionTitle = entry.order?.promotion?.title || '';
+      const { date: startDate, time: startTime } = splitDateTime(orderDate);
+
+      return {
+        id: entry.id,
+        scoreChange: entry.score_change.toString(),
+        OrderTime: `${startDate} ${startTime}`,
+        rawDate: orderDate,
+        promotion: promotionTitle,
+      };
+    });
+
+    setPointHistory(prev => [...prev, ...mapped]);
+
+    if (data.data.length < pageSizePoint) {
+      setHasMorePoints(false);
+    } else {
+      setPointPage(prev => prev + 1);
+    }
+  } catch (err) {
+    console.error('Failed to load points', err);
+  }
+};
+
+const fetchProfile = async () => {
+  try {
+    const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+      method: 'GET',
+      headers: {
+        'accept': '*/*',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    const data = await res.json();
+    setTotalScore(data.score ?? 0);
+  } catch (err) {
+    console.error('Failed to fetch profile', err);
+  }
+};
+
+useEffect(() => {
+  if (!token) return; 
+
+  if (activeTab === 'point' && pointHistory.length === 0) {
+    fetchProfile();
+    loadMorePoints();
+  } else if ((activeTab === 'upcoming' || activeTab === 'expired') && ticketHistory.length === 0) {
+    loadMoreTickets();
+  }
 }, [activeTab]);
 
-  
+    
   return (
 
     
@@ -235,9 +273,7 @@ const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTick
           <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
             User Score: {userScore}
           </h4> 
-          {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
-            Booking History
-          </h1> */}
+          
           <Button
             onClick={() => setActiveTab('point')}
             highlighted={activeTab === 'point'}
@@ -285,35 +321,60 @@ const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTick
           <div className="flex-1 p-4 md:p-6">
             <div className="w-full rounded-lg">
               {activeTab === 'point' ? (
-                // ⭐ Point History View
-                isPointEmpty ? (
-                  <div className="text-center text-muted-foreground text-white">
-                    You have no point history yet.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {pointHistory.map((entry) => (
-                      <PointCard key={entry.id} score={entry} />
-                    ))}
-                  </div>
-                )
+                <>                 
+
+                  {pointHistory.length === 0 ? (
+                    <div className="text-center text-muted-foreground text-white">
+                      You have no score history.
+                    </div>
+                  ) : (
+                    <>
+                      {pointHistory.map((entry) => (
+                        <PointCard key={entry.id} score={entry} />
+                      ))}
+
+                      {hasMorePoints && (
+                        <div className="flex justify-center mt-4">
+                          <button
+                            onClick={loadMorePoints}
+                            className="px-4 py-2 bg-blue-500 text-white rounded"
+                          >
+                            Load More
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </>
               ) : (
-                // 🎟 Ticket History View
-                filteredTickets.length === 0 ? (
-                  <div className="text-center text-muted-foreground text-white">
-                    You have no {activeTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {filteredTickets.map((ticket) => (
-                      <OrderCard
-                        key={ticket.id}
-                        ticket={ticket}
-                        onClick={() => handleClick(ticket.id.toString())}
-                      />
-                    ))}
-                  </div>
-                )
+                <>
+                  {filteredTickets.length === 0 ? (
+                    <div className="text-center text-muted-foreground text-white">
+                      You have no {activeTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
+                    </div>
+                  ) : (
+                    <>
+                      {filteredTickets.map((ticket) => (
+                        <OrderCard
+                          key={ticket.id}
+                          ticket={ticket}
+                          onClick={() => handleClick(ticket.id.toString())}
+                        />
+                      ))}
+
+                      {hasMoreTickets && (
+                        <div className="flex justify-center mt-4">
+                          <button
+                            onClick={loadMoreTickets}
+                            className="px-4 py-2 bg-blue-500 text-white rounded"
+                          >
+                            Load More
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </>
               )}
             </div>
           </div>
