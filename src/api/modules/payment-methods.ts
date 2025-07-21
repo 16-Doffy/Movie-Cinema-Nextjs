@@ -22,6 +22,16 @@ export interface UpdatePaymentMethodDto {
   is_active?: boolean;
 }
 
+export interface PaymentGatewayStatus {
+  totalSuccess: number;
+  totalFailed: number;
+  totalRevenue: number;
+}
+
+export interface AllPaymentGatewayStatus {
+  [method: string]: PaymentGatewayStatus;
+}
+
 export const paymentMethodsApi = {
   // Get all payment methods - GET /payment-methods
   async getAll(): Promise<PaymentMethodEntity[]> {
@@ -117,6 +127,16 @@ export const paymentMethodsApi = {
           "Content-Type": "application/json",
         },
       });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get all gateway statuses - GET /order/admin/check-all-gateway-status (admin only)
+  async getAllStatus(): Promise<AllPaymentGatewayStatus> {
+    try {
+      return await fetcher(buildUrl("/order/admin/check-all-gateway-status"));
     } catch (error) {
       handleApiError(error);
       throw error;

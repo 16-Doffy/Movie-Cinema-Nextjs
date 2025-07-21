@@ -1,120 +1,251 @@
+// app/(dashboard)/payment/page.tsx
 "use client";
-import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { BarChart, CreditCard, DollarSign, Wallet } from "lucide-react";
 
-const paymentMethods = ["momo", "vnpay", "zalopay", "visa", "paypal"];
+import React, { useState } from "react";
+import { useOrderManagement } from "@/hooks/features/useOrderManagement";
+import {
+  OrderCard,
+  OrderDetailModal,
+  OrderEmptyState,
+  OrderErrorAlert,
+  OrderLoadingSkeleton,
+  OrderHeader,
+  OrderFilters,
+} from "@/components/admin/order-management";
+import ViewModeToggle from "@/components/admin/order-management/ViewModeToggle";
+import { CardContent } from "@/components/ui/card";
+import { Pagination } from "@/components/ui/pagination";
+import { TrendingUp } from "lucide-react";
+import OrderTable from "@/components/admin/order-management/OrderTable";
+import { OrderCancelModal } from "@/components/admin/order-management/OrderCancelModal";
+import { RepayOrderModal } from "@/components/admin";
+import { EnhancedOrder } from "@/api/modules/orders";
 
-export default function PurchaseDashboard() {
-  const [selectedDate, setSelectedDate] = useState<Date | undefined>(
-    new Date()
+const PaymentManagement: React.FC = () => {
+  const {
+    orders,
+    loading,
+    error,
+    statistics,
+    currentPage,
+    totalPages,
+    totalItems,
+    itemsPerPage,
+    searchTerm,
+    statusFilter,
+    startDate,
+    endDate,
+    paymentMethodFilter,
+    sortBy,
+    sortOrder,
+    selectedOrder,
+    showOrderDetail,
+    cancelModalOrder,
+    actions: {
+      setSearchTerm,
+      setStatusFilter,
+      setCurrentPage,
+      setItemsPerPage,
+      setSorting,
+      setDateFilter,
+      setPaymentMethodFilter,
+      clearFilters,
+      viewOrderDetail,
+      closeOrderDetail,
+      refreshOrders,
+      adminCancelOrder,
+      handleCancelOrder,
+      closeCancelModal,
+      confirmCancelOrder,
+    },
+    helpers: { getStatusColor, formatCurrency, formatDate },
+    mutations: { adminCancelOrder: adminCancelOrderMutation },
+  } = useOrderManagement();
+
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [repayModalOrder, setRepayModalOrder] = useState<EnhancedOrder | null>(
+    null
   );
-  const [method, setMethod] = useState("all");
+  const [showRepayModal, setShowRepayModal] = useState(false);
 
-  const dummyData = {
-    momo: 2150,
-    vnpay: 1720,
-    zalopay: 980,
-    visa: 1310,
-    paypal: 890,
+  const hasActiveFilters =
+    searchTerm ||
+    statusFilter !== "all" ||
+    startDate ||
+    endDate ||
+    paymentMethodFilter;
+
+  const handleRepayOrder = (order: EnhancedOrder) => {
+    setRepayModalOrder(order);
+    setShowRepayModal(true);
   };
 
-  const total = Object.values(dummyData).reduce((a, b) => a + b, 0);
-  const summary =
-    method === "all" ? total : dummyData[method as keyof typeof dummyData];
+  const closeRepayModal = () => {
+    setShowRepayModal(false);
+    setRepayModalOrder(null);
+  };
+
+  const handleRepaySuccess = () => {
+    refreshOrders();
+    closeRepayModal();
+  };
+
+  const handleRepayError = (error: string) => {
+    console.error("Repay error:", error);
+  };
 
   return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-3xl font-bold text-white">Purchase Dashboard</h1>
+    <div className="relative min-h-screen">
+      <div className="fixed inset-0 pointer-events-none">
+        <div className="absolute top-20 left-20 w-96 h-96 bg-blue-500/3 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-20 right-20 w-80 h-80 bg-indigo-500/3 rounded-full blur-3xl animate-pulse animation-delay-2000" />
+        <div className="absolute top-1/2 left-1/4 w-64 h-64 bg-purple-500/3 rounded-full blur-3xl animate-pulse animation-delay-4000" />
+      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
-          <CardContent className="p-4">
-            <Calendar
-              selected={selectedDate}
-              onSelect={setSelectedDate}
-              mode="single"
+      <main className="relative container mx-auto p-6 space-y-8" role="main">
+        <h1 className="sr-only">Payment Management Dashboard</h1>
+
+        <section className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up">
+          <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
+
+          <div className="relative p-8 md:p-12 group">
+            <OrderHeader
+              statistics={statistics}
+              onRefresh={refreshOrders}
+              loading={loading}
+              formatCurrency={formatCurrency}
             />
-          </CardContent>
-        </Card>
+          </div>
+        </section>
 
-        <Card className="col-span-2">
-          <CardContent className="p-6">
-            <Tabs defaultValue="all" value={method} onValueChange={setMethod}>
-              <TabsList className="grid grid-cols-6 gap-2">
-                <TabsTrigger value="all">All</TabsTrigger>
-                {paymentMethods.map((pm) => (
-                  <TabsTrigger key={pm} value={pm}>
-                    {pm.toUpperCase()}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              <TabsContent value={method}>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-4">
-                  <Card className="bg-muted text-white">
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">Summary</p>
-                        <h2 className="text-2xl font-bold">
-                          ${summary.toLocaleString()}
-                        </h2>
-                      </div>
-                      <DollarSign className="w-6 h-6 text-green-500" />
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-muted text-white">
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Total Payments
-                        </p>
-                        <h2 className="text-xl font-semibold">
-                          {method === "all" ? Object.keys(dummyData).length : 1}
-                        </h2>
-                      </div>
-                      <CreditCard className="w-6 h-6 text-blue-500" />
-                    </CardContent>
-                  </Card>
-                  <Card className="bg-muted text-white">
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div>
-                        <p className="text-sm text-muted-foreground">
-                          Last Update
-                        </p>
-                        <h2 className="text-sm">
-                          {new Date().toLocaleTimeString()}
-                        </h2>
-                      </div>
-                      <Wallet className="w-6 h-6 text-yellow-400" />
-                    </CardContent>
-                  </Card>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
-      </div>
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div className="flex-1">
+            <OrderFilters
+              searchTerm={searchTerm}
+              statusFilter={statusFilter}
+              startDate={startDate}
+              endDate={endDate}
+              paymentMethodFilter={paymentMethodFilter}
+              onSearchChange={setSearchTerm}
+              onStatusChange={setStatusFilter}
+              onDateRangeChange={setDateFilter}
+              onPaymentMethodChange={setPaymentMethodFilter}
+              onClearFilters={clearFilters}
+            />
+          </div>
+          <div className="flex-shrink-0">
+            <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
+          </div>
+        </div>
 
-      <div className="mt-6">
-        <Card className="bg-muted text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-semibold">
-                  Sales Chart (Coming soon)
-                </h2>
-                <p className="text-muted-foreground text-sm">
-                  Payment performance over time
-                </p>
+        {orders.length > 0 && (
+          <div className="flex flex-col gap-2 animate-slide-up animation-delay-800">
+            <div className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-blue-400" />
+                <span className="text-gray-400">
+                  Showing{" "}
+                  <span className="text-blue-400 font-bold">
+                    {orders.length}
+                  </span>{" "}
+                  of <span className="text-white font-bold">{totalItems}</span>{" "}
+                  payments
+                </span>
               </div>
-              <BarChart className="w-8 h-8 text-orange-500" />
+              <div className="flex items-center gap-2">
+                <span className="text-gray-400">
+                  Page {currentPage} of {totalPages}
+                </span>
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        )}
+
+        <CardContent>
+          {loading ? (
+            <OrderLoadingSkeleton />
+          ) : error ? (
+            <OrderErrorAlert error={error} onRetry={refreshOrders} />
+          ) : orders.length === 0 ? (
+            <OrderEmptyState
+              hasFilters={!!hasActiveFilters}
+              onClearFilters={clearFilters}
+            />
+          ) : (
+            <>
+              {viewMode === "grid" ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {orders.map((order) => (
+                    <OrderCard
+                      key={order.id}
+                      order={order}
+                      onViewDetails={viewOrderDetail}
+                      getStatusColor={getStatusColor}
+                      formatCurrency={formatCurrency}
+                      formatDate={formatDate}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <OrderTable
+                  orders={orders}
+                  onViewDetails={viewOrderDetail}
+                  onRepay={handleRepayOrder}
+                  formatCurrency={formatCurrency}
+                  formatDate={formatDate}
+                  sortBy={sortBy}
+                  sortOrder={sortOrder}
+                  onSortChange={setSorting}
+                  onCancel={handleCancelOrder}
+                />
+              )}
+
+              {totalPages > 1 && (
+                <div className="flex justify-center">
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                    itemsPerPage={itemsPerPage}
+                    onItemsPerPageChange={setItemsPerPage}
+                    totalItems={totalItems}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </CardContent>
+      </main>
+
+      <OrderDetailModal
+        isOpen={showOrderDetail}
+        order={selectedOrder}
+        onClose={closeOrderDetail}
+        onRepayOrder={handleRepayOrder}
+        getStatusColor={getStatusColor}
+        formatCurrency={formatCurrency}
+        formatDate={formatDate}
+      />
+
+      <OrderCancelModal
+        open={!!cancelModalOrder}
+        order={cancelModalOrder}
+        onCancel={closeCancelModal}
+        onConfirm={confirmCancelOrder}
+        loading={adminCancelOrderMutation.isPending}
+      />
+
+      <RepayOrderModal
+        isOpen={showRepayModal}
+        order={repayModalOrder}
+        onClose={closeRepayModal}
+        onSuccess={handleRepaySuccess}
+        onError={handleRepayError}
+      />
     </div>
   );
-}
+};
+
+export default PaymentManagement;
