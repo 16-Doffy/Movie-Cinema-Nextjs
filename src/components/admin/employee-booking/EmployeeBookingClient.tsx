@@ -21,7 +21,7 @@ export function EmployeeBookingClient() {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
   // Payment method state
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("6"); // Default to Cash
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
   // Products will be fetched and transformed by the useEmployeeBooking hook
 

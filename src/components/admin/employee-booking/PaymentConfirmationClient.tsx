@@ -15,7 +15,6 @@ import {
   Crown,
   Lock,
   Camera,
-  Scan,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -64,11 +63,6 @@ export default function PaymentConfirmationClient({
     setScannedUser(userInfo);
     setScanError(null);
     setIsScannerOpen(false);
-  };
-
-  const handleScanError = (error: string) => {
-    setScanError(error);
-    setScannedUser(null);
   };
 
   return (

@@ -2,6 +2,8 @@ export { useMovies, useMovieById } from "./use-movies";
 export { useProducts } from "./use-products";
 export { useSchedules } from "./use-schedules";
 export { useSeats } from "./use-seats";
+export { useSeatss } from "./use-seatss";
+
 export { useCart } from "./use-cart";
 export { useSocket } from "./use-socket";
 export { useBookingFlow } from "./use-booking-flow";

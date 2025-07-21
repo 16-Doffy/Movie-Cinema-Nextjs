@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useMovies } from "./use-movies";
 import { useSchedules } from "./use-schedules";
-import { useSeats } from "./use-seats";
+import { useSeatss } from "./use-seatss";
 import { useProducts } from "./use-products";
 import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
@@ -25,7 +25,7 @@ export function useEmployeeBooking(
   // Individual domain hooks
   const movies = useMovies(initialMovies, { disableFetch: true });
   const schedules = useSchedules(movies.selectedMovie?.id || null);
-  const seats = useSeats(schedules.selectedSchedule?.id || null);
+  const seats = useSeatss(schedules.selectedSchedule?.id || null);
   const products = useProducts(initialProducts);
   const cart = useCart();
   const socket = useSocket();
@@ -64,8 +64,8 @@ export function useEmployeeBooking(
         seats.updateHeldSeats(data.seatIds, "add");
 
         // Add seats to userHeldSeats if they are not already held
-        const seatsToAdd = data.seatIds.filter(seatId => 
-          !seats.userHeldSeats.includes(seatId)
+        const seatsToAdd = data.seatIds.filter(
+          (seatId) => !seats.userHeldSeats.includes(seatId)
         );
         if (seatsToAdd.length > 0) {
           console.log("Adding seats to user held seats:", seatsToAdd);
