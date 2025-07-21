@@ -14,13 +14,15 @@ import {
   LogOut,
   Home,
   User,
+  QrCode,
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
 import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
+import { QRScanner } from "@/components/admin/QRScanner";
 
 // Sidebar Header Component
 function SidebarHeader({
@@ -203,6 +205,7 @@ function TopNavigation({
   logout: () => void;
 }) {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showQRScanner, setShowQRScanner] = useState(false);
 
   const handleLogout = () => {
     setShowLogoutConfirm(true);
@@ -211,6 +214,12 @@ function TopNavigation({
   const confirmLogout = () => {
     setShowLogoutConfirm(false);
     logout();
+  };
+
+  const handleQRScanSuccess = (result: any) => {
+    console.log("QR Scan successful:", result);
+    // You can add additional success handling here
+    // For example, show a toast notification or refresh data
   };
 
   return (
@@ -231,6 +240,16 @@ function TopNavigation({
 
           {/* Right side */}
           <div className="flex items-center space-x-3">
+            {/* QR Scanner button */}
+            <button
+              onClick={() => setShowQRScanner(true)}
+              className="p-2 rounded-lg text-muted-foreground hover:text-green-600 hover:bg-green-50 transition-all duration-200 border border-transparent hover:border-green-200"
+              aria-label="Scan QR Code"
+              title="Scan QR Code"
+            >
+              <QrCode className="w-5 h-5" />
+            </button>
+
             {/* Notifications */}
             <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 relative">
               <Bell className="w-5 h-5" />
@@ -271,6 +290,14 @@ function TopNavigation({
           </div>
         </div>
       </div>
+
+      {/* QR Scanner Modal */}
+      {showQRScanner && (
+        <QRScanner
+          onClose={() => setShowQRScanner(false)}
+          onScanSuccess={handleQRScanSuccess}
+        />
+      )}
 
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
@@ -443,7 +470,7 @@ export default function AdminLayout({
     <AdminProvider>
       <ReactQueryProvider>
         <AdminLayoutContent>{children}</AdminLayoutContent>
-        <ReactQueryDevtools initialIsOpen={false} />
+        {/* <ReactQueryDevtools initialIsOpen={false} /> */}
       </ReactQueryProvider>
     </AdminProvider>
   );
