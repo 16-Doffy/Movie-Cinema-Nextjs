@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Edit2, MoreHorizontal, Shield, ShieldOff } from "lucide-react";
 import { UserManagement, Role } from "@/api/types";
 import { useToggleUserStatus } from "@/hooks/features/use-user-management";
 import { Pagination } from "@/components/ui/pagination";
 import EditUserModal from "./EditUserModal";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 
 interface UserManagementTableProps {
   users: UserManagement[];
@@ -18,6 +19,64 @@ interface UserManagementTableProps {
   pageSize: number;
   onPageChange: (page: number) => void;
   onSortChange: (sortBy: string, sortOrder: string) => void;
+}
+
+// PortalDropdown component
+interface PortalDropdownProps {
+  anchorRef: React.RefObject<HTMLButtonElement | null>;
+  open: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}
+function PortalDropdown({
+  anchorRef,
+  open,
+  onClose,
+  children,
+}: PortalDropdownProps) {
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function handleClick(e: MouseEvent) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(e.target as Node) &&
+        anchorRef.current &&
+        !anchorRef.current.contains(e.target as Node)
+      ) {
+        onClose();
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [open, onClose, anchorRef]);
+
+  const [coords, setCoords] = useState({ top: 0, left: 0 });
+  useEffect(() => {
+    if (open && anchorRef.current) {
+      const rect = anchorRef.current.getBoundingClientRect();
+      setCoords({
+        top: rect.bottom + window.scrollY,
+        left: rect.right + window.scrollX - 192, // 192 = dropdown width
+      });
+    }
+  }, [open, anchorRef]);
+
+  if (!open) return null;
+  return createPortal(
+    <div
+      ref={dropdownRef}
+      className="absolute z-50 w-48 bg-background/95 border border-primary/30 rounded-lg shadow-xl backdrop-blur-sm"
+      style={{
+        position: "absolute",
+        top: coords.top,
+        left: coords.left,
+      }}
+    >
+      {children}
+    </div>,
+    document.body
+  );
 }
 
 export default function UserManagementTable({
@@ -46,6 +105,16 @@ export default function UserManagementTable({
     await toggleStatusMutation.mutateAsync(userId);
     setActiveDropdown(null);
   };
+
+  // Use useRef for buttonRefs
+  const buttonRefs = useRef<{
+    [key: string]: React.RefObject<HTMLButtonElement | null>;
+  }>({});
+  users.forEach((user) => {
+    if (!buttonRefs.current[user.id]) {
+      buttonRefs.current[user.id] = React.createRef<HTMLButtonElement>();
+    }
+  });
 
   if (isLoading && users.length === 0) {
     return (
@@ -155,6 +224,7 @@ export default function UserManagementTable({
                 <td className="px-6 py-4 text-right">
                   <div className="relative">
                     <button
+                      ref={buttonRefs.current[user.id]}
                       onClick={() =>
                         setActiveDropdown(
                           activeDropdown === user.id ? null : user.id
@@ -164,42 +234,37 @@ export default function UserManagementTable({
                     >
                       <MoreHorizontal className="w-4 h-4" />
                     </button>
-
-                    {activeDropdown === user.id && (
-                      <>
-                        <div
-                          className="fixed inset-0 z-10"
-                          onClick={() => setActiveDropdown(null)}
-                        />
-                        <div className="absolute right-0 top-full mt-1 w-48 bg-background/95 border border-primary/30 rounded-lg shadow-xl z-20 backdrop-blur-sm">
-                          <div className="py-1">
-                            <button
-                              onClick={() => handleEditUser(user)}
-                              className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
-                            >
-                              <Edit2 className="w-4 h-4 mr-3" />
-                              Edit Role
-                            </button>
-                            <button
-                              onClick={() => handleToggleStatus(user.id)}
-                              className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
-                            >
-                              {user.isActive ? (
-                                <>
-                                  <ShieldOff className="w-4 h-4 mr-3" />
-                                  Block Account
-                                </>
-                              ) : (
-                                <>
-                                  <Shield className="w-4 h-4 mr-3" />
-                                  Unblock Account
-                                </>
-                              )}
-                            </button>
-                          </div>
-                        </div>
-                      </>
-                    )}
+                    <PortalDropdown
+                      anchorRef={buttonRefs.current[user.id]}
+                      open={activeDropdown === user.id}
+                      onClose={() => setActiveDropdown(null)}
+                    >
+                      <div className="py-1">
+                        <button
+                          onClick={() => handleEditUser(user)}
+                          className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
+                        >
+                          <Edit2 className="w-4 h-4 mr-3" />
+                          Edit Role
+                        </button>
+                        <button
+                          onClick={() => handleToggleStatus(user.id)}
+                          className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
+                        >
+                          {user.isActive ? (
+                            <>
+                              <ShieldOff className="w-4 h-4 mr-3" />
+                              Block Account
+                            </>
+                          ) : (
+                            <>
+                              <Shield className="w-4 h-4 mr-3" />
+                              Unblock Account
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </PortalDropdown>
                   </div>
                 </td>
               </tr>

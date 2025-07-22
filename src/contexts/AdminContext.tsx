@@ -180,10 +180,10 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     AuthService.clearTokens();
     setUser(null);
     setIsAuthenticated(false);
-    
-    // Redirect to homepage instead of Cognito logout
-    window.location.href = "/";
-  }, []);
+
+    // OIDC logout: this will clear the OIDC context and redirect to homepage
+    await auth.signoutRedirect();
+  }, [auth]);
 
   // Check auth when Cognito auth state changes
   useEffect(() => {

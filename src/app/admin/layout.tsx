@@ -13,7 +13,6 @@ import {
   PanelLeftOpen,
   LogOut,
   Home,
-  User,
   QrCode,
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
@@ -173,21 +172,118 @@ function SidebarNavigation({
   sidebarCollapsed: boolean;
   onCloseSidebar: () => void;
 }) {
-  return (
-    <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-      {filteredNavItems.map((item) => {
-        const isActive = pathname === item.href;
+  // Group nav items
+  const managementItems = filteredNavItems.filter((item: any) =>
+    [
+      "/admin/employee-booking",
+      "/admin/ticketmanagement",
+      "/admin/orders",
+      "/admin/movies",
+      "/admin/schedules",
+      "/admin/cinema-rooms",
+      "/admin/products",
+      "/admin/promotions",
+    ].includes(item.href)
+  );
+  const adminToolsItems = filteredNavItems.filter((item: any) =>
+    ["/admin", "/admin/analytics", "/admin/user-management"].includes(item.href)
+  );
 
-        return (
-          <NavigationItem
-            key={item.href}
-            item={item}
-            isActive={isActive}
-            sidebarCollapsed={sidebarCollapsed}
-            onCloseSidebar={onCloseSidebar}
-          />
-        );
-      })}
+  // Collapsible state
+  const [openManagement, setOpenManagement] = useState(true);
+  const [openAdminTools, setOpenAdminTools] = useState(true);
+
+  if (sidebarCollapsed) {
+    // Collapsed: show only icons, no groups/headers
+    return (
+      <nav className="flex flex-col items-center py-4 space-y-2 overflow-y-auto max-h-[calc(100vh-80px)] scrollbar-thin scrollbar-thumb-muted/30 scrollbar-track-transparent">
+        {filteredNavItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <NavigationItem
+              key={item.href}
+              item={item}
+              isActive={isActive}
+              sidebarCollapsed={true}
+              onCloseSidebar={onCloseSidebar}
+            />
+          );
+        })}
+      </nav>
+    );
+  }
+
+  // Expanded: show grouped/collapsible sections
+  return (
+    <nav className="flex-1 px-4 py-6 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] scrollbar-thin scrollbar-thumb-muted/30 scrollbar-track-transparent">
+      {/* Management Section */}
+      {managementItems.length > 0 && (
+        <div>
+          <button
+            className="flex items-center w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 focus:outline-none"
+            onClick={() => setOpenManagement((v) => !v)}
+            aria-expanded={openManagement}
+          >
+            <span className="flex-1 text-left">Management</span>
+            <ChevronRight
+              className={cn(
+                "w-4 h-4 transition-transform",
+                openManagement ? "rotate-90" : "rotate-0"
+              )}
+            />
+          </button>
+          {openManagement && (
+            <div className="space-y-2">
+              {managementItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <NavigationItem
+                    key={item.href}
+                    item={item}
+                    isActive={isActive}
+                    sidebarCollapsed={sidebarCollapsed}
+                    onCloseSidebar={onCloseSidebar}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+      {/* Admin Tools Section */}
+      {adminToolsItems.length > 0 && (
+        <div>
+          <button
+            className="flex items-center w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 focus:outline-none"
+            onClick={() => setOpenAdminTools((v) => !v)}
+            aria-expanded={openAdminTools}
+          >
+            <span className="flex-1 text-left">Admin Tools</span>
+            <ChevronRight
+              className={cn(
+                "w-4 h-4 transition-transform",
+                openAdminTools ? "rotate-90" : "rotate-0"
+              )}
+            />
+          </button>
+          {openAdminTools && (
+            <div className="space-y-2">
+              {adminToolsItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <NavigationItem
+                    key={item.href}
+                    item={item}
+                    isActive={isActive}
+                    sidebarCollapsed={sidebarCollapsed}
+                    onCloseSidebar={onCloseSidebar}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }
