@@ -35,23 +35,21 @@ export default function UserManagementClient() {
 
   // Calculate stats from filtered data instead of making separate API call
   // Note: For accurate stats, we need to fetch without pagination once for stats calculation
-  const {
-    data: allUsersData,
-    isLoading: isLoadingAllUsers,
-  } = useUserManagement({ 
-    search: filters.search, 
-    roleId: filters.roleId, 
-    isActive: filters.isActive,
-    limit: 1000 // Get all users for accurate stats
-  });
+  const { data: allUsersData, isLoading: isLoadingAllUsers } =
+    useUserManagement({
+      search: filters.search,
+      roleId: filters.roleId,
+      isActive: filters.isActive,
+      limit: 1, // Get all users for accurate stats
+    });
 
   const userStats = useMemo(() => {
     if (!allUsersData?.users) return undefined;
-    
+
     const allUsers = allUsersData.users;
-    const activeUsers = allUsers.filter(u => u.isActive).length;
-    const inactiveUsers = allUsers.filter(u => !u.isActive).length;
-    
+    const activeUsers = allUsers.filter((u) => u.isActive).length;
+    const inactiveUsers = allUsers.filter((u) => !u.isActive).length;
+
     return {
       totalUsers: allUsers.length,
       activeUsers: activeUsers,
@@ -60,18 +58,18 @@ export default function UserManagementClient() {
       usersByRole: [
         {
           roleId: 1,
-          roleName: 'USER',
-          count: allUsers.filter(u => u.roleId === 1).length,
+          roleName: "USER",
+          count: allUsers.filter((u) => u.roleId === 1).length,
         },
         {
           roleId: 2,
-          roleName: 'EMPLOYEE', 
-          count: allUsers.filter(u => u.roleId === 2).length,
+          roleName: "EMPLOYEE",
+          count: allUsers.filter((u) => u.roleId === 2).length,
         },
         {
           roleId: 3,
-          roleName: 'ADMIN',
-          count: allUsers.filter(u => u.roleId === 3).length,
+          roleName: "ADMIN",
+          count: allUsers.filter((u) => u.roleId === 3).length,
         },
       ],
       recentActivity: [],
@@ -138,7 +136,12 @@ export default function UserManagementClient() {
       />
 
       {/* Statistics */}
-        <UserManagementStats stats={userStats} isLoading={isLoadingAllUsers} />      {/* Filters */}
+      <UserManagementStats
+        stats={userStats}
+        isLoading={isLoadingAllUsers}
+        meta={usersData?.meta}
+      />
+      {/* Filters */}
       <UserManagementFilters
         filters={filters}
         roles={roles || []}

@@ -14,7 +14,7 @@ export const userManagementApi = {
   // User CRUD Operations
   getUsers: async (
     filters: UserFilters = {}
-  ): Promise<UserManagementResponse | undefined> => {
+  ): Promise<UserManagementResponse & { meta?: any } | undefined> => {
     try {
       const queryParams = new URLSearchParams();
 
@@ -55,6 +55,7 @@ export const userManagementApi = {
           page: 1,
           limit: 10,
           totalPages: 0,
+          meta: {},
         };
       }
 
@@ -92,6 +93,7 @@ export const userManagementApi = {
         page: response.meta.page,
         limit: response.meta.take,
         totalPages: response.meta.totalPages,
+        meta: response.meta, // <-- add meta here
       };
     } catch (error) {
       handleApiError(error);
@@ -102,6 +104,7 @@ export const userManagementApi = {
         page: 1,
         limit: 10,
         totalPages: 0,
+        meta: {},
       };
     }
   },

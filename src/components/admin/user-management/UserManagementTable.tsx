@@ -79,6 +79,41 @@ function PortalDropdown({
   );
 }
 
+// UserAvatar component for robust fallback
+function UserAvatar({ avatar, alt }: { avatar?: string; alt?: string }) {
+  const [hasImageError, setHasImageError] = React.useState(false);
+  if (avatar && !hasImageError) {
+    return (
+      <Image
+        src={avatar}
+        alt={alt || "User avatar"}
+        width={40}
+        height={40}
+        className="h-10 w-10 rounded-full object-cover border border-primary/30"
+        onError={() => setHasImageError(true)}
+      />
+    );
+  }
+  return (
+    <div className="h-10 w-10 rounded-full flex items-center justify-center  text-muted-foreground border border-primary/30 select-none">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        fill="none"
+        viewBox="0 0 24 24"
+        strokeWidth={1.5}
+        stroke="currentColor"
+        className="w-6 h-6"
+      >
+        <path
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M15.75 7.5a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 19.5a7.5 7.5 0 0115 0v.75a.75.75 0 01-.75.75h-13.5a.75.75 0 01-.75-.75V19.5z"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function UserManagementTable({
   users,
   roles,
@@ -168,107 +203,103 @@ export default function UserManagementTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-primary/10">
-            {users.map((user) => (
-              <tr
-                key={user.id}
-                className="hover:bg-background/30 transition-colors"
-              >
-                <td className="px-6 py-4">
-                  <div className="flex items-center">
-                    <div className="h-10 w-10 flex-shrink-0">
-                      <Image
-                        src={user.avatar || "/placeholder-movie.png"}
-                        alt={user.username}
-                        width={40}
-                        height={40}
-                        className="h-10 w-10 rounded-full object-cover border border-primary/30"
-                      />
-                    </div>
-                    <div className="ml-4">
-                      <div className="text-sm font-medium text-foreground">
-                        {user.fullName || user.username}
+            {users.map((user) => {
+              return (
+                <tr
+                  key={user.id}
+                  className="hover:bg-background/30 transition-colors"
+                >
+                  <td className="px-6 py-4">
+                    <div className="flex items-center">
+                      <div className="h-10 w-10 flex-shrink-0">
+                        <UserAvatar avatar={user.avatar} alt={user.username} />
                       </div>
-                      <div className="text-sm text-muted-foreground">
-                        {user.email}
+                      <div className="ml-4">
+                        <div className="text-sm font-medium text-foreground">
+                          {user.fullName || user.username}
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {user.email}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </td>
-                <td className="px-6 py-4">
-                  <span
-                    className={`px-3 py-1 text-xs font-medium rounded-full border ${
-                      user.role.name === "ADMIN"
-                        ? "bg-purple-500/20 text-purple-300 border-purple-500/30"
-                        : user.role.name === "EMPLOYEE"
-                        ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
-                        : "bg-gray-500/20 text-gray-300 border-gray-500/30" // USER role
-                    }`}
-                  >
-                    {user.role.name.toUpperCase()}
-                  </span>
-                </td>
-                <td className="px-6 py-4">
-                  <span
-                    className={`px-3 py-1 text-xs font-medium rounded-full border ${
-                      user.isActive
-                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
-                        : "bg-red-500/20 text-red-300 border-red-500/30"
-                    }`}
-                  >
-                    {user.isActive ? "Active" : "Inactive"}
-                  </span>
-                </td>
-                <td className="px-6 py-4 text-sm text-muted-foreground">
-                  {new Date(user.createdAt).toLocaleDateString("en-US")}
-                </td>
-                <td className="px-6 py-4 text-right">
-                  <div className="relative">
-                    <button
-                      ref={buttonRefs.current[user.id]}
-                      onClick={() =>
-                        setActiveDropdown(
-                          activeDropdown === user.id ? null : user.id
-                        )
-                      }
-                      className="p-2 text-muted-foreground hover:text-foreground hover:bg-background/20 rounded-lg transition-colors"
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`px-3 py-1 text-xs font-medium rounded-full border ${
+                        user.role.name === "ADMIN"
+                          ? "bg-purple-500/20 text-purple-300 border-purple-500/30"
+                          : user.role.name === "EMPLOYEE"
+                          ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
+                          : "bg-gray-500/20 text-gray-300 border-gray-500/30" // USER role
+                      }`}
                     >
-                      <MoreHorizontal className="w-4 h-4" />
-                    </button>
-                    <PortalDropdown
-                      anchorRef={buttonRefs.current[user.id]}
-                      open={activeDropdown === user.id}
-                      onClose={() => setActiveDropdown(null)}
+                      {user.role.name.toUpperCase()}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <span
+                      className={`px-3 py-1 text-xs font-medium rounded-full border ${
+                        user.isActive
+                          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/30"
+                          : "bg-red-500/20 text-red-300 border-red-500/30"
+                      }`}
                     >
-                      <div className="py-1">
-                        <button
-                          onClick={() => handleEditUser(user)}
-                          className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
-                        >
-                          <Edit2 className="w-4 h-4 mr-3" />
-                          Edit Role
-                        </button>
-                        <button
-                          onClick={() => handleToggleStatus(user.id)}
-                          className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
-                        >
-                          {user.isActive ? (
-                            <>
-                              <ShieldOff className="w-4 h-4 mr-3" />
-                              Block Account
-                            </>
-                          ) : (
-                            <>
-                              <Shield className="w-4 h-4 mr-3" />
-                              Unblock Account
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </PortalDropdown>
-                  </div>
-                </td>
-              </tr>
-            ))}
+                      {user.isActive ? "Active" : "Inactive"}
+                    </span>
+                  </td>
+                  <td className="px-6 py-4 text-sm text-muted-foreground">
+                    {new Date(user.createdAt).toLocaleDateString("en-US")}
+                  </td>
+                  <td className="px-6 py-4 text-right">
+                    <div className="relative">
+                      <button
+                        ref={buttonRefs.current[user.id]}
+                        onClick={() =>
+                          setActiveDropdown(
+                            activeDropdown === user.id ? null : user.id
+                          )
+                        }
+                        className="p-2 text-muted-foreground hover:text-foreground hover:bg-background/20 rounded-lg transition-colors"
+                      >
+                        <MoreHorizontal className="w-4 h-4" />
+                      </button>
+                      <PortalDropdown
+                        anchorRef={buttonRefs.current[user.id]}
+                        open={activeDropdown === user.id}
+                        onClose={() => setActiveDropdown(null)}
+                      >
+                        <div className="py-1">
+                          <button
+                            onClick={() => handleEditUser(user)}
+                            className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
+                          >
+                            <Edit2 className="w-4 h-4 mr-3" />
+                            Edit Role
+                          </button>
+                          <button
+                            onClick={() => handleToggleStatus(user.id)}
+                            className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
+                          >
+                            {user.isActive ? (
+                              <>
+                                <ShieldOff className="w-4 h-4 mr-3" />
+                                Block Account
+                              </>
+                            ) : (
+                              <>
+                                <Shield className="w-4 h-4 mr-3" />
+                                Unblock Account
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </PortalDropdown>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>

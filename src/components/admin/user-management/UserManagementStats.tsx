@@ -6,11 +6,13 @@ import { UserStats } from "@/api/types";
 interface UserManagementStatsProps {
   stats?: UserStats;
   isLoading: boolean;
+  meta?: any;
 }
 
 export default function UserManagementStats({
   stats,
   isLoading,
+  meta,
 }: UserManagementStatsProps) {
   if (isLoading) {
     return (
@@ -36,7 +38,7 @@ export default function UserManagementStats({
   const statCards = [
     {
       label: "Total Users",
-      value: stats?.totalUsers || 0,
+      value: meta?.total ?? 0,
       icon: Users,
       color: "blue",
       bgGradient: "from-blue-500/20 to-blue-600/20",
@@ -46,7 +48,7 @@ export default function UserManagementStats({
     },
     {
       label: "Active Users",
-      value: stats?.activeUsers || 0,
+      value: meta?.accountActivity ?? 0,
       icon: UserCheck,
       color: "green",
       bgGradient: "from-green-500/20 to-green-600/20",
@@ -56,7 +58,7 @@ export default function UserManagementStats({
     },
     {
       label: "Inactive Users",
-      value: stats?.inactiveUsers || 0,
+      value: meta?.accountInactivity ?? 0,
       icon: UserX,
       color: "red",
       bgGradient: "from-red-500/20 to-red-600/20",
@@ -66,7 +68,7 @@ export default function UserManagementStats({
     },
     {
       label: "New Users (This Month)",
-      value: stats?.newUsersThisMonth || 0,
+      value: meta?.newUsersThisMonth ?? 0,
       icon: TrendingUp,
       color: "purple",
       bgGradient: "from-purple-500/20 to-purple-600/20",
