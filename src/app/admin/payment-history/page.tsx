@@ -20,6 +20,7 @@ import OrderTable from "@/components/admin/order-management/OrderTable";
 import { OrderCancelModal } from "@/components/admin/order-management/OrderCancelModal";
 import { RepayOrderModal } from "@/components/admin";
 import { EnhancedOrder } from "@/api/modules/orders";
+import PaymentStatisticsSummary, { PaymentStatistic } from "@/components/admin/payment-history/PaymentStatisticsSummary";
 
 const PaymentManagement: React.FC = () => {
   const {
@@ -94,6 +95,16 @@ const PaymentManagement: React.FC = () => {
     console.error("Repay error:", error);
   };
 
+  // Mock data for Payment Statistics Summary
+  const paymentStatistics: PaymentStatistic[] = [
+    { method: "Cash", successful: 33, pending: 0, failed: 27, total: 59 },
+    { method: "MoMo", successful: 20, pending: 0, failed: 16, total: 36 },
+    { method: "PayPal", successful: 20, pending: 0, failed: 16, total: 36 },
+    { method: "Visa", successful: 20, pending: 0, failed: 16, total: 36 },
+    { method: "VNPay", successful: 20, pending: 0, failed: 16, total: 36 },
+    { method: "ZaloPay", successful: 20, pending: 0, failed: 16, total: 36 },
+  ];
+
   return (
     <div className="relative min-h-screen">
       <div className="fixed inset-0 pointer-events-none">
@@ -119,6 +130,14 @@ const PaymentManagement: React.FC = () => {
             />
           </div>
         </section>
+
+        {/* Payment Statistics Summary */}
+        <div className="mb-4">
+          <PaymentStatisticsSummary 
+            statistics={paymentStatistics}
+            loading={loading}
+          />
+        </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex-1">
