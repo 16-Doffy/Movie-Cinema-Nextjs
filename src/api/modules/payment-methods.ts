@@ -22,8 +22,42 @@ export interface UpdatePaymentMethodDto {
   is_active?: boolean;
 }
 
+export interface PaymentGatewayStatus {
+  totalSuccess: number;
+  totalFailed: number;
+  totalRevenue: number;
+}
+
+export interface AllPaymentGatewayStatus {
+  [method: string]: PaymentGatewayStatus;
+}
+
+export interface DailyOrderReport {
+  paymentMethod: string;
+  totalOrders: number;
+  totalRevenue: string;
+  totalFail: number;
+  reportDate: string;
+}
+
+export interface DailyOrderReportResponse {
+  data: DailyOrderReport[];
+  meta: {
+    total: number;
+    page: number;
+    pageSize: number;
+    totalPages: number;
+  };
+}
+
+export interface GetDailyOrderReportsParams {
+  page?: number;
+  take?: number;
+  search?: string;
+  reportDate: string;
+}
+
 export const paymentMethodsApi = {
-  // Get all payment methods - GET /payment-methods
   async getAll(): Promise<PaymentMethodEntity[]> {
     try {
       return await fetcher(buildUrl("/payment-methods"));
@@ -33,7 +67,6 @@ export const paymentMethodsApi = {
     }
   },
 
-  // Get payment method by ID - GET /payment-methods/:id
   async getById(id: number): Promise<PaymentMethodEntity> {
     try {
       return await fetcher(buildUrl(`/payment-methods/${id}`));
@@ -43,14 +76,11 @@ export const paymentMethodsApi = {
     }
   },
 
-  // Create payment method - POST /payment-methods (admin/employee only)
   async create(data: CreatePaymentMethodDto): Promise<PaymentMethodEntity> {
     try {
       return await fetcher(buildUrl("/payment-methods"), {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
     } catch (error) {
@@ -59,7 +89,6 @@ export const paymentMethodsApi = {
     }
   },
 
-  // Update payment method - PUT /payment-methods/:id (admin/employee only)
   async update(
     id: number,
     data: UpdatePaymentMethodDto
@@ -67,9 +96,7 @@ export const paymentMethodsApi = {
     try {
       return await fetcher(buildUrl(`/payment-methods/${id}`), {
         method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
     } catch (error) {
@@ -78,14 +105,11 @@ export const paymentMethodsApi = {
     }
   },
 
-  // Soft delete payment method - PATCH /payment-methods/:id (admin/employee only)
   async softDelete(id: number): Promise<{ message: string }> {
     try {
       return await fetcher(buildUrl(`/payment-methods/${id}`), {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       });
     } catch (error) {
       handleApiError(error);
@@ -93,14 +117,11 @@ export const paymentMethodsApi = {
     }
   },
 
-  // Restore payment method - PATCH /payment-methods/:id/restore (admin/employee only)
   async restore(id: number): Promise<{ message: string }> {
     try {
       return await fetcher(buildUrl(`/payment-methods/${id}/restore`), {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       });
     } catch (error) {
       handleApiError(error);
@@ -108,17 +129,65 @@ export const paymentMethodsApi = {
     }
   },
 
-  // Hard delete payment method - DELETE /payment-methods/:id (admin only)
   async delete(id: number): Promise<{ message: string }> {
     try {
       return await fetcher(buildUrl(`/payment-methods/${id}`), {
         method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
       });
     } catch (error) {
       handleApiError(error);
+      throw error;
+    }
+  },
+
+  async getAllStatus(): Promise<AllPaymentGatewayStatus> {
+    try {
+      return await fetcher(
+        buildUrl("/order/admin/check-all-gateway-status"),
+        undefined,
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  async getDailyOrderReport(
+    reportDate: string
+  ): Promise<DailyOrderReportResponse> {
+    try {
+      const query = new URLSearchParams({
+        page: "1",
+        take: "10",
+        reportDate,
+      });
+
+      const url = `/overview/reports/daily-orders?${query.toString()}`;
+      return await fetcher(url, undefined, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  getDailyOrderReports: async (
+    params: GetDailyOrderReportsParams
+  ): Promise<DailyOrderReportResponse> => {
+    try {
+      const query = new URLSearchParams();
+
+      if (params.page) query.append("page", params.page.toString());
+      if (params.take) query.append("take", params.take.toString());
+      if (params.search) query.append("search", params.search);
+      if (params.reportDate) query.append("reportDate", params.reportDate);
+
+      const url = `/overview/reports/daily-orders?${query.toString()}`;
+      return await fetcher(url, undefined, { auth: true });
+    } catch (error) {
+      handleApiError(error);
+
       throw error;
     }
   },

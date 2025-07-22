@@ -1,7 +1,7 @@
 // app/(dashboard)/payment/page.tsx
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useOrderManagement } from "@/hooks/features/useOrderManagement";
 import {
   OrderCard,
@@ -20,8 +20,12 @@ import OrderTable from "@/components/admin/order-management/OrderTable";
 import { OrderCancelModal } from "@/components/admin/order-management/OrderCancelModal";
 import { RepayOrderModal } from "@/components/admin";
 import { EnhancedOrder } from "@/api/modules/orders";
-import PaymentStatisticsSummary, { PaymentStatistic } from "@/components/admin/payment-history/PaymentStatisticsSummary";
-
+import PaymentStatisticsSummary, {
+  PaymentStatistic,
+} from "@/components/admin/payment-history/PaymentStatisticsSummary";
+import PaymentHeader from "@/components/admin/payment-history/PaymentHeader";
+import { paymentMethodsApi } from "@/api/modules/payment-methods";
+import { DailyOrderReport } from "@/api/modules/payment-methods";
 const PaymentManagement: React.FC = () => {
   const {
     orders,
@@ -68,6 +72,9 @@ const PaymentManagement: React.FC = () => {
     null
   );
   const [showRepayModal, setShowRepayModal] = useState(false);
+  const [paymentStatistics, setPaymentStatistics] = useState<
+    PaymentStatistic[]
+  >([]);
 
   const hasActiveFilters =
     searchTerm ||
@@ -95,16 +102,33 @@ const PaymentManagement: React.FC = () => {
     console.error("Repay error:", error);
   };
 
-  // Mock data for Payment Statistics Summary
-  const paymentStatistics: PaymentStatistic[] = [
-    { method: "Cash", successful: 33, pending: 0, failed: 27, total: 59 },
-    { method: "MoMo", successful: 20, pending: 0, failed: 16, total: 36 },
-    { method: "PayPal", successful: 20, pending: 0, failed: 16, total: 36 },
-    { method: "Visa", successful: 20, pending: 0, failed: 16, total: 36 },
-    { method: "VNPay", successful: 20, pending: 0, failed: 16, total: 36 },
-    { method: "ZaloPay", successful: 20, pending: 0, failed: 16, total: 36 },
-  ];
-
+  const mapDailyToPaymentStats = (
+    reports: DailyOrderReport[]
+  ): PaymentStatistic[] => {
+    return reports.map((item) => ({
+      method: item.paymentMethod,
+      successful: item.totalOrders - item.totalFail,
+      pending: 0,
+      failed: item.totalFail,
+      total: item.totalOrders,
+    }));
+  };
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const stats = await paymentMethodsApi.getDailyOrderReport(startDate);
+        console.log("startDate", startDate, "endDate", endDate);
+        console.log("stats.data", stats.data);
+        console.log("paymentStatistics", paymentStatistics);
+        setPaymentStatistics(mapDailyToPaymentStats(stats.data));
+      } catch (error) {
+        console.error("Error fetching payment stats:", error);
+      }
+    };
+    if (startDate) {
+      fetchData();
+    }
+  }, [startDate]);
   return (
     <div className="relative min-h-screen">
       <div className="fixed inset-0 pointer-events-none">
@@ -122,7 +146,7 @@ const PaymentManagement: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
 
           <div className="relative p-8 md:p-12 group">
-            <OrderHeader
+            <PaymentHeader
               statistics={statistics}
               onRefresh={refreshOrders}
               loading={loading}
@@ -131,12 +155,8 @@ const PaymentManagement: React.FC = () => {
           </div>
         </section>
 
-        {/* Payment Statistics Summary */}
         <div className="mb-4">
-          <PaymentStatisticsSummary 
-            statistics={paymentStatistics}
-            loading={loading}
-          />
+          <PaymentStatisticsSummary />
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
