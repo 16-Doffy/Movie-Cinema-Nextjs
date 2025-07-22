@@ -53,17 +53,13 @@ const PaymentStatisticsSummary: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!selectedDate) return;
+      if (!selectedDate) return; // Không fetch nếu chưa có ngày
       setLoading(true);
       try {
-        const apiDate = selectedDate
-          ? format(selectedDate, "yyyy-MM-dd")
-          : undefined;
+        const apiDate = format(selectedDate, "yyyy-MM-dd");
         const stats = await paymentMethodsApi.getDailyOrderReport(apiDate);
-        console.log("API response:", stats);
         setStatistics(mapDailyToPaymentStats(stats.data));
       } catch (error) {
-        console.error("Fetch error:", error);
         setStatistics([]);
       } finally {
         setLoading(false);
