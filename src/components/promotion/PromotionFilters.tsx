@@ -63,7 +63,7 @@ export default function PromotionFilters({
     onSearchChange("");
     onStartDateChange(null);
     onEndDateChange(null);
-    onIsActiveChange(null);
+    onIsActiveChange(true);
     onPromotionTypeChange(null);
     onSortByChange("promotion.start_time");
     onSortOrderChange("ASC");
