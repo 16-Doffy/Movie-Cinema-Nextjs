@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+} from "react";
 import Cookies from "js-cookie";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
 import { useAuth } from "react-oidc-context";
@@ -14,7 +20,7 @@ export const ROLES = {
 } as const;
 
 // Permission types
-export type UserRole = 'admin' | 'employee' | 'staff' | 'user' | null;
+export type UserRole = "admin" | "employee" | "staff" | "user" | null;
 
 export interface AdminUser {
   username?: string;
@@ -39,7 +45,7 @@ const AdminContext = createContext<AdminContextType | undefined>(undefined);
 export function useAdminContext() {
   const context = useContext(AdminContext);
   if (context === undefined) {
-    throw new Error('useAdminContext must be used within an AdminProvider');
+    throw new Error("useAdminContext must be used within an AdminProvider");
   }
   return context;
 }
@@ -48,11 +54,11 @@ export function useAdminContext() {
 function getRoleFromRoleId(role_id: number): UserRole {
   switch (role_id) {
     case ROLES.USER:
-      return 'user';
+      return "user";
     case ROLES.EMPLOYEE:
-      return 'employee';
+      return "employee";
     case ROLES.ADMIN:
-      return 'admin';
+      return "admin";
     default:
       return null;
   }
@@ -78,9 +84,12 @@ class AuthService {
   static getCognitoLogoutUrl(): string {
     const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
     const logoutUri = "http://localhost:3000";
-    const cognitoDomain = "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
-    
-    return `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(logoutUri)}`;
+    const cognitoDomain =
+      "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+
+    return `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
+      logoutUri
+    )}`;
   }
 }
 
@@ -88,24 +97,27 @@ class AuthService {
 class PermissionService {
   static hasPermission(userRole: UserRole, requiredRole: UserRole): boolean {
     if (!userRole) return false;
-    
+
     // Admin has access to everything
-    if (userRole === 'admin') return true;
-    
+    if (userRole === "admin") return true;
+
     // Employee/staff can access employee-level permissions
-    if (userRole === 'employee' && (requiredRole === 'employee' || requiredRole === 'staff')) {
+    if (
+      userRole === "employee" &&
+      (requiredRole === "employee" || requiredRole === "staff")
+    ) {
       return true;
     }
-    
+
     return false;
   }
 
   static canAccessAnalytics(userRole: UserRole): boolean {
-    return userRole === 'admin';
+    return userRole === "admin";
   }
 
   static canAccessDashboard(userRole: UserRole): boolean {
-    return userRole === 'admin';
+    return userRole === "admin";
   }
 }
 
@@ -117,7 +129,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   const checkAuth = useCallback(() => {
     setIsLoading(true);
-    
+
     try {
       // Check if user is authenticated via Cognito
       if (!auth.isAuthenticated || !auth.user) {
@@ -128,7 +140,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       }
 
       const accessToken = AuthService.validateAccessToken();
-      
+
       if (!accessToken) {
         setUser(null);
         setIsAuthenticated(false);
@@ -137,7 +149,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       }
 
       const role_id = AuthService.getRoleFromToken();
-      
+
       if (!role_id) {
         setUser(null);
         setIsAuthenticated(false);
@@ -146,7 +158,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
       }
 
       const role = getRoleFromRoleId(role_id);
-      
+
       // Only allow admin and employee roles to access admin panel
       if (role_id === ROLES.ADMIN || role_id === ROLES.EMPLOYEE) {
         setUser({
@@ -169,12 +181,19 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     }
   }, [auth.isAuthenticated, auth.user]);
 
-  const hasPermission = useCallback((requiredRole: UserRole): boolean => {
-    return PermissionService.hasPermission(user?.role || null, requiredRole);
-  }, [user?.role]);
+  const hasPermission = useCallback(
+    (requiredRole: UserRole): boolean => {
+      return PermissionService.hasPermission(user?.role || null, requiredRole);
+    },
+    [user?.role]
+  );
 
-  const canAccessAnalytics = PermissionService.canAccessAnalytics(user?.role || null);
-  const canAccessDashboard = PermissionService.canAccessDashboard(user?.role || null);
+  const canAccessAnalytics = PermissionService.canAccessAnalytics(
+    user?.role || null
+  );
+  const canAccessDashboard = PermissionService.canAccessDashboard(
+    user?.role || null
+  );
 
   const logout = useCallback(async () => {
     AuthService.clearTokens();
@@ -199,7 +218,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
         checkAuth();
       }
     }, 30000); // Check every 30 seconds
-    
+
     return () => clearInterval(interval);
   }, [auth.isLoading, checkAuth]);
 
@@ -215,8 +234,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AdminContext.Provider value={value}>
-      {children}
-    </AdminContext.Provider>
+    <AdminContext.Provider value={value}>{children}</AdminContext.Provider>
   );
-} 
+}

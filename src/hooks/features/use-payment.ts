@@ -4,6 +4,9 @@ import {
   EmployeeBookingSchedule,
 } from "@/constants/employee-booking";
 import { ordersApi } from "@/api";
+import { Promotion } from "@/api/types";
+import { roundUpToNearest } from "@/utils/roundUtils";
+import toast from "react-hot-toast";
 
 export function usePayment() {
   const [loading, setLoading] = useState(false);
@@ -13,6 +16,7 @@ export function usePayment() {
     selectedSchedule: EmployeeBookingSchedule,
     customerId: string | null,
     paymentMethodId: string,
+    selectedPromotion: Promotion | null,
     onSuccess: () => void,
     onError: (error: string) => void
   ) => {
@@ -26,24 +30,50 @@ export function usePayment() {
       // Get ticket items from cart
       const ticketSeats = cart
         .filter((item) => item.type === "ticket")
-        .map((item) => ({
-          id: item.id as string,
-          seat_row: item.name.split(" - ")[0].slice(0, 1), // Extract row from "A5 - Standard"
-          seat_column: item.name.split(" - ")[0].slice(1), // Extract column from "A5 - Standard"
-          audience_type: item.audience_type || "adult",
-        }));
+        .map((item) => {
+          const nameStr = typeof item.name === "string" ? item.name : "";
+          return {
+            id: item.id as string,
+            seat_row: String(nameStr.split(" - ")[0].slice(0, 1)),
+            seat_column: String(nameStr.split(" - ")[0].slice(1)),
+            audience_type: item.audience_type || "adult",
+          };
+        });
 
-      // Calculate total price
-      const totalPrice = cart.reduce(
-        (total, item) => total + item.price * item.quantity,
-        0
+      // Calculate total price before promotion
+      const totalSeats = cart
+        .filter((item) => item.type === "ticket")
+        .reduce((total, item) => total + item.price * item.quantity, 0);
+      const totalProduct = cart
+        .filter((item) => item.type === "product")
+        .reduce((total, item) => total + item.price * item.quantity, 0);
+      const totalBeforePromotion = totalSeats + totalProduct;
+
+      // Promotion logic
+      let promotionAmount = 0;
+      let promotionId = 1;
+      if (selectedPromotion && selectedPromotion.id) {
+        promotionId = selectedPromotion.id;
+        const promotionDiscount = parseFloat(
+          String(selectedPromotion.discount ?? "0")
+        );
+        const isPercentage =
+          selectedPromotion.promotionType?.type === "percentage";
+        promotionAmount = isPercentage
+          ? Math.round(totalBeforePromotion * (promotionDiscount / 100))
+          : Math.round(promotionDiscount);
+      }
+      // Final total after promotion and rounding
+      const totalPrice = roundUpToNearest(
+        totalBeforePromotion - promotionAmount,
+        1000
       );
 
       // Create order payload
       const orderData = {
         payment_method_id: parseInt(paymentMethodId, 10), // Convert string to number
-        total_prices: totalPrice.toString(),
-        promotion_id: 1, // Use 1 as default promotion ID
+        total_prices: String(totalPrice),
+        promotion_id: promotionId,
         schedule_id: selectedSchedule.id,
         seats: ticketSeats.map((seat) => ({
           id: seat.id,
@@ -52,8 +82,8 @@ export function usePayment() {
         products: cart
           .filter((item) => item.type === "product")
           .map((item) => ({
-            product_id: item.id as number,
-            quantity: item.quantity,
+            product_id: Number(item.id),
+            quantity: Number(item.quantity),
           })),
         ...(customerId && { customer_id: customerId }), // Only include if provided
       };
@@ -62,9 +92,6 @@ export function usePayment() {
 
       // Handle payment URL redirection for online payments
       if (orderResponse.payUrl && paymentMethodId !== "1") {
-        console.log("Redirecting to payment URL:", orderResponse.payUrl);
-        // Show user feedback before redirect
-        // For online payments, redirect to third-party payment URL
         window.location.href = orderResponse.payUrl;
       } else {
         if (paymentMethodId !== "1" && !orderResponse.payUrl) {
@@ -73,11 +100,14 @@ export function usePayment() {
           );
           return;
         }
-        // For cash payments or if no payment URL is provided, complete immediately
         onSuccess();
       }
     } catch (error) {
-      console.error("Error creating booking:", error);
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Booking failed. Please try again."
+      );
       onError(
         error instanceof Error
           ? error.message

@@ -11,3 +11,4 @@ export { default as PaymentConfirmation } from "./PaymentConfirmation";
 export { PaymentMethodSelect } from "./PaymentMethodSelect";
 export { BookingConfirmationContainer } from "./BookingConfirmationContainer";
 export { OrderSummary } from "./OrderSummary";
+export { MemberBenefits } from "./MemberBenefits";

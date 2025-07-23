@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
 import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
 import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
+import { Promotion } from "@/api/types";
 import {
   EmployeeBookingHeader,
   EmployeeBookingSteps,
@@ -20,6 +21,10 @@ type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 export function EmployeeBookingClient() {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
+  // Selected promotion state
+  const [selectedPromotion, setSelectedPromotion] = useState<Promotion | null>(
+    null
+  );
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
@@ -119,6 +124,9 @@ export function EmployeeBookingClient() {
     handleBack("products");
   };
 
+  // Remove the custom handlePayment function from this file
+  // Use the handlePayment from useEmployeeBooking everywhere
+
   return (
     <>
       {/* Interactive Header with Reset Button */}
@@ -181,10 +189,14 @@ export function EmployeeBookingClient() {
               totalPrice={getTotalPrice()}
               customerId={customerId}
               selectedPaymentMethod={selectedPaymentMethod}
+              selectedPromotion={selectedPromotion}
               onBack={handlePaymentBack}
-              onPayment={handlePayment}
+              onPayment={(customerId, paymentMethodId) =>
+                handlePayment(customerId, paymentMethodId, selectedPromotion)
+              }
               onCustomerIdChange={setCustomerId}
               onPaymentMethodChange={setSelectedPaymentMethod}
+              onPromotionSelect={setSelectedPromotion}
             />
           )}
         </div>
@@ -209,9 +221,13 @@ export function EmployeeBookingClient() {
             loading={loading}
             customerId={customerId}
             selectedPaymentMethod={selectedPaymentMethod}
-            onPayment={handlePayment}
+            selectedPromotion={selectedPromotion}
+            onPayment={(customerId, paymentMethodId) =>
+              handlePayment(customerId, paymentMethodId, selectedPromotion)
+            }
             onCustomerIdChange={setCustomerId}
             onPaymentMethodChange={setSelectedPaymentMethod}
+            onPromotionSelect={setSelectedPromotion}
             updateCartQuantity={updateCartQuantity}
           />
         </div>

@@ -230,7 +230,9 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
             </div>
             <div>
               <h2 className="text-xl font-bold text-foreground">QR Scanner</h2>
-              <p className="text-sm text-muted-foreground font-medium">Scan ticket QR codes</p>
+              <p className="text-sm text-muted-foreground font-medium">
+                Scan ticket QR codes
+              </p>
             </div>
           </div>
           <button
@@ -285,7 +287,9 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
                     <div className="flex items-center justify-center w-16 h-16 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg border border-primary/30 mx-auto mb-4">
                       <Camera className="w-8 h-8 text-primary" />
                     </div>
-                    <p className="text-foreground font-medium mb-4">Camera scanner ready</p>
+                    <p className="text-foreground font-medium mb-4">
+                      Camera scanner ready
+                    </p>
                     {videoDevices.length > 1 && (
                       <select
                         value={selectedDeviceId}
@@ -354,7 +358,9 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
             {isProcessing && (
               <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent rounded-xl p-6 text-center border border-primary/20 shadow-lg">
                 <div className="animate-spin w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full mx-auto mb-3"></div>
-                <p className="text-primary font-semibold">Processing ticket...</p>
+                <p className="text-primary font-semibold">
+                  Processing ticket...
+                </p>
               </div>
             )}
 
@@ -368,11 +374,13 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
                 }`}
               >
                 <div className="flex items-start space-x-4">
-                  <div className={`flex items-center justify-center w-10 h-10 rounded-lg shadow-lg ${
-                    scanResult.success 
-                      ? "bg-gradient-to-br from-green-500 to-green-600" 
-                      : "bg-gradient-to-br from-red-500 to-red-600"
-                  }`}>
+                  <div
+                    className={`flex items-center justify-center w-10 h-10 rounded-lg shadow-lg ${
+                      scanResult.success
+                        ? "bg-gradient-to-br from-green-500 to-green-600"
+                        : "bg-gradient-to-br from-red-500 to-red-600"
+                    }`}
+                  >
                     {scanResult.success ? (
                       <CheckCircle className="w-5 h-5 text-white" />
                     ) : (

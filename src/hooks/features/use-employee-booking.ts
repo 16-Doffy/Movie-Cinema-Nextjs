@@ -13,6 +13,7 @@ import {
   EmployeeBookingMovie,
   EmployeeBookingProduct,
 } from "@/constants/employee-booking";
+import { Promotion } from "@/api/types";
 
 /**
  * Main hook that orchestrates the employee booking flow
@@ -624,13 +625,15 @@ export function useEmployeeBooking(
   // Handle payment
   const handlePayment = async (
     customerId: string | null,
-    paymentMethodId: string
+    paymentMethodId: string,
+    selectedPromotion: Promotion | null
   ) => {
     await payment.processPayment(
       cart.cart,
       schedules.selectedSchedule!,
       customerId,
       paymentMethodId,
+      selectedPromotion,
       () => {
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
