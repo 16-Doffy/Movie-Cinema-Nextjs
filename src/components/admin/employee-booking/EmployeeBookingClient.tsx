@@ -13,6 +13,7 @@ import {
   ProductSelection,
   BookingConfirmationContainer,
   OrderSummary,
+  EmployeeBookingConfirmationModal,
 } from "@/components/admin/employee-booking";
 import CoupleSeatWarningModal from "../cinema-rooms/CoupleSeatWarningModal";
 
@@ -60,6 +61,9 @@ export function EmployeeBookingClient() {
     getTotalPrice,
     handlePayment,
     resetBooking,
+    showConfirmationModal,
+    orderData,
+    setShowConfirmationModal,
   } = useEmployeeBooking([], []);
 
   const handleBack = (targetStep: EmployeeBookingStep) => {
@@ -126,6 +130,11 @@ export function EmployeeBookingClient() {
 
   // Remove the custom handlePayment function from this file
   // Use the handlePayment from useEmployeeBooking everywhere
+
+  const handleCloseConfirmation = () => {
+    setShowConfirmationModal(false);
+    resetBooking();
+  };
 
   return (
     <>
@@ -252,6 +261,17 @@ export function EmployeeBookingClient() {
           isOpen={coupleSeatWarning.isOpen}
           selectedCount={coupleSeatWarning.selectedCount}
           onCorrect={coupleSeatWarning.onCorrect}
+        />
+      )}
+
+      {/* Employee Booking Confirmation Modal */}
+      {showConfirmationModal && orderData && (
+        <EmployeeBookingConfirmationModal
+          isOpen={showConfirmationModal}
+          onClose={handleCloseConfirmation}
+          orderData={orderData}
+          formatCurrency={(amount) => `$${parseFloat(String(amount)).toFixed(2)}`}
+          formatDate={(dateString) => new Date(dateString).toLocaleString()}
         />
       )}
     </>

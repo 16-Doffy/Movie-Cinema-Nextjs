@@ -17,7 +17,7 @@ export function usePayment() {
     customerId: string | null,
     paymentMethodId: string,
     selectedPromotion: Promotion | null,
-    onSuccess: () => void,
+    onSuccess: (orderData?: any) => void,
     onError: (error: string) => void
   ) => {
     if (!selectedSchedule || cart.length === 0) {
@@ -100,7 +100,55 @@ export function usePayment() {
           );
           return;
         }
-        onSuccess();
+        
+        // For cash payments or successful online payments, return order data
+        const confirmationData = {
+          id: `ORDER_${Date.now()}`,
+          total_prices: String(totalPrice),
+          status: "success",
+          created_at: new Date().toISOString(),
+          payment_method: {
+            name: paymentMethodId === "1" ? "Cash" : "Online Payment",
+            type: paymentMethodId === "1" ? "cash" : "online"
+          },
+          schedule: {
+            movie: selectedSchedule.movie,
+            show_time: selectedSchedule.start_movie_time,
+            cinema_room: {
+              name: `Room ${selectedSchedule.cinema_room_id}`
+            }
+          },
+          seats: ticketSeats.map((seat, index) => ({
+            seat_row: seat.seat_row,
+            seat_column: seat.seat_column,
+            audience_type: seat.audience_type,
+            ticket_type: {
+              ticket_name: "Standard",
+              price: cart.find(item => item.id === seat.id)?.price || 0
+            }
+          })),
+          orderExtras: cart
+            .filter((item) => item.type === "product")
+            .map((item) => ({
+              product: {
+                name: item.name,
+                type: "Food & Beverage"
+              },
+              quantity: item.quantity,
+              unit_price: String(item.price)
+            })),
+          qr_code: paymentMethodId !== "1" ? `QR_${Date.now()}` : undefined,
+          customer: customerId ? {
+            username: customerId,
+            email: ""
+          } : undefined,
+          promotion: selectedPromotion ? {
+            title: selectedPromotion.title,
+            discount: selectedPromotion.discount || 0
+          } : undefined
+        };
+        
+        onSuccess(confirmationData);
       }
     } catch (error) {
       toast.error(
