@@ -1,84 +1,105 @@
 "use client";
 
-import { useState } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft, Film, Sparkles, Star } from 'lucide-react';
-// import { toast } from 'react-hot-toast';
-
-type Ticket = {
-  id: number;
-  movieName: string;
-  date: string;
-  time: string;
-  seats: string[];
-  theater: string;
-  version: string;
-  status: string;
-  score: number;
-};
+import { Film, Sparkles, Star } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { PointCard, PointHistory } from "@/components/features/tickets/TicketCard";
+import Button from "@/components/common/Button";
+import { toast } from 'react-hot-toast';
+import Cookies from 'js-cookie';
+import Link from 'next/link';
+import { userProfileStyles as styles } from '../../../components/features/users/UserProfile/UserProfile.styles';
+import { splitDateTime } from '../bookinghistory/page';
 
 export default function ScoreHistoryPage() {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-const [selectedOption, setSelectedOption] = useState('Medium');
+  const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
+  const [userScore, setTotalScore] = useState<number | null>(null);
+  const [pointPage, setPointPage] = useState(1);
+  const [hasMorePoints, setHasMorePoints] = useState(true);
+  const [token, setToken] = useState<string | null>(null);
+  const pageSizePoint = 5;
 
-const ticketHistory: Ticket[] = [
-    {
-      id: 1,
-      movieName: 'Guardians of the Cosmos',
-      date: '2024-06-10',
-      time: '18:30',
-      seats: ['A1', 'A2'],
-      theater: 'TX Cine - London',
-      version: '2D',
-      status: 'Booked',
-      score: 4.5,
-    },
-    {
-      id: 2,
-      movieName: 'The Last Sorcerer',
-      date: '2023-09-15',
-      time: '20:00',
-      seats: ['B5'],
-      theater: 'TX Cine - Manchester',
-      version: '3D',
-      status: 'Cancelled',
-      score: 4.0,
-    },
-  ];
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
 
-  
+    const t = Cookies.get('accessToken');
+    if (!t) {
+      toast.error('Please login to view information');
+      return;
+    }
+
+    setToken(t);
+  }, []);
+
+  useEffect(() => {
+    if (!token) return;
+    fetchProfile();
+    loadMorePoints();
+  }, [token]);
+
+  const loadMorePoints = async () => {
+    try {
+      const res = await fetch(
+        `https://benestjs-production.up.railway.app/history-score/user?page=${pointPage}&take=${pageSizePoint}`,
+        {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }
+      );
+      const data = await res.json();
+      const mapped = data.data.map((entry: any) => {
+        const orderDate = entry.order?.order_date;
+        const promotionTitle = entry.order?.promotion?.title || '';
+        const { date: startDate, time: startTime } = splitDateTime(orderDate);
+
+        return {
+          id: entry.id,
+          scoreChange: entry.score_change.toString(),
+          OrderTime: `${startDate} ${startTime}`,
+          rawDate: orderDate,
+          promotion: promotionTitle,
+        };
+      });
+
+      setPointHistory(prev => [...prev, ...mapped]);
+
+      if (data.data.length < pageSizePoint) {
+        setHasMorePoints(false);
+      } else {
+        setPointPage(prev => prev + 1);
+      }
+    } catch (err) {
+      console.error('Failed to load points', err);
+    }
+  };
+
+  const fetchProfile = async () => {
+    try {
+      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+      setTotalScore(data.score ?? 0);
+    } catch (err) {
+      console.error('Failed to fetch profile', err);
+    }
+  };
+
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
-      {/* Enhanced Background Patterns */}
+    <div className="min-h-screen relative overflow-hidden center bg-gradient-to-br from-primary/8 via-background to-primary/12">
+      {/* Background Elements */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
 
-      {/* Floating Elements - Hidden on mobile */}
-      <div className="hidden md:block">
-        <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
-          <Film className="h-16 w-16" />
-        </div>
-        <div className="absolute bottom-32 left-16 glass-effect rounded-full p-3 text-muted-foreground/30 animate-bubble-float animation-delay-300">
-          <Star className="h-12 w-12" />
-        </div>
-        <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
-          <Sparkles className="h-10 w-10" />
-        </div>
-      </div>
-
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
-        {/* Back Button */}
-        <div className="mb-4 md:mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
-          >
-            <ArrowLeft className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2 group-hover:-translate-x-1 transition-transform" />
-            Back to Home
-          </Link>
-        </div>
-
         {/* Logo Section */}
         <div className="text-center mb-6 md:mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
@@ -90,96 +111,66 @@ const ticketHistory: Ticket[] = [
               className="object-contain md:w-[60px] md:h-[60px]"
             />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
-            Score History
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground">
-            View your TixCiné score history
-          </p>
+          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
+            Total Score: {userScore}
+          </h4>
         </div>
 
-        <div className="flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]">
+        {/* Navigation and Content Layout */}
+        <div className="flex flex-col md:flex-row gap-6">
           {/* Sidebar */}
-          <div 
-            className={`glass-effect-ultra border-b md:border-r border-primary/20 w-full md:w-64 flex-shrink-0 md:min-h-full ${isSidebarOpen ? '' : 'hidden'}`}
-          >
-            <div className="p-4 h-full">
-              <h2 className="text-xl font-semibold mb-6 text-foreground">Menu</h2>
-              <nav className="space-y-4">
-              <Link 
-                  href="/userprofile" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 text-foreground"
-                >
-                  Profile
-                </Link>
-                <Link 
-                  href="/userprofile/bookinghistory" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10  text-foreground"
-                >
-                  Booking History
-                </Link>
-                <Link 
-                  href="/userprofile/scorehistory" 
-                  className="block py-2.5 px-4 rounded transition duration-200 hover:bg-primary/10 bg-primary/20 text-foreground"
-                >
-                  Score History
-                </Link>
-              </nav>
+          <div className="md:w-64">
+            <div className={`${styles.sidebar} bg-black/40 backdrop-blur-sm rounded-3xl p-6`}>
+              <div className={styles.sidebarContent}>
+                <h2 className="text-xl font-semibold text-white mb-4">Menu</h2>
+                <nav className="flex flex-col gap-2">
+                  <Link 
+                    href="/userprofile" 
+                    className={`${styles.navLink}`}
+                  >
+                    Profile
+                  </Link>
+                  <Link 
+                    href="/userprofile/bookinghistory" 
+                    className={`${styles.navLink}`}
+                  >
+                    Booking History
+                  </Link>
+                  <Link 
+                    href="/userprofile/scorehistory"
+                    className={`${styles.navLink} bg-white/10`}
+                  >
+                    Score History
+                  </Link>
+                </nav>
+              </div>
             </div>
           </div>
 
-          {/* Main Content */}
-          <div className="flex-1 p-4 md:p-6">
-            <div className="max-w-2xl mx-auto">
-              <div className="flex items-center gap-4 mb-8">
-                <button 
-                  onClick={() => setIsSidebarOpen(!isSidebarOpen)} 
-                  className="text-2xl text-foreground hover:text-foreground/80 transition-colors md:hidden"
+          {/* Main Content Area */}
+          <div className="flex-1">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {pointHistory.length === 0 ? (
+                <div className="col-span-full text-center text-muted-foreground text-white">
+                  You have no score history.
+                </div>
+              ) : (
+                pointHistory.map((entry) => (
+                  <PointCard key={entry.id} score={entry} />
+                ))
+              )}
+            </div>
+
+            {hasMorePoints && (
+              <div className="flex justify-center mt-4">
+                <button
+                  onClick={loadMorePoints}
+                  className="px-4 py-2 bg-blue-500 text-white rounded"
                 >
-                  ☰
+                  Load More
                 </button>
               </div>
-              {/* Bắt đầu code ở đây */}
-              <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-lg font-semibold text-foreground">Score History</h2>
-                  <div className="flex space-x-4">
-                    <label className="flex items-center space-x-1">
-                      <input 
-                        type="radio"
-                        name="size"
-                        value="Regular"
-                        checked={selectedOption === 'Regular'}
-                        onChange={(e) => setSelectedOption(e.target.value)}
-                      />
-                      <span>Add</span>
-                    </label>
-                    <label className="flex items-center space-x-1">
-                      <input
-                        type="radio"
-                        name="size"
-                        value="Medium"
-                        checked={selectedOption === 'Medium'}
-                        onChange={(e) => setSelectedOption(e.target.value)}
-                      />
-                      <span>Use</span>
-                    </label>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  {ticketHistory.map((ticket) => (
-                    <div key={ticket.id} className="flex justify-between items-center p-3 border rounded-md bg-background">
-                      <div>
-                        <div className="font-medium">{ticket.movieName}</div>
-                        <div className="text-sm">{ticket.date}</div>
-                      </div>
-                      <div className="text-blue-600 font-semibold text-lg">{ticket.score}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            )}
           </div>
         </div>
       </div>

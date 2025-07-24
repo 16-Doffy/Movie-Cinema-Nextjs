@@ -43,8 +43,8 @@ export const ticketCardStyles = {
   footerButton: "flex items-center gap-2 px-8 py-3 bg-[#ff1667] hover:bg-[#e0145c] text-white rounded-2xl font-bold text-lg shadow-lg transition-colors duration-200 border-none outline-none focus:ring-2 focus:ring-[#ff1667]/50",
   // New styles
   price: "font-extrabold text-xl ml-2 text-[#ff1667]",
-  downloadIcon: "w-6 h-6 mr-1 text-white",
-  downloadText: "text-white font-bold",
-  OrderTitle: `text-3xl font-extrabold text-[${primaryColor}]`,
-  OrderDate: `ml-2 font-medium text-zinc-100`,
+  downloadIcon: "w-6 h-6 mr-1 text-black",
+  downloadText: "text-black font-bold",
+  OrderTitle:`absolute top-0 left-4 -translate-y-1/2 bg-[#18171c] px-2  font-extrabold text-[${primaryColor}] font-bold text-3xl`,
+  OrderDate:`text-xs sm:text-xl md:text-2xl font-medium text-zinc-100`,
 };

@@ -26,7 +26,7 @@ export const PaymentMethodSelect = ({
   };
 
   return (
-    <div className="relative">
+    <div className="relative z-50">
       {/* Select Button */}
       <button
         onClick={() => setIsOpen(!isOpen)}
@@ -86,12 +86,12 @@ export const PaymentMethodSelect = ({
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-10"
+            className="fixed inset-0 z-40"
             onClick={() => setIsOpen(false)}
           />
 
           {/* Options List */}
-          <div className="absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-600 rounded-lg shadow-2xl z-20 overflow-hidden">
+          <div className="absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-600 rounded-lg shadow-2xl z-50 overflow-hidden">
             <div className="max-h-64 overflow-y-auto">
               {PAYMENT_METHODS.map((method) => (
                 <button

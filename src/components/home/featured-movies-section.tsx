@@ -124,12 +124,6 @@ export function FeaturedMoviesSection() {
                             >
                               Chi tiết
                             </Link>
-                            <Link
-                              href={`/booking/${movie.id}`}
-                              className="flex-1 text-center px-3 py-2 border border-border rounded-md text-sm font-medium hover:bg-muted transition-colors"
-                            >
-                              Đặt vé
-                            </Link>
                           </div>
                         </div>
                       </div>

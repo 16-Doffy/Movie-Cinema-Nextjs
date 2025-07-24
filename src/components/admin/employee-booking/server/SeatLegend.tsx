@@ -23,13 +23,19 @@ export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
 
   const getSeatTypeColor = (typeName: string) => {
     const name = typeName.toLowerCase();
-    if (name.includes("vip") || name.includes("premium")) {
-      return "#8b5cf6"; // purple-500
+    if (name.includes("vip")) {
+      return "#f59e0b"; // amber-500 (VIP)
+    }
+    if (name.includes("couple") || name.includes("đôi")) {
+      return "#a855f7"; // purple-500 (Couple)
+    }
+    if (name.includes("deluxe")) {
+      return "#6b7280"; // gray-500 (Deluxe)
     }
     if (name.includes("child") || name.includes("kid")) {
       return "#ec4899"; // pink-500
     }
-    return "#14b8a6"; // teal-500 (standard)
+    return "#3b82f6"; // blue-500 (Standard)
   };
 
   return (

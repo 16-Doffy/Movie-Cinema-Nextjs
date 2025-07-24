@@ -40,6 +40,7 @@ import { ActorManagement } from "./ActorManagement";
 import { formatDate, toDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
 import Image from "next/image";
+import { staggeredAnimations } from "@/utils/animationUtils";
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback?: React.ReactNode },
   { hasError: boolean; error?: Error }
@@ -1011,10 +1012,8 @@ export function MovieList({
                       {[...Array(12)].map((_, i) => (
                         <Card
                           key={i}
-                          className="glass-effect border border-border/30 animate-pulse backdrop-blur-sm hover:glass-effect-strong transition-all duration-300 overflow-hidden"
-                          style={{
-                            animationDelay: `${i * 50}ms`,
-                          }}
+                          className="glass-effect border border-border/30 backdrop-blur-sm hover:glass-effect-strong transition-all duration-300 overflow-hidden"
+                          style={staggeredAnimations.pulse(i, 50)}
                         >
                           <div className="aspect-[2/3] relative bg-gradient-to-br from-gray-700/50 to-gray-800/50 shimmer-effect"></div>
                           <div className="p-2 space-y-2">
@@ -1037,7 +1036,7 @@ export function MovieList({
                         <div className="flex flex-col items-center gap-6">
                           <div className="relative">
                             <div className="p-6 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full glass-effect-strong">
-                              <Film className="h-12 w-12 text-primary animate-pulse" />
+                              <Film className="h-12 w-12 text-primary" style={staggeredAnimations.pulse(0)} />
                             </div>
                             <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent rounded-full animate-ping" />
                           </div>
@@ -1088,9 +1087,7 @@ export function MovieList({
                                 ? "border-gray-500/30 hover:border-gray-400/50 hover:shadow-xl hover:shadow-gray-500/10"
                                 : "border-primary/20 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
                             } hover:scale-105 hover-lift`}
-                            style={{
-                              animationDelay: `${index * 50}ms`,
-                            }}
+                            style={staggeredAnimations.fadeIn(index, 50)}
                           >
                             {/* Gradient overlay for depth */}
                             <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
@@ -1312,9 +1309,7 @@ export function MovieList({
                                 ? "border-gray-500/30 hover:border-gray-400/50"
                                 : "border-primary/20 hover:border-primary/40"
                             }`}
-                            style={{
-                              animationDelay: `${index * 50}ms`,
-                            }}
+                            style={staggeredAnimations.fadeIn(index, 50)}
                           >
                             <div className="flex items-center gap-4 p-4">
                               {/* Movie Poster Thumbnail */}

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
 import { EMPLOYEE_BOOKING_STEPS } from "@/constants/employee-booking";
 import { OrphanSeatWarning } from "@/components/admin/orphan-seat-warning";
+import { Promotion } from "@/api/types";
 import {
   EmployeeBookingHeader,
   EmployeeBookingSteps,
@@ -12,13 +13,19 @@ import {
   ProductSelection,
   BookingConfirmationContainer,
   OrderSummary,
+  EmployeeBookingConfirmationModal,
 } from "@/components/admin/employee-booking";
+import CoupleSeatWarningModal from "../cinema-rooms/CoupleSeatWarningModal";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
 export function EmployeeBookingClient() {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
+  // Selected promotion state
+  const [selectedPromotion, setSelectedPromotion] = useState<Promotion | null>(
+    null
+  );
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
@@ -45,6 +52,7 @@ export function EmployeeBookingClient() {
     heldSeats,
     userHeldSeats,
     orphanWarning,
+    coupleSeatWarning,
     closeOrphanWarning,
     handleSeatClick,
     addToCart,
@@ -53,6 +61,9 @@ export function EmployeeBookingClient() {
     getTotalPrice,
     handlePayment,
     resetBooking,
+    showConfirmationModal,
+    orderData,
+    setShowConfirmationModal,
   } = useEmployeeBooking([], []);
 
   const handleBack = (targetStep: EmployeeBookingStep) => {
@@ -117,6 +128,14 @@ export function EmployeeBookingClient() {
     handleBack("products");
   };
 
+  // Remove the custom handlePayment function from this file
+  // Use the handlePayment from useEmployeeBooking everywhere
+
+  const handleCloseConfirmation = () => {
+    setShowConfirmationModal(false);
+    resetBooking();
+  };
+
   return (
     <>
       {/* Interactive Header with Reset Button */}
@@ -179,10 +198,14 @@ export function EmployeeBookingClient() {
               totalPrice={getTotalPrice()}
               customerId={customerId}
               selectedPaymentMethod={selectedPaymentMethod}
+              selectedPromotion={selectedPromotion}
               onBack={handlePaymentBack}
-              onPayment={handlePayment}
+              onPayment={(customerId, paymentMethodId) =>
+                handlePayment(customerId, paymentMethodId, selectedPromotion)
+              }
               onCustomerIdChange={setCustomerId}
               onPaymentMethodChange={setSelectedPaymentMethod}
+              onPromotionSelect={setSelectedPromotion}
             />
           )}
         </div>
@@ -207,9 +230,13 @@ export function EmployeeBookingClient() {
             loading={loading}
             customerId={customerId}
             selectedPaymentMethod={selectedPaymentMethod}
-            onPayment={handlePayment}
+            selectedPromotion={selectedPromotion}
+            onPayment={(customerId, paymentMethodId) =>
+              handlePayment(customerId, paymentMethodId, selectedPromotion)
+            }
             onCustomerIdChange={setCustomerId}
             onPaymentMethodChange={setSelectedPaymentMethod}
+            onPromotionSelect={setSelectedPromotion}
             updateCartQuantity={updateCartQuantity}
           />
         </div>
@@ -225,6 +252,26 @@ export function EmployeeBookingClient() {
           orphanSeat={orphanWarning.orphanSeat}
           alternatives={orphanWarning.alternatives}
           isNearSoldOut={orphanWarning.isNearSoldOut}
+        />
+      )}
+
+      {/* Couple Seat Warning Modal */}
+      {coupleSeatWarning && (
+        <CoupleSeatWarningModal
+          isOpen={coupleSeatWarning.isOpen}
+          selectedCount={coupleSeatWarning.selectedCount}
+          onCorrect={coupleSeatWarning.onCorrect}
+        />
+      )}
+
+      {/* Employee Booking Confirmation Modal */}
+      {showConfirmationModal && orderData && (
+        <EmployeeBookingConfirmationModal
+          isOpen={showConfirmationModal}
+          onClose={handleCloseConfirmation}
+          orderData={orderData}
+          formatCurrency={(amount) => `$${parseFloat(String(amount)).toFixed(2)}`}
+          formatDate={(dateString) => new Date(dateString).toLocaleString()}
         />
       )}
     </>

@@ -101,15 +101,6 @@ export function SeatSelection({
 }: SeatSelectionProps) {
   const [selectedSeatType, setSelectedSeatType] = useState<string>("all");
 
-  // Group seats by row
-  const seatsByRow = seats.reduce((acc, seat) => {
-    if (!acc[seat.row]) {
-      acc[seat.row] = [];
-    }
-    acc[seat.row].push(seat);
-    return acc;
-  }, {} as Record<string, any[]>);
-
   const getSeatStatus = (seat: any) => {
     if (seat.status === "occupied") return "occupied";
     const isSelected = selectedSeats.find(s => s.id === seat.id);
@@ -163,63 +154,131 @@ export function SeatSelection({
       </div>
 
       {/* Seat Grid căn giữa */}
-      <div className="flex flex-col gap-2 items-center w-full">
-        {Object.entries(seatsByRow).map(([row, rowSeats]) => (
-          <div key={row} className="flex items-center gap-4">
-            <div className="w-8 min-w-[2rem] text-right text-white font-semibold">
-              {row}
-            </div>
-            <div className="flex gap-2">
-              {(rowSeats as any[])
-                .slice()
-                .sort((a: any, b: any) => Number(a.column) - Number(b.column))
-                .map((seat: any) => {
-                  const seatStatus = getSeatStatus(seat);
-                  const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
-                  
-                  return (
-                    <button
-                      key={seat.id}
-                      className="focus:outline-none relative group"
-                      onClick={() => {
-                        if (seatStatus === 'occupied') return;
-                        if (seatStatus === 'held') {
-                          alert('Ghế này đang được người khác giữ và không thể chọn.');
-                          return;
-                        }
-                        onSeatClick(seat);
-                      }}
-                      title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
-                        seatStatus === 'held' ? ' (Người khác giữ)' : 
-                        seatStatus === 'user-held' ? ' (Ghế của bạn)' : ''
-                      }`}
-                      style={{ 
-                        cursor: seatStatus === 'occupied' || seatStatus === 'held' 
-                          ? 'not-allowed' 
-                          : 'pointer' 
-                      }}
+      <div className="flex flex-col items-center w-full max-w-4xl">
+        {(() => {
+          // Tạo grid layout cố định như admin
+          const seatMap = new Map<string, any>();
+          seats.forEach((seat) => {
+            seatMap.set(`${seat.row}${seat.column}`, seat);
+          });
+
+          // Tìm rows và cols từ data
+          const rowSet = new Set(seats.map((s) => s.row));
+          const colSet = new Set(seats.map((s) => parseInt(s.column)));
+          const rows = Array.from(rowSet).sort();
+          const cols = Array.from(colSet).sort((a, b) => a - b);
+
+          return (
+            <div className="flex flex-col items-center gap-2">
+              {/* Row legends */}
+              <div className="flex items-center gap-4">
+                {/* Left row legend */}
+                <div className="flex flex-col justify-center gap-2 mr-8">
+                  {rows.map((row) => (
+                    <span
+                      key={`legend-left-${row}`}
+                      className="w-6 h-8 flex items-center justify-center text-sm font-semibold text-white"
                     >
-                      <SeatIcon 
-                        color={getSeatColor(seatStatus)} 
-                        selected={seatStatus === 'selected'} 
-                      />
-                      
-                      {/* Small circle represents SEAT TYPE */}
-                      <div 
-                        className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800"
-                        style={{ backgroundColor: seatTypeStyle.color }}
-                      />
-                      
-                      {/* Price tooltip on hover */}
-                      <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                        {seatTypeStyle.price} VNĐ
-                      </div>
-                    </button>
-                  );
-                })}
+                      {row}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Seat grid */}
+                <div className="flex flex-col items-center gap-2">
+                  {rows.map((row) => (
+                    <div key={row} className="flex items-center gap-2">
+                      {cols.map((col) => {
+                        const seatKey = `${row}${col}`;
+                        const seat = seatMap.get(seatKey);
+
+                        // Chỉ hiển thị ghế có data
+                        if (!seat) {
+                          return (
+                            <div
+                              key={`empty-${row}-${col}`}
+                              className="w-8 h-8"
+                              aria-hidden="true"
+                            />
+                          );
+                        }
+
+                        const seatStatus = getSeatStatus(seat);
+                        const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
+                        
+                        return (
+                          <button
+                            key={seat.id}
+                            className="focus:outline-none relative group"
+                            onClick={() => {
+                              if (seatStatus === 'occupied') return;
+                              if (seatStatus === 'held') {
+                                alert('Ghế này đang được người khác giữ và không thể chọn.');
+                                return;
+                              }
+                              onSeatClick(seat);
+                            }}
+                            title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
+                              seatStatus === 'held' ? ' (Người khác giữ)' : 
+                              seatStatus === 'user-held' ? ' (Ghế của bạn)' : ''
+                            }`}
+                            style={{ 
+                              cursor: seatStatus === 'occupied' || seatStatus === 'held' 
+                                ? 'not-allowed' 
+                                : 'pointer' 
+                            }}
+                          >
+                            <SeatIcon 
+                              color={getSeatColor(seatStatus)} 
+                              selected={seatStatus === 'selected'} 
+                            />
+                            
+                            {/* Small circle represents SEAT TYPE */}
+                            <div 
+                              className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800"
+                              style={{ backgroundColor: seatTypeStyle.color }}
+                            />
+                            
+                            {/* Price tooltip on hover */}
+                            <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                              {seatTypeStyle.price} VNĐ
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Right row legend */}
+                <div className="flex flex-col justify-center gap-2 ml-8">
+                  {rows.map((row) => (
+                    <span
+                      key={`legend-right-${row}`}
+                      className="w-6 h-8 flex items-center justify-center text-sm font-semibold text-white"
+                    >
+                      {row}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Bottom column legend */}
+              <div className="flex items-center gap-2 mt-4">
+                <span className="w-6 h-8" />
+                {cols.map((col) => (
+                  <span
+                    key={`bottom-col-${col}`}
+                    className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-gray-400"
+                  >
+                    {col}
+                  </span>
+                ))}
+                <span className="w-6 h-8" />
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })()}
       </div>
 
       {/* Selected Seats Summary */}
