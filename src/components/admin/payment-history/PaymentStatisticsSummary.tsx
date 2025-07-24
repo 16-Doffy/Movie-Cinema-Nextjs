@@ -22,6 +22,7 @@ export interface PaymentStatistic {
   successful: number;
   pending: number;
   failed: number;
+  revenue: number;
   total: number;
 }
 
@@ -40,6 +41,7 @@ const mapDailyToPaymentStats = (
       successful: item.totalOrders - item.totalFail,
       pending: 0,
       failed: item.totalFail,
+      revenue: Number(item.totalRevenue),
       total: item.totalOrders,
     }));
 };
@@ -53,7 +55,7 @@ const PaymentStatisticsSummary: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      if (!selectedDate) return; // Không fetch nếu chưa có ngày
+      if (!selectedDate) return;
       setLoading(true);
       try {
         const apiDate = format(selectedDate, "yyyy-MM-dd");
@@ -87,10 +89,11 @@ const PaymentStatisticsSummary: React.FC = () => {
       acc.successful += stat.successful;
       acc.pending += stat.pending;
       acc.failed += stat.failed;
+      acc.revenue += stat.revenue;
       acc.total += stat.total;
       return acc;
     },
-    { successful: 0, pending: 0, failed: 0, total: 0 }
+    { successful: 0, pending: 0, failed: 0, revenue: 0, total: 0 }
   );
 
   return (
@@ -148,6 +151,9 @@ const PaymentStatisticsSummary: React.FC = () => {
                 <th scope="col" className="px-6 py-3 text-center text-red-400">
                   Failed
                 </th>
+                <th scope="col" className="px-6 py-3 text-center text-blue-400">
+                  Revenue
+                </th>
                 <th scope="col" className="px-6 py-3 text-center rounded-r-lg">
                   Total
                 </th>
@@ -156,7 +162,7 @@ const PaymentStatisticsSummary: React.FC = () => {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-4 text-center">
+                  <td colSpan={6} className="px-6 py-4 text-center">
                     Loading statistics...
                   </td>
                 </tr>
@@ -183,16 +189,19 @@ const PaymentStatisticsSummary: React.FC = () => {
                       <td className="px-6 py-4 text-center text-red-400">
                         {stat.failed}
                       </td>
+                      <td className="px-6 py-4 text-center text-blue-400">
+                        {stat.revenue.toLocaleString("en-US")}
+                      </td>
                       <td className="px-6 py-4 text-center">{stat.total}</td>
                     </tr>
                   ))}
                   {!loading && statistics.length === 0 && (
                     <tr>
                       <td
-                        colSpan={5}
+                        colSpan={6}
                         className="px-6 py-4 text-center text-gray-400"
                       >
-                        Không có dữ liệu cho ngày này.
+                        No data for this day
                       </td>
                     </tr>
                   )}
@@ -206,6 +215,9 @@ const PaymentStatisticsSummary: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 text-center text-red-400">
                       {totals.failed}
+                    </td>
+                    <td className="px-6 py-4 text-center text-blue-400">
+                      {totals.revenue.toLocaleString("en-US")}
                     </td>
                     <td className="px-6 py-4 text-center">{totals.total}</td>
                   </tr>
