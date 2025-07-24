@@ -54,6 +54,7 @@ export default function ScoreHistoryPage() {
         const orderDate = entry.order?.order_date;
         const promotionTitle = entry.order?.promotion?.title || '';
         const { date: startDate, time: startTime } = splitDateTime(orderDate);
+        const usedPoints = entry.order?.exchange;
 
         return {
           id: entry.id,
@@ -61,6 +62,7 @@ export default function ScoreHistoryPage() {
           OrderTime: `${startDate} ${startTime}`,
           rawDate: orderDate,
           promotion: promotionTitle,
+          exchangePoints: entry.order?.promotion?.exchange,
         };
       });
 

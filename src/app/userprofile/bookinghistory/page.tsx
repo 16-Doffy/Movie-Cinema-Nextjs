@@ -84,11 +84,10 @@ const [totalPages, setTotalPages] = useState(1);
 const itemsPerPage = 3; // Changed to 7 to match your API example
 
 const [ticketPage, setTicketPage] = useState(1); // for score history API
-const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('pending');
+const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
 
 // const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
 
-const pageSizeTicket = 10;
 
 // Add this function to handle pagination
 const loadMoreTickets = (page: number) => {
@@ -183,9 +182,32 @@ const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number
     );
 
     const pointData = await pointRes.json();
-    const pointMap = new Map(pointData.data.map((point: any) => [point.order?.id, point.score_change]));
+    const pointMap = new Map(
+      pointData.data.map((point: any) => [
+        point.order?.id, 
+        {
+          scoreChange: point.score_change,
+          exchangePoints: point.order?.promotion?.exchange
+        }
+      ])
+    );
 
-    const mapped = data.data.map((order: any) => ({
+    // const mapped = data.data.map((order: any) => ({
+    //   id: order.id,
+    //   date: splitDateTime(order.schedule?.start_time).date,
+    //   startTime: splitDateTime(order.schedule?.start_time).time,
+    //   endTime: splitDateTime(order.schedule?.end_time).time,
+    //   rawDate: order.schedule?.start_time,
+    //   price: parseFloat(order.total_prices),
+    //   score: Math.floor(parseFloat(order.total_prices) / 1000),
+    //   promotion: order.promotion?.title ?? '',
+    //   movieName: order.movie?.name ?? 'Unknown',
+    //   status: order.status,
+    //   scoreChange: pointMap.get(order.id),
+    // }));
+    const mapped = data.data.map((order: any) => {
+    const pointInfo = pointMap.get(order.id) as { scoreChange?: number; exchangePoints?: number } | undefined;
+    return {
       id: order.id,
       date: splitDateTime(order.schedule?.start_time).date,
       startTime: splitDateTime(order.schedule?.start_time).time,
@@ -196,8 +218,10 @@ const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number
       promotion: order.promotion?.title ?? '',
       movieName: order.movie?.name ?? 'Unknown',
       status: order.status,
-      scoreChange: pointMap.get(order.id)?.toString() ?? '0',
-    }));
+      // scoreChange: pointInfo?.scoreChange?.toString() ?? '0',
+      exchangePoints: pointInfo?.exchangePoints ?? 0,
+    };
+  });
 
     setTicketHistory(mapped);
   } catch (err) {
