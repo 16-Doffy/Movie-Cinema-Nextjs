@@ -9,7 +9,7 @@ import {  Film, Sparkles, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar'; 
-import { OrderCard, OrderHistory, PointCard, PointHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
@@ -19,6 +19,8 @@ import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
 import { date } from 'zod';
 import { useRef } from 'react';
+import Link from 'next/link';
+import { userProfileStyles as styles } from '../../../components/features/users/UserProfile/UserProfile.styles';
 
 
 
@@ -34,17 +36,21 @@ const splitDateTime = (isoString: string): { date: string; time: string } => {
 
   return { date: formattedDate, time };
 };
+export { splitDateTime };
 
 export default function BookingHistoryPage() {
   // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
-  const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
   const [userScore, setTotalScore] = useState<number | null>(null);
   // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
   // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
-  type TabOption = 'upcoming' | 'expired' | 'point';
-  const [activeTab, setActiveTab] = useState<TabOption>('upcoming');
+  type TabOption = 'history';
+  type HistorySubTab = 'upcoming' | 'expired';
+
+  const [activeTab, setActiveTab] = useState<TabOption>('history');
+  const [historyTab, setHistoryTab] = useState<HistorySubTab>('upcoming');
+  const [isSidebarOpen,] = useState(true);
 
 
 //   const sidebarLinks = [
@@ -74,20 +80,20 @@ const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <
 
 const isUpcomingEmpty = upcomingTickets.length === 0;
 const isExpiredEmpty = expiredTickets.length === 0;
-const isPointEmpty = pointHistory.length === 0;
 
-const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTickets;
+const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
 
 // pagination
 const [ticketPage, setTicketPage] = useState(1);
-const [pointPage, setPointPage] = useState(1);
-const [hasMoreTickets, setHasMoreTickets] = useState(true);
-const [hasMorePoints, setHasMorePoints] = useState(true);
 const [token, setToken] = useState<string | null>(null);
 
 
 const pageSizeTicket = 10;
-const pageSizePoint = 5;
+
+// Add these to your existing states
+const [currentPage, setCurrentPage] = useState(1);
+const [totalPages, setTotalPages] = useState(1);
+const itemsPerPage = 6; // 3x2 grid
 
 useEffect(() => {
   if (typeof window === 'undefined') return;
@@ -101,10 +107,19 @@ useEffect(() => {
   setToken(t);
 }, []);
 
-const loadMoreTickets = async () => {
+useEffect(() => {
+  if (!token) return;
+
+  // Load initial ticket data since 'history' is the default tab
+  loadMoreTickets();
+  // Also fetch profile data on initial load
+  fetchProfile();
+}, [token]);
+
+const loadMoreTickets = async (page: number = 1) => {
   try {
     const res = await fetch(
-      `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${ticketPage}&take=${pageSizeTicket}`,
+      `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}`,
       {
         method: 'GET',
         headers: {
@@ -114,6 +129,28 @@ const loadMoreTickets = async () => {
       }
     );
     const data = await res.json();
+
+    // Fetch point history for these orders
+    const pointRes = await fetch(
+      `https://benestjs-production.up.railway.app/history-score/user?page=${ticketPage}&take=${pageSizeTicket}`,
+      {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${token}`,
+        },
+      }
+    );
+    const pointData = await pointRes.json();
+    // Create a map of order IDs to score_change
+    const pointMap = new Map(
+      pointData.data.map((point: any) => [point.order?.id, point.exchange])
+    );
+
+    // Update total pages
+    setTotalPages(Math.ceil(data.total / itemsPerPage));
+    
+    // Rest of your mapping code...
     const mapped = data.data.map((order: any) => {
       const ticketId = order.id;
       const price = parseFloat(order.total_prices);
@@ -122,6 +159,10 @@ const loadMoreTickets = async () => {
       const { date: startDate, time: startClock } = splitDateTime(startTime);
       const { date: endDate, time: endClock } = splitDateTime(endTime);
       const status = order.status;
+
+      // Get point data for this order
+      const pointInfo = pointMap.get(ticketId);
+
 
       return {
         id: ticketId,
@@ -134,57 +175,17 @@ const loadMoreTickets = async () => {
         promotion: order.promotion?.title ?? '',
         movieName: order.movie?.name ?? 'Unknown',
         status,
+        // Add point data
+        scoreChange: pointInfo?.toString() ?? '0',
+
       };
     });
 
-    setTicketHistory(prev => [...prev, ...mapped]);
-
-    if (data.data.length < pageSizeTicket) {
-      setHasMoreTickets(false);
-    } else {
-      setTicketPage(prev => prev + 1);
-    }
+    // Replace instead of append
+    setTicketHistory(mapped);
+    setCurrentPage(page);
   } catch (err) {
     console.error('Failed to load tickets', err);
-  }
-};
-
-const loadMorePoints = async () => {
-  try {
-    const res = await fetch(
-      `https://benestjs-production.up.railway.app/history-score/user?page=${pointPage}&take=${pageSizePoint}`,
-      {
-        method: 'GET',
-        headers: {
-          'accept': '*/*',
-          'Authorization': `Bearer ${token}`,
-        },
-      }
-    );
-    const data = await res.json();
-    const mapped = data.data.map((entry: any) => {
-      const orderDate = entry.order?.order_date;
-      const promotionTitle = entry.order?.promotion?.title || '';
-      const { date: startDate, time: startTime } = splitDateTime(orderDate);
-
-      return {
-        id: entry.id,
-        scoreChange: entry.score_change.toString(),
-        OrderTime: `${startDate} ${startTime}`,
-        rawDate: orderDate,
-        promotion: promotionTitle,
-      };
-    });
-
-    setPointHistory(prev => [...prev, ...mapped]);
-
-    if (data.data.length < pageSizePoint) {
-      setHasMorePoints(false);
-    } else {
-      setPointPage(prev => prev + 1);
-    }
-  } catch (err) {
-    console.error('Failed to load points', err);
   }
 };
 
@@ -208,19 +209,17 @@ const fetchProfile = async () => {
 useEffect(() => {
   if (!token) return; 
 
-  if (activeTab === 'point' && pointHistory.length === 0) {
-    fetchProfile();
-    loadMorePoints();
-  } else if ((activeTab === 'upcoming' || activeTab === 'expired') && ticketHistory.length === 0) {
+  if ((historyTab === 'upcoming' || historyTab === 'expired') && ticketHistory.length === 0) {
     loadMoreTickets();
   }
 }, [activeTab]);
 
     
   return (
+    
 
     
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
+    <div className="min-h-screen relative overflow-hidden center bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
@@ -239,147 +238,157 @@ useEffect(() => {
       </div>
 
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
-        {/* Back Button */}
-        {/* <div className="mb-4 md:mb-8">
-          <BackButton href="/" label="Go Back" />
-        </div> */}
-        {/* <button 
-          onClick={() => setIsSidebarOpen(true)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
-        >
-          ☰ Menu
-        </button> */}
-        {/* <Button
-          onClick={() => setIsSidebarOpen(true)}
-          size="order"
-        >
-          ☰ Menu
-        </Button> */}
-                    
-        {/* Sidebar */}          
-        {/* <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  /> */}
-
-        {/* Logo Section */}
-        <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-            <Image
-              src="/Logo.png"
-              alt="TixCiné"
-              width={48}
-              height={48}
-              className="object-contain md:w-[60px] md:h-[60px]"
-            />
-          </div>
-          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
-            User Score: {userScore}
-          </h4> 
-          
-          <Button
-            onClick={() => setActiveTab('point')}
-            highlighted={activeTab === 'point'}
-            size="order"
-          >
-            Point History
-          </Button>
-          
-           
-            
-          <div className="flex justify-center mb-6 md:mb-8 ">
+  {/* Logo Section */}
+  <div className="text-center mb-6 md:mb-8">
+    <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
+      <Image
+        src="/Logo.png"
+        alt="TixCiné"
+        width={48}
+        height={48}
+        className="object-contain md:w-[60px] md:h-[60px]"
+      />
+    </div>
+    <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8">
+      User Score: {userScore}
+    </h4>
+    <div className="flex flex-col gap-4 mb-6">      
+        {activeTab === 'history' && (
+          <div className="flex justify-center">
             <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
-                  <div className="w-1/2">
-                  <Button
-                    onClick={() => setActiveTab('upcoming')}                    
-                    size="order"
-                    highlighted={activeTab === 'upcoming'}
-                  >
-                    Upcoming
-                  </Button>
-                  </div>
-                  <div className="w-1/2">
-                  <Button
-                    onClick={() => setActiveTab('expired')}                    
-                    size="order"
-                    highlighted={activeTab === 'expired'}
-                  >
-                    Expired
-                  </Button>
-                  </div>
-                </div>  
-            </div>     
-        </div>
-        {/* <button 
-          onClick={() => setIsSidebarOpen(true)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
-        >
-          ☰
-        </button> */}
-
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
-          
-
-          {/* Main Content */}
-          <div className="flex-1 p-4 md:p-6">
-            <div className="w-full rounded-lg">
-              {activeTab === 'point' ? (
-                <>                 
-
-                  {pointHistory.length === 0 ? (
-                    <div className="text-center text-muted-foreground text-white">
-                      You have no score history.
-                    </div>
-                  ) : (
-                    <>
-                      {pointHistory.map((entry) => (
-                        <PointCard key={entry.id} score={entry} />
-                      ))}
-
-                      {hasMorePoints && (
-                        <div className="flex justify-center mt-4">
-                          <button
-                            onClick={loadMorePoints}
-                            className="px-4 py-2 bg-blue-500 text-white rounded"
-                          >
-                            Load More
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </>
-              ) : (
-                <>
-                  {filteredTickets.length === 0 ? (
-                    <div className="text-center text-muted-foreground text-white">
-                      You have no {activeTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
-                    </div>
-                  ) : (
-                    <>
-                      {filteredTickets.map((ticket) => (
-                        <OrderCard
-                          key={ticket.id}
-                          ticket={ticket}
-                          onClick={() => handleClick(ticket.id.toString())}
-                        />
-                      ))}
-
-                      {hasMoreTickets && (
-                        <div className="flex justify-center mt-4">
-                          <button
-                            onClick={loadMoreTickets}
-                            className="px-4 py-2 bg-blue-500 text-white rounded"
-                          >
-                            Load More
-                          </button>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </>
-              )}
+              <div className="w-1/2">
+                <Button
+                  onClick={() => setHistoryTab('upcoming')}
+                  highlighted={historyTab === 'upcoming'}
+                  size="order"
+                >
+                  Upcoming
+                </Button>
+              </div>
+              <div className="w-1/2">
+                <Button
+                  onClick={() => setHistoryTab('expired')}
+                  highlighted={historyTab === 'expired'}
+                  size="order"
+                >
+                  Expired
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+      </div>
+  </div>
+
+  {/* Navigation and Content Layout */}
+  <div className="flex flex-col md:flex-row gap-6">
+    {/* Sidebar */}
+    <div className="md:w-64">
+      <div className={`${styles.sidebar} bg-black/40 backdrop-blur-sm rounded-3xl p-6`}>
+        <div className={styles.sidebarContent}>
+          <h2 className="text-xl font-semibold text-white mb-4">Menu</h2>
+          <nav className="flex flex-col gap-2">
+            <Link 
+              href="/userprofile" 
+              className={`${styles.navLink}`}
+            >
+              Profile
+            </Link>            
+            <Link 
+              href="/userprofile/bookinghistory" 
+              className={`${styles.navLink} ${styles.navLinkActive}`}
+            >
+              Booking History
+            </Link>
+            <Link 
+              href="/userprofile/scorehistory" 
+              className={`${styles.navLink}`}
+            >
+              Score History
+            </Link> 
+          </nav>
+        </div>  
       </div>
     </div>
+
+    {/* Main Content Area */}
+    <div className="flex-1">
+      {/* Tab Buttons */}
+      
+
+      {/* Content Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {activeTab === 'history' && (
+          // Ticket History Content
+          <>
+            {filteredTickets.length === 0 ? (
+              <div className="col-span-full text-center text-muted-foreground text-white">
+                You have no {historyTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
+              </div>
+            ) : (
+              filteredTickets.map((ticket) => (
+                <OrderCard
+                  key={ticket.id}
+                  ticket={ticket}
+                  onClick={() => handleClick(ticket.id.toString())}
+                />
+              ))
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Pagination Controls - Add this section */}
+      {activeTab === 'history' && totalPages > 1 && (
+  <div className="flex justify-center gap-2 mt-6">
+    {/* Previous Page Button */}
+    <button
+      onClick={() => loadMoreTickets(currentPage - 1)}
+      disabled={currentPage === 1}
+      className={`px-3 py-1 rounded-lg ${
+        currentPage === 1 
+          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+          : 'bg-primary text-white hover:bg-primary/80'
+      }`}
+    >
+      Previous
+    </button>
+    
+    {/* Page Numbers */}
+    <div className="flex gap-2">
+      {[...Array(totalPages)].map((_, index) => (
+        <button
+          key={index + 1}
+          onClick={() => loadMoreTickets(index + 1)}
+          className={`w-8 h-8 rounded-lg ${
+            currentPage === index + 1
+              ? 'bg-primary text-white'
+              : 'bg-black/40 text-white hover:bg-primary/60'
+          }`}
+        >
+          {index + 1}
+        </button>
+      ))}
+    </div>
+
+    {/* Next Page Button */}
+    <button
+      onClick={() => loadMoreTickets(currentPage + 1)}
+      disabled={currentPage === totalPages}
+      className={`px-3 py-1 rounded-lg ${
+        currentPage === totalPages
+          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+          : 'bg-primary text-white hover:bg-primary/80'
+      }`}
+    >
+      Next
+    </button>
+  </div>
+)}
+    </div>
+  </div>
+</div>
+      </div>
+    
   );
 }

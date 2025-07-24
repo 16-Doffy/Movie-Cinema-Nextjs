@@ -64,6 +64,7 @@ export interface OrderHistory {
   status: 'pending' | 'success';
   promotion: string;
   movieName: string;
+  exchange: number;
 }
 
 export interface PointHistory {
