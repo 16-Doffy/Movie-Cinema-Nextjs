@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from "react";
+import React, { memo, useEffect, useState, useCallback } from "react";
 import {
   RefreshCw,
   Sparkles,
@@ -8,7 +8,7 @@ import {
   XCircle,
   CreditCard,
 } from "lucide-react";
-import { paymentMethodsApi } from "@/api/modules/payment-methods";
+import { paymentMethodsApi, AllPaymentGatewayStatus } from "@/api/modules/payment-methods";
 
 const statCards = [
   {
@@ -89,29 +89,60 @@ interface OrderHeaderProps {
 
 const PaymentHeader: React.FC<OrderHeaderProps> = memo(
   ({ statistics, onRefresh, loading, formatCurrency }) => {
-    const [totalPaymentMethods, setTotalPaymentMethods] = useState(0);
-    const [paymentMethodList, setPaymentMethodList] = useState<
-      { id: number; name: string }[]
-    >([]);
+    const [paymentMethodsData, setPaymentMethodsData] = useState({
+      totalMethods: 0,
+      methodsList: [] as { id: number; name: string }[],
+      gatewayStatus: {} as AllPaymentGatewayStatus,
+      loading: false,
+      error: null as string | null,
+    });
 
-    useEffect(() => {
-      async function fetchPaymentMethods() {
-        try {
-          const methods = await paymentMethodsApi.getAll();
-          setTotalPaymentMethods(methods.length);
-          setPaymentMethodList(
-            methods.map((m) => ({ id: m.id, name: m.method_name }))
-          );
-        } catch {
-          setTotalPaymentMethods(0);
-          setPaymentMethodList([]);
-        }
+    const fetchPaymentData = useCallback(async () => {
+      setPaymentMethodsData(prev => ({ ...prev, loading: true, error: null }));
+      
+      try {
+        // Gọi song song để tối ưu performance
+        const [methods, gatewayStatus] = await Promise.all([
+          paymentMethodsApi.getAll(),
+          paymentMethodsApi.getAllStatus()
+        ]);
+
+        setPaymentMethodsData({
+          totalMethods: methods.filter(m => m.is_active && !m.is_deleted).length,
+          methodsList: methods
+            .filter(m => m.is_active && !m.is_deleted)
+            .map(m => ({ id: m.id, name: m.method_name })),
+          gatewayStatus,
+          loading: false,
+          error: null,
+        });
+      } catch (error) {
+        console.error('Failed to fetch payment data:', error);
+        setPaymentMethodsData(prev => ({
+          ...prev,
+          loading: false,
+          error: 'Không thể tải dữ liệu phương thức thanh toán',
+        }));
       }
-      fetchPaymentMethods();
     }, []);
 
+    useEffect(() => {
+      fetchPaymentData();
+    }, [fetchPaymentData]);
+
+    // Tính toán thống kê từ gateway status
+    const enhancedStatistics = {
+      ...statistics,
+      totalPaymentMethods: paymentMethodsData.totalMethods,
+      // Có thể thêm các thống kê khác từ gatewayStatus
+    };
+
+    const handleRefresh = useCallback(() => {
+      onRefresh();
+      fetchPaymentData();
+    }, [onRefresh, fetchPaymentData]);
+
     return (
-      //   <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
       <div>
         <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-primary/8" />
@@ -133,17 +164,22 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
               <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
                 Track and manage payment history in real-time
               </p>
+              {paymentMethodsData.error && (
+                <div className="text-red-400 text-sm bg-red-500/10 border border-red-500/20 rounded-lg p-3">
+                  ⚠️ {paymentMethodsData.error}
+                </div>
+              )}
             </div>
             <button
-              onClick={onRefresh}
-              disabled={loading}
+              onClick={handleRefresh}
+              disabled={loading || paymentMethodsData.loading}
               aria-label={loading ? "Refreshing data..." : "Refresh order data"}
               className="group bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-6 py-3 rounded-xl shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 disabled:hover:scale-100 relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center gap-3">
                 <RefreshCw
-                  className={`w-5 h-5 ${loading ? "animate-spin" : ""}`}
+                  className={`w-5 h-5 ${(loading || paymentMethodsData.loading) ? "animate-spin" : ""}`}
                 />
                 <span>Refresh Data</span>
                 <Sparkles className="h-4 w-4" />
@@ -154,13 +190,15 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
             {statCards.map((card, index) => {
               const Icon = card.icon;
               let value: string | number;
+              let isLoading = false;
 
               if (card.key === "totalPaymentMethods") {
-                value = totalPaymentMethods; // Lấy từ state
+                value = enhancedStatistics.totalPaymentMethods;
+                isLoading = paymentMethodsData.loading;
               } else if (card.key === "totalRevenue") {
-                value = formatCurrency(Number(statistics.totalRevenue));
+                value = formatCurrency(Number(enhancedStatistics.totalRevenue));
               } else {
-                value = statistics[card.key as keyof typeof statistics];
+                value = enhancedStatistics[card.key as keyof typeof enhancedStatistics];
               }
 
               return (
@@ -186,7 +224,11 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
                     <div
                       className={`text-2xl font-bold ${card.textColor} mb-1 transition-all duration-300`}
                     >
-                      {value}
+                      {isLoading ? (
+                        <div className="animate-pulse bg-gray-300 h-6 w-12 rounded"></div>
+                      ) : (
+                        value
+                      )}
                     </div>
                     <div className="text-sm text-gray-300 font-medium">
                       {card.label}

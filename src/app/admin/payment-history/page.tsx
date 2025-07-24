@@ -130,6 +130,7 @@ const PaymentManagement: React.FC = () => {
       successful: item.totalOrders - item.totalFail,
       pending: 0,
       failed: item.totalFail,
+      revenue: Number(item.totalRevenue), // Thêm dòng này
       total: item.totalOrders,
     }));
   };
