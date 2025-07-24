@@ -49,8 +49,9 @@ export default function BookingHistoryPage() {
   type HistorySubTab = 'upcoming' | 'expired';
 
   const [activeTab, setActiveTab] = useState<TabOption>('history');
-  const [historyTab, setHistoryTab] = useState<HistorySubTab>('upcoming');
+  
   const [isSidebarOpen,] = useState(true);
+  
 
 
 //   const sidebarLinks = [
@@ -75,25 +76,37 @@ const handleClick = (id: string) => {
 
 const now = new Date(); // Current date and time
 
-const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
-const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
-
-const isUpcomingEmpty = upcomingTickets.length === 0;
-const isExpiredEmpty = expiredTickets.length === 0;
-
-const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
-
-// pagination
-const [ticketPage, setTicketPage] = useState(1);
 const [token, setToken] = useState<string | null>(null);
+const [isLoading, setIsLoading] = useState(false);
 
+const [currentPage, setCurrentPage] = useState(1);
+const [totalPages, setTotalPages] = useState(1);
+const itemsPerPage = 3; // Changed to 7 to match your API example
+
+const [ticketPage, setTicketPage] = useState(1); // for score history API
+const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('pending');
+
+// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
 
 const pageSizeTicket = 10;
 
-// Add these to your existing states
-const [currentPage, setCurrentPage] = useState(1);
-const [totalPages, setTotalPages] = useState(1);
-const itemsPerPage = 6; // 3x2 grid
+// Add this function to handle pagination
+const loadMoreTickets = (page: number) => {
+  if (page < 1 || page > totalPages) return;
+  fetchTickets(historyTab, page);
+};
+
+
+
+// const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
+// const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
+
+// const isUpcomingEmpty = upcomingTickets.length === 0;
+// const isExpiredEmpty = expiredTickets.length === 0;
+
+// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
+
+
 
 useEffect(() => {
   if (typeof window === 'undefined') return;
@@ -110,110 +123,97 @@ useEffect(() => {
 useEffect(() => {
   if (!token) return;
 
-  // Load initial ticket data since 'history' is the default tab
-  loadMoreTickets();
-  // Also fetch profile data on initial load
+  const fetchProfile = async () => {
+    try {
+      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+      setTotalScore(data.score ?? 0);
+    } catch (err) {
+      console.error('Failed to fetch profile', err);
+    }
+  };
+
   fetchProfile();
 }, [token]);
 
-const loadMoreTickets = async (page: number = 1) => {
+
+const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number = 1) => {
+  if (!token) return;
+
   try {
-    const res = await fetch(
-      `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}`,
-      {
-        method: 'GET',
-        headers: {
-          'accept': '*/*',
-          'Authorization': `Bearer ${token}`,
-        },
-      }
-    );
-    const data = await res.json();
+    setIsLoading(true);
 
-    // Fetch point history for these orders
-    const pointRes = await fetch(
-      `https://benestjs-production.up.railway.app/history-score/user?page=${ticketPage}&take=${pageSizeTicket}`,
-      {
-        method: 'GET',
-        headers: {
-          'accept': '*/*',
-          'Authorization': `Bearer ${token}`,
-        },
-      }
-    );
-    const pointData = await pointRes.json();
-    // Create a map of order IDs to score_change
-    const pointMap = new Map(
-      pointData.data.map((point: any) => [point.order?.id, point.exchange])
-    );
+    const url = `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
 
-    // Update total pages
-    setTotalPages(Math.ceil(data.total / itemsPerPage));
-    
-    // Rest of your mapping code...
-    const mapped = data.data.map((order: any) => {
-      const ticketId = order.id;
-      const price = parseFloat(order.total_prices);
-      const startTime = order.schedule?.start_time;
-      const endTime = order.schedule?.end_time;
-      const { date: startDate, time: startClock } = splitDateTime(startTime);
-      const { date: endDate, time: endClock } = splitDateTime(endTime);
-      const status = order.status;
-
-      // Get point data for this order
-      const pointInfo = pointMap.get(ticketId);
-
-
-      return {
-        id: ticketId,
-        date: startDate,
-        startTime: startClock,
-        endTime: endClock,
-        rawDate: startTime,
-        price,
-        score: Math.floor(price / 1000),
-        promotion: order.promotion?.title ?? '',
-        movieName: order.movie?.name ?? 'Unknown',
-        status,
-        // Add point data
-        scoreChange: pointInfo?.toString() ?? '0',
-
-      };
-    });
-
-    // Replace instead of append
-    setTicketHistory(mapped);
-    setCurrentPage(page);
-  } catch (err) {
-    console.error('Failed to load tickets', err);
-  }
-};
-
-const fetchProfile = async () => {
-  try {
-    const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+    const res = await fetch(url, {
       method: 'GET',
       headers: {
-        'accept': '*/*',
-        'Authorization': `Bearer ${token}`,
+        accept: '*/*',
+        Authorization: `Bearer ${token}`,
       },
     });
 
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+
     const data = await res.json();
-    setTotalScore(data.score ?? 0);
+    
+    // Update pagination info
+    setCurrentPage(data.meta.page);
+    setTotalPages(data.meta.totalPages);
+
+    // Fetch point history
+    const pointRes = await fetch(
+      `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+      {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const pointData = await pointRes.json();
+    const pointMap = new Map(pointData.data.map((point: any) => [point.order?.id, point.score_change]));
+
+    const mapped = data.data.map((order: any) => ({
+      id: order.id,
+      date: splitDateTime(order.schedule?.start_time).date,
+      startTime: splitDateTime(order.schedule?.start_time).time,
+      endTime: splitDateTime(order.schedule?.end_time).time,
+      rawDate: order.schedule?.start_time,
+      price: parseFloat(order.total_prices),
+      score: Math.floor(parseFloat(order.total_prices) / 1000),
+      promotion: order.promotion?.title ?? '',
+      movieName: order.movie?.name ?? 'Unknown',
+      status: order.status,
+      scoreChange: pointMap.get(order.id)?.toString() ?? '0',
+    }));
+
+    setTicketHistory(mapped);
   } catch (err) {
-    console.error('Failed to fetch profile', err);
+    console.error(`Failed to load ${type} tickets:`, err);
+    toast.error('Failed to load tickets. Please try again.');
+  } finally {
+    setIsLoading(false);
   }
 };
 
+
+
 useEffect(() => {
-  if (!token) return; 
-
-  if ((historyTab === 'upcoming' || historyTab === 'expired') && ticketHistory.length === 0) {
-    loadMoreTickets();
-  }
-}, [activeTab]);
-
+  if (!token) return;
+  fetchTickets(historyTab, 1); // Reset to page 1 when tab changes
+}, [token, historyTab]); // Add historyTab as dependency
     
   return (
     
@@ -256,22 +256,31 @@ useEffect(() => {
         {activeTab === 'history' && (
           <div className="flex justify-center">
             <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
-              <div className="w-1/2">
+              <div className="w-1/3">
                 <Button
-                  onClick={() => setHistoryTab('upcoming')}
-                  highlighted={historyTab === 'upcoming'}
+                  onClick={() => setHistoryTab('pending')}
+                  highlighted={historyTab === 'pending'}
                   size="order"
                 >
-                  Upcoming
+                  Pending
                 </Button>
               </div>
-              <div className="w-1/2">
+              <div className="w-1/3">
                 <Button
-                  onClick={() => setHistoryTab('expired')}
-                  highlighted={historyTab === 'expired'}
+                  onClick={() => setHistoryTab('success')}
+                  highlighted={historyTab === 'success'}
                   size="order"
                 >
-                  Expired
+                  Success
+                </Button>
+              </div>
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('failed')}
+                  highlighted={historyTab === 'failed'}
+                  size="order"
+                >
+                  Failed
                 </Button>
               </div>
             </div>
@@ -319,14 +328,17 @@ useEffect(() => {
       {/* Content Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {activeTab === 'history' && (
-          // Ticket History Content
           <>
-            {filteredTickets.length === 0 ? (
+            {ticketHistory.length === 0 ? (
               <div className="col-span-full text-center text-muted-foreground text-white">
-                You have no {historyTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
+                You have no {
+                  historyTab === 'pending' ? 'pending' : 
+                  historyTab === 'success' ? 'successful' : 
+                  'failed'
+                } tickets.
               </div>
             ) : (
-              filteredTickets.map((ticket) => (
+              ticketHistory.map((ticket) => (
                 <OrderCard
                   key={ticket.id}
                   ticket={ticket}
@@ -343,7 +355,7 @@ useEffect(() => {
   <div className="flex justify-center gap-2 mt-6">
     {/* Previous Page Button */}
     <button
-      onClick={() => loadMoreTickets(currentPage - 1)}
+      onClick={() => fetchTickets(historyTab, currentPage - 1)}
       disabled={currentPage === 1}
       className={`px-3 py-1 rounded-lg ${
         currentPage === 1 
@@ -353,13 +365,13 @@ useEffect(() => {
     >
       Previous
     </button>
-    
+
     {/* Page Numbers */}
     <div className="flex gap-2">
       {[...Array(totalPages)].map((_, index) => (
         <button
           key={index + 1}
-          onClick={() => loadMoreTickets(index + 1)}
+          onClick={() => fetchTickets(historyTab, index + 1)}
           className={`w-8 h-8 rounded-lg ${
             currentPage === index + 1
               ? 'bg-primary text-white'
@@ -373,7 +385,7 @@ useEffect(() => {
 
     {/* Next Page Button */}
     <button
-      onClick={() => loadMoreTickets(currentPage + 1)}
+      onClick={() => fetchTickets(historyTab, currentPage + 1)}
       disabled={currentPage === totalPages}
       className={`px-3 py-1 rounded-lg ${
         currentPage === totalPages
@@ -385,6 +397,7 @@ useEffect(() => {
     </button>
   </div>
 )}
+      {/* End of Pagination Controls */}
     </div>
   </div>
 </div>
