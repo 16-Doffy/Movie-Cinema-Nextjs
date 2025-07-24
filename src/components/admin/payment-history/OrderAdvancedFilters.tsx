@@ -118,7 +118,7 @@ const OrderAdvancedFilters: React.FC<OrderAdvancedFiltersProps> = ({
         >
           <option value="">All Payment Methods</option>
           {paymentMethods.map((pm) => (
-            <option key={pm.id} value={pm.id}>
+            <option key={pm.id} value={pm.name}>
               {pm.name}
             </option>
           ))}

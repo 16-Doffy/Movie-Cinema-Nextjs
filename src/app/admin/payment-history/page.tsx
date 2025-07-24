@@ -158,6 +158,7 @@ const PaymentManagement: React.FC = () => {
     async function fetchPaymentMethods() {
       try {
         const methods = await paymentMethodsApi.getAll();
+        console.log("API /payment-methods result:", methods);
         setTotalPaymentMethods(methods.length);
         setPaymentMethodList(
           methods.map((m) => ({ id: m.id, name: m.method_name }))
@@ -169,6 +170,7 @@ const PaymentManagement: React.FC = () => {
     }
     fetchPaymentMethods();
   }, []);
+  console.log("paymentMethodList for filter", paymentMethodList);
   return (
     <div className="relative min-h-screen">
       <div className="fixed inset-0 pointer-events-none">
@@ -228,7 +230,7 @@ const PaymentManagement: React.FC = () => {
               }}
               onFilterChange={(filters: OrderFilterValues) => {
                 setSearchTerm(filters.search || "");
-                setStatusFilter(filters.status || "all");
+                setStatusFilter((filters.status as any) || "all");
                 setDateFilter(filters.startDate || "", filters.endDate || "");
                 setPaymentMethodFilter(filters.paymentMethod || "");
               }}
