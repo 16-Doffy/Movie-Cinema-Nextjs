@@ -214,11 +214,11 @@ const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number
       endTime: splitDateTime(order.schedule?.end_time).time,
       rawDate: order.schedule?.start_time,
       price: parseFloat(order.total_prices),
-      score: Math.floor(parseFloat(order.total_prices) / 1000),
+      // score: Math.floor(parseFloat(order.total_prices) / 1000),
       promotion: order.promotion?.title ?? '',
       movieName: order.movie?.name ?? 'Unknown',
       status: order.status,
-      // scoreChange: pointInfo?.scoreChange?.toString() ?? '0',
+      score: pointInfo?.scoreChange?.toString() ?? '0',
       exchangePoints: pointInfo?.exchangePoints ?? 0,
     };
   });
