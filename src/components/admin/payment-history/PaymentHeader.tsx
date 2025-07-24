@@ -1,14 +1,86 @@
-import React, { memo } from "react";
-import { RefreshCw, Sparkles } from "lucide-react";
-import { statCards } from "@/constants/orders";
+import React, { memo, useEffect, useState } from "react";
+import {
+  RefreshCw,
+  Sparkles,
+  DollarSign,
+  CheckCircle,
+  Clock,
+  XCircle,
+  CreditCard,
+} from "lucide-react";
+import { paymentMethodsApi } from "@/api/modules/payment-methods";
+
+const statCards = [
+  {
+    key: "totalOrders",
+    label: "Total Orders",
+    icon: DollarSign,
+    gradient: "from-blue-500/20 to-blue-700/20",
+    borderColor: "border-blue-500/30",
+    hoverShadow: "hover:shadow-blue-500/30",
+    iconBg: "bg-blue-700/20",
+    textColor: "text-blue-400",
+  },
+  {
+    key: "totalPaymentMethods",
+    label: "Total Payment Methods",
+    icon: CreditCard,
+    gradient: "from-yellow-500/20 to-yellow-700/20",
+    borderColor: "border-yellow-500/30",
+    hoverShadow: "hover:shadow-yellow-500/30",
+    iconBg: "bg-yellow-700/20",
+    textColor: "text-yellow-400",
+  },
+  {
+    key: "successOrders",
+    label: "Success",
+    icon: CheckCircle,
+    gradient: "from-green-500/20 to-green-700/20",
+    borderColor: "border-green-500/30",
+    hoverShadow: "hover:shadow-green-500/30",
+    iconBg: "bg-green-700/20",
+    textColor: "text-green-400",
+  },
+  {
+    key: "pendingOrders",
+    label: "Pending",
+    icon: Clock,
+    gradient: "from-yellow-500/20 to-yellow-700/20",
+    borderColor: "border-yellow-500/30",
+    hoverShadow: "hover:shadow-yellow-500/30",
+    iconBg: "bg-yellow-700/20",
+    textColor: "text-yellow-400",
+  },
+  {
+    key: "failedOrders",
+    label: "Failed",
+    icon: XCircle,
+    gradient: "from-red-500/20 to-red-700/20",
+    borderColor: "border-red-500/30",
+    hoverShadow: "hover:shadow-red-500/30",
+    iconBg: "bg-red-700/20",
+    textColor: "text-red-400",
+  },
+  {
+    key: "totalRevenue",
+    label: "Revenue",
+    icon: DollarSign,
+    gradient: "from-green-500/20 to-green-700/20",
+    borderColor: "border-green-500/30",
+    hoverShadow: "hover:shadow-green-500/30",
+    iconBg: "bg-green-700/20",
+    textColor: "text-green-400",
+  },
+];
 
 interface OrderHeaderProps {
   statistics: {
     totalOrders: number;
+    totalPaymentMethods: number;
     successOrders: number;
     pendingOrders: number;
     failedOrders: number;
-    totalRevenue: number; // Now comes as number from backend
+    totalRevenue: number;
   };
   onRefresh: () => void;
   loading: boolean;
@@ -17,6 +89,27 @@ interface OrderHeaderProps {
 
 const PaymentHeader: React.FC<OrderHeaderProps> = memo(
   ({ statistics, onRefresh, loading, formatCurrency }) => {
+    const [totalPaymentMethods, setTotalPaymentMethods] = useState(0);
+    const [paymentMethodList, setPaymentMethodList] = useState<
+      { id: number; name: string }[]
+    >([]);
+
+    useEffect(() => {
+      async function fetchPaymentMethods() {
+        try {
+          const methods = await paymentMethodsApi.getAll();
+          setTotalPaymentMethods(methods.length);
+          setPaymentMethodList(
+            methods.map((m) => ({ id: m.id, name: m.method_name }))
+          );
+        } catch {
+          setTotalPaymentMethods(0);
+          setPaymentMethodList([]);
+        }
+      }
+      fetchPaymentMethods();
+    }, []);
+
     return (
       //   <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
       <div>
@@ -38,7 +131,7 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
                 Payment History Management
               </h2>
               <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
-                Track and manage all customer orders in real-time
+                Track and manage payment history in real-time
               </p>
             </div>
             <button
@@ -57,14 +150,19 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
               </div>
             </button>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mt-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mt-8">
             {statCards.map((card, index) => {
               const Icon = card.icon;
-              let value: string | number =
-                statistics[card.key as keyof typeof statistics];
-              if (card.key === "totalRevenue") {
+              let value: string | number;
+
+              if (card.key === "totalPaymentMethods") {
+                value = totalPaymentMethods; // Lấy từ state
+              } else if (card.key === "totalRevenue") {
                 value = formatCurrency(Number(statistics.totalRevenue));
+              } else {
+                value = statistics[card.key as keyof typeof statistics];
               }
+
               return (
                 <div
                   key={card.key}

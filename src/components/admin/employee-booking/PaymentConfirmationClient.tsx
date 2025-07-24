@@ -1,30 +1,16 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import {
-  CheckCircle,
-  CreditCard,
-  User,
-  Star,
-  Zap,
-  Award,
-  Crown,
-  Lock,
-  Camera,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+
+import { CheckCircle, CreditCard, Zap, Lock } from "lucide-react";
 import { PaymentMethodSelect } from "./PaymentMethodSelect";
-import { BarcodeScanner } from "./BarcodeScanner";
-import { useState } from "react";
+import { MemberBenefits } from "./MemberBenefits";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
+  Promotion,
 } from "@/api/types";
-import type { BarcodeScanResult } from "@/api/modules/barcode";
 
 interface PaymentConfirmationProps {
   selectedMovie: EmployeeBookingMovie | null;
@@ -34,34 +20,24 @@ interface PaymentConfirmationProps {
   totalPrice: number;
   customerId: string;
   selectedPaymentMethod: string;
+  selectedPromotion: Promotion | null;
   getCinemaRoomName: (roomId: number) => string;
   onBack: () => void;
   onPayment: (customerId: string | null, paymentMethodId: string) => void;
   onCustomerIdChange: (customerId: string) => void;
   onPaymentMethodChange: (paymentMethodId: string) => void;
+  onPromotionSelect: (promotion: Promotion | null) => void;
 }
 
 export default function PaymentConfirmationClient({
   customerId,
   selectedPaymentMethod,
+  selectedPromotion,
   onCustomerIdChange,
   onPaymentMethodChange,
+  onPromotionSelect,
 }: PaymentConfirmationProps) {
-  const [isScannerOpen, setIsScannerOpen] = useState(false);
-  const [scannedUser, setScannedUser] = useState<
-    BarcodeScanResult["user"] | null
-  >(null);
-  const [scanError, setScanError] = useState<string | null>(null);
-
-  const handleScanSuccess = (
-    customerId: string,
-    userInfo: BarcodeScanResult["user"]
-  ) => {
-    onCustomerIdChange(customerId);
-    setScannedUser(userInfo);
-    setScanError(null);
-    setIsScannerOpen(false);
-  };
+  // Remove the states that are now handled by MemberBenefits component
 
   return (
     <div className="relative">
@@ -89,107 +65,13 @@ export default function PaymentConfirmationClient({
         </div>
 
         <div className="space-y-8 overflow-visible">
-          {/* Enhanced Customer ID Section */}
-          <Card className="p-6  border border-purple-500/30 backdrop-blur-xl shadow-xl shadow-purple-500/10 rounded-2xl hover:-strong transition-all duration-500 animate-slide-up animation-delay-400">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-gradient-to-br from-purple-600/20 to-purple-700/20 border border-purple-500/30 shadow-lg shadow-purple-500/25">
-                  <User className="h-6 w-6 text-purple-400" />
-                </div>
-                <div>
-                  <h3 className="text-purple-300 font-bold text-xl">
-                    Member Benefits
-                  </h3>
-                  <p className="text-purple-200/80 text-sm">
-                    Earn points and enjoy exclusive rewards
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <Star className="h-5 w-5 text-yellow-400 animate-pulse" />
-                <Crown className="h-5 w-5 text-purple-400 animate-bounce-slow" />
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {/* Customer ID Input with Barcode Scanner */}
-              <div className="space-y-3">
-                <div className="flex gap-2">
-                  <Input
-                    type="text"
-                    placeholder="Enter customer ID to earn member points and unlock rewards..."
-                    value={customerId}
-                    onChange={(e) => onCustomerIdChange(e.target.value)}
-                    className="flex-1  bg-gray-800/50 border-purple-500/30 text-white placeholder-gray-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 py-3 text-lg rounded-xl"
-                  />
-                  <Button
-                    onClick={() => setIsScannerOpen(true)}
-                    className="px-4 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white border-0"
-                  >
-                    <Camera className="h-5 w-5" />
-                  </Button>
-                </div>
-
-                {/* Scan Status Display */}
-                {scannedUser && (
-                  <div className=" p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-green-500/20 rounded-lg">
-                        <CheckCircle2 className="h-5 w-5 text-green-400" />
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-green-300 font-semibold">
-                          Member Found!
-                        </p>
-                        <p className="text-green-200 text-sm">
-                          {scannedUser.username || scannedUser.email}
-                          {scannedUser.score &&
-                            ` • ${scannedUser.score} points`}
-                        </p>
-                      </div>
-                      <Award className="h-6 w-6 text-yellow-400 animate-pulse" />
-                    </div>
-                  </div>
-                )}
-
-                {scanError && (
-                  <div className=" p-4 rounded-xl border border-red-500/30 bg-gradient-to-r from-red-500/10 to-red-600/10">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-red-500/20 rounded-lg">
-                        <AlertCircle className="h-5 w-5 text-red-400" />
-                      </div>
-                      <div>
-                        <p className="text-red-300 font-semibold">
-                          Scan Failed
-                        </p>
-                        <p className="text-red-200 text-sm">{scanError}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Manual Entry Status */}
-                {customerId && !scannedUser && !scanError && (
-                  <div className=" p-4 rounded-xl border border-green-500/30 bg-gradient-to-r from-green-500/10 to-emerald-600/10">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 bg-green-500/20 rounded-lg">
-                        <Star className="h-5 w-5 text-green-400" />
-                      </div>
-                      <div>
-                        <p className="text-green-300 font-semibold">
-                          Member Benefits Active!
-                        </p>
-                        <p className="text-green-200 text-sm">
-                          Customer ID: {customerId}
-                        </p>
-                      </div>
-                      <Award className="h-6 w-6 text-yellow-400 animate-pulse ml-auto" />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </Card>
+          {/* Member Benefits Section */}
+          <MemberBenefits
+            customerId={customerId}
+            onCustomerIdChange={onCustomerIdChange}
+            onPromotionSelect={onPromotionSelect}
+            selectedPromotion={selectedPromotion}
+          />
 
           {/* Enhanced Payment Method Selection */}
           <Card className="p-6  border border-blue-500/30 backdrop-blur-xl shadow-xl shadow-blue-500/10 rounded-2xl hover:-strong transition-all duration-500 animate-slide-up animation-delay-600 overflow-visible">
@@ -222,13 +104,6 @@ export default function PaymentConfirmationClient({
           </Card>
         </div>
       </Card>
-
-      {/* Barcode Scanner Modal */}
-      <BarcodeScanner
-        isOpen={isScannerOpen}
-        onClose={() => setIsScannerOpen(false)}
-        onScanSuccess={handleScanSuccess}
-      />
     </div>
   );
 }

@@ -26,6 +26,11 @@ import PaymentStatisticsSummary, {
 import PaymentHeader from "@/components/admin/payment-history/PaymentHeader";
 import { paymentMethodsApi } from "@/api/modules/payment-methods";
 import { DailyOrderReport } from "@/api/modules/payment-methods";
+import PaymentMethodRevenueChart from "@/components/admin/payment-history/PaymentMethodRevenueChart";
+import { PaymentMethodEntity } from "@/api/modules/payment-methods";
+import OrderAdvancedFilters, {
+  OrderFilterValues,
+} from "@/components/admin/payment-history/OrderAdvancedFilters";
 const PaymentManagement: React.FC = () => {
   const {
     orders,
@@ -75,6 +80,21 @@ const PaymentManagement: React.FC = () => {
   const [paymentStatistics, setPaymentStatistics] = useState<
     PaymentStatistic[]
   >([]);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    // Ưu tiên startDate nếu có, nếu không lấy ngày hôm nay
+    if (startDate) return startDate;
+    const today = new Date();
+    return today.toISOString().slice(0, 10);
+  });
+  const [totalPaymentMethods, setTotalPaymentMethods] = useState(0);
+  const [paymentMethodList, setPaymentMethodList] = useState<
+    { id: string | number; name: string }[]
+  >([]);
+  const statusList = [
+    { value: "success", label: "Success" },
+    { value: "pending", label: "Pending" },
+    { value: "failed", label: "Failed" },
+  ];
 
   const hasActiveFilters =
     searchTerm ||
@@ -129,6 +149,26 @@ const PaymentManagement: React.FC = () => {
       fetchData();
     }
   }, [startDate]);
+
+  useEffect(() => {
+    if (startDate) setSelectedDate(startDate);
+  }, [startDate]);
+
+  useEffect(() => {
+    async function fetchPaymentMethods() {
+      try {
+        const methods = await paymentMethodsApi.getAll();
+        setTotalPaymentMethods(methods.length);
+        setPaymentMethodList(
+          methods.map((m) => ({ id: m.id, name: m.method_name }))
+        );
+      } catch {
+        setTotalPaymentMethods(0);
+        setPaymentMethodList([]);
+      }
+    }
+    fetchPaymentMethods();
+  }, []);
   return (
     <div className="relative min-h-screen">
       <div className="fixed inset-0 pointer-events-none">
@@ -141,13 +181,15 @@ const PaymentManagement: React.FC = () => {
         <h1 className="sr-only">Payment Management Dashboard</h1>
 
         <section className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up">
-          <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
-
+          <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent pointer-events-none" />
           <div className="relative p-8 md:p-12 group">
             <PaymentHeader
-              statistics={statistics}
+              statistics={{
+                ...statistics,
+                totalPaymentMethods,
+              }}
               onRefresh={refreshOrders}
               loading={loading}
               formatCurrency={formatCurrency}
@@ -155,23 +197,43 @@ const PaymentManagement: React.FC = () => {
           </div>
         </section>
 
+        {/* DatePicker và Chart tách riêng phía dưới header */}
+        <div className="flex flex-col md:flex-row md:items-center gap-4 mt-6">
+          <label className="font-medium text-lg text-white flex items-center gap-2">
+            <span>Chọn ngày:</span>
+            <input
+              type="date"
+              className="bg-gray-800 text-white rounded px-3 py-1 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400"
+              value={selectedDate}
+              onChange={(e) => setSelectedDate(e.target.value)}
+              max={new Date().toISOString().slice(0, 10)}
+            />
+          </label>
+        </div>
+        <PaymentMethodRevenueChart selectedDate={selectedDate} />
+
         <div className="mb-4">
           <PaymentStatisticsSummary />
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex-1">
-            <OrderFilters
-              searchTerm={searchTerm}
-              statusFilter={statusFilter}
-              startDate={startDate}
-              endDate={endDate}
-              paymentMethodFilter={paymentMethodFilter}
-              onSearchChange={setSearchTerm}
-              onStatusChange={setStatusFilter}
-              onDateRangeChange={setDateFilter}
-              onPaymentMethodChange={setPaymentMethodFilter}
-              onClearFilters={clearFilters}
+            <OrderAdvancedFilters
+              filters={{
+                search: searchTerm,
+                status: statusFilter,
+                paymentMethod: paymentMethodFilter,
+                startDate,
+                endDate,
+              }}
+              onFilterChange={(filters: OrderFilterValues) => {
+                setSearchTerm(filters.search || "");
+                setStatusFilter(filters.status || "all");
+                setDateFilter(filters.startDate || "", filters.endDate || "");
+                setPaymentMethodFilter(filters.paymentMethod || "");
+              }}
+              paymentMethods={paymentMethodList}
+              statusList={statusList}
             />
           </div>
           <div className="flex-shrink-0">

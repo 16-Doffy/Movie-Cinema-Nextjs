@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { CalendarIcon } from "lucide-react";
+import ReactApexChart from "react-apexcharts";
 
 export interface PaymentStatistic {
   method: string;
@@ -45,6 +46,90 @@ const mapDailyToPaymentStats = (
       total: item.totalOrders,
     }));
 };
+
+export function RevenueCard({ totalRevenue }: { totalRevenue: number }) {
+  return (
+    <Card className="mb-4 bg-gradient-to-r from-blue-900 to-blue-700 text-white shadow-lg">
+      <CardHeader>
+        <CardTitle className="text-lg">Total Revenue</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="text-3xl font-bold">
+          {totalRevenue.toLocaleString("en-US")} ₫
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+export function PaymentRevenueBarChart({
+  data,
+}: {
+  data: { method: string; revenue: number }[];
+}) {
+  const chartOptions = {
+    chart: { type: "bar", toolbar: { show: false } },
+    xaxis: { categories: data.map((d) => d.method) },
+    colors: ["#38bdf8"],
+    dataLabels: { enabled: false },
+    plotOptions: { bar: { borderRadius: 4, columnWidth: "40%" } },
+  };
+
+  const chartSeries = [
+    {
+      name: "Revenue",
+      data: data.map((d) => d.revenue),
+    },
+  ];
+
+  return (
+    <div className="bg-gray-800 rounded-lg p-4 mb-4">
+      <div className="text-white font-semibold mb-2">
+        Revenue by Payment Method
+      </div>
+      <ReactApexChart
+        options={chartOptions}
+        series={chartSeries}
+        type="bar"
+        height={300}
+      />
+    </div>
+  );
+}
+
+export function PaymentMethodList({
+  data,
+}: {
+  data: {
+    method: string;
+    revenue: number;
+    successful: number;
+    failed: number;
+  }[];
+}) {
+  return (
+    <div className="bg-gray-800 rounded-lg p-4">
+      <div className="text-white font-semibold mb-2">
+        Payment Method Details
+      </div>
+      <ul>
+        {data.map((item) => (
+          <li
+            key={item.method}
+            className="flex justify-between items-center border-b border-gray-700 py-2"
+          >
+            <span className="font-medium">{item.method}</span>
+            <span className="text-blue-400">
+              {item.revenue.toLocaleString("en-US")} ₫
+            </span>
+            <span className="text-green-400">✔ {item.successful}</span>
+            <span className="text-red-400">✖ {item.failed}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const PaymentStatisticsSummary: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(

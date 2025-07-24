@@ -14,6 +14,7 @@ export { ordersApi } from "./modules/orders";
 export { paymentMethodsApi } from "./modules/payment-methods";
 export { overviewApi } from "./modules/overview";
 export { barcodeApi } from "./modules/barcode";
+export { userManagementApi } from "./modules/user-management";
 
 // Export utilities
 export * from "./utils";
@@ -62,13 +63,28 @@ export type {
 export type {
   OverviewSummary,
   OverviewResponse,
-  AverageOrderValueResponse,
-  CustomerRetentionResponse,
+  CustomerRetention,
   PeakHoursAnalysis,
   MoviePerformance,
+  TicketTypeSale,
+  BestSellingCombo,
+  TopMovie,
+  TopCustomer,
 } from "./modules/overview";
 
 // Re-export barcode types
 export type {
   BarcodeScanResult,
 } from "./modules/barcode";
+
+// Re-export user management types
+export type {
+  UserManagement,
+  UserManagementResponse,
+  UserFilters,
+  CreateUserRequest,
+  UpdateUserRequest,
+  Role,
+  Permission,
+  UserStats,
+} from "./types";
