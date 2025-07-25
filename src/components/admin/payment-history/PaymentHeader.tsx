@@ -8,7 +8,10 @@ import {
   XCircle,
   CreditCard,
 } from "lucide-react";
-import { paymentMethodsApi, AllPaymentGatewayStatus } from "@/api/modules/payment-methods";
+import {
+  paymentMethodsApi,
+  AllPaymentGatewayStatus,
+} from "@/api/modules/payment-methods";
 
 const statCards = [
   {
@@ -98,30 +101,35 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
     });
 
     const fetchPaymentData = useCallback(async () => {
-      setPaymentMethodsData(prev => ({ ...prev, loading: true, error: null }));
-      
+      setPaymentMethodsData((prev) => ({
+        ...prev,
+        loading: true,
+        error: null,
+      }));
+
       try {
         // Gọi song song để tối ưu performance
         const [methods, gatewayStatus] = await Promise.all([
           paymentMethodsApi.getAll(),
-          paymentMethodsApi.getAllStatus()
+          paymentMethodsApi.getAllStatus(),
         ]);
 
         setPaymentMethodsData({
-          totalMethods: methods.filter(m => m.is_active && !m.is_deleted).length,
+          totalMethods: methods.filter((m) => m.is_active && !m.is_deleted)
+            .length,
           methodsList: methods
-            .filter(m => m.is_active && !m.is_deleted)
-            .map(m => ({ id: m.id, name: m.method_name })),
+            .filter((m) => m.is_active && !m.is_deleted)
+            .map((m) => ({ id: m.id, name: m.name })),
           gatewayStatus,
           loading: false,
           error: null,
         });
       } catch (error) {
-        console.error('Failed to fetch payment data:', error);
-        setPaymentMethodsData(prev => ({
+        console.error("Failed to fetch payment data:", error);
+        setPaymentMethodsData((prev) => ({
           ...prev,
           loading: false,
-          error: 'Không thể tải dữ liệu phương thức thanh toán',
+          error: "Không thể tải dữ liệu phương thức thanh toán",
         }));
       }
     }, []);
@@ -179,7 +187,9 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
               <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center gap-3">
                 <RefreshCw
-                  className={`w-5 h-5 ${(loading || paymentMethodsData.loading) ? "animate-spin" : ""}`}
+                  className={`w-5 h-5 ${
+                    loading || paymentMethodsData.loading ? "animate-spin" : ""
+                  }`}
                 />
                 <span>Refresh Data</span>
                 <Sparkles className="h-4 w-4" />
@@ -198,7 +208,10 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
               } else if (card.key === "totalRevenue") {
                 value = formatCurrency(Number(enhancedStatistics.totalRevenue));
               } else {
-                value = enhancedStatistics[card.key as keyof typeof enhancedStatistics];
+                value =
+                  enhancedStatistics[
+                    card.key as keyof typeof enhancedStatistics
+                  ];
               }
 
               return (

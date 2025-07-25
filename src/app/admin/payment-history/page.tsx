@@ -161,9 +161,7 @@ const PaymentManagement: React.FC = () => {
         const methods = await paymentMethodsApi.getAll();
         console.log("API /payment-methods result:", methods);
         setTotalPaymentMethods(methods.length);
-        setPaymentMethodList(
-          methods.map((m) => ({ id: m.id, name: m.method_name }))
-        );
+        setPaymentMethodList(methods.map((m) => ({ id: m.id, name: m.name })));
       } catch {
         setTotalPaymentMethods(0);
         setPaymentMethodList([]);

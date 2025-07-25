@@ -2,7 +2,7 @@ import { fetcher, buildUrl, handleApiError } from "../index";
 
 export interface PaymentMethodEntity {
   id: number;
-  method_name: string;
+  name: string;
   description?: string;
   is_active: boolean;
   is_deleted: boolean;
