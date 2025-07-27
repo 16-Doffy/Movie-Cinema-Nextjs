@@ -9,6 +9,7 @@ export { promotionsApi } from "./modules/promotions";
 export { usersApi } from "./modules/users";
 export { cinemaRoomsApi } from "./modules/cinema-rooms";
 export { productsApi } from "./modules/products";
+export { productsServerApi } from "./modules/products-server";
 export { seatsApi } from "./modules/seats";
 export { ordersApi } from "./modules/orders";
 export { paymentMethodsApi } from "./modules/payment-methods";
