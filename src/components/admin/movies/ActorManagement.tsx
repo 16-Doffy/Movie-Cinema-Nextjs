@@ -12,10 +12,22 @@ import {
   ActorEmptyState,
   ActorErrorAlert,
 } from "./actor-management";
+import { Pagination } from "@/components/ui/pagination";
+import { Card } from "@/components/ui/card";
 
-interface ActorManagementProps {}
+interface ActorManagementProps {
+  initialActors?: Actor[];
+  initialStats?: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+}
 
-export function ActorManagement({}: ActorManagementProps) {
+export function ActorManagement({
+  initialActors = [],
+  initialStats = { total: 0, active: 0, deleted: 0 },
+}: ActorManagementProps) {
   const {
     // State
     searchTerm,
@@ -33,6 +45,14 @@ export function ActorManagement({}: ActorManagementProps) {
     showDetailModal,
     setShowDetailModal,
 
+    // Pagination
+    currentPage,
+    itemsPerPage,
+    totalItems,
+    totalPages,
+    goToPage,
+    changeItemsPerPage,
+
     // Computed
     actors,
     stats,
@@ -49,7 +69,7 @@ export function ActorManagement({}: ActorManagementProps) {
     handleResetFilters,
     clearSearch,
     dismissError,
-  } = useActorManagement();
+  } = useActorManagement({ initialActors, initialStats });
 
   return (
     <div className="relative">
@@ -94,7 +114,7 @@ export function ActorManagement({}: ActorManagementProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 animate-slide-up animation-delay-600">
           {actors.map((actor: Actor, index: number) => (
             <ActorCard
-                key={actor.id}
+              key={actor.id}
               actor={actor}
               index={index}
               onEdit={handleEditClick}
@@ -112,6 +132,24 @@ export function ActorManagement({}: ActorManagementProps) {
             filterStatus={filterStatus}
             onCreateClick={handleCreateClick}
           />
+        )}
+
+        {/* Pagination */}
+        {!loading && actors.length > 0 && totalPages > 1 && (
+          <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in mt-3">
+            <div className="p-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+                onPageChange={goToPage}
+                onItemsPerPageChange={changeItemsPerPage}
+                showItemsPerPage={true}
+                itemsPerPageOptions={[8, 12, 16, 20, 32, 40]}
+              />
+            </div>
+          </Card>
         )}
 
         {/* Actor Detail Modal */}

@@ -1528,7 +1528,14 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Genre Management
               </h2>
-              <GenreManagement />
+              <GenreManagement 
+                initialGenres={genres}
+                initialStats={{
+                  total: metadata?.genres?.total || genres.length,
+                  active: metadata?.genres?.active || genres.filter(g => !g.is_deleted).length,
+                  deleted: metadata?.genres?.deleted || genres.filter(g => g.is_deleted).length,
+                }}
+              />
             </div>
           )}
 
@@ -1544,7 +1551,14 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Actor Management
               </h2>
-              <ActorManagement />
+              <ActorManagement 
+                initialActors={actors}
+                initialStats={{
+                  total: metadata?.actors?.total || actors.length,
+                  active: metadata?.actors?.active || actors.filter(a => !a.is_deleted).length,
+                  deleted: metadata?.actors?.deleted || actors.filter(a => a.is_deleted).length,
+                }}
+              />
             </div>
           )}
 
@@ -1560,7 +1574,14 @@ export function MovieList({
               <h2 className="text-2xl font-bold mb-6 text-foreground">
                 Version Management
               </h2>
-              <VersionManagement />
+              <VersionManagement 
+                initialVersions={versions}
+                initialStats={{
+                  total: metadata?.versions?.total || versions.length,
+                  active: metadata?.versions?.active || versions.filter(v => !v.is_deleted).length,
+                  deleted: metadata?.versions?.deleted || versions.filter(v => v.is_deleted).length,
+                }}
+              />
             </div>
           )}
 

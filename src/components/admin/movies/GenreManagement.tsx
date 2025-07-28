@@ -13,11 +13,23 @@ import {
   GenreErrorAlert,
   GenreLoadingSkeleton,
 } from "./genre-management";
-import { TrendingUp, Grid3x3 } from "lucide-react";
+import { TrendingUp } from "lucide-react";
+import { Pagination } from "@/components/ui/pagination";
+import { Card } from "@/components/ui/card";
 
-interface GenreManagementProps {}
+interface GenreManagementProps {
+  initialGenres?: Genre[];
+  initialStats?: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+}
 
-export function GenreManagement({}: GenreManagementProps) {
+export function GenreManagement({
+  initialGenres = [],
+  initialStats = { total: 0, active: 0, deleted: 0 },
+}: GenreManagementProps) {
   const {
     // State
     searchTerm,
@@ -32,6 +44,14 @@ export function GenreManagement({}: GenreManagementProps) {
     error,
     showDeleteDialog,
     setShowDeleteDialog,
+
+    // Pagination
+    currentPage,
+    itemsPerPage,
+    totalItems,
+    totalPages,
+    goToPage,
+    changeItemsPerPage,
 
     // Computed
     genres,
@@ -49,7 +69,7 @@ export function GenreManagement({}: GenreManagementProps) {
     handleResetFilters,
     clearSearch,
     dismissError,
-  } = useGenreManagement();
+  } = useGenreManagement({ initialGenres, initialStats });
 
   return (
     <div className="relative">
@@ -133,6 +153,24 @@ export function GenreManagement({}: GenreManagementProps) {
               </div>
             ))}
           </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && genres.length > 0 && totalPages > 1 && (
+          <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in mt-3">
+            <div className="p-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+                onPageChange={goToPage}
+                onItemsPerPageChange={changeItemsPerPage}
+                showItemsPerPage={true}
+                itemsPerPageOptions={[9, 12, 18, 36]}
+              />
+            </div>
+          </Card>
         )}
 
         {/* Delete Confirmation Modal */}
