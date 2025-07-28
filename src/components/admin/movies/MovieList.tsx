@@ -5,25 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Alert from "@/components/ui/Alert";
-import {
-  Edit,
-  Trash2,
-  Plus,
-  Search,
-  Calendar,
-  Clock,
-  Users,
-  Tag,
-  AlertTriangle,
-  RotateCcw,
-  X as XMarkIcon,
-  Film,
-  Monitor,
-  Filter,
-  Grid3X3,
-  List,
-  ChevronDown,
-} from "lucide-react";
+import { Plus, Users, Tag, AlertTriangle, Film, Monitor } from "lucide-react";
 import {
   Movie,
   Genre,
@@ -37,10 +19,26 @@ import { MovieForm } from "./MovieForm";
 import { GenreManagement } from "./GenreManagement";
 import { VersionManagement } from "./VersionManagement";
 import { ActorManagement } from "./ActorManagement";
-import { formatDate, toDate } from "@/lib/utils";
+import { toDate } from "@/lib/utils";
 import { Pagination } from "@/components/ui/pagination";
-import Image from "next/image";
-import { staggeredAnimations } from "@/utils/animationUtils";
+import {
+  DeleteConfirmationModal,
+  EmptyState,
+  LoadingState,
+  MovieGrid,
+  MovieFilters,
+} from "./movie-management";
+
+// Staggered animations utility - only used for remaining elements
+const staggeredAnimations = {
+  fadeIn: (index: number, delay: number = 50) => ({
+    animationDelay: `${index * delay}ms`,
+    animationDuration: "500ms",
+    animationFillMode: "both",
+    animationName: "fadeInUp",
+  }),
+};
+
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback?: React.ReactNode },
   { hasError: boolean; error?: Error }
@@ -123,6 +121,16 @@ interface MovieListProps {
   onRestoreGenre?: (id: number) => Promise<boolean>;
   onRestoreActor?: (id: number) => Promise<boolean>;
   onRestoreVersion?: (id: number) => Promise<boolean>;
+  onCreateClick?: () => void;
+  onEditClick?: (movie: Movie) => void;
+  onActiveTabChange?: (tab: TabType) => void;
+  // External create triggers for other tabs
+  genreCreateTrigger?: boolean;
+  actorCreateTrigger?: boolean;
+  versionCreateTrigger?: boolean;
+  onGenreCreateReset?: () => void;
+  onActorCreateReset?: () => void;
+  onVersionCreateReset?: () => void;
   currentPage?: number;
   itemsPerPage?: number;
   totalItems?: number;
@@ -145,107 +153,6 @@ interface DeleteDialogState {
   type: "soft" | "hard";
 }
 
-interface OptimizedImageProps {
-  src: string;
-  alt: string;
-  fill?: boolean;
-  sizes?: string;
-  className?: string;
-  onLoadError?: () => void;
-  fallbackComponent?: React.ReactNode;
-}
-
-const OptimizedImage: React.FC<OptimizedImageProps> = ({
-  src,
-  alt,
-  fill = false,
-  sizes,
-  className,
-  onLoadError,
-  fallbackComponent,
-}) => {
-  const [imageError, setImageError] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [retryCount, setRetryCount] = useState(0);
-  const maxRetries = 2;
-
-  const handleError = useCallback(() => {
-    if (retryCount < maxRetries) {
-      setRetryCount((prev) => prev + 1);
-      setIsLoading(true);
-      // Small delay before retry
-      setTimeout(() => {
-        setIsLoading(false);
-      }, 1000);
-    } else {
-      setImageError(true);
-      setIsLoading(false);
-      onLoadError?.();
-
-      // Log error for debugging in development
-      if (process.env.NODE_ENV === "development") {
-        console.warn(
-          `Failed to load image after ${maxRetries} retries: ${src}`
-        );
-      }
-    }
-  }, [src, onLoadError, retryCount, maxRetries]);
-
-  const handleLoad = useCallback(() => {
-    setIsLoading(false);
-    setImageError(false);
-    setRetryCount(0);
-  }, []);
-
-  // Reset states when src changes
-  useEffect(() => {
-    setImageError(false);
-    setIsLoading(true);
-    setRetryCount(0);
-  }, [src]);
-
-  if (imageError) {
-    return (
-      fallbackComponent || (
-        <div
-          className="w-full h-full bg-muted flex items-center justify-center"
-          role="img"
-          aria-label={`Failed to load image: ${alt}`}
-        >
-          <Film className="h-6 w-6 text-muted-foreground" />
-        </div>
-      )
-    );
-  }
-
-  return (
-    <>
-      <Image
-        src={src}
-        alt={alt}
-        fill={fill}
-        sizes={sizes}
-        className={className}
-        onError={handleError}
-        onLoad={handleLoad}
-        loading="lazy"
-        quality={75}
-        placeholder="blur"
-        blurDataURL="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIwIiBoZWlnaHQ9IjMyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiLz4="
-        priority={false}
-      />
-      {isLoading && (
-        <div
-          className="absolute inset-0 bg-muted animate-pulse flex items-center justify-center"
-          aria-hidden="true"
-        >
-          <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-        </div>
-      )}
-    </>
-  );
-};
-
 export function MovieList({
   movies,
   genres,
@@ -261,12 +168,15 @@ export function MovieList({
   onSoftDeleteMovie,
   onRestoreMovie,
   onClearError,
-  onGenresChange,
-  onActorsChange,
-  onVersionsChange,
-  onRestoreGenre,
-  onRestoreActor,
-  onRestoreVersion,
+  onCreateClick,
+  onEditClick,
+  onActiveTabChange,
+  genreCreateTrigger,
+  actorCreateTrigger,
+  versionCreateTrigger,
+  onGenreCreateReset,
+  onActorCreateReset,
+  onVersionCreateReset,
   currentPage = 1,
   itemsPerPage = 12,
   totalItems = 0,
@@ -292,6 +202,15 @@ export function MovieList({
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<"name" | "date" | "status">("name");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+
+  // Helper function to handle tab changes
+  const handleTabChange = useCallback(
+    (newTab: TabType) => {
+      setActiveTab(newTab);
+      onActiveTabChange?.(newTab);
+    },
+    [onActiveTabChange]
+  );
 
   // Helper function for status sorting
   const getMovieStatusPriority = useCallback((movie: Movie) => {
@@ -463,14 +382,22 @@ export function MovieList({
   }, [onClearFilters, onPageChange]);
 
   const handleCreateClick = useCallback(() => {
-    setSelectedMovie(null);
-    setShowForm(true);
-  }, []);
+    if (onCreateClick) {
+      onCreateClick();
+    } else {
+      setSelectedMovie(null);
+      setShowForm(true);
+    }
+  }, [onCreateClick]);
 
   const handleEditClick = useCallback((movie: Movie) => {
-    setSelectedMovie(movie);
-    setShowForm(true);
-  }, []);
+    if (onEditClick) {
+      onEditClick(movie);
+    } else {
+      setSelectedMovie(movie);
+      setShowForm(true);
+    }
+  }, [onEditClick]);
 
   const handleFormSubmit = useCallback(
     async (data: CreateMovieDto | UpdateMovieDto) => {
@@ -520,49 +447,6 @@ export function MovieList({
     [onRestoreMovie]
   );
 
-  const getStatusBadge = (movie: Movie) => {
-    if (movie.is_deleted) {
-      return (
-        <Badge className="bg-gray-600/90 text-white border-gray-500 hover:bg-gray-600">
-          Deleted
-        </Badge>
-      );
-    }
-
-    const now = new Date();
-    const startDate = toDate(movie.from_date);
-    const endDate = toDate(movie.to_date);
-
-    // Handle invalid dates gracefully
-    if (!startDate || !endDate) {
-      return (
-        <Badge className="bg-gray-600/90 text-white border-gray-500 hover:bg-gray-600">
-          Unknown
-        </Badge>
-      );
-    }
-
-    if (now < startDate) {
-      return (
-        <Badge className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-blue-500 hover:from-blue-700 hover:to-indigo-700">
-          Upcoming
-        </Badge>
-      );
-    } else if (now >= startDate && now <= endDate) {
-      return (
-        <Badge className="bg-gradient-to-r from-emerald-600 to-green-600 text-white border-emerald-500 hover:from-emerald-700 hover:to-green-700">
-          Now Showing
-        </Badge>
-      );
-    } else {
-      return (
-        <Badge className="bg-gradient-to-r from-slate-600 to-gray-600 text-white border-slate-500 hover:from-slate-700 hover:to-gray-700">
-          Ended
-        </Badge>
-      );
-    }
-  };
-
   // Add keyboard navigation for tabs
   const handleTabKeyDown = useCallback(
     (event: React.KeyboardEvent, tabId: TabType) => {
@@ -574,24 +458,24 @@ export function MovieList({
         case "ArrowRight":
           event.preventDefault();
           nextIndex = (currentIndex + 1) % tabs.length;
-          setActiveTab(tabs[nextIndex]);
+          handleTabChange(tabs[nextIndex]);
           break;
         case "ArrowLeft":
           event.preventDefault();
           nextIndex = currentIndex === 0 ? tabs.length - 1 : currentIndex - 1;
-          setActiveTab(tabs[nextIndex]);
+          handleTabChange(tabs[nextIndex]);
           break;
         case "Home":
           event.preventDefault();
-          setActiveTab(tabs[0]);
+          handleTabChange(tabs[0]);
           break;
         case "End":
           event.preventDefault();
-          setActiveTab(tabs[tabs.length - 1]);
+          handleTabChange(tabs[tabs.length - 1]);
           break;
       }
     },
-    []
+    [handleTabChange]
   );
 
   // Use metadata for optimized badge counts, fallback to filtered arrays
@@ -700,7 +584,7 @@ export function MovieList({
                     <button
                       key={tab.id}
                       id={`tab-${tab.id}`}
-                      onClick={() => setActiveTab(tab.id)}
+                      onClick={() => handleTabChange(tab.id)}
                       onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
                       className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
                         isActive
@@ -801,693 +685,40 @@ export function MovieList({
               ) : (
                 <>
                   {/* Enhanced Movie Filters and Controls */}
-                  <Card className="glass-effect border mb-8 border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
-                    <div className="p-6">
-                      <h2 className="text-2xl font-bold mb-6 text-foreground">
-                        Movie Collection
-                      </h2>
-                      {/* Main Controls Row */}
-                      <div className="flex flex-col lg:flex-row gap-4 mb-4">
-                        <div className="flex-1">
-                          <div className="relative group">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors duration-300" />
-                            <input
-                              type="text"
-                              placeholder="Search movies by name or director..."
-                              value={searchTerm}
-                              onChange={(e) =>
-                                handleSearchChange(e.target.value)
-                              }
-                              className="w-full pl-10 pr-12 py-3 glass-effect border border-border/50 rounded-xl text-foreground placeholder-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong focus:glass-effect-strong transition-all duration-300"
-                              aria-label="Search movies by name or director"
-                              aria-describedby="search-help"
-                              role="searchbox"
-                              autoComplete="off"
-                            />
-                            {searchTerm && (
-                              <button
-                                onClick={() => handleSearchChange("")}
-                                className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 text-muted-foreground hover:text-primary transition-colors duration-300 hover:glass-effect rounded-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-                                aria-label="Clear search"
-                                title="Clear search"
-                              >
-                                <XMarkIcon className="h-4 w-4" />
-                              </button>
-                            )}
-                            {/* Hidden help text for screen readers */}
-                            <div id="search-help" className="sr-only">
-                              Search movies by name or director. Use the clear
-                              button to reset your search.
-                            </div>
-                            {/* Search shimmer effect */}
-                            {searchTerm && (
-                              <div className="absolute inset-0 pointer-events-none overflow-hidden rounded-xl">
-                                <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-primary/5 to-transparent animate-shimmer"></div>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex gap-3">
-                          {/* View Mode Toggle */}
-                          <div
-                            className="flex items-center gap-2 glass-effect border border-border/50 rounded-lg p-1"
-                            role="group"
-                            aria-label="View mode selection"
-                          >
-                            <Button
-                              variant={
-                                viewMode === "grid" ? "default" : "ghost"
-                              }
-                              size="sm"
-                              onClick={() => setViewMode("grid")}
-                              className={`transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
-                                viewMode === "grid"
-                                  ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
-                                  : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
-                              }`}
-                              aria-label="Grid view"
-                              aria-pressed={viewMode === "grid"}
-                              title="Grid view"
-                            >
-                              <Grid3X3 className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant={
-                                viewMode === "list" ? "default" : "ghost"
-                              }
-                              size="sm"
-                              onClick={() => setViewMode("list")}
-                              className={`transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
-                                viewMode === "list"
-                                  ? "bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg"
-                                  : "text-muted-foreground hover:text-foreground hover:bg-primary/10"
-                              }`}
-                              aria-label="List view"
-                              aria-pressed={viewMode === "list"}
-                              title="List view"
-                            >
-                              <List className="h-4 w-4" />
-                            </Button>
-                          </div>
-
-                          {/* Advanced Filters Toggle */}
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => setShowFilters(!showFilters)}
-                            className="text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all duration-300 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-                            aria-expanded={showFilters}
-                            aria-controls="advanced-filters"
-                            aria-label={`${
-                              showFilters ? "Hide" : "Show"
-                            } advanced filters`}
-                          >
-                            <Filter className="h-4 w-4 mr-2" />
-                            Filters
-                            <ChevronDown
-                              className={`h-4 w-4 ml-2 transition-transform duration-300 ${
-                                showFilters ? "rotate-180" : ""
-                              }`}
-                              aria-hidden="true"
-                            />
-                          </Button>
-
-                          <Button
-                            onClick={handleResetFilters}
-                            variant="outline"
-                            className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300 hover:shadow-lg focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-                            aria-label="Reset all filters and search"
-                            title="Reset all filters and search"
-                          >
-                            <RotateCcw className="h-4 w-4 mr-2" />
-                            Reset
-                          </Button>
-
-                          <Button
-                            onClick={handleCreateClick}
-                            className="bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
-                            aria-label="Add new movie"
-                            title="Add new movie"
-                          >
-                            <Plus className="h-4 w-4 mr-2" />
-                            Add Movie
-                          </Button>
-                        </div>
-                      </div>
-
-                      {/* Advanced Filters Panel */}
-                      {showFilters && (
-                        <div
-                          id="advanced-filters"
-                          className="grid grid-cols-1 md:grid-cols-3 gap-4 p-6 glass-effect rounded-xl border border-border/30 animate-fade-in"
-                          role="region"
-                          aria-label="Advanced filter options"
-                        >
-                          <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                              Status Filter
-                            </label>
-                            <select
-                              value={filterStatus}
-                              onChange={(e) =>
-                                handleFilterChange(
-                                  e.target.value as "all" | "active" | "deleted"
-                                )
-                              }
-                              className="w-full rounded-lg border border-border/50 glass-effect px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong transition-all duration-300"
-                            >
-                              <option value="all">All Movies</option>
-                              <option value="active">Active Movies</option>
-                              <option value="deleted">Deleted Movies</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                              Sort By
-                            </label>
-                            <select
-                              value={sortBy}
-                              onChange={(e) =>
-                                handleSortChange(
-                                  e.target.value as "name" | "date" | "status"
-                                )
-                              }
-                              className="w-full rounded-lg border border-border/50 glass-effect px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong transition-all duration-300"
-                            >
-                              <option value="name">Movie Name</option>
-                              <option value="date">Release Date</option>
-                              <option value="status">Status</option>
-                            </select>
-                          </div>
-
-                          <div>
-                            <label className="block text-sm font-medium text-foreground mb-2">
-                              Sort Order
-                            </label>
-                            <select
-                              value={sortOrder}
-                              onChange={(e) =>
-                                setSortOrder(e.target.value as "asc" | "desc")
-                              }
-                              className="w-full rounded-lg border border-border/50 glass-effect px-3 py-2 text-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 hover:glass-effect-strong transition-all duration-300"
-                            >
-                              <option value="asc">Ascending</option>
-                              <option value="desc">Descending</option>
-                            </select>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </Card>
+                  <MovieFilters
+                    searchTerm={searchTerm}
+                    onSearchChange={handleSearchChange}
+                    viewMode={viewMode}
+                    onViewModeChange={setViewMode}
+                    showFilters={showFilters}
+                    onToggleFilters={() => setShowFilters(!showFilters)}
+                    onResetFilters={handleResetFilters}
+                    onCreateClick={handleCreateClick}
+                    filterStatus={filterStatus}
+                    onFilterChange={handleFilterChange}
+                    sortBy={sortBy}
+                    onSortChange={handleSortChange}
+                    sortOrder={sortOrder}
+                    onSortOrderChange={setSortOrder}
+                  />
 
                   {/* Enhanced Movie Grid */}
                   {loading ? (
-                    <section
-                      aria-label="Loading movies"
-                      role="region"
-                      className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 animate-fade-in"
-                    >
-                      {[...Array(12)].map((_, i) => (
-                        <Card
-                          key={i}
-                          className="glass-effect border border-border/30 backdrop-blur-sm hover:glass-effect-strong transition-all duration-300 overflow-hidden"
-                          style={staggeredAnimations.pulse(i, 50)}
-                        >
-                          <div className="aspect-[2/3] relative bg-gradient-to-br from-gray-700/50 to-gray-800/50 shimmer-effect"></div>
-                          <div className="p-2 space-y-2">
-                            <div className="h-4 bg-gradient-to-r from-gray-600/50 to-gray-700/50 rounded shimmer-effect"></div>
-                            <div className="h-3 bg-gradient-to-r from-gray-700/50 to-gray-800/50 rounded w-3/4 shimmer-effect"></div>
-                            <div className="h-3 bg-gradient-to-r from-gray-700/50 to-gray-800/50 rounded w-1/2 shimmer-effect"></div>
-                            <div className="flex gap-1 pt-1">
-                              <div className="h-6 bg-gradient-to-r from-gray-600/50 to-gray-700/50 rounded flex-1 shimmer-effect"></div>
-                              <div className="h-6 bg-gradient-to-r from-gray-700/50 to-gray-800/50 rounded w-8 shimmer-effect"></div>
-                            </div>
-                          </div>
-                        </Card>
-                      ))}
-                    </section>
+                    <LoadingState />
                   ) : allFilteredMovies.length === 0 ? (
-                    <Card className="glass-effect-ultra border border-primary/20 shadow-2xl shadow-primary/10 backdrop-blur-2xl relative overflow-hidden animate-fade-in">
-                      <div className="absolute inset-0 bg-cinema-pattern opacity-[0.03] animate-bubble-shift" />
-                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10" />
-                      <div className="relative p-12 text-center">
-                        <div className="flex flex-col items-center gap-6">
-                          <div className="relative">
-                            <div className="p-6 bg-gradient-to-br from-primary/20 to-primary/10 rounded-full glass-effect-strong">
-                              <Film className="h-12 w-12 text-primary" style={staggeredAnimations.pulse(0)} />
-                            </div>
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent rounded-full animate-ping" />
-                          </div>
-                          <div className="space-y-4">
-                            <h3 className="text-2xl font-bold text-foreground">
-                              {searchTerm ? "No Movies Found" : "No Movies Yet"}
-                            </h3>
-                            <p className="text-muted-foreground text-lg max-w-md leading-relaxed">
-                              {searchTerm
-                                ? `No movies match your search for "${searchTerm}". Try adjusting your search terms or filters.`
-                                : filterStatus === "deleted"
-                                ? "No deleted movies found. All movies are currently active."
-                                : "Start building your movie catalog by adding your first movie."}
-                            </p>
-                            <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-                              {searchTerm && (
-                                <Button
-                                  onClick={() => handleSearchChange("")}
-                                  variant="outline"
-                                  className="glass-effect border-border/50 text-muted-foreground hover:bg-primary/10 hover:border-primary/50 hover:text-primary hover:glass-effect-strong transition-all duration-300"
-                                >
-                                  <RotateCcw className="h-4 w-4 mr-2" />
-                                  Clear Search
-                                </Button>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </Card>
+                    <EmptyState
+                      searchTerm={searchTerm}
+                      filterStatus={filterStatus}
+                      onClearSearch={() => handleSearchChange("")}
+                    />
                   ) : (
-                    <section
-                      className={`grid gap-4 animate-fade-in transition-all duration-300 ${
-                        viewMode === "grid"
-                          ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
-                          : "grid-cols-1"
-                      }`}
-                      aria-label={`Movies displayed in ${viewMode} view`}
-                      role="region"
-                    >
-                      {filteredMovies.map((movie, index) =>
-                        viewMode === "grid" ? (
-                          // Grid View Card
-                          <Card
-                            key={movie.id}
-                            className={`glass-effect border backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group overflow-hidden relative ${
-                              movie.is_deleted
-                                ? "border-gray-500/30 hover:border-gray-400/50 hover:shadow-xl hover:shadow-gray-500/10"
-                                : "border-primary/20 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10"
-                            } hover:scale-105 hover-lift`}
-                            style={staggeredAnimations.fadeIn(index, 50)}
-                          >
-                            {/* Gradient overlay for depth */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-                            {/* Movie Poster - Takes up most of the card space */}
-                            <div className="relative bg-gradient-to-br from-gray-900/50 to-gray-800/50">
-                              <div className="aspect-[2/3] relative">
-                                {movie.thumbnail ? (
-                                  <OptimizedImage
-                                    src={movie.thumbnail}
-                                    alt={movie.name}
-                                    fill
-                                    sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
-                                    className={`object-cover group-hover:scale-105 transition-all duration-300 ${
-                                      movie.is_deleted
-                                        ? "grayscale opacity-70"
-                                        : ""
-                                    }`}
-                                    onLoadError={() => {
-                                      // Handle load error if needed
-                                    }}
-                                    fallbackComponent={
-                                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900/80 to-gray-800/80">
-                                        <Film className="h-8 w-8 text-primary" />
-                                      </div>
-                                    }
-                                  />
-                                ) : null}
-
-                                {/* Enhanced Fallback placeholder */}
-                                <div
-                                  className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900/80 to-gray-800/80 ${
-                                    movie.thumbnail ? "hidden" : "flex"
-                                  } ${
-                                    movie.is_deleted
-                                      ? "grayscale opacity-70"
-                                      : ""
-                                  }`}
-                                  style={{
-                                    display: movie.thumbnail ? "none" : "flex",
-                                  }}
-                                >
-                                  <div className="text-center p-4">
-                                    <div className="p-3 bg-primary/20 rounded-full mx-auto mb-3 glass-effect">
-                                      <Film className="h-8 w-8 text-primary" />
-                                    </div>
-                                    <div className="text-xs text-gray-400 font-medium">
-                                      No Poster
-                                    </div>
-                                    <div className="text-xs text-gray-500 mt-1 line-clamp-2">
-                                      {movie.name}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Status Badge - Top Left */}
-                                <div className="absolute top-2 left-2 z-10">
-                                  {getStatusBadge(movie)}
-                                </div>
-
-                                {/* Duration Badge - Top Right */}
-                                <div className="absolute top-2 right-2 z-10">
-                                  <div className="flex items-center gap-1 bg-black/70 backdrop-blur-sm rounded-lg px-2 py-1">
-                                    <Clock className="h-3 w-3 text-gray-300" />
-                                    <span className="text-xs text-gray-300 font-medium">
-                                      {movie.duration}m
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* Hover overlay with quick actions */}
-                                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
-                                  <div className="flex gap-2">
-                                    <Button
-                                      size="sm"
-                                      onClick={() => handleEditClick(movie)}
-                                      className="bg-blue-600/90 hover:bg-blue-500 text-white border-blue-500/50 shadow-lg backdrop-blur-sm"
-                                      aria-label={`Edit movie: ${movie.name}`}
-                                      title={`Edit movie: ${movie.name}`}
-                                    >
-                                      <Edit className="h-4 w-4" />
-                                    </Button>
-                                    {movie.is_deleted ? (
-                                      <>
-                                        <Button
-                                          size="sm"
-                                          onClick={() =>
-                                            handleRestoreClick(movie)
-                                          }
-                                          className="bg-green-600/90 hover:bg-green-500 text-white border-green-500/50 shadow-lg backdrop-blur-sm"
-                                          aria-label={`Restore movie: ${movie.name}`}
-                                          title={`Restore movie: ${movie.name}`}
-                                        >
-                                          <RotateCcw className="h-4 w-4" />
-                                        </Button>
-                                        <Button
-                                          size="sm"
-                                          onClick={() =>
-                                            handleDeleteClick(movie, "hard")
-                                          }
-                                          className="bg-red-600/90 hover:bg-red-500 border-red-500/50 text-white shadow-lg backdrop-blur-sm"
-                                          aria-label={`Permanently delete movie: ${movie.name}`}
-                                          title={`Permanently delete movie: ${movie.name}`}
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                      </>
-                                    ) : (
-                                      <Button
-                                        size="sm"
-                                        onClick={() =>
-                                          handleDeleteClick(movie, "soft")
-                                        }
-                                        className="bg-amber-600/90 hover:bg-amber-500 border-amber-500/50 text-white shadow-lg backdrop-blur-sm"
-                                        aria-label={`Archive movie: ${movie.name}`}
-                                        title={`Archive movie: ${movie.name}`}
-                                      >
-                                        <Trash2 className="h-4 w-4" />
-                                      </Button>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-
-                            {/* Enhanced Movie Info Section */}
-                            <div className="p-3 space-y-2 relative z-10">
-                              {/* Movie Title */}
-                              <h3
-                                className={`font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors duration-300 ${
-                                  movie.is_deleted
-                                    ? "text-gray-400"
-                                    : "text-foreground"
-                                }`}
-                                title={movie.name}
-                              >
-                                {movie.name}
-                              </h3>
-
-                              {/* Director */}
-                              <p
-                                className={`text-xs ${
-                                  movie.is_deleted
-                                    ? "text-gray-500"
-                                    : "text-muted-foreground"
-                                }`}
-                                title={movie.director}
-                              >
-                                {movie.director}
-                              </p>
-
-                              {/* Date Range */}
-                              <div
-                                className={`flex items-center gap-1 text-xs ${
-                                  movie.is_deleted
-                                    ? "text-gray-500"
-                                    : "text-muted-foreground"
-                                }`}
-                              >
-                                <Calendar className="h-3 w-3 flex-shrink-0" />
-                                <span className="truncate text-xs">
-                                  {formatDate(movie.from_date)} -{" "}
-                                  {formatDate(movie.to_date)}
-                                </span>
-                              </div>
-
-                              {/* Genres - Show only 1-2 */}
-                              {movie.gernes && movie.gernes.length > 0 && (
-                                <div className="flex flex-wrap gap-1">
-                                  {movie.gernes.slice(0, 2).map((genre) => (
-                                    <Badge
-                                      key={genre.id}
-                                      className={`text-xs px-1.5 py-0.5 ${
-                                        movie.is_deleted
-                                          ? "bg-gray-600/20 text-gray-400 border-gray-500/30"
-                                          : `${
-                                              [
-                                                "bg-violet-600/20 text-violet-300 border-violet-500/30",
-                                                "bg-cyan-600/20 text-cyan-300 border-cyan-500/30",
-                                                "bg-teal-600/20 text-teal-300 border-teal-500/30",
-                                                "bg-emerald-600/20 text-emerald-300 border-emerald-500/30",
-                                                "bg-amber-600/20 text-amber-300 border-amber-500/30",
-                                                "bg-orange-600/20 text-orange-300 border-orange-500/30",
-                                              ][genre.id % 6]
-                                            }`
-                                      }`}
-                                    >
-                                      {genre.genre_name}
-                                    </Badge>
-                                  ))}
-                                  {movie.gernes.length > 2 && (
-                                    <Badge className="bg-gray-600/20 text-gray-400 border-gray-500/30 text-xs px-1.5 py-0.5">
-                                      +{movie.gernes.length - 2}
-                                    </Badge>
-                                  )}
-                                </div>
-                              )}
-
-                              {/* Age Limit */}
-                              {movie.limited_age && (
-                                <Badge
-                                  className={`text-xs w-fit ${
-                                    movie.is_deleted
-                                      ? "bg-gray-600/90 text-white border-gray-500"
-                                      : "bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-500 shadow-lg shadow-rose-500/25"
-                                  }`}
-                                >
-                                  {movie.limited_age}
-                                </Badge>
-                              )}
-                            </div>
-                          </Card>
-                        ) : (
-                          // List View Card
-                          <Card
-                            key={movie.id}
-                            className={`glass-effect border backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group overflow-hidden relative ${
-                              movie.is_deleted
-                                ? "border-gray-500/30 hover:border-gray-400/50"
-                                : "border-primary/20 hover:border-primary/40"
-                            }`}
-                            style={staggeredAnimations.fadeIn(index, 50)}
-                          >
-                            <div className="flex items-center gap-4 p-4">
-                              {/* Movie Poster Thumbnail */}
-                              <div className="relative w-16 h-24 flex-shrink-0">
-                                {movie.thumbnail ? (
-                                  <OptimizedImage
-                                    src={movie.thumbnail}
-                                    alt={movie.name}
-                                    fill
-                                    sizes="64px"
-                                    className={`object-cover rounded-lg ${
-                                      movie.is_deleted
-                                        ? "grayscale opacity-70"
-                                        : ""
-                                    }`}
-                                  />
-                                ) : (
-                                  <div
-                                    className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900/80 to-gray-800/80 rounded-lg ${
-                                      movie.is_deleted
-                                        ? "grayscale opacity-70"
-                                        : ""
-                                    }`}
-                                  >
-                                    <Film className="h-6 w-6 text-primary" />
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Movie Details */}
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-start justify-between">
-                                  <div className="flex-1 min-w-0">
-                                    <h3
-                                      className={`font-semibold text-lg leading-tight truncate ${
-                                        movie.is_deleted
-                                          ? "text-gray-400"
-                                          : "text-foreground"
-                                      }`}
-                                    >
-                                      {movie.name}
-                                    </h3>
-                                    <p
-                                      className={`text-sm ${
-                                        movie.is_deleted
-                                          ? "text-gray-500"
-                                          : "text-muted-foreground"
-                                      }`}
-                                    >
-                                      Directed by {movie.director}
-                                    </p>
-
-                                    <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                                      <div className="flex items-center gap-1">
-                                        <Clock className="h-4 w-4" />
-                                        <span>{movie.duration}m</span>
-                                      </div>
-                                      <div className="flex items-center gap-1">
-                                        <Calendar className="h-4 w-4" />
-                                        <span>
-                                          {formatDate(movie.from_date)} -{" "}
-                                          {formatDate(movie.to_date)}
-                                        </span>
-                                      </div>
-                                    </div>
-
-                                    {/* Genres */}
-                                    {movie.gernes &&
-                                      movie.gernes.length > 0 && (
-                                        <div className="flex flex-wrap gap-1 mt-2">
-                                          {movie.gernes
-                                            .slice(0, 4)
-                                            .map((genre) => (
-                                              <Badge
-                                                key={genre.id}
-                                                className={`text-xs ${
-                                                  movie.is_deleted
-                                                    ? "bg-gray-600/20 text-gray-400 border-gray-500/30"
-                                                    : `${
-                                                        [
-                                                          "bg-violet-600/20 text-violet-300 border-violet-500/30",
-                                                          "bg-cyan-600/20 text-cyan-300 border-cyan-500/30",
-                                                          "bg-teal-600/20 text-teal-300 border-teal-500/30",
-                                                          "bg-emerald-600/20 text-emerald-300 border-emerald-500/30",
-                                                          "bg-amber-600/20 text-amber-300 border-amber-500/30",
-                                                          "bg-orange-600/20 text-orange-300 border-orange-500/30",
-                                                        ][genre.id % 6]
-                                                      }`
-                                                }`}
-                                              >
-                                                {genre.genre_name}
-                                              </Badge>
-                                            ))}
-                                          {movie.gernes.length > 4 && (
-                                            <Badge className="bg-gray-600/20 text-gray-400 border-gray-500/30 text-xs">
-                                              +{movie.gernes.length - 4}
-                                            </Badge>
-                                          )}
-                                        </div>
-                                      )}
-                                  </div>
-
-                                  {/* Status and Actions */}
-                                  <div className="flex items-center gap-3 ml-4">
-                                    {getStatusBadge(movie)}
-                                    {movie.limited_age && (
-                                      <Badge
-                                        className={`${
-                                          movie.is_deleted
-                                            ? "bg-gray-600/90 text-white border-gray-500"
-                                            : "bg-gradient-to-r from-rose-600 to-pink-600 text-white border-rose-500"
-                                        }`}
-                                      >
-                                        {movie.limited_age}
-                                      </Badge>
-                                    )}
-
-                                    <div className="flex gap-2">
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        onClick={() => handleEditClick(movie)}
-                                        className="border-blue-600/50 text-blue-400 hover:bg-blue-600/20 hover:border-blue-500 hover:text-blue-300 transition-all duration-300"
-                                        aria-label={`Edit movie: ${movie.name}`}
-                                        title={`Edit movie: ${movie.name}`}
-                                      >
-                                        <Edit className="h-4 w-4" />
-                                      </Button>
-                                      {movie.is_deleted ? (
-                                        <>
-                                          <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() =>
-                                              handleRestoreClick(movie)
-                                            }
-                                            className="border-green-600/50 text-green-400 hover:bg-green-600/20 hover:border-green-500 hover:text-green-300 transition-all duration-300"
-                                            aria-label={`Restore movie: ${movie.name}`}
-                                            title={`Restore movie: ${movie.name}`}
-                                          >
-                                            <RotateCcw className="h-4 w-4" />
-                                          </Button>
-                                          <Button
-                                            size="sm"
-                                            variant="outline"
-                                            onClick={() =>
-                                              handleDeleteClick(movie, "hard")
-                                            }
-                                            className="border-red-600/50 text-red-400 hover:bg-red-600/20 hover:border-red-500 hover:text-red-300 transition-all duration-300"
-                                            aria-label={`Permanently delete movie: ${movie.name}`}
-                                            title={`Permanently delete movie: ${movie.name}`}
-                                          >
-                                            <Trash2 className="h-4 w-4" />
-                                          </Button>
-                                        </>
-                                      ) : (
-                                        <Button
-                                          size="sm"
-                                          variant="outline"
-                                          onClick={() =>
-                                            handleDeleteClick(movie, "soft")
-                                          }
-                                          className="border-amber-600/50 text-amber-400 hover:bg-amber-600/20 hover:border-amber-500 hover:text-amber-300 transition-all duration-300"
-                                          aria-label={`Archive movie: ${movie.name}`}
-                                          title={`Archive movie: ${movie.name}`}
-                                        >
-                                          <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </Card>
-                        )
-                      )}
-                    </section>
+                    <MovieGrid
+                      movies={filteredMovies}
+                      viewMode={viewMode}
+                      onEditClick={handleEditClick}
+                      onDeleteClick={handleDeleteClick}
+                      onRestoreClick={handleRestoreClick}
+                    />
                   )}
 
                   {/* Enhanced Pagination */}
@@ -1525,10 +756,20 @@ export function MovieList({
               tabIndex={0}
               className="focus:outline-none"
             >
-              <h2 className="text-2xl font-bold mb-6 text-foreground">
-                Genre Management
-              </h2>
-              <GenreManagement />
+              <GenreManagement
+                initialGenres={genres}
+                initialStats={{
+                  total: metadata?.genres?.total || genres.length,
+                  active:
+                    metadata?.genres?.active ||
+                    genres.filter((g) => !g.is_deleted).length,
+                  deleted:
+                    metadata?.genres?.deleted ||
+                    genres.filter((g) => g.is_deleted).length,
+                }}
+                externalCreateTrigger={genreCreateTrigger}
+                onCreateTriggerReset={onGenreCreateReset}
+              />
             </div>
           )}
 
@@ -1541,10 +782,20 @@ export function MovieList({
               tabIndex={0}
               className="focus:outline-none"
             >
-              <h2 className="text-2xl font-bold mb-6 text-foreground">
-                Actor Management
-              </h2>
-              <ActorManagement />
+              <ActorManagement
+                initialActors={actors}
+                initialStats={{
+                  total: metadata?.actors?.total || actors.length,
+                  active:
+                    metadata?.actors?.active ||
+                    actors.filter((a) => !a.is_deleted).length,
+                  deleted:
+                    metadata?.actors?.deleted ||
+                    actors.filter((a) => a.is_deleted).length,
+                }}
+                externalCreateTrigger={actorCreateTrigger}
+                onCreateTriggerReset={onActorCreateReset}
+              />
             </div>
           )}
 
@@ -1557,89 +808,30 @@ export function MovieList({
               tabIndex={0}
               className="focus:outline-none"
             >
-              <h2 className="text-2xl font-bold mb-6 text-foreground">
-                Version Management
-              </h2>
-              <VersionManagement />
+              <VersionManagement
+                initialVersions={versions}
+                initialStats={{
+                  total: metadata?.versions?.total || versions.length,
+                  active:
+                    metadata?.versions?.active ||
+                    versions.filter((v) => !v.is_deleted).length,
+                  deleted:
+                    metadata?.versions?.deleted ||
+                    versions.filter((v) => v.is_deleted).length,
+                }}
+                externalCreateTrigger={versionCreateTrigger}
+                onCreateTriggerReset={onVersionCreateReset}
+              />
             </div>
           )}
 
           {/* Delete Confirmation Modal */}
-          {showDeleteDialog && (
-            <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
-              <Card className="bg-gray-800 border-gray-700 p-6 max-w-md w-full mx-4">
-                <div className="text-center">
-                  <div className="p-3 bg-red-600/20 rounded-full w-fit mx-auto mb-4">
-                    <AlertTriangle className="h-8 w-8 text-red-400" />
-                  </div>
-                  <h3 className="text-lg font-semibold text-white mb-2">
-                    {showDeleteDialog.type === "soft"
-                      ? "Archive Movie"
-                      : "Delete Movie"}
-                  </h3>
-                  <p className="text-gray-400 mb-6">
-                    Are you sure you want to{" "}
-                    {showDeleteDialog.type === "soft"
-                      ? "archive"
-                      : "permanently delete"}{" "}
-                    &ldquo;{showDeleteDialog.movie.name}&rdquo;?{" "}
-                    {showDeleteDialog.type === "hard" &&
-                      "This action cannot be undone."}
-                  </p>
-                  <div className="flex gap-3 justify-center">
-                    <Button
-                      onClick={() => setShowDeleteDialog(null)}
-                      variant="outline"
-                      className="border-gray-600 text-gray-300 hover:bg-cyan-500/10 hover:border-cyan-500/50 hover:text-cyan-300 transition-all duration-300"
-                    >
-                      Cancel
-                    </Button>
-                    <Button
-                      onClick={confirmDelete}
-                      className={`${
-                        showDeleteDialog.type === "soft"
-                          ? "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-lg shadow-amber-500/25"
-                          : "bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 shadow-lg shadow-red-500/25"
-                      } text-white transition-all duration-300`}
-                    >
-                      {showDeleteDialog.type === "soft" ? "Archive" : "Delete"}
-                    </Button>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          )}
+          <DeleteConfirmationModal
+            showDeleteDialog={showDeleteDialog}
+            onCancel={() => setShowDeleteDialog(null)}
+            onConfirm={confirmDelete}
+          />
         </div>
-
-        {activeTab === "movies" && (
-          <div className="fixed bottom-8 right-8 z-[9999]">
-            <div className="relative group">
-              <Button
-                onClick={handleCreateClick}
-                type="button"
-                className="w-16 h-16 rounded-full text-white shadow-2xl border-2 border-white/20 backdrop-blur-xl transition-all duration-300 hover:scale-110 relative z-10 cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 shadow-indigo-500/30 hover:shadow-indigo-500/50 focus:outline-none focus:ring-4 focus:ring-indigo-500/50 focus:ring-offset-2 focus:ring-offset-background"
-                style={{ pointerEvents: "auto" }}
-                aria-label="Add new movie"
-                title="Add new movie"
-              >
-                <Plus className="h-6 w-6 transition-transform duration-300 group-hover:scale-110 pointer-events-none" />
-              </Button>
-              {/* Tooltip */}
-              <div
-                className="absolute bottom-full right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-20"
-                role="tooltip"
-                aria-hidden="true"
-              >
-                <div className="bg-background/90 backdrop-blur-xl border border-border/50 text-foreground text-sm px-3 py-2 rounded-lg shadow-xl whitespace-nowrap">
-                  Add New Movie
-                  <div className="absolute top-full right-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-background/90"></div>
-                </div>
-              </div>
-              {/* Pulse effect - behind button */}
-              <div className="absolute inset-0 rounded-full opacity-20 animate-ping -z-10 bg-gradient-to-r from-indigo-600 to-purple-600"></div>
-            </div>
-          </div>
-        )}
       </div>
     </ErrorBoundary>
   );

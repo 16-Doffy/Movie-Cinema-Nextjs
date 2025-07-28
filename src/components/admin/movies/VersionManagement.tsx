@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Version } from "@/api/modules/movies";
 import { useVersionManagement } from "../../../hooks/features/useVersionManagement";
 import {
@@ -13,11 +13,27 @@ import {
   VersionErrorAlert,
   VersionLoadingSkeleton,
 } from "./version-management";
-import { TrendingUp, Grid3x3 } from "lucide-react";
+import { TrendingUp } from "lucide-react";
+import { Pagination } from "@/components/ui/pagination";
+import { Card } from "@/components/ui/card";
 
-interface VersionManagementProps {}
+interface VersionManagementProps {
+  initialVersions?: Version[];
+  initialStats?: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+  externalCreateTrigger?: boolean;
+  onCreateTriggerReset?: () => void;
+}
 
-export function VersionManagement({}: VersionManagementProps) {
+export function VersionManagement({
+  initialVersions = [],
+  initialStats = { total: 0, active: 0, deleted: 0 },
+  externalCreateTrigger = false,
+  onCreateTriggerReset,
+}: VersionManagementProps) {
   const {
     // State
     searchTerm,
@@ -39,7 +55,6 @@ export function VersionManagement({}: VersionManagementProps) {
     handleCreateClick,
     handleEditClick,
     handleCancelEdit,
-    refreshVersions,
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
@@ -47,7 +62,23 @@ export function VersionManagement({}: VersionManagementProps) {
     handleResetFilters,
     clearSearch,
     dismissError,
-  } = useVersionManagement();
+
+    // Pagination
+    currentPage,
+    itemsPerPage,
+    totalItems,
+    totalPages,
+    goToPage,
+    changeItemsPerPage,
+  } = useVersionManagement({ initialVersions, initialStats });
+
+  // Handle external create trigger
+  useEffect(() => {
+    if (externalCreateTrigger) {
+      handleCreateClick();
+      onCreateTriggerReset?.();
+    }
+  }, [externalCreateTrigger, handleCreateClick, onCreateTriggerReset]);
 
   return (
     <div className="relative">
@@ -131,6 +162,24 @@ export function VersionManagement({}: VersionManagementProps) {
               </div>
             ))}
           </div>
+        )}
+
+        {/* Pagination */}
+        {!loading && versions.length > 0 && totalPages > 1 && (
+          <Card className="glass-effect border border-primary/20 backdrop-blur-xl shadow-xl shadow-primary/5 animate-fade-in mt-3">
+            <div className="p-3">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                itemsPerPage={itemsPerPage}
+                onPageChange={goToPage}
+                onItemsPerPageChange={changeItemsPerPage}
+                showItemsPerPage={true}
+                itemsPerPageOptions={[8, 12, 16, 20, 32, 40]}
+              />
+            </div>
+          </Card>
         )}
 
         {/* Delete Confirmation Modal */}

@@ -288,57 +288,23 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#000000" />
+        <meta name="description" content="TixCiné - Premium Movie Experience" />
+        
+        {/* Favicon */}
+        <link rel="icon" href="/favicon.ico" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        
         {/* Preconnect to external domains for performance */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" />
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-        <link rel="preconnect" href="https://api.themoviedb.org" />
-
-        {/* DNS prefetch for external resources */}
-        <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
-        <link rel="dns-prefetch" href="https://connect.facebook.net" />
-
-        {/* Favicon and icons */}
-        <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-        <link rel="shortcut icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
-        {/* Additional meta tags for better SEO */}
-        <meta
-          name="robots"
-          content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
-        />
-        <meta
-          name="googlebot"
-          content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
-        />
-        <meta
-          name="bingbot"
-          content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1"
-        />
-
-        {/* Geographic targeting */}
-        <meta name="geo.region" content="US" />
-        <meta name="geo.placename" content="United States" />
-        <meta name="geo.position" content="39.78373;-100.445882" />
-        <meta name="ICBM" content="39.78373, -100.445882" />
-
-        {/* Language and content */}
-        <meta httpEquiv="content-language" content="en" />
-        <meta name="language" content="English" />
-        <meta name="content-type" content="text/html; charset=UTF-8" />
-
-        {/* Security headers */}
-        <meta httpEquiv="X-Content-Type-Options" content="nosniff" />
-        <meta httpEquiv="X-XSS-Protection" content="1; mode=block" />
-        <meta name="referrer" content="origin-when-cross-origin" />
-
-        {/* Performance and caching */}
-        <meta httpEquiv="Cache-Control" content="public, max-age=31536000" />
-        <meta name="expires" content="31536000" />
-
-        {/* Rich snippets structured data */}
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        
+        {/* Structured Data for SEO */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -353,15 +319,20 @@ export default function RootLayout({
                   logo: {
                     "@type": "ImageObject",
                     url: "https://tixcine.com/logo.png",
-                    width: 512,
-                    height: 512,
+                    width: 200,
+                    height: 60,
                   },
-                  sameAs: [
-                    "https://www.facebook.com/tixcine",
-                    "https://www.twitter.com/tixcine",
-                    "https://www.instagram.com/tixcine",
-                    "https://www.youtube.com/tixcine",
-                  ],
+                  description:
+                    "Premium movie experience and cinema ticket booking platform",
+                  foundingDate: "2024",
+                  address: {
+                    "@type": "PostalAddress",
+                    streetAddress: "123 Cinema Street",
+                    addressLocality: "Movie City",
+                    addressRegion: "MC",
+                    postalCode: "12345",
+                    addressCountry: "US",
+                  },
                   contactPoint: {
                     "@type": "ContactPoint",
                     telephone: "+1-555-TIXCINE",
@@ -448,6 +419,7 @@ export default function RootLayout({
           "min-h-screen font-sans antialiased bg-background text-foreground relative overflow-x-hidden",
           fontSans.variable
         )}
+        suppressHydrationWarning
       >
         <div className="fixed inset-0 bg-bubble-pattern-subtle opacity-[0.03] animate-bubble-shift pointer-events-none" />
         <ReactQueryProvider>

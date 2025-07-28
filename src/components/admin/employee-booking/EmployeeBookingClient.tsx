@@ -52,7 +52,6 @@ export function EmployeeBookingClient() {
     heldSeats,
     userHeldSeats,
     orphanWarning,
-    coupleSeatWarning,
     closeOrphanWarning,
     handleSeatClick,
     addToCart,
@@ -247,20 +246,9 @@ export function EmployeeBookingClient() {
         <OrphanSeatWarning
           isOpen={orphanWarning.isOpen}
           onClose={closeOrphanWarning}
-          onConfirm={orphanWarning.onConfirm}
+          // onConfirm={orphanWarning.onConfirm}
           seatId={orphanWarning.seatId}
           orphanSeat={orphanWarning.orphanSeat}
-          alternatives={orphanWarning.alternatives}
-          isNearSoldOut={orphanWarning.isNearSoldOut}
-        />
-      )}
-
-      {/* Couple Seat Warning Modal */}
-      {coupleSeatWarning && (
-        <CoupleSeatWarningModal
-          isOpen={coupleSeatWarning.isOpen}
-          selectedCount={coupleSeatWarning.selectedCount}
-          onCorrect={coupleSeatWarning.onCorrect}
         />
       )}
 
@@ -270,7 +258,9 @@ export function EmployeeBookingClient() {
           isOpen={showConfirmationModal}
           onClose={handleCloseConfirmation}
           orderData={orderData}
-          formatCurrency={(amount) => `$${parseFloat(String(amount)).toFixed(2)}`}
+          formatCurrency={(amount) =>
+            `$${parseFloat(String(amount)).toFixed(2)}`
+          }
           formatDate={(dateString) => new Date(dateString).toLocaleString()}
         />
       )}
