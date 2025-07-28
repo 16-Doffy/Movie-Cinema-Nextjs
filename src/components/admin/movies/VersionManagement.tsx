@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Version } from "@/api/modules/movies";
 import { useVersionManagement } from "../../../hooks/features/useVersionManagement";
 import {
@@ -24,11 +24,15 @@ interface VersionManagementProps {
     active: number;
     deleted: number;
   };
+  externalCreateTrigger?: boolean;
+  onCreateTriggerReset?: () => void;
 }
 
 export function VersionManagement({
   initialVersions = [],
   initialStats = { total: 0, active: 0, deleted: 0 },
+  externalCreateTrigger = false,
+  onCreateTriggerReset,
 }: VersionManagementProps) {
   const {
     // State
@@ -51,7 +55,6 @@ export function VersionManagement({
     handleCreateClick,
     handleEditClick,
     handleCancelEdit,
-    refreshVersions,
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
@@ -68,6 +71,14 @@ export function VersionManagement({
     goToPage,
     changeItemsPerPage,
   } = useVersionManagement({ initialVersions, initialStats });
+
+  // Handle external create trigger
+  useEffect(() => {
+    if (externalCreateTrigger) {
+      handleCreateClick();
+      onCreateTriggerReset?.();
+    }
+  }, [externalCreateTrigger, handleCreateClick, onCreateTriggerReset]);
 
   return (
     <div className="relative">

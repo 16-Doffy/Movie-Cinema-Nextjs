@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { Actor } from "@/api/modules/movies";
 import { useActorManagement } from "../../../hooks/features/useActorManagement";
 import {
@@ -22,11 +23,15 @@ interface ActorManagementProps {
     active: number;
     deleted: number;
   };
+  externalCreateTrigger?: boolean;
+  onCreateTriggerReset?: () => void;
 }
 
 export function ActorManagement({
   initialActors = [],
   initialStats = { total: 0, active: 0, deleted: 0 },
+  externalCreateTrigger = false,
+  onCreateTriggerReset,
 }: ActorManagementProps) {
   const {
     // State
@@ -67,9 +72,16 @@ export function ActorManagement({
     confirmDelete,
     handleRestoreClick,
     handleResetFilters,
-    clearSearch,
     dismissError,
   } = useActorManagement({ initialActors, initialStats });
+
+  // Handle external create trigger
+  useEffect(() => {
+    if (externalCreateTrigger) {
+      handleCreateClick();
+      onCreateTriggerReset?.();
+    }
+  }, [externalCreateTrigger, handleCreateClick, onCreateTriggerReset]);
 
   return (
     <div className="relative">

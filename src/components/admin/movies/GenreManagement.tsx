@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { Genre } from "@/api/modules/movies";
 import { useGenreManagement } from "../../../hooks/features/useGenreManagement";
 import {
@@ -24,11 +24,15 @@ interface GenreManagementProps {
     active: number;
     deleted: number;
   };
+  externalCreateTrigger?: boolean;
+  onCreateTriggerReset?: () => void;
 }
 
 export function GenreManagement({
   initialGenres = [],
   initialStats = { total: 0, active: 0, deleted: 0 },
+  externalCreateTrigger = false,
+  onCreateTriggerReset,
 }: GenreManagementProps) {
   const {
     // State
@@ -61,7 +65,6 @@ export function GenreManagement({
     handleCreateClick,
     handleEditClick,
     handleCancelEdit,
-    refreshGenres,
     handleSubmit,
     handleDeleteClick,
     confirmDelete,
@@ -70,6 +73,14 @@ export function GenreManagement({
     clearSearch,
     dismissError,
   } = useGenreManagement({ initialGenres, initialStats });
+
+  // Handle external create trigger
+  useEffect(() => {
+    if (externalCreateTrigger) {
+      handleCreateClick();
+      onCreateTriggerReset?.();
+    }
+  }, [externalCreateTrigger, handleCreateClick, onCreateTriggerReset]);
 
   return (
     <div className="relative">
