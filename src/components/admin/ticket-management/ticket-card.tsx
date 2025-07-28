@@ -5,22 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import {
   Calendar,
   MapPin,
-  User,
-  Mail,
   Ticket as TicketIcon,
   Printer,
-  Eye,
-  Edit,
-  Trash2,
-  BarChart3,
   Clock,
-  DollarSign,
-  Star,
   Tag,
   Armchair,
-  CheckCircle,
 } from "lucide-react";
-import { formatCurrency, formatDate, formatTime } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import {
   TICKET_STATUS_COLORS,
   SEAT_TYPE_COLORS,
@@ -29,15 +20,12 @@ import {
 
 interface TicketCardProps {
   ticket: Ticket;
-  onPrint: (ticket: Ticket) => void;
+  // onPrint: (ticket: Ticket) => void;
   onStatusChange?: (ticketId: string, status: Ticket["status"]) => void;
+  handlePrint?: (ticket: Ticket) => void;
 }
 
-export function TicketCard({
-  ticket,
-  onPrint,
-  onStatusChange,
-}: TicketCardProps) {
+export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
   const statusColor =
     TICKET_STATUS_COLORS[ticket.status] || TICKET_STATUS_COLORS["valid"];
 
@@ -207,7 +195,7 @@ export function TicketCard({
           <div className="flex gap-2">
             <Button
               size="sm"
-              onClick={() => onPrint(ticket)}
+              onClick={() => handlePrint?.(ticket)}
               aria-label={`Print ticket ${ticket.id}`}
               className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
             >
