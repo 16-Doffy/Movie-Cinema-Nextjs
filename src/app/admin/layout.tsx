@@ -13,14 +13,15 @@ import {
   PanelLeftOpen,
   LogOut,
   Home,
-  User,
+  QrCode,
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
 import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
+import { QRScanner } from "@/components/admin/QRScanner";
 
 // Sidebar Header Component
 function SidebarHeader({
@@ -171,21 +172,118 @@ function SidebarNavigation({
   sidebarCollapsed: boolean;
   onCloseSidebar: () => void;
 }) {
-  return (
-    <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
-      {filteredNavItems.map((item) => {
-        const isActive = pathname === item.href;
+  // Group nav items
+  const managementItems = filteredNavItems.filter((item: any) =>
+    [
+      "/admin/employee-booking",
+      "/admin/ticketmanagement",
+      "/admin/orders",
+      "/admin/movies",
+      "/admin/schedules",
+      "/admin/cinema-rooms",
+      "/admin/products",
+      "/admin/promotions",
+    ].includes(item.href)
+  );
+  const adminToolsItems = filteredNavItems.filter((item: any) =>
+    ["/admin", "/admin/analytics", "/admin/user-management"].includes(item.href)
+  );
 
-        return (
-          <NavigationItem
-            key={item.href}
-            item={item}
-            isActive={isActive}
-            sidebarCollapsed={sidebarCollapsed}
-            onCloseSidebar={onCloseSidebar}
-          />
-        );
-      })}
+  // Collapsible state
+  const [openManagement, setOpenManagement] = useState(true);
+  const [openAdminTools, setOpenAdminTools] = useState(true);
+
+  if (sidebarCollapsed) {
+    // Collapsed: show only icons, no groups/headers
+    return (
+      <nav className="flex flex-col items-center py-4 space-y-2 overflow-y-auto max-h-[calc(100vh-80px)] scrollbar-thin scrollbar-thumb-muted/30 scrollbar-track-transparent">
+        {filteredNavItems.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <NavigationItem
+              key={item.href}
+              item={item}
+              isActive={isActive}
+              sidebarCollapsed={true}
+              onCloseSidebar={onCloseSidebar}
+            />
+          );
+        })}
+      </nav>
+    );
+  }
+
+  // Expanded: show grouped/collapsible sections
+  return (
+    <nav className="flex-1 px-4 py-6 space-y-4 overflow-y-auto max-h-[calc(100vh-80px)] scrollbar-thin scrollbar-thumb-muted/30 scrollbar-track-transparent">
+      {/* Management Section */}
+      {managementItems.length > 0 && (
+        <div>
+          <button
+            className="flex items-center w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 focus:outline-none"
+            onClick={() => setOpenManagement((v) => !v)}
+            aria-expanded={openManagement}
+          >
+            <span className="flex-1 text-left">Management</span>
+            <ChevronRight
+              className={cn(
+                "w-4 h-4 transition-transform",
+                openManagement ? "rotate-90" : "rotate-0"
+              )}
+            />
+          </button>
+          {openManagement && (
+            <div className="space-y-2">
+              {managementItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <NavigationItem
+                    key={item.href}
+                    item={item}
+                    isActive={isActive}
+                    sidebarCollapsed={sidebarCollapsed}
+                    onCloseSidebar={onCloseSidebar}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+      {/* Admin Tools Section */}
+      {adminToolsItems.length > 0 && (
+        <div>
+          <button
+            className="flex items-center w-full text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2 focus:outline-none"
+            onClick={() => setOpenAdminTools((v) => !v)}
+            aria-expanded={openAdminTools}
+          >
+            <span className="flex-1 text-left">Admin Tools</span>
+            <ChevronRight
+              className={cn(
+                "w-4 h-4 transition-transform",
+                openAdminTools ? "rotate-90" : "rotate-0"
+              )}
+            />
+          </button>
+          {openAdminTools && (
+            <div className="space-y-2">
+              {adminToolsItems.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <NavigationItem
+                    key={item.href}
+                    item={item}
+                    isActive={isActive}
+                    sidebarCollapsed={sidebarCollapsed}
+                    onCloseSidebar={onCloseSidebar}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
     </nav>
   );
 }
@@ -203,6 +301,7 @@ function TopNavigation({
   logout: () => void;
 }) {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showQRScanner, setShowQRScanner] = useState(false);
 
   const handleLogout = () => {
     setShowLogoutConfirm(true);
@@ -211,6 +310,12 @@ function TopNavigation({
   const confirmLogout = () => {
     setShowLogoutConfirm(false);
     logout();
+  };
+
+  const handleQRScanSuccess = (result: any) => {
+    console.log("QR Scan successful:", result);
+    // You can add additional success handling here
+    // For example, show a toast notification or refresh data
   };
 
   return (
@@ -231,6 +336,16 @@ function TopNavigation({
 
           {/* Right side */}
           <div className="flex items-center space-x-3">
+            {/* QR Scanner button */}
+            <button
+              onClick={() => setShowQRScanner(true)}
+              className="p-2 rounded-lg text-muted-foreground hover:text-green-600 hover:bg-green-50 transition-all duration-200 border border-transparent hover:border-green-200"
+              aria-label="Scan QR Code"
+              title="Scan QR Code"
+            >
+              <QrCode className="w-5 h-5" />
+            </button>
+
             {/* Notifications */}
             <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 relative">
               <Bell className="w-5 h-5" />
@@ -271,6 +386,14 @@ function TopNavigation({
           </div>
         </div>
       </div>
+
+      {/* QR Scanner Modal */}
+      {showQRScanner && (
+        <QRScanner
+          onClose={() => setShowQRScanner(false)}
+          onScanSuccess={handleQRScanSuccess}
+        />
+      )}
 
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
@@ -443,7 +566,7 @@ export default function AdminLayout({
     <AdminProvider>
       <ReactQueryProvider>
         <AdminLayoutContent>{children}</AdminLayoutContent>
-        <ReactQueryDevtools initialIsOpen={false} />
+        {/* <ReactQueryDevtools initialIsOpen={false} /> */}
       </ReactQueryProvider>
     </AdminProvider>
   );

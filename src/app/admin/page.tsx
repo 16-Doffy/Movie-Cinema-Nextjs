@@ -7,10 +7,8 @@ import {
   TrendingDown,
   Eye,
   Star,
-  Activity,
   Film,
   Ticket,
-  Users,
   ShoppingCart,
   Calendar,
   Building,
@@ -20,7 +18,6 @@ import {
   RefreshCw,
   ExternalLink,
 } from "lucide-react";
-import { ADMIN_QUICK_ACTIONS } from "@/constants/admin";
 import { useAdminContext } from "@/contexts/AdminContext";
 import { useDashboard } from "@/hooks/features/use-dashboard";
 import { staggeredAnimations } from "@/utils/animationUtils";
@@ -364,20 +361,12 @@ function ActivityItem({ activity, index }: { activity: any; index: number }) {
 function RecentActivitySection({ activities }: { activities: any[] }) {
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-800">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
-        <div className="relative p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-3">
-              <div className="p-2 bg-primary/20 rounded-xl">
-                <Eye className="w-6 h-6 text-primary" />
-              </div>
-              Recent Activity
-            </h2>
-          </div>
+      <h2 className="text-2xl font-bold text-foreground flex items-center gap-3">
+        <div className="p-2 bg-primary/20 rounded-xl">
+          <Eye className="w-6 h-6 text-primary" />
         </div>
-      </div>
-
+        Recent Activity
+      </h2>
       <div className="glass-effect-strong border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl rounded-2xl p-6 md:p-8 space-y-4">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5 rounded-2xl" />
         <div className="relative">
@@ -431,20 +420,12 @@ function MovieItem({ movie, index }: { movie: any; index: number }) {
 function PopularMoviesSection({ movies }: { movies: any[] }) {
   return (
     <div className="space-y-6">
-      <div className="relative overflow-hidden rounded-2xl glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-1000">
-        <div className="absolute inset-0 bg-gradient-to-r from-primary/5 via-transparent to-primary/5" />
-        <div className="relative p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold text-foreground flex items-center gap-3">
-              <div className="p-2 bg-primary/20 rounded-xl">
-                <Star className="w-6 h-6 text-primary" />
-              </div>
-              Now Showing
-            </h2>
-          </div>
+      <h2 className="text-2xl font-bold text-foreground flex items-center gap-3">
+        <div className="p-2 bg-primary/20 rounded-xl">
+          <Star className="w-6 h-6 text-primary" />
         </div>
-      </div>
-
+        Now Showing
+      </h2>
       <div className="glass-effect-strong border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl rounded-2xl p-6 md:p-8 space-y-4">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5 rounded-2xl" />
         <div className="relative">

@@ -13,6 +13,8 @@ import {
   EmployeeBookingMovie,
   EmployeeBookingProduct,
 } from "@/constants/employee-booking";
+import { Promotion } from "@/api/types";
+import toast from "react-hot-toast";
 
 /**
  * Main hook that orchestrates the employee booking flow
@@ -37,6 +39,10 @@ export function useEmployeeBooking(
   const [locallyHeldSeats, setLocallyHeldSeats] = useState<Set<string>>(
     new Set()
   );
+
+  // Confirmation modal state
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [orderData, setOrderData] = useState<any>(null);
 
   // Socket event listeners for real-time seat updates
   useEffect(() => {
@@ -266,7 +272,7 @@ export function useEmployeeBooking(
       (isHeldByOther && !isHeldByUser) ||
       (seat.status === "reserved" && !isHeldByUser)
     ) {
-      alert(
+      toast.error(
         "This seat is currently held by another user and cannot be selected."
       );
       return;
@@ -400,7 +406,7 @@ export function useEmployeeBooking(
       if (isCoupleSeat) {
         const adjacentSeat = findAdjacentSeat(seat);
         if (!adjacentSeat) {
-          alert(
+          toast.error(
             "Couple seat requires an adjacent seat. Please select a different couple seat."
           );
           return;
@@ -414,21 +420,21 @@ export function useEmployeeBooking(
           adjacentSeat.seat_type?.seat_type_name.toLowerCase().includes("đôi");
 
         if (!isAdjacentCouple) {
-          alert(
+          toast.error(
             "Couple seat must be paired with another couple seat. Please select a different couple seat."
           );
           return;
         }
 
         if (adjacentSeat.status === "occupied") {
-          alert(
+          toast.error(
             "The adjacent seat is occupied. Please select a different couple seat."
           );
           return;
         }
 
         if (seats.isSeatHeldByOther(adjacentSeat.id)) {
-          alert(
+          toast.error(
             "The adjacent seat is held by another user. Please select a different couple seat."
           );
           return;
@@ -537,42 +543,46 @@ export function useEmployeeBooking(
     }
   };
 
-  // Add seats to cart and proceed to next step
+  // Add selected seats to cart
   const addToCart = () => {
     if (!schedules.selectedSchedule || seats.selectedSeats.length === 0) {
-      alert("Please select seats first");
+      toast.error("Please select seats first");
       return;
     }
 
     // Validate couple seat selection
-    const validation = validateCoupleSeatSelection(seats.selectedSeats);
-    if (!validation.isValid) {
-      // Show couple seat warning modal
-      flow.showCoupleSeatWarning({
-        selectedCount: validation.coupleSeatCount,
-        onCorrect: () => {
-          // Remove all couple seats from selection
-          const coupleSeatType = seats.seatTypes.find(
-            (st) =>
-              st.seat_type_name.toLowerCase().includes("couple") ||
-              st.seat_type_name.toLowerCase().includes("đôi")
-          );
+    // const validation = validateCoupleSeatSelection(seats.selectedSeats);
+    // if (!validation.isValid) {
+    //   // Show couple seat warning modal
+    //   flow.showCoupleSeatWarning({
+    //     selectedCount: validation.coupleSeatCount,
+    //     onCorrect: () => {
+    //       // Remove all couple seats from selection
+    //       const coupleSeatType = seats.seatTypes.find(
+    //         (st) =>
+    //           st.seat_type_name.toLowerCase().includes("couple") ||
+    //           st.seat_type_name.toLowerCase().includes("đôi")
+    //       );
 
-          const validSeats = coupleSeatType
-            ? seats.selectedSeats.filter(
-                (seat) => seat.seat_type_id !== coupleSeatType.id
-              )
-            : seats.selectedSeats;
+    //       const validSeats = coupleSeatType
+    //         ? seats.selectedSeats.filter(
+    //             (seat) => seat.seat_type_id !== coupleSeatType.id
+    //           )
+    //         : seats.selectedSeats;
 
-          seats.setSelectedSeats(validSeats);
-          flow.closeCoupleSeatWarning();
-        },
-        onCancel: () => {
-          flow.closeCoupleSeatWarning();
-        },
-      });
-      return;
-    }
+    //       seats.setSelectedSeats(validSeats);
+    //       flow.closeCoupleSeatWarning();
+    //     },
+    //     onCancel: () => {
+    //       flow.closeCoupleSeatWarning();
+    //     },
+    //   });
+    //   return;
+    // }
+    // if (seats.selectedSeats.length === 0) {
+    //   console.error("No seats selected");
+    //   return;
+    // }
 
     // Build payload of all seats user wants to hold
     const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
@@ -585,11 +595,7 @@ export function useEmployeeBooking(
     // Release ALL previously held seats first
     if (previouslyHeldSeats.length > 0) {
       console.log("Releasing ALL previously held seats:", previouslyHeldSeats);
-      // socket.releaseSeats(
-      //   schedules.selectedSchedule.id,
-      //   previouslyHeldSeats,
-      //   userId || undefined
-      // );
+      socket.releaseSeats(schedules.selectedSchedule.id, previouslyHeldSeats);
       seats.updateUserHeldSeats(previouslyHeldSeats, "remove");
     }
 
@@ -598,11 +604,7 @@ export function useEmployeeBooking(
       "Holding ALL current selected seats as new payload:",
       selectedSeatIds
     );
-    // socket.holdSeats(
-    //   schedules.selectedSchedule.id,
-    //   selectedSeatIds,
-    //   userId || undefined
-    // );
+    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
     seats.updateUserHeldSeats(selectedSeatIds, "add");
 
     // Console log for Redis key check
@@ -632,37 +634,37 @@ export function useEmployeeBooking(
   // Handle payment
   const handlePayment = async (
     customerId: string | null,
-    paymentMethodId: string
+    paymentMethodId: string,
+    selectedPromotion: Promotion | null
   ) => {
     await payment.processPayment(
       cart.cart,
       schedules.selectedSchedule!,
       customerId,
       paymentMethodId,
-      () => {
+      selectedPromotion,
+      (orderData) => {
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
-          // socket.releaseSeats(
-          //   schedules.selectedSchedule.id,
-          //   seats.heldSeats,
-          //   userId || undefined
-          // );
+          socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
           seats.updateHeldSeats(seats.heldSeats, "remove");
           seats.updateUserHeldSeats(seats.heldSeats, "remove");
           setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
         }
+        // const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
+        // const message = customerId
+        //   ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
+        //   : `Booking successful! ${paymentMethodName} payment completed.`;
 
-        const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
-        const message = customerId
-          ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
-          : `Booking successful! ${paymentMethodName} payment completed.`;
-
-        alert(message);
-        resetBooking();
+        // toast.success(message);
+        // resetBooking();
+        // Set order data and show confirmation modal
+        setOrderData(orderData);
+        setShowConfirmationModal(true);
       },
       (error) => {
         // Error callback
-        alert(error);
+        toast.error(error);
       }
     );
   };
@@ -670,11 +672,7 @@ export function useEmployeeBooking(
   // Reset entire booking flow
   const resetBooking = () => {
     if (schedules.selectedSchedule && seats.userHeldSeats.length > 0) {
-      // socket.releaseSeats(
-      //   schedules.selectedSchedule.id,
-      //   seats.userHeldSeats,
-      //   userId || undefined
-      // );
+      socket.releaseSeats(schedules.selectedSchedule.id, seats.userHeldSeats);
       seats.updateUserHeldSeats(seats.userHeldSeats, "remove");
     }
 
@@ -788,7 +786,7 @@ export function useEmployeeBooking(
     step: flow.step,
     setStep: flow.setStep,
     orphanWarning: flow.orphanWarning,
-    coupleSeatWarning: flow.coupleSeatWarning,
+    // coupleSeatWarning: flow.coupleSeatWarning,
     closeOrphanWarning: flow.closeOrphanWarning,
 
     // Socket state
@@ -796,6 +794,11 @@ export function useEmployeeBooking(
 
     // Loading states
     loading: payment.loading,
+
+    // Confirmation modal state
+    showConfirmationModal,
+    orderData,
+    setShowConfirmationModal,
 
     // Actions
     handleSeatClick,
