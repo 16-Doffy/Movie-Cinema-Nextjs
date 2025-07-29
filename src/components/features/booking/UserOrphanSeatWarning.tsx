@@ -23,28 +23,29 @@ export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center animate-in fade-in-0 duration-300">
-      <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-red-900/20 border border-red-500/30 rounded-2xl shadow-2xl shadow-red-500/10 max-w-md w-full mx-4 animate-in zoom-in-95 duration-300">
+      <div className="bg-gradient-to-br from-gray-900 via-gray-800 to-blue-900/20 border border-blue-500/30 rounded-2xl shadow-2xl shadow-blue-500/10 max-w-md w-full mx-4 animate-in zoom-in-95 duration-300">
         {/* Header */}
         <div className="flex items-center gap-3 p-6 border-b border-gray-700/50">
-          <div className="p-2 bg-red-500/20 rounded-lg">
-            <AlertTriangle className="h-6 w-6 text-red-400" />
+          <div className="p-2 bg-blue-500/20 rounded-lg">
+            <AlertTriangle className="h-6 w-6 text-blue-400" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white">Không thể chọn ghế này</h3>
-            <p className="text-sm text-gray-400">Ghế lẻ sẽ bị bỏ lại nếu bạn chọn ghế này.</p>
+            <h3 className="text-xl font-bold text-white">Quy tắc chọn ghế</h3>
+            <p className="text-sm text-gray-400">Bạn chỉ được chọn ghế trong cùng một hàng.</p>
           </div>
         </div>
         {/* Content */}
-        <div className="p-4 bg-red-500 border border-red-500/20 rounded-xl m-4">
+        <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl m-4">
           <p className="text-gray-300 leading-relaxed">
-            Việc chọn ghế <span className="font-bold text-red-400">{seatId}</span> sẽ tạo ra ghế lẻ <span className="font-bold text-red-400">({orphanSeat})</span> không thể bán được.
+            Bạn đã chọn ghế ở hàng <span className="font-bold text-blue-400">{orphanSeat}</span>. 
+            Ghế <span className="font-bold text-blue-400">{seatId}</span> ở hàng khác không thể được chọn trong cùng một đơn hàng.
           </p>
           {alternatives.length > 0 && (
             <div className="mt-4">
-              <div className="font-semibold text-amber-300 mb-2">Bạn có thể chọn các ghế sau thay thế:</div>
+              <div className="font-semibold text-blue-300 mb-2">Bạn có thể:</div>
               <div className="flex flex-wrap gap-2">
                 {alternatives.map((alt, idx) => (
-                  <span key={idx} className="px-3 py-1 bg-amber-500/20 text-amber-300 text-sm rounded-full border border-amber-500/30">{alt}</span>
+                  <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-300 text-sm rounded-full border border-blue-500/30">{alt}</span>
                 ))}
               </div>
             </div>
@@ -64,7 +65,7 @@ export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
             onClick={onConfirm}
             className="flex-1 bg-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold"
           >
-            Vẫn chọn ghế này
+            Chọn ghế mới
           </Button>
         </div>
       </div>

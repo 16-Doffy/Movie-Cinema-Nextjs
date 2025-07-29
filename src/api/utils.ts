@@ -88,7 +88,10 @@ export const fetcher = async (
         } catch (refreshError) {
           console.error("❌ Token refresh failed:", refreshError);
 
-          // window.location.href = "/";
+          // Redirect to login on authentication failure
+          if (typeof window !== 'undefined') {
+            window.location.href = "/login";
+          }
           throw new Error("Authentication failed");
         }
       }
@@ -109,7 +112,8 @@ export const fetcher = async (
 
     return response.json();
   } catch (err) {
-    handleApiError(err);
+    console.error("API Error:", err);
+    throw err; // Re-throw the error instead of returning string
   }
 };
 
@@ -121,7 +125,7 @@ export const handleApiError = (error: unknown) => {
   );
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
-    return error.message;
+    throw error;
   }
-  return new Error("An unknown error occurred");
+  throw new Error("An unknown error occurred");
 };

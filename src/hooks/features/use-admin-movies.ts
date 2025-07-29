@@ -87,7 +87,7 @@ export function useAdminMovies() {
   const genresFilters = useMemo(
     () => ({
       page: 1,
-      take: 100, // Get enough to calculate accurate metadata
+      take: 9, // Get enough to calculate accurate metadata
       sortBy: "gerne.genre_name",
       sortOrder: "ASC" as const,
     }),
@@ -106,7 +106,7 @@ export function useAdminMovies() {
   const actorsFilters = useMemo(
     () => ({
       page: 1,
-      take: 100, // Get enough to calculate accurate metadata
+      take: 8, // Get enough to calculate accurate metadata
       sortBy: "actor.name",
       sortOrder: "ASC" as const,
     }),
@@ -125,7 +125,7 @@ export function useAdminMovies() {
   const versionsFilters = useMemo(
     () => ({
       page: 1,
-      take: 100, // Get enough to calculate accurate metadata
+      take: 8, // Get enough to calculate accurate metadata
       sortBy: "version.name",
       sortOrder: "ASC" as const,
     }),

@@ -15,7 +15,19 @@ interface VersionFilters {
   sortOrder?: "ASC" | "DESC";
 }
 
-export function useVersionManagement() {
+interface UseVersionManagementProps {
+  initialVersions?: Version[];
+  initialStats?: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+}
+
+export function useVersionManagement({ 
+  initialVersions = [], 
+  initialStats = { total: 0, active: 0, deleted: 0 } 
+}: UseVersionManagementProps = {}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "all" | "active" | "deleted"
@@ -33,17 +45,21 @@ export function useVersionManagement() {
     type: "soft" | "hard";
   } | null>(null);
 
-  // Server-side data state
-  const [versions, setVersions] = useState<Version[]>([]);
-  const [totalVersions, setTotalVersions] = useState(0);
-  const [activeCount, setActiveCount] = useState(0);
-  const [deletedCount, setDeletedCount] = useState(0);
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
+  const [totalItems, setTotalItems] = useState(initialStats.total);
+  const [totalPages, setTotalPages] = useState(0);
 
-  // Build server-side filters
+  // Server-side data state - initialize with props
+  const [versions, setVersions] = useState<Version[]>(initialVersions);
+  const [hasInitialData, setHasInitialData] = useState(initialVersions.length > 0);
+
+  // Build server-side filters with pagination
   const filters = useMemo((): VersionFilters => {
     const baseFilters: VersionFilters = {
-      page: 1,
-      take: 100,
+      page: currentPage,
+      take: itemsPerPage,
       sortBy: "version.name",
       sortOrder: "ASC",
     };
@@ -53,7 +69,7 @@ export function useVersionManagement() {
       baseFilters.search = searchTerm.trim();
     }
 
-    // Add status filter
+    // Add status filter - versions API supports is_deleted filter
     if (filterStatus === "active") {
       baseFilters.is_deleted = false;
     } else if (filterStatus === "deleted") {
@@ -62,20 +78,20 @@ export function useVersionManagement() {
     // For "all", don't set is_deleted filter
 
     return baseFilters;
-  }, [searchTerm, filterStatus]);
+  }, [searchTerm, filterStatus, currentPage, itemsPerPage]);
 
   // Memoized stats
   const stats = useMemo(
     () => ({
-      total: totalVersions,
-      active: activeCount,
-      deleted: deletedCount,
+      total: totalItems,
+      active: versions.filter(v => !v.is_deleted).length,
+      deleted: versions.filter(v => v.is_deleted).length,
       filtered: versions.length,
     }),
-    [totalVersions, activeCount, deletedCount, versions.length]
+    [totalItems, versions]
   );
 
-  // Fetch versions with server-side filtering
+  // Fetch versions with server-side filtering and pagination
   const fetchVersions = useCallback(async () => {
     try {
       setLoading(true);
@@ -83,32 +99,11 @@ export function useVersionManagement() {
 
       const response = await movieApi.getAllVersionsAdmin(filters);
       setVersions(response.data);
-
-      // Update counts - fetch active and deleted counts separately
-      const [activeResponse, deletedResponse] = await Promise.all([
-        movieApi.getAllVersionsAdmin({
-          page: 1,
-          take: 100, // Maximum allowed by backend
-          sortBy: "version.name",
-          sortOrder: "ASC",
-          is_deleted: false,
-        }),
-        movieApi.getAllVersionsAdmin({
-          page: 1,
-          take: 100, // Maximum allowed by backend
-          sortBy: "version.name",
-          sortOrder: "ASC",
-          is_deleted: true,
-        }),
-      ]);
-
-      // Use meta.total from responses for accurate counts
-      const activeTotal = activeResponse.meta?.total || 0;
-      const deletedTotal = deletedResponse.meta?.total || 0;
-
-      setActiveCount(activeTotal);
-      setDeletedCount(deletedTotal);
-      setTotalVersions(activeTotal + deletedTotal);
+      setTotalItems(response.meta.total);
+      setTotalPages(response.meta.totalPages);
+      setCurrentPage(response.meta.page);
+      setItemsPerPage(response.meta.pageSize);
+      setHasInitialData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch versions");
     } finally {
@@ -118,12 +113,43 @@ export function useVersionManagement() {
 
   // Fetch versions when filters change
   useEffect(() => {
-    fetchVersions();
-  }, [fetchVersions]);
+    // Reset to page 1 when search or filter changes
+    if (searchTerm.trim() || filterStatus !== "active") {
+      setCurrentPage(1);
+    }
+    
+    // If we have initial data and no search term and active filter, use initial data
+    if (hasInitialData && !searchTerm.trim() && filterStatus === "active" && currentPage === 1) {
+      // Apply client-side filtering to initial data
+      let filteredVersions = initialVersions;
+      if (filterStatus === "active") {
+        filteredVersions = initialVersions.filter((v) => !v.is_deleted);
+      } else if (filterStatus === "deleted") {
+        filteredVersions = initialVersions.filter((v) => v.is_deleted);
+      }
+      
+      setVersions(filteredVersions);
+      setTotalItems(initialStats.total);
+      setTotalPages(Math.ceil(initialStats.total / itemsPerPage));
+    } else {
+      // Fetch from server if we need to search, change filters, or paginate
+      fetchVersions();
+    }
+  }, [fetchVersions, hasInitialData, searchTerm, filterStatus, currentPage, itemsPerPage, initialVersions, initialStats]);
 
   const refreshVersions = useCallback(async () => {
     await fetchVersions();
   }, [fetchVersions]);
+
+  // Pagination handlers
+  const goToPage = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const changeItemsPerPage = useCallback((newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+    setCurrentPage(1); // Reset to first page when changing items per page
+  }, []);
 
   // Memoized callbacks
   const handleCreateClick = useCallback(() => {
@@ -243,7 +269,8 @@ export function useVersionManagement() {
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
-    setFilterStatus("all");
+    setFilterStatus("active");
+    setCurrentPage(1);
   }, []);
 
   const clearSearch = useCallback(() => setSearchTerm(""), []);
@@ -263,6 +290,14 @@ export function useVersionManagement() {
     error,
     showDeleteDialog,
     setShowDeleteDialog,
+
+    // Pagination
+    currentPage,
+    itemsPerPage,
+    totalItems,
+    totalPages,
+    goToPage,
+    changeItemsPerPage,
 
     // Computed
     versions,

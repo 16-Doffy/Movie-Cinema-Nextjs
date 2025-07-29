@@ -26,7 +26,19 @@ interface ActorFilters {
   sortOrder?: "ASC" | "DESC";
 }
 
-export function useActorManagement() {
+interface UseActorManagementProps {
+  initialActors?: Actor[];
+  initialStats?: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+}
+
+export function useActorManagement({ 
+  initialActors = [], 
+  initialStats = { total: 0, active: 0, deleted: 0 } 
+}: UseActorManagementProps = {}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "all" | "active" | "deleted"
@@ -50,17 +62,21 @@ export function useActorManagement() {
   } | null>(null);
   const [showDetailModal, setShowDetailModal] = useState<Actor | null>(null);
 
-  // Server-side data state
-  const [actors, setActors] = useState<Actor[]>([]);
-  const [totalActors, setTotalActors] = useState(0);
-  const [activeCount, setActiveCount] = useState(0);
-  const [deletedCount, setDeletedCount] = useState(0);
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
+  const [totalItems, setTotalItems] = useState(initialStats.total);
+  const [totalPages, setTotalPages] = useState(0);
 
-  // Build server-side filters
+  // Server-side data state - initialize with props
+  const [actors, setActors] = useState<Actor[]>(initialActors);
+  const [hasInitialData, setHasInitialData] = useState(initialActors.length > 0);
+
+  // Build server-side filters with pagination
   const filters = useMemo((): ActorFilters => {
     const baseFilters: ActorFilters = {
-      page: 1,
-      take: 100,
+      page: currentPage,
+      take: itemsPerPage,
       sortBy: "actor.name",
       sortOrder: "ASC",
     };
@@ -70,24 +86,24 @@ export function useActorManagement() {
       baseFilters.search = searchTerm.trim();
     }
 
-    // Note: is_deleted filtering is not supported by the actors API
+    // Note: actors API doesn't support is_deleted filter
     // We'll handle status filtering client-side after fetching
 
     return baseFilters;
-  }, [searchTerm]);
+  }, [searchTerm, currentPage, itemsPerPage]);
 
   // Memoized stats
   const stats = useMemo(
     () => ({
-      total: totalActors,
-      active: activeCount,
-      deleted: deletedCount,
+      total: totalItems,
+      active: actors.filter(a => !a.is_deleted).length,
+      deleted: actors.filter(a => a.is_deleted).length,
       filtered: actors.length,
     }),
-    [totalActors, activeCount, deletedCount, actors.length]
+    [totalItems, actors]
   );
 
-  // Fetch actors with server-side filtering
+  // Fetch actors with server-side filtering and pagination
   const fetchActors = useCallback(async () => {
     try {
       setLoading(true);
@@ -105,14 +121,11 @@ export function useActorManagement() {
       }
 
       setActors(filteredActors);
-
-      // Calculate counts from all actors
-      const activeCount = allActors.filter((a) => !a.is_deleted).length;
-      const deletedCount = allActors.filter((a) => a.is_deleted).length;
-
-      setActiveCount(activeCount);
-      setDeletedCount(deletedCount);
-      setTotalActors(allActors.length);
+      setTotalItems(response.meta.total);
+      setTotalPages(response.meta.totalPages);
+      setCurrentPage(response.meta.page);
+      setItemsPerPage(response.meta.pageSize);
+      setHasInitialData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch actors");
     } finally {
@@ -122,12 +135,43 @@ export function useActorManagement() {
 
   // Fetch actors when filters change
   useEffect(() => {
-    fetchActors();
-  }, [fetchActors]);
+    // Reset to page 1 when search or filter changes
+    if (searchTerm.trim() || filterStatus !== "active") {
+      setCurrentPage(1);
+    }
+    
+    // If we have initial data and no search term and active filter, use initial data
+    if (hasInitialData && !searchTerm.trim() && filterStatus === "active" && currentPage === 1) {
+      // Apply client-side filtering to initial data
+      let filteredActors = initialActors;
+      if (filterStatus === "active") {
+        filteredActors = initialActors.filter((a) => !a.is_deleted);
+      } else if (filterStatus === "deleted") {
+        filteredActors = initialActors.filter((a) => a.is_deleted);
+      }
+      
+      setActors(filteredActors);
+      setTotalItems(initialStats.total);
+      setTotalPages(Math.ceil(initialStats.total / itemsPerPage));
+    } else {
+      // Fetch from server if we need to search, change filters, or paginate
+      fetchActors();
+    }
+  }, [fetchActors, hasInitialData, searchTerm, filterStatus, currentPage, itemsPerPage, initialActors, initialStats]);
 
   const refreshActors = useCallback(async () => {
     await fetchActors();
   }, [fetchActors]);
+
+  // Pagination handlers
+  const goToPage = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const changeItemsPerPage = useCallback((newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+    setCurrentPage(1); // Reset to first page when changing items per page
+  }, []);
 
   const handleCreateClick = useCallback(() => {
     setEditingActor(null);
@@ -291,7 +335,8 @@ export function useActorManagement() {
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
-    setFilterStatus("all");
+    setFilterStatus("active");
+    setCurrentPage(1);
   }, []);
 
   const clearSearch = useCallback(() => setSearchTerm(""), []);
@@ -313,6 +358,14 @@ export function useActorManagement() {
     setShowDeleteDialog,
     showDetailModal,
     setShowDetailModal,
+
+    // Pagination
+    currentPage,
+    itemsPerPage,
+    totalItems,
+    totalPages,
+    goToPage,
+    changeItemsPerPage,
 
     // Computed
     actors,

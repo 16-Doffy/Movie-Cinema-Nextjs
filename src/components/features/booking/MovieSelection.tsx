@@ -1,6 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { Film, Calendar, ArrowLeft, CheckCircle } from "lucide-react";
+import { useEffect, useRef } from "react";
 
 interface MovieSelectionProps {
   movies: any[];
@@ -29,6 +30,22 @@ export const MovieSelection = ({
   onScheduleSelect,
   onNext,
 }: MovieSelectionProps) => {
+  // Ref cho phần schedule selection
+  const scheduleSectionRef = useRef<HTMLDivElement>(null);
+
+  // Auto scroll to schedule section when movie is selected
+  useEffect(() => {
+    if (selectedMovie && scheduleSectionRef.current) {
+      // Delay để đảm bảo DOM đã được render
+      setTimeout(() => {
+        scheduleSectionRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 100);
+    }
+  }, [selectedMovie]);
+
   // Helper functions for date formatting
   const formatDateForPicker = (dateString: string) => {
     const date = new Date(dateString);
@@ -102,7 +119,10 @@ export const MovieSelection = ({
 
         {/* Schedule Selection */}
         {selectedMovie && (
-          <div className="p-6 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50 rounded-lg">
+          <div 
+            ref={scheduleSectionRef}
+            className="p-6 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50 rounded-lg animate-in slide-in-from-bottom-4 duration-500"
+          >
             <h3 className="text-lg font-semibold mb-4 text-white">
               Chọn suất chiếu cho {selectedMovie.name}
             </h3>
