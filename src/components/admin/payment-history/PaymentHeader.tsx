@@ -108,19 +108,20 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
       }));
 
       try {
-        // Gọi song song để tối ưu performance
-        const [methods, gatewayStatus] = await Promise.all([
-          paymentMethodsApi.getAll(),
-          paymentMethodsApi.getAllStatus(),
-        ]);
+        const methods = await paymentMethodsApi.getAll();
+        console.log("Payment methods response:", methods);
+
+        // Lấy tất cả methods (không filter is_active và is_deleted)
+        const totalMethods = methods.length;
+        const methodsList = methods.map((m) => ({ id: m.id, name: m.name }));
+
+        console.log("Total methods:", totalMethods);
+        console.log("Methods list:", methodsList);
 
         setPaymentMethodsData({
-          totalMethods: methods.filter((m) => m.is_active && !m.is_deleted)
-            .length,
-          methodsList: methods
-            .filter((m) => m.is_active && !m.is_deleted)
-            .map((m) => ({ id: m.id, name: m.name })),
-          gatewayStatus,
+          totalMethods,
+          methodsList,
+          gatewayStatus: {} as AllPaymentGatewayStatus,
           loading: false,
           error: null,
         });

@@ -190,16 +190,18 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
 
   if (loading) {
     return (
-      <div className={`bg-white rounded-lg p-6 shadow-sm ${className}`}>
+      <div
+        className={`bg-gray-900 border-2 border-red-600 rounded-lg p-6 shadow-sm ${className}`}
+      >
         <div className="animate-pulse">
-          <div className="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
-          <div className="h-8 bg-gray-200 rounded w-1/2 mb-4"></div>
-          <div className="h-4 bg-gray-200 rounded w-1/4 mb-6"></div>
+          <div className="h-4 bg-red-700 rounded w-1/3 mb-4"></div>
+          <div className="h-8 bg-red-700 rounded w-1/2 mb-4"></div>
+          <div className="h-4 bg-red-700 rounded w-1/4 mb-6"></div>
           <div className="flex items-center justify-between">
-            <div className="h-16 w-16 bg-gray-200 rounded-full"></div>
+            <div className="h-16 w-16 bg-red-700 rounded-full"></div>
             <div className="space-y-2">
-              <div className="h-3 bg-gray-200 rounded w-20"></div>
-              <div className="h-3 bg-gray-200 rounded w-16"></div>
+              <div className="h-3 bg-red-700 rounded w-20"></div>
+              <div className="h-3 bg-red-700 rounded w-16"></div>
             </div>
           </div>
         </div>
@@ -209,8 +211,10 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
 
   if (error) {
     return (
-      <div className={`bg-white rounded-lg p-6 shadow-sm ${className}`}>
-        <div className="text-center text-red-500">
+      <div
+        className={`bg-gray-900 border-2 border-red-600 rounded-lg p-6 shadow-sm ${className}`}
+      >
+        <div className="text-center text-red-200">
           <p>{error}</p>
         </div>
       </div>
@@ -218,9 +222,11 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
   }
 
   return (
-    <div className={`bg-white rounded-lg p-6 shadow-sm ${className}`}>
+    <div
+      className={`bg-gray-900 border-2 border-red-600 rounded-lg p-6 shadow-sm ${className}`}
+    >
       <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-800">
+        <h3 className="text-lg font-semibold text-red-100">
           Revenue of {new Date(selectedDate).toLocaleDateString("vi-VN")}
         </h3>
         <div className="relative">
@@ -228,9 +234,9 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
             type="date"
             value={selectedDate}
             onChange={(e) => setSelectedDate(e.target.value)}
-            className="appearance-none bg-gray-50 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="appearance-none bg-red-800 border border-red-600 rounded-md px-3 py-2 text-sm text-red-100 focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent placeholder-red-300"
           />
-          <Calendar className="absolute right-3 top-2.5 w-4 h-4 text-gray-400 pointer-events-none" />
+          <Calendar className="absolute right-3 top-2.5 w-4 h-4 text-red-300 pointer-events-none" />
         </div>
       </div>
 
@@ -238,8 +244,8 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
         <>
           <div className="mb-4">
             <div className="flex items-center gap-2 mb-2">
-              <DollarSign className="w-5 h-5 text-green-600" />
-              <span className="text-2xl font-bold text-gray-900">
+              <DollarSign className="w-5 h-5 text-red-300" />
+              <span className="text-2xl font-bold text-red-100">
                 {formatCurrency(revenueData.currentRevenue)}
               </span>
             </div>
@@ -249,7 +255,7 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
                 {revenueData.percentageChange > 0 ? "+" : ""}
                 {revenueData.percentageChange.toFixed(1)}%
               </span>
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-red-300">
                 so với ngày{" "}
                 {new Date(revenueData.previousDate).toLocaleDateString("vi-VN")}
               </span>
@@ -264,14 +270,14 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
                 viewBox="0 0 36 36"
               >
                 <path
-                  className="text-gray-200"
+                  className="text-red-700"
                   stroke="currentColor"
                   strokeWidth="3"
                   fill="transparent"
                   d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                 />
                 <path
-                  className="text-green-500 transition-all duration-500 ease-out"
+                  className="text-red-300 transition-all duration-500 ease-out"
                   stroke="currentColor"
                   strokeWidth="3"
                   strokeDasharray={`${getDonutPercentage()}, 100`}
@@ -281,7 +287,7 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
                 />
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="text-xs font-medium text-gray-600">
+                <span className="text-xs font-medium text-red-200">
                   {getDonutPercentage().toFixed(0)}%
                 </span>
               </div>
@@ -290,19 +296,19 @@ const DailyRevenueCard: React.FC<DailyRevenueCardProps> = ({
             {/* Comparison Details */}
             <div className="text-right space-y-1">
               <div className="text-sm">
-                <span className="text-gray-600">Selected: </span>
-                <span className="font-medium text-green-600">
+                <span className="text-red-300">Selected: </span>
+                <span className="font-medium text-red-200">
                   {formatCurrency(revenueData.currentRevenue)}
                 </span>
               </div>
               <div className="text-sm">
-                <span className="text-gray-600">Previous: </span>
-                <span className="font-medium text-gray-500">
+                <span className="text-red-300">Previous: </span>
+                <span className="font-medium text-red-400">
                   {formatCurrency(revenueData.previousRevenue)}
                 </span>
               </div>
               <div className="text-sm">
-                <span className="text-gray-600">Chênh lệch: </span>
+                <span className="text-red-300">Chênh lệch: </span>
                 <span className={`font-medium ${getTrendColor()}`}>
                   {revenueData.difference > 0 ? "+" : ""}
                   {formatCurrency(revenueData.difference)}

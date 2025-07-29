@@ -23,17 +23,23 @@ export default function UserMenu() {
   const picture = profile?.picture ?? "/icon.svg";
 
   const logOut = async () => {
-    sessionStorage.clear();
-    await authApi.logout();
+    // Sử dụng global logout function nếu có
+    if (window.logoutUser) {
+      await window.logoutUser();
+    } else {
+      // Fallback nếu global function chưa có
+      sessionStorage.clear();
+      await authApi.logout();
 
-    const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-    const logoutUri = "http://localhost:3000";
-    const cognitoDomain =
-      "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+      const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
+      const logoutUri = "http://localhost:3000";
+      const cognitoDomain =
+        "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 
-    window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
-      logoutUri
-    )}`;
+      window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
+        logoutUri
+      )}`;
+    }
   };
 
   if (auth.isLoading) {
