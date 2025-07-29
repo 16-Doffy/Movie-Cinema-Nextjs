@@ -14,10 +14,10 @@ import { splitDateTime } from '../bookinghistory/page';
 export default function ScoreHistoryPage() {
   const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
   const [userScore, setTotalScore] = useState<number | null>(null);
-  const [pointPage, setPointPage] = useState(1);
-  const [hasMorePoints, setHasMorePoints] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
   const [token, setToken] = useState<string | null>(null);
-  const pageSizePoint = 5;
+  const itemsPerPage = 6; // Match with booking history page
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -33,14 +33,13 @@ export default function ScoreHistoryPage() {
 
   useEffect(() => {
     if (!token) return;
-    fetchProfile();
-    loadMorePoints();
+    loadPoints(1);
   }, [token]);
 
-  const loadMorePoints = async () => {
+  const loadPoints = async (page: number = 1) => {
     try {
       const res = await fetch(
-        `https://benestjs-production.up.railway.app/history-score/user?page=${pointPage}&take=${pageSizePoint}`,
+        `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
         {
           method: 'GET',
           headers: {
@@ -50,6 +49,11 @@ export default function ScoreHistoryPage() {
         }
       );
       const data = await res.json();
+
+      // Update pagination info from API response
+      setCurrentPage(data.meta.page);
+      setTotalPages(data.meta.totalPages);
+
       const mapped = data.data.map((entry: any) => {
         const orderDate = entry.order?.order_date;
         const promotionTitle = entry.order?.promotion?.title || '';
@@ -61,18 +65,14 @@ export default function ScoreHistoryPage() {
           OrderTime: `${startDate} ${startTime}`,
           rawDate: orderDate,
           promotion: promotionTitle,
+          exchangePoints: entry.order?.promotion?.exchange,
         };
       });
 
-      setPointHistory(prev => [...prev, ...mapped]);
-
-      if (data.data.length < pageSizePoint) {
-        setHasMorePoints(false);
-      } else {
-        setPointPage(prev => prev + 1);
-      }
+      setPointHistory(mapped);
     } catch (err) {
       console.error('Failed to load points', err);
+      toast.error('Failed to load points. Please try again.');
     }
   };
 
@@ -161,13 +161,50 @@ export default function ScoreHistoryPage() {
               )}
             </div>
 
-            {hasMorePoints && (
-              <div className="flex justify-center mt-4">
+            {/* Pagination Control */}
+            {totalPages > 1 && (
+              <div className="flex justify-center gap-2 mt-6">
+                {/* Previous Page Button */}
                 <button
-                  onClick={loadMorePoints}
-                  className="px-4 py-2 bg-blue-500 text-white rounded"
+                  onClick={() => loadPoints(currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className={`px-3 py-1 rounded-lg ${
+                    currentPage === 1 
+                      ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                      : 'bg-primary text-white hover:bg-primary/80'
+                  }`}
                 >
-                  Load More
+                  Previous
+                </button>
+
+                {/* Page Numbers */}
+                <div className="flex gap-2">
+                  {[...Array(totalPages)].map((_, index) => (
+                    <button
+                      key={index + 1}
+                      onClick={() => loadPoints(index + 1)}
+                      className={`w-8 h-8 rounded-lg ${
+                        currentPage === index + 1
+                          ? 'bg-primary text-white'
+                          : 'bg-black/40 text-white hover:bg-primary/60'
+                      }`}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Next Page Button */}
+                <button
+                  onClick={() => loadPoints(currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className={`px-3 py-1 rounded-lg ${
+                    currentPage === totalPages
+                      ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                      : 'bg-primary text-white hover:bg-primary/80'
+                  }`}
+                >
+                  Next
                 </button>
               </div>
             )}
