@@ -201,18 +201,7 @@ const PaymentManagement: React.FC = () => {
         </section>
 
         {/* DatePicker và Chart tách riêng phía dưới header */}
-        <div className="flex flex-col md:flex-row md:items-center gap-4 mt-6">
-          <label className="font-medium text-lg text-white flex items-center gap-2">
-            <span>Chọn ngày:</span>
-            <input
-              type="date"
-              className="bg-gray-800 text-white rounded px-3 py-1 border border-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              max={new Date().toISOString().slice(0, 10)}
-            />
-          </label>
-        </div>
+
         {/* <PaymentMethodRevenueChart selectedDate={selectedDate} />
 
         <div className="mb-4">
