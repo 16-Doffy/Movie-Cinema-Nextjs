@@ -388,7 +388,13 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
           {statusOptions.slice(1).map((status, index) => (
             <button
               key={status.value}
-              onClick={() => onStatusChange(status.value as OrderStatusWithAll)}
+              onClick={() => {
+                if (statusFilter === status.value) {
+                  onStatusChange("all");
+                } else {
+                  onStatusChange(status.value as OrderStatusWithAll);
+                }
+              }}
               className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 border animate-slide-up ${
                 statusFilter === status.value
                   ? `${status.bgColor} ${status.borderColor} ${status.color} shadow-lg`
@@ -402,10 +408,16 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
           ))}
 
           {/* Payment Method Quick Filters */}
-          {paymentMethods.slice(1, 4).map((payment, index) => (
+          {paymentMethods.slice(1).map((payment, index) => (
             <button
               key={payment.value}
-              onClick={() => onPaymentMethodChange(payment.value)}
+              onClick={() => {
+                if (paymentMethodFilter === payment.value) {
+                  onPaymentMethodChange("");
+                } else {
+                  onPaymentMethodChange(payment.value);
+                }
+              }}
               className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 border animate-slide-up ${
                 paymentMethodFilter === payment.value
                   ? `${payment.bgColor} border-gray-500/50 ${payment.color} shadow-lg`
