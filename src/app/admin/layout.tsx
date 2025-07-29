@@ -8,7 +8,6 @@ import {
   Menu,
   X,
   ChevronRight,
-  Bell,
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
@@ -344,12 +343,6 @@ function TopNavigation({
               title="Scan QR Code"
             >
               <QrCode className="w-5 h-5" />
-            </button>
-
-            {/* Notifications */}
-            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
             </button>
 
             {/* User menu */}
