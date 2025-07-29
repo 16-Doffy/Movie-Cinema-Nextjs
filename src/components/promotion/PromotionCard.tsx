@@ -63,14 +63,24 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
           <button
             onClick={() => onEdit(promotion)}
             aria-label="Edit Promotion"
-            className="p-2 text-muted-foreground hover:text-primary transition-colors duration-200"
+            className={`p-2 transition-colors duration-200 ${
+              status === "inactive"
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-muted-foreground hover:text-primary"
+            }`}
+            disabled={status === "inactive"}
           >
             <Edit2 className="w-4 h-4" />
           </button>
           <button
             onClick={() => onDelete(promotion.id.toString())}
             aria-label="Delete Promotion"
-            className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
+            className={`p-2 transition-colors duration-200 ${
+              status === "inactive"
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-muted-foreground hover:text-destructive"
+            }`}
+            disabled={status === "inactive"}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -84,12 +94,15 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
       </p>
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-foreground">
-            <span className="font-semibold text-primary text-lg">
-              {promotionType?.type === "percentage"
-                ? `Discount: ${promotion.discount}%`
-                : `Amount: ${promotion.discount}`}
-            </span>
+          <span className="font-semibold text-primary text-lg">
+            {promotionType?.type === "percentage"
+              ? `Discount: ${promotion.discount}%`
+              : `Amount: ${promotion.discount}`}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-primary text-lg">
+            Exchange: {promotion.exchange} {"points"}
           </span>
         </div>
         {promotion.start_time && (
