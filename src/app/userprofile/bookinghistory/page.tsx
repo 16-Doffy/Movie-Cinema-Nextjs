@@ -9,150 +9,241 @@ import {  Film, Sparkles, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar'; 
-import { TicketCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
-import { fetchOrders } from "./api-test"; // Import the API function to fetch orders
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
+import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
+import { date } from 'zod';
+import { useRef } from 'react';
+import Link from 'next/link';
+import { userProfileStyles as styles } from '../../../components/features/users/UserProfile/UserProfile.styles';
 
 
-const formatDate = (isoString: string): string => {
-  return isoString.split("T")[0]; // returns "2025-06-23"
+
+const splitDateTime = (isoString: string): { date: string; time: string } => {
+  if (!isoString || typeof isoString !== 'string' || !isoString.includes("T")) {
+    return { date: "Invalid Date", time: "" };
+  }
+
+  const [datePart, timePart] = isoString.split("T"); // e.g., "2025-07-08", "09:13:00.000Z"
+  const [year, month, day] = datePart.split("-");     // "2025", "07", "08"
+  const formattedDate = `${day}/${month}/${year}`;    // "08/07/2025"
+  const time = timePart?.substring(0, 5) ?? "";        // "09:13"
+
+  return { date: formattedDate, time };
 };
+export { splitDateTime };
 
 export default function BookingHistoryPage() {
-  // return <BookingHistoryClient />;
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
-  const accessToken = ""; // test access token, replace with actual token logic
-  const activePath: string = '/userprofile/bookinghistory'; // Current active path for the sidebar
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
-  const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
+  const [userScore, setTotalScore] = useState<number | null>(null);
+  // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
+  // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
+  type TabOption = 'history';
+  type HistorySubTab = 'upcoming' | 'expired';
 
-
-  const sidebarLinks = [
-  { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
-  { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
-  { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
-];
-
+  const [activeTab, setActiveTab] = useState<TabOption>('history');
   
-  const handleClick = (id:string ) => {
-    router.push(`/tickets/${id}`); //padth to ticket/id 
+  const [isSidebarOpen,] = useState(true);
+  
+
+
+//   const sidebarLinks = [
+//   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
+//   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
+//   { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
+// ];
+
+interface DecodedToken {
+  account_id: string;
+  username: string;
+  role_id: number;
+  iat: number;
+  exp: number;
+}
+  
+const handleClick = (id: string) => {
+  // console.log('Navigating to:', `/tickets/${id}`); // for debugging
+  router.push(`/tickets/${id}`);
+}; 
+
+
+const now = new Date(); // Current date and time
+
+const [token, setToken] = useState<string | null>(null);
+const [isLoading, setIsLoading] = useState(false);
+
+const [currentPage, setCurrentPage] = useState(1);
+const [totalPages, setTotalPages] = useState(1);
+const itemsPerPage = 3; // Changed to 7 to match your API example
+
+const [ticketPage, setTicketPage] = useState(1); // for score history API
+const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
+
+// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
+
+
+// Add this function to handle pagination
+const loadMoreTickets = (page: number) => {
+  if (page < 1 || page > totalPages) return;
+  fetchTickets(historyTab, page);
+};
+
+
+
+// const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
+// const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
+
+// const isUpcomingEmpty = upcomingTickets.length === 0;
+// const isExpiredEmpty = expiredTickets.length === 0;
+
+// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
+
+
+
+useEffect(() => {
+  if (typeof window === 'undefined') return;
+
+  const t = Cookies.get('accessToken');
+  if (!t) {
+    toast.error('Vui lòng đăng nhập để xem thông tin');
+    return;
+  }
+
+  setToken(t);
+}, []);
+
+useEffect(() => {
+  if (!token) return;
+
+  const fetchProfile = async () => {
+    try {
+      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+      setTotalScore(data.score ?? 0);
+    } catch (err) {
+      console.error('Failed to fetch profile', err);
+    }
   };
-  const hadTicket = ticketHistory.length;
 
-//   useEffect(() => {
-//   const testTickets = [
-//     {
-//       id: 1,
-//       rawDate: "2025-03-23T21:15:00.000Z",
-//       date: "2025-03-23 21:15",
-//       price: 12999,
-//       score: 12,
-//       status: 'pending',
-//       promotion: "Spring Sale 20%",
-//       movieName: "Avengers: Secret Wars",
-//     },
-//     {
-//       id: 2,
-//       rawDate: "2025-04-12T18:45:00.000Z",
-//       date: "2025-04-12 18:45",
-//       price: 10500,
-//       score: 10,
-//       status: 'success',
-//       promotion: "",
-//       movieName: "Dune: Part Three",
-//     },
-//     {
-//       id: 3,
-//       rawDate: "2025-05-01T14:30:00.000Z",
-//       date: "2025-05-01 14:30",
-//       price: 15000,
-//       score: 15,
-//       status: 'success',
-//       promotion: "Member Discount",
-//       movieName: "The Batman: Gotham's Legacy",
-//     },
-//   ];
+  fetchProfile();
+}, [token]);
 
-//   const mapped = testTickets.map((t) => ({
-//     ...t,
-//     status: t.status.trim() === 'success' ? 'success' : 'pending' as 'pending' | 'success',
-//   }));
 
-//   setTicketHistory(mapped);
-// }, []);
+const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number = 1) => {
+  if (!token) return;
 
-  
+  try {
+    setIsLoading(true);
 
-const filteredTickets = ticketHistory.filter((ticket) => {
-  
-  const isExpired = ticket.status === 'success' ;
+    const url = `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
 
-  return activeTab === 'upcoming'
-    ? ticket.status === 'pending' 
-    : isExpired;
-});
-  
-// use for real api call
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        accept: '*/*',
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-    const token = Cookies.get('accessToken');
-    if (!token) {
-      toast.error('Vui lòng đăng nhập để xem lịch sử vé');
-      return;
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
     }
 
-    const fetchOrders = async () => {
-      try {
-        const response = await fetch('https://benestjs-production.up.railway.app/order/getorderbyUserID/798fdb86-cfe1-4971-9ab6-c889c38f2212?sortOrder=ASC&limit=10&page=1', {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`
-          }
-        });
+    const data = await res.json();
+    
+    // Update pagination info
+    setCurrentPage(data.meta.page);
+    setTotalPages(data.meta.totalPages);
 
-        if (!response.ok) {
-          throw new Error('Failed to fetch orders');
-        }
-
-        const data = await response.json();
-        
-
-        const mapped: OrderHistory[] = data.data.map((order: any) => {
-          const price = parseFloat(order.total_prices);
-          return {
-            id: order.id,
-            date: formatDate(order.order_date),
-            rawDate: order.order_date,
-            price,
-            score: Math.floor(price / 1000), // 1 point per 1000 units
-            status: order.status,
-            promotion: order.promotion?.title ?? "",
-            movieName: order.orderDetails?.[0]?.movie?.name ?? "Unknown",
-          };
-        });
-
-        setTicketHistory(mapped);
-      } catch (error) {
-        console.error('Error fetching orders:', error);
-        toast.error('Không thể tải lịch sử vé');
+    // Fetch point history
+    const pointRes = await fetch(
+      `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+      {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
       }
-    };
+    );
 
-    fetchOrders();
-  }, []);
-  
+    const pointData = await pointRes.json();
+    const pointMap = new Map(
+      pointData.data.map((point: any) => [
+        point.order?.id, 
+        {
+          scoreChange: point.score_change,
+          exchangePoints: point.order?.promotion?.exchange
+        }
+      ])
+    );
+
+    // const mapped = data.data.map((order: any) => ({
+    //   id: order.id,
+    //   date: splitDateTime(order.schedule?.start_time).date,
+    //   startTime: splitDateTime(order.schedule?.start_time).time,
+    //   endTime: splitDateTime(order.schedule?.end_time).time,
+    //   rawDate: order.schedule?.start_time,
+    //   price: parseFloat(order.total_prices),
+    //   score: Math.floor(parseFloat(order.total_prices) / 1000),
+    //   promotion: order.promotion?.title ?? '',
+    //   movieName: order.movie?.name ?? 'Unknown',
+    //   status: order.status,
+    //   scoreChange: pointMap.get(order.id),
+    // }));
+    const mapped = data.data.map((order: any) => {
+    const pointInfo = pointMap.get(order.id) as { scoreChange?: number; exchangePoints?: number } | undefined;
+    return {
+      id: order.id,
+      date: splitDateTime(order.schedule?.start_time).date,
+      startTime: splitDateTime(order.schedule?.start_time).time,
+      endTime: splitDateTime(order.schedule?.end_time).time,
+      rawDate: order.schedule?.start_time,
+      price: parseFloat(order.total_prices),
+      // score: Math.floor(parseFloat(order.total_prices) / 1000),
+      promotion: order.promotion?.title ?? '',
+      movieName: order.movie?.name ?? 'Unknown',
+      status: order.status,
+      score: pointInfo?.scoreChange?.toString() ?? '0',
+      exchangePoints: pointInfo?.exchangePoints ?? 0,
+    };
+  });
+
+    setTicketHistory(mapped);
+  } catch (err) {
+    console.error(`Failed to load ${type} tickets:`, err);
+    toast.error('Failed to load tickets. Please try again.');
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+
+
+useEffect(() => {
+  if (!token) return;
+  fetchTickets(historyTab, 1); // Reset to page 1 when tab changes
+}, [token, historyTab]); // Add historyTab as dependency
+    
   return (
+    
 
     
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
+    <div className="min-h-screen relative overflow-hidden center bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
@@ -171,109 +262,170 @@ const filteredTickets = ticketHistory.filter((ticket) => {
       </div>
 
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
-        {/* Back Button */}
-        {/* <div className="mb-4 md:mb-8">
-          <BackButton href="/" label="Go Back" />
-        </div> */}
-        {/* <button 
-          onClick={() => setIsSidebarOpen(true)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
-        >
-          ☰ Menu
-        </button> */}
-        {/* <Button
-          onClick={() => setIsSidebarOpen(true)}
-          size="order"
-        >
-          ☰ Menu
-        </Button> */}
-                    
-        {/* Sidebar */}          
-        <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  />
-
-        {/* Logo Section */}
-        <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-            <Image
-              src="/Logo.png"
-              alt="TixCiné"
-              width={48}
-              height={48}
-              className="object-contain md:w-[60px] md:h-[60px]"
-            />
-          </div>
-          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
-            User Score:
-          </h4> 
-          {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
-            Booking History
-          </h1> */}
-           
-            
-          <div className="flex justify-center mb-6 md:mb-8 ">
+  {/* Logo Section */}
+  <div className="text-center mb-6 md:mb-8">
+    <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
+      <Image
+        src="/Logo.png"
+        alt="TixCiné"
+        width={48}
+        height={48}
+        className="object-contain md:w-[60px] md:h-[60px]"
+      />
+    </div>
+    <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8">
+      User Score: {userScore}
+    </h4>
+    <div className="flex flex-col gap-4 mb-6">      
+        {activeTab === 'history' && (
+          <div className="flex justify-center">
             <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
-                  <div className="w-1/2">
-                  <Button
-                    onClick={() => setActiveTab('upcoming')}                    
-                    size="order"
-                    highlighted={activeTab === 'upcoming'}
-                  >
-                    Upcoming
-                  </Button>
-                  </div>
-                  <div className="w-1/2">
-                  <Button
-                    onClick={() => setActiveTab('expired')}                    
-                    size="order"
-                    highlighted={activeTab === 'expired'}
-                  >
-                    Expired
-                  </Button>
-                  </div>
-                </div>  
-            </div>     
-        </div>
-        {/* <button 
-          onClick={() => setIsSidebarOpen(true)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
-        >
-          ☰
-        </button> */}
-
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
-          
-
-          {/* Main Content */}
-          <div className="flex-1 p-4 md:p-6">
-            <div className="w-full rounded-lg">              
-              {/* ticket history section */}
-
-              {/* Ticket History Section - Mobile Focused with Tabs */}
-              {/* <div className="rounded-lg shadow-md p-4 bg-gradient-to-r from-primary/20 to-accent/20 border-b border-border mt-2 "> */}
-                {/* Tabs for Upcoming & Expired */}
-                
-
-                {/* Ticket List */}
-                {hadTicket === 0 ? (
-                  <div className="text-center text-muted-foreground text-white">
-                    You have not purchased any tickets yet.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {filteredTickets.map((ticket) => (
-                      <TicketCard
-                        key={ticket.id}
-                        ticket={ticket}
-                        onClick={() => handleClick(ticket.id.toString())}
-                      />
-                    ))}
-                  </div>
-                )}
-              {/* </div> */}
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('pending')}
+                  highlighted={historyTab === 'pending'}
+                  size="order"
+                >
+                  Pending
+                </Button>
+              </div>
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('success')}
+                  highlighted={historyTab === 'success'}
+                  size="order"
+                >
+                  Success
+                </Button>
+              </div>
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('failed')}
+                  highlighted={historyTab === 'failed'}
+                  size="order"
+                >
+                  Failed
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+      </div>
+  </div>
+
+  {/* Navigation and Content Layout */}
+  <div className="flex flex-col md:flex-row gap-6">
+    {/* Sidebar */}
+    <div className="md:w-64">
+      <div className={`${styles.sidebar} bg-black/40 backdrop-blur-sm rounded-3xl p-6`}>
+        <div className={styles.sidebarContent}>
+          <h2 className="text-xl font-semibold text-white mb-4">Menu</h2>
+          <nav className="flex flex-col gap-2">
+            <Link 
+              href="/userprofile" 
+              className={`${styles.navLink}`}
+            >
+              Profile
+            </Link>            
+            <Link 
+              href="/userprofile/bookinghistory" 
+              className={`${styles.navLink} ${styles.navLinkActive}`}
+            >
+              Booking History
+            </Link>
+            <Link 
+              href="/userprofile/scorehistory" 
+              className={`${styles.navLink}`}
+            >
+              Score History
+            </Link> 
+          </nav>
+        </div>  
       </div>
     </div>
+
+    {/* Main Content Area */}
+    <div className="flex-1">
+      {/* Tab Buttons */}
+      
+
+      {/* Content Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {activeTab === 'history' && (
+          <>
+            {ticketHistory.length === 0 ? (
+              <div className="col-span-full text-center text-muted-foreground text-white">
+                You have no {
+                  historyTab === 'pending' ? 'pending' : 
+                  historyTab === 'success' ? 'successful' : 
+                  'failed'
+                } tickets.
+              </div>
+            ) : (
+              ticketHistory.map((ticket) => (
+                <OrderCard
+                  key={ticket.id}
+                  ticket={ticket}
+                  onClick={() => handleClick(ticket.id.toString())}
+                />
+              ))
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Pagination Controls - Add this section */}
+      {activeTab === 'history' && totalPages > 1 && (
+  <div className="flex justify-center gap-2 mt-6">
+    {/* Previous Page Button */}
+    <button
+      onClick={() => fetchTickets(historyTab, currentPage - 1)}
+      disabled={currentPage === 1}
+      className={`px-3 py-1 rounded-lg ${
+        currentPage === 1 
+          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+          : 'bg-primary text-white hover:bg-primary/80'
+      }`}
+    >
+      Previous
+    </button>
+
+    {/* Page Numbers */}
+    <div className="flex gap-2">
+      {[...Array(totalPages)].map((_, index) => (
+        <button
+          key={index + 1}
+          onClick={() => fetchTickets(historyTab, index + 1)}
+          className={`w-8 h-8 rounded-lg ${
+            currentPage === index + 1
+              ? 'bg-primary text-white'
+              : 'bg-black/40 text-white hover:bg-primary/60'
+          }`}
+        >
+          {index + 1}
+        </button>
+      ))}
+    </div>
+
+    {/* Next Page Button */}
+    <button
+      onClick={() => fetchTickets(historyTab, currentPage + 1)}
+      disabled={currentPage === totalPages}
+      className={`px-3 py-1 rounded-lg ${
+        currentPage === totalPages
+          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+          : 'bg-primary text-white hover:bg-primary/80'
+      }`}
+    >
+      Next
+    </button>
+  </div>
+)}
+      {/* End of Pagination Controls */}
+    </div>
+  </div>
+</div>
+      </div>
+    
   );
 }

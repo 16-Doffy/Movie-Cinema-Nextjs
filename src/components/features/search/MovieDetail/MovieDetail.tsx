@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { getMovieDetails } from "@/api/modules/search";
 import type { Movie } from "../MovieCard/MovieCard.types";
 import styles from '../MovieDetail/MovieDetail.styles'
@@ -78,6 +79,8 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
               </div>
             )}
           </div>
+          
+
         </div>
       </div>
     </div>

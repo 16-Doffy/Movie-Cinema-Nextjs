@@ -13,19 +13,20 @@ const UserProfile: React.FC = () => {
   const [profile, setProfile] = useState({
     username: '',
     email: '',
+    qr_code: '', 
   });
 
   useEffect(() => {
     const fetchProfile = async () => {
       try {
         if (!auth.isAuthenticated) {
-          toast.error('Vui lòng đăng nhập để xem thông tin');
+          toast.error('Please login to view information');
           return;
         }
 
         const accessToken = Cookies.get('accessToken');
         if (!accessToken) {
-          toast.error('Phiên đăng nhập không hợp lệ');
+          toast.error('Invalid login session');
           return;
         }
 
@@ -36,20 +37,22 @@ const UserProfile: React.FC = () => {
             'Authorization': `Bearer ${accessToken}`
           }
         });
-        
+
         if (!response.ok) {
           throw new Error('Failed to fetch profile');
         }
-        
+
         const data = await response.json();
         setProfile(prev => ({
           ...prev,
           email: data.email,
           username: data.username,
+          qr_code: data.qr_code, 
         }));
+        
       } catch (error) {
         console.error('Error fetching profile:', error);
-        toast.error('Không thể tải thông tin người dùng');
+        toast.error('Unable to load user information');
       }
     };
 
@@ -60,18 +63,18 @@ const UserProfile: React.FC = () => {
     e.preventDefault();
     try {
       if (!auth.isAuthenticated) {
-        toast.error('Vui lòng đăng nhập để cập nhật thông tin');
+        toast.error('Please login to update information');
         return;
       }
 
       const accessToken = Cookies.get('accessToken');
       if (!accessToken) {
-        toast.error('Phiên đăng nhập không hợp lệ');
+        toast.error('Invalid login session');
         return;
       }
 
       if (!profile.username) {
-        toast.error('Vui lòng nhập username');
+        toast.error('Please enter username');
         return;
       }
 
@@ -90,16 +93,16 @@ const UserProfile: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('Không thể cập nhật thông tin người dùng');
+        throw new Error('Unable to update user information');
       }
 
       const updatedProfile = await response.json();
       setProfile(prev => ({ ...prev, ...updatedProfile }));
-      toast.success('Cập nhật thông tin thành công');
+      toast.success('Information updated successfully');
       setIsEditing(false);
     } catch (error) {
       console.error('Error updating profile:', error);
-      toast.error(error instanceof Error ? error.message : 'Không thể cập nhật thông tin người dùng');
+      toast.error(error instanceof Error ? error.message : 'Unable to update user information');
     }
   };
 
@@ -129,30 +132,24 @@ const UserProfile: React.FC = () => {
             >
               Booking History
             </Link>
-            <Link 
-              href="/userprofile/scorehistory" 
-              className={styles.navLink}
-            >
-              Score History
-            </Link>
           </nav>
         </div>
       </div>
 
       <div className={styles.mainContent}>
-        <div className="flex flex-col gap-4 mb-6">
-          <div className="flex items-center justify-start">
+        <div className={styles.actionContainer}>
+          <div className={styles.actionButtonsWrapper}>
             <button
               onClick={() => setIsEditing(!isEditing)}
-              className="inline-flex items-center glass-effect-strong text-muted-foreground hover:text-primary px-3 py-1.5 md:px-4 md:py-2 rounded-full transition-all duration-300 hover:shadow-lg group text-sm md:text-base"
+              className={styles.actionButton}
             >
-              <Pencil className="h-3 w-3 md:h-4 md:w-4 mr-1.5 md:mr-2" />
+              <Pencil className={styles.actionButtonIcon} />
               {isEditing ? 'Cancel' : 'Update Profile'}
             </button>
           </div>
         </div>
         <form onSubmit={handleSubmit} className={styles.form}>
-          <div className="space-y-6">
+          <div className={styles.formContent}>
             <div className={styles.grid}>
               <div>
                 <label className={styles.label}>Username</label>
@@ -177,19 +174,17 @@ const UserProfile: React.FC = () => {
                 />
               </div>
             </div>
-
-            {/* QR Code Section */}
-            {profile.email && (
-              <div className={`${styles.qrCodeContainer} flex flex-col items-center`}>
-                <h3 className={styles.qrCodeTitle}>Mã QR của bạn</h3>
+        
+           {profile.qr_code && ( 
+              <div className={styles.qrCodeContainer}>
+                <h3 className={styles.qrCodeTitle}>QR Code</h3>
                 <img 
-                  src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(profile.email)}`}
+                  src={profile.qr_code} 
                   alt="QR Code" 
                   className={styles.qrCodeImage}
                 />
               </div>
-            )}
-
+            )}  
             {isEditing && (
               <button
                 type="submit"

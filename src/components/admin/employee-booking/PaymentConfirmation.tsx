@@ -3,8 +3,8 @@ import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
+  Promotion,
 } from "@/api/types";
-import type { BarcodeScanResult } from "@/api/modules/barcode";
 
 interface PaymentConfirmationProps {
   selectedMovie: EmployeeBookingMovie | null;
@@ -14,11 +14,13 @@ interface PaymentConfirmationProps {
   totalPrice: number;
   customerId: string;
   selectedPaymentMethod: string;
+  selectedPromotion: Promotion | null;
   getCinemaRoomName: (roomId: number) => string;
   onBack: () => void;
   onPayment: (customerId: string | null, paymentMethodId: string) => void;
   onCustomerIdChange: (customerId: string) => void;
   onPaymentMethodChange: (paymentMethodId: string) => void;
+  onPromotionSelect: (promotion: Promotion | null) => void;
 }
 
 export default function PaymentConfirmation(props: PaymentConfirmationProps) {

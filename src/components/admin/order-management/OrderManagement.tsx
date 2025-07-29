@@ -15,6 +15,8 @@ import { Pagination } from "@/components/ui/pagination";
 import { TrendingUp } from "lucide-react";
 import OrderTable from "./OrderTable";
 import { OrderCancelModal } from "./OrderCancelModal";
+import { RepayOrderModal } from "./RepayOrderModal";
+import { EnhancedOrder } from "@/api/modules/orders";
 
 const OrderManagement: React.FC = () => {
   const {
@@ -58,12 +60,36 @@ const OrderManagement: React.FC = () => {
   } = useOrderManagement();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [repayModalOrder, setRepayModalOrder] = useState<EnhancedOrder | null>(null);
+  const [showRepayModal, setShowRepayModal] = useState(false);
+  
   const hasActiveFilters =
     searchTerm ||
     statusFilter !== "all" ||
     startDate ||
     endDate ||
     paymentMethodFilter;
+
+  // Repay modal handlers
+  const handleRepayOrder = (order: EnhancedOrder) => {
+    setRepayModalOrder(order);
+    setShowRepayModal(true);
+  };
+
+  const closeRepayModal = () => {
+    setShowRepayModal(false);
+    setRepayModalOrder(null);
+  };
+
+  const handleRepaySuccess = () => {
+    refreshOrders();
+    closeRepayModal();
+  };
+
+  const handleRepayError = (error: string) => {
+    console.error("Repay error:", error);
+    // Could show a toast notification here
+  };
 
   return (
     <div className="relative min-h-screen">
@@ -168,6 +194,7 @@ const OrderManagement: React.FC = () => {
                 <OrderTable
                   orders={orders}
                   onViewDetails={viewOrderDetail}
+                  onRepay={handleRepayOrder}
                   formatCurrency={formatCurrency}
                   formatDate={formatDate}
                   sortBy={sortBy}
@@ -199,10 +226,12 @@ const OrderManagement: React.FC = () => {
         isOpen={showOrderDetail}
         order={selectedOrder}
         onClose={closeOrderDetail}
+        onRepayOrder={handleRepayOrder}
         getStatusColor={getStatusColor}
         formatCurrency={formatCurrency}
         formatDate={formatDate}
       />
+      
       {/* Cancel Order Modal */}
       <OrderCancelModal
         open={!!cancelModalOrder}
@@ -210,6 +239,15 @@ const OrderManagement: React.FC = () => {
         onCancel={closeCancelModal}
         onConfirm={confirmCancelOrder}
         loading={adminCancelOrderMutation.isPending}
+      />
+
+      {/* Repay Order Modal */}
+      <RepayOrderModal
+        isOpen={showRepayModal}
+        order={repayModalOrder}
+        onClose={closeRepayModal}
+        onSuccess={handleRepaySuccess}
+        onError={handleRepayError}
       />
     </div>
   );

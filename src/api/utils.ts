@@ -1,26 +1,52 @@
 // src/api/utils.ts
+import Cookies from "js-cookie";
 
-export const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+export const BASE_URL = "https://benestjs-production.up.railway.app";
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
-// Only import client-side dependencies when on client
-const isClient = typeof window !== "undefined";
+const refreshTokenInternal = async (): Promise<string | undefined> => {
+  const storedRefreshToken = Cookies.get("refreshToken");
 
-/**
- * Fetcher thông minh hỗ trợ auth, refresh token và build URL
- * @param endpoint - URL hoặc endpoint (sẽ tự build nếu là string bắt đầu bằng "/")
- * @param init - Fetch config
- * @param options - Tùy chọn (auth: true/false)
- * 
- * 
- * Cách dùng sau khi tích hợp:
-  Authenticated API: (có token)
-  const user = await fetcher("/users/me"); // tự buil URL + gắn token
+  if (!storedRefreshToken) {
+    console.warn("❌ No refresh token found in cookies");
+    return undefined;
+  }
 
-  Public API: (ko cần token)
-  const data = await fetcher("/public/movies", {method, header, body}, { auth: false }); // chỉ build URL, không gắn token
- * 
- */
+  try {
+    const response = await fetch(buildUrl("/auth/refreshToken"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken: storedRefreshToken }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const newAccessToken = data.access_token;
+
+    if (!newAccessToken) {
+      console.error("❌ No access_token received in response");
+      return undefined;
+    }
+
+    Cookies.set("accessToken", newAccessToken, {
+      path: "/",
+      secure: true,
+    });
+
+    console.log("✅ Refreshed access token:", newAccessToken);
+    return newAccessToken;
+  } catch (err) {
+    console.error("❌ Failed to refresh token:", err);
+
+    Cookies.remove("accessToken");
+    Cookies.remove("refreshToken");
+    return undefined;
+  }
+};
+
 export const fetcher = async (
   endpoint: string | RequestInfo,
   init: RequestInit = {},
@@ -33,14 +59,8 @@ export const fetcher = async (
         ? buildUrl(endpoint)
         : endpoint;
 
-    // Nếu cần token và đang ở client side
-    if (options.auth && isClient) {
-      // Dynamic import for client-side only
-      const [{ default: Cookies }, { authApi }] = await Promise.all([
-        import("js-cookie"),
-        import("@/api")
-      ]);
-
+    // Nếu cần token
+    if (options.auth) {
       let accessToken = Cookies.get("accessToken") ?? "";
 
       config.headers = {
@@ -53,114 +73,47 @@ export const fetcher = async (
       // Token hết hạn, thử refresh
       if (response.status === 401) {
         try {
-          const newToken = await authApi.refreshToken();
-          accessToken = newToken ?? "";
+          const newToken = await refreshTokenInternal();
 
-          if (!accessToken) {
-            // Thay vì hard redirect, có thể emit event hoặc throw error
+          if (!newToken) {
             throw new Error("Unable to refresh token");
           }
 
           config.headers = {
             ...(config.headers || {}),
-            Authorization: `Bearer ${accessToken}`,
+            Authorization: `Bearer ${newToken}`,
           };
 
           response = await fetch(url, config);
         } catch (refreshError) {
           console.error("❌ Token refresh failed:", refreshError);
-          // Only redirect on client side
-          if (isClient) {
-            window.location.href = "/";
+
+          // Redirect to login on authentication failure
+          if (typeof window !== 'undefined') {
+            window.location.href = "/login";
           }
-          throw refreshError;
+          throw new Error("Authentication failed");
         }
       }
 
       if (!response.ok) {
-        // Try to get error message from response body
-        let errorMessage = `❌ Auth API Error ${response.status}: ${response.statusText}`;
-        try {
-          const errorText = await response.text();
-          if (errorText) {
-            const errorData = JSON.parse(errorText);
-            if (errorData.message) {
-              errorMessage = `❌ ${errorData.message}`;
-            }
-          }
-        } catch (parseError) {
-          // If we can't parse the error, use the default message
-        }
-        throw new Error(errorMessage);
+        throw new Error(`❌ API Error ${response.status}`);
       }
 
-      // Handle empty responses (common for DELETE operations)
-      const contentType = response.headers.get("content-type");
-      const contentLength = response.headers.get("content-length");
-      
-      // If no content or content-length is 0, return a default success message
-      if (contentLength === "0" || (!contentType?.includes("application/json") && !contentType?.includes("text"))) {
-        return { message: "Operation completed successfully" };
-      }
-
-      // Try to parse as JSON, but handle empty responses
-      const text = await response.text();
-      if (!text.trim()) {
-        return { message: "Operation completed successfully" };
-      }
-
-      try {
-        return JSON.parse(text);
-      } catch (jsonError) {
-        // If JSON parsing fails, return the text as message
-        return { message: text || "Operation completed successfully" };
-      }
+      return response.json();
     }
 
-    // Không cần token (public API) hoặc server-side
+    // Không cần token (public API)
     const response = await fetch(url, config);
 
     if (!response.ok) {
-      // Try to get error message from response body
-      let errorMessage = `❌ Public API Error ${response.status}: ${response.statusText}`;
-      try {
-        const errorText = await response.text();
-        if (errorText) {
-          const errorData = JSON.parse(errorText);
-          if (errorData.message) {
-            errorMessage = `❌ ${errorData.message}`;
-          }
-        }
-      } catch (parseError) {
-        // If we can't parse the error, use the default message
-      }
-      throw new Error(errorMessage);
+      throw new Error(`❌ Public API Error ${response.status}`);
     }
 
-    // Handle empty responses for public API as well
-    const contentType = response.headers.get("content-type");
-    const contentLength = response.headers.get("content-length");
-    
-    // If no content or content-length is 0, return a default success message
-    if (contentLength === "0" || (!contentType?.includes("application/json") && !contentType?.includes("text"))) {
-      return { message: "Operation completed successfully" };
-    }
-
-    // Try to parse as JSON, but handle empty responses
-    const text = await response.text();
-    if (!text.trim()) {
-      return { message: "Operation completed successfully" };
-    }
-
-    try {
-      return JSON.parse(text);
-    } catch (jsonError) {
-      // If JSON parsing fails, return the text as message
-      return { message: text || "Operation completed successfully" };
-    }
+    return response.json();
   } catch (err) {
-    handleApiError(err);
-    throw err; // Re-throw to allow proper error handling
+    console.error("API Error:", err);
+    throw err; // Re-throw the error instead of returning string
   }
 };
 

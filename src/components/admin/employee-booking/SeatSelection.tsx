@@ -35,13 +35,37 @@ const getSeatTypeStyle = (seatType?: any) => {
   const typeName = seatType.seat_type_name?.toLowerCase() || "";
   const price = parseInt(seatType.seat_type_price || "45000").toLocaleString();
 
-  // VIP seats - Purple/Gold theme
-  if (typeName.includes("vip") || typeName.includes("premium")) {
+  // VIP seats - Amber theme
+  if (typeName.includes("vip")) {
+    return {
+      baseColor: "text-amber-500",
+      baseFill: "#F59E0B",
+      borderColor: "border-amber-400",
+      bgGradient: "from-amber-500/10 to-amber-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
+  }
+
+  // Couple seats - Purple theme
+  if (typeName.includes("couple") || typeName.includes("đôi")) {
     return {
       baseColor: "text-purple-500",
-      baseFill: "#8B5CF6",
+      baseFill: "#A855F7",
       borderColor: "border-purple-400",
       bgGradient: "from-purple-500/10 to-purple-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
+  }
+
+  // Deluxe seats - Gray theme
+  if (typeName.includes("deluxe")) {
+    return {
+      baseColor: "text-gray-500",
+      baseFill: "#6B7280",
+      borderColor: "border-gray-400",
+      bgGradient: "from-gray-500/10 to-gray-600/10",
       typeName: seatType.seat_type_name,
       price,
     };
@@ -59,15 +83,28 @@ const getSeatTypeStyle = (seatType?: any) => {
     };
   }
 
-  // Standard/Adult seats - Teal theme
+  // Standard seats - Blue theme
   return {
-    baseColor: "text-teal-500",
-    baseFill: "#14B8A6",
-    borderColor: "border-teal-400",
-    bgGradient: "from-teal-500/10 to-teal-600/10",
+    baseColor: "text-blue-500",
+    baseFill: "#3B82F6",
+    borderColor: "border-blue-400",
+    bgGradient: "from-blue-500/10 to-blue-600/10",
     typeName: seatType.seat_type_name,
     price,
   };
+};
+
+// Helper function to determine if a seat position should exist in U-shaped layout
+// Since the backend already provides the correct U-shaped layout, we show all seats that exist in the data
+const shouldExistInLayout = (
+  row: string,
+  col: number,
+  allRows: string[],
+  allCols: number[]
+) => {
+  // Show all seats that exist in the backend data
+  // The backend already provides the correct U-shaped layout
+  return true;
 };
 
 export const SeatSelection = ({
@@ -77,15 +114,22 @@ export const SeatSelection = ({
   userHeldSeats = [],
   onSeatClick,
 }: SeatSelectionProps) => {
+  // Create a map of existing seats for quick lookup
+  const seatMap = new Map<string, EmployeeBookingSeat>();
+  seats.forEach((seat) => {
+    seatMap.set(`${seat.row}${seat.column}`, seat);
+  });
+
   const renderSeat = (seat: EmployeeBookingSeat) => {
     const isSelected = selectedSeats.find((s) => s.id === seat.id);
     const seatStatus = seat.status;
     const isDisabled = seatStatus == "occupied";
     const isHeldByUser = userHeldSeats.includes(seat.id);
-    // Updated to check both Redis holds and database status 2 (reserved)
+    // Check both Redis holds and database reserved status (status = 2)
+    // But don't treat reserved seats as held by others if the current user holds them
     const isHeldByOther =
       (heldSeats.includes(seat.id) && !isHeldByUser) ||
-      seat.status === "reserved";
+      (seatStatus === "reserved" && !isHeldByUser);
 
     const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
 
@@ -118,16 +162,24 @@ export const SeatSelection = ({
         onClick={() => onSeatClick(seat)}
         disabled={!isInteractable}
         className={`relative transition-all duration-300 ${
-          isInteractable ? "hover:scale-110" : "cursor-not-allowed opacity-75"
-        } p-1 group`}
+          isInteractable
+            ? "hover:scale-110 hover:shadow-lg hover:shadow-blue-500/20 active:scale-95"
+            : "cursor-not-allowed opacity-75"
+        } p-1 group w-10 h-10 flex items-center justify-center rounded-lg border border-transparent ${
+          isInteractable ? "hover:bg-blue-500/10 hover:border-blue-500/30" : ""
+        }`}
         aria-label={`Seat ${seat.row}${seat.column} - ${seatTypeStyle.typeName} - ${seatTypeStyle.price} VND`}
         title={`${seat.row}${seat.column} - ${seatTypeStyle.typeName} (${
           seatTypeStyle.price
         } VND)${
           isHeldByOther
-            ? " - Held by another user"
+            ? seatStatus === "reserved"
+              ? " - Pending order (held by another user)"
+              : " - Held by another user"
             : isHeldByUser
-            ? " - Held by you (click to release)"
+            ? seatStatus === "reserved"
+              ? " - Held by you (pending order, click to release)"
+              : " - Held by you (click to release)"
             : isSelected
             ? " - Selected (click to deselect)"
             : ""
@@ -140,18 +192,13 @@ export const SeatSelection = ({
 
         {/* Small circle represents SEAT TYPE */}
         <div
-          className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800`}
+          className={`absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800 pointer-events-none`}
           style={{ backgroundColor: seatTypeStyle.baseFill }}
         />
 
         {/* Enhanced visual indicator for user-held seats */}
         {isHeldByUser && !isSelected && (
-          <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-blue-500 border-2 border-gray-800 animate-pulse" />
-        )}
-
-        {/* Simple blue line below selected seats */}
-        {(isSelected || isHeldByUser) && (
-          <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-8 h-1 bg-blue-500 rounded-full shadow-lg shadow-blue-500/50" />
+          <div className="absolute -bottom-1 -right-1 w-3 h-3 rounded-full bg-blue-500 border-2 border-gray-800 animate-pulse pointer-events-none" />
         )}
 
         {/* Price tooltip on hover */}
@@ -161,6 +208,24 @@ export const SeatSelection = ({
       </button>
     );
   };
+
+  // Generate dynamic grid layout based on actual seat data
+  const getDynamicLayout = () => {
+    if (seats.length === 0) {
+      return { rows: [], cols: [] };
+    }
+
+    // Find the maximum row and column from actual seat data
+    const rowSet = new Set(seats.map((s) => s.row));
+    const colSet = new Set(seats.map((s) => parseInt(s.column)));
+
+    const rows = Array.from(rowSet).sort();
+    const cols = Array.from(colSet).sort((a, b) => a - b);
+
+    return { rows, cols };
+  };
+
+  const { rows, cols } = getDynamicLayout();
 
   return (
     <Card className="p-8 bg-gradient-to-br from-gray-800/80 to-gray-900/80 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
@@ -212,101 +277,84 @@ export const SeatSelection = ({
         />
       </div>
 
-      {/* Seat Map */}
+      {/* Fixed Grid Seat Map */}
       <div className="mb-6">
         {seats.length === 0 ? (
           <div className="text-center py-8">
             <p className="text-gray-400">Loading seats...</p>
           </div>
         ) : (
-          (() => {
-            // Find all unique rows and columns (columns as numbers)
-            const rowSet = new Set(seats.map((s) => s.row));
-            const colSet = new Set(seats.map((s) => Number(s.column)));
-            const rows = Array.from(rowSet).sort();
-            const cols = Array.from(colSet).sort((a, b) => a - b);
-
-            // Build a map: { [row]: { [column]: seat } }
-            const seatMap: Record<
-              string,
-              Record<string, EmployeeBookingSeat>
-            > = {};
-            seats.forEach((seat) => {
-              if (!seatMap[seat.row]) seatMap[seat.row] = {};
-              seatMap[seat.row][seat.column] = seat;
-            });
-
-            // Helper for column legend
-            const renderColLegend = (keyPrefix: string) => (
-              <div className="flex flex-row items-center gap-0 space-x-2 my-10">
-                <span className="w-4 h-8" />
-                {cols.map((col) => (
+          <div className="flex flex-col items-center gap-0">
+            {/* Seat grid with row legends */}
+            <div className="flex flex-row items-center gap-0">
+              {/* Left row legend */}
+              <div className="flex flex-col justify-center gap-0 mr-32 space-y-2">
+                {rows.map((row) => (
                   <span
-                    key={`${keyPrefix}-col-${col}`}
-                    className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-gray-400"
+                    key={`legend-left-${row}`}
+                    className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
                   >
-                    {col}
+                    {row}
                   </span>
                 ))}
-                <span className="w-4 h-8" />
               </div>
-            );
 
-            return (
+              {/* Fixed seat grid */}
               <div className="flex flex-col items-center gap-0">
-                {/* Top column legend */}
-                {/* Seat grid with row legends */}
-                <div className="flex flex-row items-center gap-0">
-                  {/* Left row legend */}
-                  <div className="flex flex-col justify-center gap-0 mr-32 space-y-2">
-                    {rows.map((row) => (
-                      <span
-                        key={`legend-left-${row}`}
-                        className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
-                      >
-                        {row}
-                      </span>
-                    ))}
+                {rows.map((row) => (
+                  <div
+                    key={row}
+                    className="flex flex-row items-center gap-0 space"
+                  >
+                    {cols.map((col) => {
+                      const seatKey = `${row}${col}`;
+                      const seat = seatMap.get(seatKey);
+
+                      // Only show positions that exist in the backend data
+                      if (!seat) {
+                        return (
+                          <div
+                            key={`empty-${row}-${col}`}
+                            className="w-10 h-10"
+                            aria-hidden="true"
+                          />
+                        );
+                      }
+
+                      // Render actual seat
+                      return renderSeat(seat);
+                    })}
                   </div>
-                  {/* Seat grid */}
-                  <div className="flex flex-col items-center gap-0">
-                    {rows.map((row) => (
-                      <div
-                        key={row}
-                        className="flex flex-row items-center gap-0 space"
-                      >
-                        {cols.map((col) => {
-                          const seat = seatMap[row]?.[String(col)];
-                          return seat ? (
-                            renderSeat(seat)
-                          ) : (
-                            <div
-                              key={`empty-${row}-${col}`}
-                              className="w-8 h-8"
-                              aria-hidden="true"
-                            />
-                          );
-                        })}
-                      </div>
-                    ))}
-                  </div>
-                  {/* Right row legend */}
-                  <div className="flex flex-col justify-center gap-0 ml-32 space-y-2">
-                    {rows.map((row) => (
-                      <span
-                        key={`legend-right-${row}`}
-                        className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
-                      >
-                        {row}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                {/* Bottom column legend */}
-                {renderColLegend("bottom")}
+                ))}
               </div>
-            );
-          })()
+
+              {/* Right row legend */}
+              <div className="flex flex-col justify-center gap-0 ml-32 space-y-2">
+                {rows.map((row) => (
+                  <span
+                    key={`legend-right-${row}`}
+                    className="w-4 h-8 flex items-center justify-center text-sm font-semibold text-gray-400"
+                  >
+                    {row}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom column legend */}
+            <div className="flex flex-row items-center gap-0 space-x-2 my-10">
+              <span className="w-4 h-8" />
+              {cols.map((col) => (
+                <span
+                  key={`bottom-col-${col}`}
+                  className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-gray-400"
+                >
+                  {col}
+                </span>
+              ))}
+              <span className="w-4 h-8" />
+            </div>
+          </div>
         )}
       </div>
     </Card>

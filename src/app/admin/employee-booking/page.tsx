@@ -9,10 +9,6 @@ export const metadata: Metadata = {
 };
 
 export default async function EmployeeBookingPage() {
-  // Note: Products are now fetched client-side to avoid authentication issues
-  // on server-side rendering. This provides better user experience and
-  // allows proper error handling.
-  
   return (
     <div className="min-h-screen w-full bg-gradient-to-br from-black via-gray-900 to-red-900/20 text-white p-4">
       <div className="w-full mx-auto space-y-8">

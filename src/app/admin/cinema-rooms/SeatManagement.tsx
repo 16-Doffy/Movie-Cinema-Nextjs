@@ -24,7 +24,8 @@ import {
   CinemaRoom,
   SeatType,
   BulkCreateSeatDto,
-  SeatSectionDto,
+  BulkSeatOperationDto,
+  BulkSeatIdsDto,
 } from "@/api/modules/cinema-rooms";
 
 export default function SeatManagement() {
@@ -39,8 +40,16 @@ export default function SeatManagement() {
 
   // Modal states
   const [showBulkForm, setShowBulkForm] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [seatToDelete, setSeatToDelete] = useState<Seat | null>(null);
+
+  // Bulk operation states
+  const [selectedSeats, setSelectedSeats] = useState<string[]>([]);
+  const [showBulkUpdateModal, setShowBulkUpdateModal] = useState(false);
+  const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+  const [bulkUpdateData, setBulkUpdateData] = useState<{
+    seat_type_id: string;
+  }>({
+    seat_type_id: "",
+  });
 
   // Form data
   const [bulkFormData, setBulkFormData] = useState<BulkCreateSeatDto>({
@@ -58,8 +67,16 @@ export default function SeatManagement() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [seatsData, roomsData, seatTypesData] = await Promise.all([
-        seatsApi.getAll(),
+      
+      // Try both endpoints to see which one works
+      let seatsData;
+      try {
+        seatsData = await seatsApi.getAll();
+      } catch (seatError) {
+        seatsData = await seatsApi.getUser();
+      }
+      
+      const [roomsData, seatTypesData] = await Promise.all([
         cinemaRoomsApi.getAll(),
         seatTypesApi.getAll(),
       ]);
@@ -70,15 +87,14 @@ export default function SeatManagement() {
 
       setError(null);
     } catch (err) {
-      setError("Failed to load data");
-      console.error("Error loading data:", err);
+      setError("Failed to load data: " + (err as Error).message);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadData();
+    loadData(); 
   }, []);
 
   // Filter seats
@@ -120,31 +136,87 @@ export default function SeatManagement() {
       setError(null);
     } catch (err) {
       setError("Failed to create seats");
-      console.error("Error creating seats:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  // Handle delete
-  const handleDeleteClick = (seat: Seat) => {
-    setSeatToDelete(seat);
-    setShowDeleteModal(true);
+  // Bulk operation handlers
+  const handleSeatSelection = (seatId: string) => {
+    setSelectedSeats((prev) => {
+      const newSelection = prev.includes(seatId)
+        ? prev.filter((id) => id !== seatId)
+        : [...prev, seatId];
+
+      return newSelection;
+    });
   };
 
-  const handleDelete = async () => {
-    if (!seatToDelete) return;
+  const handleSelectAll = () => {
+    const activeSeats = filteredSeats.filter((seat) => !seat.is_deleted);
+    setSelectedSeats(activeSeats.map((seat) => seat.id));
+  };
+
+  const handleClearSelection = () => {
+    setSelectedSeats([]);
+  };
+
+  const handleBulkUpdate = async () => {
+    if (selectedSeats.length === 0 || !bulkUpdateData.seat_type_id) {
+      setError("Please select seats and a seat type");
+      return;
+    }
 
     try {
       setLoading(true);
-      await seatsApi.softDelete(seatToDelete.id);
+
+      const updateData: BulkSeatOperationDto = {
+        seat_ids: selectedSeats,
+        updates: {
+          seat_type_id: bulkUpdateData.seat_type_id,
+        },
+      };
+
+      await seatsApi.bulkUpdate(updateData);
       await loadData();
-      setShowDeleteModal(false);
-      setSeatToDelete(null);
+      setShowBulkUpdateModal(false);
+      setSelectedSeats([]);
+      setBulkUpdateData({ seat_type_id: "" });
       setError(null);
     } catch (err) {
-      setError("Failed to delete seat");
-      console.error("Error deleting seat:", err);
+      setError("Failed to update seats: " + (err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (selectedSeats.length === 0) {
+      setError("Please select seats to delete");
+      return;
+    }
+
+    // Get room ID from the first selected seat
+    const firstSeat = seats.find((seat) => seat.id === selectedSeats[0]);
+    if (!firstSeat?.cinemaRoom?.id) {
+      setError("Unable to determine room for selected seats");
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const deleteData: BulkSeatIdsDto = {
+        room_id: firstSeat.cinemaRoom.id.toString(),
+        seat_ids: selectedSeats,
+      };
+      
+      await seatsApi.bulkDelete(deleteData);
+      await loadData();
+      setShowBulkDeleteModal(false);
+      setSelectedSeats([]);
+      setError(null);
+    } catch (err) {
+      setError("Failed to delete seats: " + (err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -227,7 +299,106 @@ export default function SeatManagement() {
             <Grid3X3 className="h-4 w-4 mr-2" />
             Create Seats
           </Button>
+          <Button
+            onClick={loadData}
+            variant="outline"
+            aria-label="Refresh data"
+          >
+            Refresh
+          </Button>
         </div>
+      </div>
+
+      {/* Bulk Selection Controls */}
+      {selectedSeats.length > 0 && (
+        <Card className="border-blue-500/30 bg-blue-500/10">
+          <CardContent className="pt-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-blue-400" />
+                <p className="text-blue-400 font-medium">
+                  {selectedSeats.length} seat
+                  {selectedSeats.length !== 1 ? "s" : ""} selected
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowBulkUpdateModal(true)}
+                  className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 border-blue-200"
+                >
+                  Update Type
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowBulkDeleteModal(true)}
+                  className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                >
+                  <Trash2 className="h-3 w-3 mr-1" />
+                  Delete Selected
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClearSelection}
+                  className="text-gray-600 hover:text-gray-700 hover:bg-gray-50 border-gray-200"
+                >
+                  Clear Selection
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Selection Controls */}
+      <div className="flex items-center justify-between bg-muted/30 p-4 rounded-lg">
+        <div className="flex items-center gap-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleSelectAll}
+            disabled={
+              filteredSeats.filter((seat) => !seat.is_deleted).length === 0
+            }
+          >
+            Select All
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleClearSelection}
+            disabled={selectedSeats.length === 0}
+          >
+            Clear Selection
+          </Button>
+        </div>
+        {selectedSeats.length > 0 && (
+          <div className="flex items-center gap-4">
+            <p className="text-sm text-muted-foreground">
+              {selectedSeats.length} of{" "}
+              {filteredSeats.filter((seat) => !seat.is_deleted).length} seats
+              selected
+            </p>
+            <Button
+              onClick={() => setShowBulkUpdateModal(true)}
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              Update Type
+            </Button>
+            <Button
+              onClick={() => setShowBulkDeleteModal(true)}
+              size="sm"
+              className="bg-red-600 hover:bg-red-700 text-white"
+            >
+              <Trash2 className="h-3 w-3 mr-1" />
+              Delete Selected
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* Error Display */}
@@ -289,20 +460,80 @@ export default function SeatManagement() {
         </Card>
       </div>
 
+      {/* Instructions */}
+      <Card className="border-blue-200 bg-blue-50/30">
+        <CardContent className="pt-6">
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
+            <div>
+              <h3 className="font-medium text-blue-900 mb-1">
+                How to manage seats:
+              </h3>
+              <ul className="text-sm text-blue-800 space-y-1">
+                <li>
+                  • <strong>Select seats:</strong> Click on seat cards or use
+                  checkboxes to select multiple seats
+                </li>
+                <li>
+                  • <strong>Bulk operations:</strong> Use "Select All" to select
+                  all active seats, then choose "Update Type" or "Delete
+                  Selected"
+                </li>
+                <li>
+                  • <strong>Individual selection:</strong> Click on any seat
+                  card to toggle its selection
+                </li>
+                <li>
+                  • <strong>Visual feedback:</strong> Selected seats are
+                  highlighted with a blue ring and background
+                </li>
+              </ul>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Seats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
         {filteredSeats.map((seat) => (
           <Card
             key={seat.id}
-            className={`relative overflow-hidden transition-all hover:shadow-lg ${
+            className={`relative overflow-hidden transition-all hover:shadow-lg cursor-pointer ${
               seat.is_deleted ? "opacity-60" : ""
+            } ${
+              selectedSeats.includes(seat.id)
+                ? "ring-2 ring-blue-500 bg-blue-50/50"
+                : ""
             }`}
+            onClick={() => !seat.is_deleted && handleSeatSelection(seat.id)}
           >
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <Armchair className="h-4 w-4 text-primary" />
+                  <input
+                    type="checkbox"
+                    checked={selectedSeats.includes(seat.id)}
+                    onChange={(e) => {
+                      e.stopPropagation();
+                      handleSeatSelection(seat.id);
+                    }}
+                    disabled={seat.is_deleted}
+                    className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                  />
+                  <div
+                    className={`p-2 rounded-lg ${
+                      selectedSeats.includes(seat.id)
+                        ? "bg-blue-500/20"
+                        : "bg-primary/10"
+                    }`}
+                  >
+                    <Armchair
+                      className={`h-4 w-4 ${
+                        selectedSeats.includes(seat.id)
+                          ? "text-blue-600"
+                          : "text-primary"
+                      }`}
+                    />
                   </div>
                   <div>
                     <CardTitle className="text-base">{seat.id}</CardTitle>
@@ -323,20 +554,6 @@ export default function SeatManagement() {
                     {seat.seatType.seat_type_name}
                   </Badge>
                 )}
-              </div>
-
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleDeleteClick(seat)}
-                  disabled={seat.is_deleted}
-                  aria-label={`Delete seat ${seat.id}`}
-                  className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
-                >
-                  <Trash2 className="h-3 w-3 mr-1" />
-                  Delete
-                </Button>
               </div>
             </CardContent>
           </Card>
@@ -503,41 +720,105 @@ export default function SeatManagement() {
         </form>
       </Modal>
 
-      {/* Delete Confirmation Modal */}
+      {/* Bulk Update Modal */}
       <Modal
-        isOpen={showDeleteModal}
-        onClose={() => setShowDeleteModal(false)}
-        title="Delete Seat"
+        isOpen={showBulkUpdateModal}
+        onClose={() => setShowBulkUpdateModal(false)}
+        title="Bulk Update Seat Types"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center gap-3 p-4 rounded-lg bg-blue-50 border border-blue-200">
+            <AlertCircle className="h-5 w-5 text-blue-600" />
+            <div>
+              <p className="font-medium text-blue-800">Update Seat Types</p>
+              <p className="text-sm text-blue-700">
+                Update the seat type for {selectedSeats.length} selected seat
+                {selectedSeats.length !== 1 ? "s" : ""}.
+              </p>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              New Seat Type *
+            </label>
+            <select
+              value={bulkUpdateData.seat_type_id}
+              onChange={(e) =>
+                setBulkUpdateData({
+                  ...bulkUpdateData,
+                  seat_type_id: e.target.value,
+                })
+              }
+              className="w-full px-3 py-2 border border-border rounded-md bg-background text-foreground"
+              required
+            >
+              <option value="">Select a seat type</option>
+              {seatTypes.map((type) => (
+                <option key={type.id} value={type.id.toString()}>
+                  {type.seat_type_name} -{" "}
+                  {type.seat_type_price.toLocaleString()} VND
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="flex gap-3">
+            <Button
+              onClick={handleBulkUpdate}
+              disabled={loading || !bulkUpdateData.seat_type_id}
+              className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              {loading ? <Spinner /> : "Update Seats"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => setShowBulkUpdateModal(false)}
+              disabled={loading}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Bulk Delete Modal */}
+      <Modal
+        isOpen={showBulkDeleteModal}
+        onClose={() => setShowBulkDeleteModal(false)}
+        title="Bulk Delete Seats"
       >
         <div className="space-y-4">
           <div className="flex items-center gap-3 p-4 rounded-lg bg-red-50 border border-red-200">
             <AlertCircle className="h-5 w-5 text-red-600" />
             <div>
-              <p className="font-medium text-red-800">Delete Seat</p>
+              <p className="font-medium text-red-800">Delete Multiple Seats</p>
               <p className="text-sm text-red-700">
-                This seat will be soft deleted and can be restored later.
+                This will soft delete {selectedSeats.length} selected seat
+                {selectedSeats.length !== 1 ? "s" : ""}.
               </p>
             </div>
           </div>
 
-          {seatToDelete && (
+          <div className="bg-muted/50 p-4 rounded-lg">
             <p className="text-sm text-muted-foreground">
-              Seat: <strong>{seatToDelete.id}</strong> in{" "}
-              {seatToDelete.cinemaRoom?.cinema_room_name}
+              <strong>Warning:</strong> This action will affect{" "}
+              {selectedSeats.length} seat{selectedSeats.length !== 1 ? "s" : ""}
+              . Please make sure this is what you want to do.
             </p>
-          )}
+          </div>
 
           <div className="flex gap-3">
             <Button
-              onClick={handleDelete}
+              onClick={handleBulkDelete}
               disabled={loading}
               className="flex-1 bg-red-600 hover:bg-red-700 text-white"
             >
-              {loading ? <Spinner /> : "Delete Seat"}
+              {loading ? <Spinner /> : "Delete Seats"}
             </Button>
             <Button
               variant="outline"
-              onClick={() => setShowDeleteModal(false)}
+              onClick={() => setShowBulkDeleteModal(false)}
               disabled={loading}
             >
               Cancel

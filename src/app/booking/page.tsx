@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { movieServerApi } from "@/api/modules/movies-server";
-import { productsApi } from "@/api/modules/products";
+import { productsServerApi } from "@/api/modules/products-server";
 import { UserBookingFlow } from "@/components/features/booking";
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
 
@@ -33,6 +35,12 @@ function mapProductToEmployeeBookingProduct(product: any): EmployeeBookingProduc
 
 // Server Component - Great for SEO and initial page load
 export default async function BookingPage() {
+  // Lấy cookies đúng chuẩn Next.js mới
+  const cookieStore = await cookies();
+  const token = cookieStore.get("accessToken")?.value;
+  if (!token) {
+    redirect("/login");
+  }
   // Server-side data fetching for initial movies and products
   let initialMovies: any[] = [];
   let initialProducts: any[] = [];
@@ -41,7 +49,7 @@ export default async function BookingPage() {
     // Fetch movies and products in parallel for better performance
     const [moviesResponse, productsResponse] = await Promise.allSettled([
       movieServerApi.getAllMovies(), // Fetch all movies
-      productsApi.getAllProducts(),
+      productsServerApi.getAllUser(token), // Use server-side API with token
     ]);
 
     if (moviesResponse.status === 'fulfilled' && Array.isArray(moviesResponse.value)) {

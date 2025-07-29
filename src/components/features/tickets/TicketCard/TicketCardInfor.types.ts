@@ -20,9 +20,6 @@ export interface TicketCardProps {
   onPrint?: (ticketId: string) => void;
 }
 
-
-
-
 export interface TicketCardClick { // ticket is replace with order
   ticket: OrderHistory;
   onClick?: (ticketId: string) => void;
@@ -44,7 +41,7 @@ export interface Order {
   qr_code: string | null;
   user: User;
   promotion?: Promotion;
-  
+
 }
 
 export interface User {
@@ -59,10 +56,30 @@ export interface Promotion {
 export interface OrderHistory {
   id: number;
   date: string;
-  // rawDate: string; // ISO date string
+  startTime: string; 
+  endTime: string;
+  rawDate: string; // ISO date string
   price: number;
   score: number;
   status: 'pending' | 'success';
   promotion: string;
   movieName: string;
+  exchangePoints: string;
+}
+
+export interface PointHistory {
+  id: number;
+  scoreChange: string;
+  OrderTime: string; 
+  rawDate: string; // ISO date string
+  price: number;
+  totalScore: number;
+  status: 'pending' | 'success';
+  promotion: string;
+  exchangePoints: string;
+
+}
+export interface PointCardClick { 
+  score: PointHistory;
+  onClick?: (ticketId: string) => void;
 }

@@ -1,24 +1,32 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   EmployeeBookingSeat,
   EmployeeBookingSeatType,
   EmployeeBookingSelectedSeat,
 } from "@/constants/employee-booking";
 import { seatsApi } from "@/api";
+import { useUserId } from "@/hooks/use-user-id";
+import { socketService } from "@/lib/socket";
+import { useQuery } from "@tanstack/react-query";
 
 export function useSeats(scheduleId: number | null) {
   const [seats, setSeats] = useState<EmployeeBookingSeat[]>([]);
-  const [seatTypes, setSeatTypes] = useState<EmployeeBookingSeatType[]>([]);
-  const [selectedSeats, setSelectedSeats] = useState<EmployeeBookingSelectedSeat[]>([]);
+  const [selectedSeats, setSelectedSeats] = useState<
+    EmployeeBookingSelectedSeat[]
+  >([]);
   const [heldSeats, setHeldSeats] = useState<string[]>([]);
   const [userHeldSeats, setUserHeldSeats] = useState<string[]>([]); // Track seats held by current user
   const [loading, setLoading] = useState(false);
 
+  const userId = useUserId();
+
   const fetchSeats = async (scheduleId: number) => {
     try {
       setLoading(true);
-      const responseData = await seatsApi.getScheduleSeats(scheduleId) as any;
-      const seatData = Array.isArray(responseData) ? responseData : responseData.data || [];
+      const responseData = (await seatsApi.getScheduleSeats(scheduleId)) as any;
+      const seatData = Array.isArray(responseData)
+        ? responseData
+        : responseData.data || [];
 
       if (!Array.isArray(seatData)) {
         console.error("Seats data is not an array:", responseData);
@@ -28,10 +36,14 @@ export function useSeats(scheduleId: number | null) {
 
       const mapStatus = (status: number) => {
         switch (status) {
-          case 1: return "available";
-          case 2: return "reserved";
-          case 3: return "occupied";
-          default: return "available";
+          case 1:
+            return "available";
+          case 2:
+            return "reserved"; // This will be handled by getComprehensiveSeatStatus
+          case 3:
+            return "occupied";
+          default:
+            return "available";
         }
       };
 
@@ -59,84 +71,130 @@ export function useSeats(scheduleId: number | null) {
     }
   };
 
-  const fetchSeatTypes = async () => {
-    try {
+  const {
+    data: seatTypes = [],
+    isLoading: seatTypesLoading,
+    refetch: fetchSeatTypes,
+  } = useQuery({
+    queryKey: ["employee-booking-seat-types"],
+    queryFn: async () => {
       const data = await seatsApi.getSeatTypes();
-      setSeatTypes(data as EmployeeBookingSeatType[]);
-    } catch (error) {
-      console.error("Error fetching seat types:", error);
+      return data;
+    },
+    staleTime: 10 * 60 * 1000,
+    gcTime: 20 * 60 * 1000,
+  });
+
+  // Check same row rule - người dùng chỉ được chọn ghế trong cùng một hàng
+  const checkSameRowRule = (targetSeat: EmployeeBookingSeat) => {
+    // Nếu chưa có ghế nào được chọn, cho phép chọn
+    if (selectedSeats.length === 0) {
+      return {
+        isValid: true,
+        message: "",
+        selectedRow: targetSeat.row,
+      };
     }
+
+    // Kiểm tra xem có ghế nào đã được chọn ở hàng khác không
+    const firstSelectedSeat = selectedSeats[0];
+    const firstSelectedRow = firstSelectedSeat.row;
+    const targetRow = targetSeat.row;
+
+    // Nếu đang chọn ghế ở hàng khác với ghế đầu tiên đã chọn
+    if (firstSelectedRow !== targetRow) {
+      return {
+        isValid: false,
+        message: `Bạn đã chọn ghế ở hàng ${firstSelectedRow}. Vui lòng chỉ chọn ghế trong cùng một hàng.`,
+        selectedRow: firstSelectedRow,
+        targetRow: targetRow,
+      };
+    }
+
+    // Nếu cùng hàng, cho phép chọn
+    return {
+      isValid: true,
+      message: "",
+      selectedRow: targetRow,
+    };
   };
 
-  // Check orphan seat rule
+  // Check orphan seat rule - cho admin (giữ nguyên logic cũ)
   const checkOrphanSeatRule = (targetSeat: EmployeeBookingSeat) => {
-    const sameRowSeats = seats.filter((s) => s.row === targetSeat.row);
-    const sortedRowSeats = sameRowSeats.sort(
-      (a, b) => parseInt(a.column) - parseInt(b.column)
-    );
+    if (selectedSeats.length === 0) {
+      return {
+        hasOrphan: false,
+        orphanSeat: null,
+        isNearSoldOut: false,
+        alternatives: [],
+        severity: "none" as const,
+      };
+    }
 
-    const totalSeats = seats.length;
-    const availableSeats = seats.filter(
-      (s) => s.status === "available" && !selectedSeats.find((sel) => sel.id === s.id)
-    ).length;
-    const occupancyRate = ((totalSeats - availableSeats) / totalSeats) * 100;
-    const isNearSoldOut = occupancyRate >= 85;
+    // Find all seats in the same row as the target seat
+    const sameRowSeats = seats.filter((seat) => seat.row === targetSeat.row);
+    const availableSeats = sameRowSeats.filter((seat) => seat.status === "available");
+    const selectedSeatsInRow = selectedSeats.filter((seat) => seat.row === targetSeat.row);
 
-    const seatStatusMap = new Map<string, "available" | "selected" | "occupied" | "reserved">();
+    // Calculate occupancy rate
+    const totalSeatsInRow = sameRowSeats.length;
+    const occupiedSeatsInRow = sameRowSeats.filter((seat) => seat.status === "occupied").length;
+    const selectedSeatsInRowCount = selectedSeatsInRow.length;
+    const occupancyRate = (occupiedSeatsInRow + selectedSeatsInRowCount) / totalSeatsInRow;
 
-    sortedRowSeats.forEach((seat) => {
-      if (selectedSeats.find((s) => s.id === seat.id) || seat.id === targetSeat.id) {
-        seatStatusMap.set(seat.id, "selected");
-      } else if (seat.status === "occupied" || seat.status === "reserved") {
-        seatStatusMap.set(seat.id, seat.status);
-      } else {
-        seatStatusMap.set(seat.id, "available");
-      }
+    // Check if adding this seat would create orphan seats
+    const wouldCreateOrphan = selectedSeatsInRowCount > 0 && 
+      selectedSeatsInRow.some((selected) => {
+        const selectedIndex = sameRowSeats.findIndex((seat) => seat.id === selected.id);
+        const targetIndex = sameRowSeats.findIndex((seat) => seat.id === targetSeat.id);
+        
+        // Check if there are gaps between selected seats
+        const minIndex = Math.min(selectedIndex, targetIndex);
+        const maxIndex = Math.max(selectedIndex, targetIndex);
+        
+        for (let i = minIndex + 1; i < maxIndex; i++) {
+          const seat = sameRowSeats[i];
+          if (seat.status === "available" && !selectedSeatsInRow.find(s => s.id === seat.id)) {
+            return true; // Found a gap, would create orphan
+          }
+        }
+        return false;
+      });
+
+    // Find orphan seats and alternatives
+    const orphanSeats = availableSeats.filter((seat) => {
+      if (selectedSeatsInRow.find(s => s.id === seat.id)) return false;
+      
+      const seatIndex = sameRowSeats.findIndex((s) => s.id === seat.id);
+      const hasAdjacentSelected = selectedSeatsInRow.some((selected) => {
+        const selectedIndex = sameRowSeats.findIndex((s) => s.id === selected.id);
+        return Math.abs(seatIndex - selectedIndex) === 1;
+      });
+      
+      return !hasAdjacentSelected;
     });
 
-    let orphanSeats: string[] = [];
-    let alternatives: string[] = [];
-
-    for (let i = 0; i < sortedRowSeats.length; i++) {
-      const currentSeat = sortedRowSeats[i];
-      const currentStatus = seatStatusMap.get(currentSeat.id);
-
-      if (currentStatus !== "available") continue;
-
-      const leftSeat = i > 0 ? sortedRowSeats[i - 1] : null;
-      const rightSeat = i < sortedRowSeats.length - 1 ? sortedRowSeats[i + 1] : null;
-
-      const leftStatus = leftSeat ? seatStatusMap.get(leftSeat.id) : "occupied";
-      const rightStatus = rightSeat ? seatStatusMap.get(rightSeat.id) : "occupied";
-
-      const isOrphaned = leftStatus !== "available" && rightStatus !== "available";
-
-      if (isOrphaned) {
-        orphanSeats.push(`${currentSeat.row}${currentSeat.column}`);
-      }
-    }
-
-    const targetIndex = sortedRowSeats.findIndex((s) => s.id === targetSeat.id);
-    if (targetIndex !== -1) {
-      const leftSeat = targetIndex > 0 ? sortedRowSeats[targetIndex - 1] : null;
-      const rightSeat = targetIndex < sortedRowSeats.length - 1 ? sortedRowSeats[targetIndex + 1] : null;
-
-      if (leftSeat && leftSeat.status === "available") {
-        alternatives.push(`${leftSeat.row}${leftSeat.column}`);
-      }
-      if (rightSeat && rightSeat.status === "available") {
-        alternatives.push(`${rightSeat.row}${rightSeat.column}`);
-      }
-    }
+    const alternatives = availableSeats.filter((seat) => {
+      if (selectedSeatsInRow.find(s => s.id === seat.id)) return false;
+      
+      const seatIndex = sameRowSeats.findIndex((s) => s.id === seat.id);
+      const hasAdjacentSelected = selectedSeatsInRow.some((selected) => {
+        const selectedIndex = sameRowSeats.findIndex((s) => s.id === selected.id);
+        return Math.abs(seatIndex - selectedIndex) === 1;
+      });
+      
+      return hasAdjacentSelected;
+    });
 
     const hasOrphan = orphanSeats.length > 0;
+    const isNearSoldOut = occupancyRate > 0.8;
 
     return {
       hasOrphan,
-      orphanSeat: orphanSeats[0],
+      orphanSeat: orphanSeats[0] || null,
       isNearSoldOut,
       alternatives: [...new Set(alternatives)],
-      severity: hasOrphan ? (isNearSoldOut ? "warning" : "warning") : "none",
+      severity: hasOrphan ? "warning" as const : "none" as const,
     };
   };
 
@@ -157,7 +215,10 @@ export function useSeats(scheduleId: number | null) {
     );
   };
 
-  const updateSeatStatus = (seatIds: string[], status: "available" | "reserved" | "occupied") => {
+  const updateSeatStatus = (
+    seatIds: string[],
+    status: "available" | "reserved" | "occupied"
+  ) => {
     setSeats((prevSeats) => {
       if (prevSeats.length > 0) {
         const updated = prevSeats.map((seat) =>
@@ -197,33 +258,90 @@ export function useSeats(scheduleId: number | null) {
 
   // Check if a seat is held by someone else (cannot be interacted with)
   const isSeatHeldByOther = (seatId: string): boolean => {
-    // Check Redis holds first
-    const isHeldInRedis = heldSeats.includes(seatId) && !userHeldSeats.includes(seatId);
-    
-    // Check database status (status 2 = HELD)
-    const seat = seats.find(s => s.id === seatId);
-    const isHeldInDatabase = seat?.status === "reserved";
-    
-    return isHeldInRedis || isHeldInDatabase;
+    // Only check Redis holds - ignore database "reserved" status as it's now interactable
+    const isHeldInRedis =
+      heldSeats.includes(seatId) && !userHeldSeats.includes(seatId);
+
+    return isHeldInRedis;
   };
 
   // Get comprehensive seat status considering both Redis holds and database status
-  const getComprehensiveSeatStatus = (seatId: string): "available" | "occupied" | "held" | "user-held" => {
-    const seat = seats.find(s => s.id === seatId);
+  const getComprehensiveSeatStatus = (
+    seatId: string
+  ): "available" | "occupied" | "held" | "user-held" => {
+    const seat = seats.find((s) => s.id === seatId);
     if (!seat) return "available";
-    
+
     // Check if occupied/booked in database
     if (seat.status === "occupied") return "occupied";
-    
+
     // Check if held by current user (Redis)
     if (userHeldSeats.includes(seatId)) return "user-held";
-    
-    // Check if held by others (Redis or database status 2)
-    if (heldSeats.includes(seatId) || seat.status === "reserved") return "held";
-    
+
+    // Check if held by others (Redis)
+    if (heldSeats.includes(seatId)) return "held";
+
+    // Check if seat has status = 2 (pending order) - treat as held by others
+    if (seat.status === "reserved") return "held";
+
     // Otherwise available
     return "available";
   };
+
+  const handleSeatSelect = useCallback(
+    (seat: any) => {
+      if (!scheduleId) return;
+
+      const scheduleIdNumber = scheduleId;
+      const isSelected = selectedSeats.find((s) => s.id === seat.id);
+
+      if (isSelected) {
+        // Deselect seat
+        setSelectedSeats((prev) => prev.filter((s) => s.id !== seat.id));
+        if (socketService.getConnectionStatus()) {
+          socketService.releaseSeats(
+            scheduleIdNumber,
+            [seat.id],
+            userId || undefined
+          );
+        } else {
+          console.warn("Socket not connected - cannot release seats");
+        }
+      } else {
+        // Select seat
+        if (seat.status === "available") {
+          setSelectedSeats((prev) => [...prev, seat]);
+          if (socketService.getConnectionStatus()) {
+            socketService.holdSeats(
+              scheduleIdNumber,
+              [seat.id],
+              userId || undefined
+            );
+          } else {
+            console.warn("Socket not connected - cannot hold seats");
+          }
+        }
+      }
+    },
+    [scheduleId, selectedSeats, userId]
+  );
+
+  const clearSelectedSeats = useCallback(() => {
+    if (scheduleId && selectedSeats.length > 0) {
+      const scheduleIdNumber = scheduleId;
+      const seatIds = selectedSeats.map((seat) => seat.id);
+      if (socketService.getConnectionStatus()) {
+        socketService.releaseSeats(
+          scheduleIdNumber,
+          seatIds,
+          userId || undefined
+        );
+      } else {
+        console.warn("Socket not connected - cannot release seats");
+      }
+      setSelectedSeats([]);
+    }
+  }, [scheduleId, selectedSeats, userId]);
 
   useEffect(() => {
     fetchSeatTypes();
@@ -255,8 +373,14 @@ export function useSeats(scheduleId: number | null) {
     isSeatOwnedByUser,
     isSeatHeldByOther,
     getComprehensiveSeatStatus,
+    checkSameRowRule,
     checkOrphanSeatRule,
     handleSeatTypeChange,
     resetSeats,
+    handleSeatSelect,
+    clearSelectedSeats,
+    fetchSeatTypes,
+    seatTypesLoading,
+    fetchSeats, // expose fetchSeats
   };
-} 
+}

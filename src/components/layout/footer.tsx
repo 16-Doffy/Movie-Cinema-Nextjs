@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 
 export function Footer() {
   return (
-    <footer className="bg-gradient-to-br from-primary/5 via-transparent to-primary/3 text-foreground border-t border-border relative overflow-hidden">
+    <footer className="bg-gradient-to-br from-primary/5 via-transparent to-primary/3 text-foreground border-t border-border relative z-0">
       {/* Ticket pattern background */}
       <div className="absolute inset-0 bg-ticket-pattern opacity-50 animate-bubble-shift" />
       <div className="container mx-auto px-4 py-12 relative">
@@ -52,8 +52,7 @@ export function Footer() {
             </h3>
             <ul className="space-y-3">
               <FooterLink href="/">Home</FooterLink>
-              <FooterLink href="/movies">Movies</FooterLink>
-              <FooterLink href="/cinemas">Cinemas</FooterLink>
+              <FooterLink href="/search">Movies</FooterLink>
               <FooterLink href="/promotions">Promotions</FooterLink>
               <FooterLink href="/about">About Us</FooterLink>
               <FooterLink href="/contact">Contact Us</FooterLink>
@@ -70,8 +69,6 @@ export function Footer() {
               <FooterLink href="/faq">FAQ</FooterLink>
               <FooterLink href="/terms">Terms of Service</FooterLink>
               <FooterLink href="/privacy">Privacy Policy</FooterLink>
-              <FooterLink href="/refund">Refund Policy</FooterLink>
-              <FooterLink href="/help">Help Center</FooterLink>
             </ul>
           </div>
 

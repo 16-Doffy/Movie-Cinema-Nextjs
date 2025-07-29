@@ -3,20 +3,15 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   ShoppingCart,
-  Star,
   Plus,
-  Zap,
   Gift,
   Crown,
   Sparkles,
   Coffee,
   Utensils,
-  Package,
   TrendingUp,
   Award,
   Percent,
-  Heart,
-  Clock,
 } from "lucide-react";
 import type { EmployeeBookingProduct } from "@/api/types";
 
@@ -36,20 +31,6 @@ export const ProductSelection = ({
     return amount.toLocaleString("vi-VN") + " đ";
   };
 
-  // Enhanced product icon selector with better variety
-  const getProductIcon = (category: string, type: string, name: string) => {
-    if (type?.toLowerCase() === "combo") return <Gift className="h-6 w-6" />;
-    if (category?.toLowerCase() === "beverage") {
-      if (name.toLowerCase().includes("coffee"))
-        return <Coffee className="h-6 w-6" />;
-      return <Coffee className="h-6 w-6" />; // Default beverage icon
-    }
-    if (category?.toLowerCase().includes("snack"))
-      return <Package className="h-6 w-6" />;
-    return <Utensils className="h-6 w-6" />;
-  };
-
-  // Enhanced emoji selector for better visual appeal
   const getProductEmoji = (category: string, type: string, name: string) => {
     if (type?.toLowerCase() === "combo") return "🎁";
     if (category?.toLowerCase() === "beverage") {
@@ -141,11 +122,6 @@ export const ProductSelection = ({
                     >
                       {products.length} items available
                     </Badge>
-                    <div className="flex items-center gap-1">
-                      <span className="text-orange-300 text-sm font-medium">
-                        Fresh & Delicious
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>
@@ -204,12 +180,6 @@ export const ProductSelection = ({
                           }{" "}
                           items
                         </Badge>
-                        <div className="flex items-center gap-1">
-                          <Sparkles className="h-4 w-4 text-blue-400" />
-                          <span className="text-blue-200 text-sm">
-                            Refreshing selections
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -357,12 +327,6 @@ export const ProductSelection = ({
                           }{" "}
                           items
                         </Badge>
-                        <div className="flex items-center gap-1">
-                          <Clock className="h-4 w-4 text-orange-400" />
-                          <span className="text-orange-200 text-sm">
-                            Freshly prepared
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -505,7 +469,7 @@ export const ProductSelection = ({
                     </div>
                     <div>
                       <h3 className="font-bold text-2xl text-purple-300 mb-1">
-                        Exclusive Combo Deals
+                        Combo Deals
                       </h3>
                       <div className="flex items-center gap-3">
                         <Badge
@@ -519,12 +483,6 @@ export const ProductSelection = ({
                           }{" "}
                           special offers
                         </Badge>
-                        <div className="flex items-center gap-1">
-                          <Zap className="h-4 w-4 text-purple-400 animate-pulse" />
-                          <span className="text-purple-200 text-sm">
-                            Best value packages
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -559,14 +517,6 @@ export const ProductSelection = ({
                               .replace("/15", ", 0.15)")})`,
                           }}
                         >
-                          {/* Special Combo Badge */}
-                          <div className="absolute top-4 right-4">
-                            <Badge className="bg-gradient-to-r from-purple-500/90 to-indigo-600/90 text-purple-100 border-purple-400/60 shadow-lg shadow-purple-500/25">
-                              <Crown className="h-3 w-3 mr-1" />
-                              COMBO
-                            </Badge>
-                          </div>
-
                           <div className="space-y-4">
                             {/* Product Header */}
                             <div className="flex items-start justify-between">
@@ -657,4 +607,3 @@ export const ProductSelection = ({
     </div>
   );
 };
-

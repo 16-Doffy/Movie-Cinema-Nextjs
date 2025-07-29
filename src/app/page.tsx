@@ -1,16 +1,13 @@
 import {
-  HeroSection,
+  CarouselSection,
   FeaturedMoviesSection,
   FeaturesSection,
 } from "@/components/home";
 
-
-
-
 export default function Home() {
   return (
     <>
-      <HeroSection />
+      <CarouselSection />
       <FeaturedMoviesSection />
       <FeaturesSection />
     </>

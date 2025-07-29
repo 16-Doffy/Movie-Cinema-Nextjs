@@ -387,11 +387,7 @@ export function ProductManagement() {
         </Card>
 
         {/* Error Alert */}
-        {error && (
-          <Alert type="error" title="Error">
-            {error}
-          </Alert>
-        )}
+        {error && <Alert variant="error" title="Error" message={error} />}
 
         {/* Products Table */}
         <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl">
@@ -588,6 +584,8 @@ export function ProductManagement() {
                 <Pagination
                   currentPage={currentPage}
                   totalPages={totalPages}
+                  totalItems={totalItems}
+                  itemsPerPage={itemsPerPage}
                   onPageChange={setCurrentPage}
                 />
               </div>

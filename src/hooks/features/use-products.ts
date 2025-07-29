@@ -1,58 +1,32 @@
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { EmployeeBookingProduct } from "@/constants/employee-booking";
 import { productsApi } from "@/api";
 import type { Product } from "@/api/modules/products";
 
 export function useProducts(initialProducts: EmployeeBookingProduct[] = []) {
-  const [products, setProducts] =
-    useState<EmployeeBookingProduct[]>(initialProducts);
-  const [loading, setLoading] = useState(false);
-
-  const fetchProducts = async () => {
-    try {
-      setLoading(true);
-      const data = await productsApi.getAllProducts();
-
-      // Validate that data is an array before processing
-      if (!Array.isArray(data)) {
-        console.error("❌ API returned non-array data:", data);
-        setProducts([]);
-        return;
-      }
-
+  const {
+    data: products = [],
+    isLoading: loading,
+    refetch: fetchProducts,
+  } = useQuery({
+    queryKey: ["employee-booking-products"],
+    queryFn: async () => {
+      const data = await productsApi.getAllProductsForUser();
       // Transform Product[] to EmployeeBookingProduct[]
-      const transformedProducts = data
-        .filter(
-          (product) =>
-            product.id !== undefined &&
-            product.name !== undefined &&
-            product.price !== undefined &&
-            product.category !== undefined &&
-            product.type !== undefined
-        )
-        .map((product) => ({
-          id: product.id,
-          name: product.name,
-          price: product.price.toString(), // Convert number to string
-          category: product.category,
-          type: product.type,
-          discount: product.discount || null,
-        }));
-      setProducts(transformedProducts);
-    } catch (error) {
-      console.error("❌ Error fetching products:", error);
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    // Only fetch if no initial data was provided
-    if (initialProducts.length === 0) {
-      fetchProducts();
-    }
-  }, [initialProducts.length]);
+      return (data || []).map((product: Product) => ({
+        id: product.id,
+        name: product.name,
+        price: product.price.toString(),
+        category: product.category,
+        type: product.type,
+        discount: product.discount || null,
+      }));
+    },
+    enabled: initialProducts.length === 0,
+    initialData: initialProducts.length > 0 ? initialProducts : undefined,
+    staleTime: 5 * 60 * 1000,
+    gcTime: 10 * 60 * 1000,
+  });
 
   const getBeverages = () =>
     products.filter(

@@ -36,33 +36,99 @@ export function useUserBooking(
   useEffect(() => {
     const cleanup = socket.setupSeatListeners(
       // Seat hold update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+        console.log("Socket seat hold update:", {
+          seatIds: data.seatIds,
+          currentUserHeldSeats: seats.userHeldSeats,
+        });
+
+        // Check if this event is for the current schedule
+        if (data.schedule_id !== schedules.selectedSchedule?.id) {
+          console.log(
+            "Ignoring seat hold update for different schedule:",
+            data.schedule_id
+          );
+          return;
+        }
+
+        // Update seat status to reserved
         seats.updateSeatStatus(data.seatIds, "reserved");
         seats.updateHeldSeats(data.seatIds, "add");
+
+        // Add seats to userHeldSeats if they are not already held
+        const seatsToAdd = data.seatIds.filter(seatId => 
+          !seats.userHeldSeats.includes(seatId)
+        );
+        if (seatsToAdd.length > 0) {
+          console.log("Adding seats to user held seats:", seatsToAdd);
+          seats.updateUserHeldSeats(seatsToAdd, "add");
+        }
       },
       // Seat cancel hold update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+        console.log("Socket seat cancel hold update:", {
+          seatIds: data.seatIds,
+          currentUserHeldSeats: seats.userHeldSeats,
+        });
+
+        // Check if this event is for the current schedule
+        if (data.schedule_id !== schedules.selectedSchedule?.id) {
+          console.log(
+            "Ignoring seat cancel hold update for different schedule:",
+            data.schedule_id
+          );
+          return;
+        }
+
+        // Update seat status to available
         seats.updateSeatStatus(data.seatIds, "available");
         seats.updateHeldSeats(data.seatIds, "remove");
+
+        // Remove seats from userHeldSeats if they are in the current user's held seats
+        const seatsToRemoveFromUser = data.seatIds.filter((seatId) =>
+          seats.userHeldSeats.includes(seatId)
+        );
+        console.log("Seats to remove from user:", seatsToRemoveFromUser);
+
+        if (seatsToRemoveFromUser.length > 0) {
+          seats.updateUserHeldSeats(seatsToRemoveFromUser, "remove");
+        }
       },
       // Seat booked update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
         seats.updateSeatStatus(data.seatIds, "occupied");
         seats.updateHeldSeats(data.seatIds, "remove");
+        seats.updateUserHeldSeats(data.seatIds, "remove");
       },
-      // Joined room
-      (data) => {
+      // Optional callbacks
+      undefined, // onSeatCancelBookUpdate
+      undefined, // onSeatCancelBookUpdateCron
+      (data: { room: string }) => {
         console.log("Joined room:", data.room);
       },
-      // Error
-      (data) => {
+      (data: { msg: string }) => {
         console.error("Socket error:", data.msg);
         alert(`Socket error: ${data.msg}`);
+        // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
+        if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+          if (schedules.selectedSchedule && seats.fetchSeats) {
+            seats.fetchSeats(schedules.selectedSchedule.id);
+          }
+        }
+      },
+      (data: { msg: string }) => {
+        console.error("Socket error message:", data.msg);
+        // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
+        if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+          if (schedules.selectedSchedule && seats.fetchSeats) {
+            seats.fetchSeats(schedules.selectedSchedule.id);
+          }
+        }
       }
     );
 
     return cleanup;
-  }, []);
+  }, [schedules.selectedSchedule, seats.fetchSeats]);
 
   // Join schedule room when schedule changes
   useEffect(() => {
@@ -89,6 +155,7 @@ export function useUserBooking(
       );
       cart.removeFromCart(seat.id);
 
+      // Release seat via socket
       if (schedules.selectedSchedule) {
         socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
       }
@@ -112,7 +179,7 @@ export function useUserBooking(
       };
       seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
     } else {
-      // Check orphan seat rule
+      // Check same row rule - người dùng chỉ được chọn ghế trong cùng một hàng
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
@@ -121,15 +188,18 @@ export function useUserBooking(
         return;
       }
 
-      const orphanCheck = seats.checkOrphanSeatRule(seat);
+      const sameRowCheck = seats.checkSameRowRule(seat);
 
-      if (orphanCheck.hasOrphan && !orphanCheck.isNearSoldOut) {
+      // Nếu vi phạm quy tắc cùng hàng
+      if (!sameRowCheck.isValid) {
         flow.showOrphanWarning({
           seatId: `${seat.row}${seat.column}`,
-          orphanSeat: orphanCheck.orphanSeat || "",
-          alternatives: orphanCheck.alternatives,
-          isNearSoldOut: orphanCheck.isNearSoldOut,
+          orphanSeat: `Hàng ${sameRowCheck.selectedRow}`,
+          alternatives: [`Chọn ghế khác ở hàng ${sameRowCheck.selectedRow}`],
+          isNearSoldOut: false,
           onConfirm: () => {
+            // Xóa tất cả ghế đã chọn và chọn ghế mới
+            seats.setSelectedSeats([]);
             const newSeat = {
               id: seat.id,
               row: seat.row,
@@ -138,13 +208,20 @@ export function useUserBooking(
               price: parseInt(seat.seat_type!.seat_type_price, 10),
               seat_type_id: seat.seat_type!.id,
             };
-            seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
+            seats.setSelectedSeats([newSeat]);
+            
+            // Hold seat via socket
+            if (schedules.selectedSchedule) {
+              socket.holdSeats(schedules.selectedSchedule.id, [seat.id]);
+            }
+            
             flow.closeOrphanWarning();
           },
         });
         return;
       }
 
+      // Cho phép chọn ghế nếu cùng hàng
       const newSeat = {
         id: seat.id,
         row: seat.row,
@@ -154,6 +231,11 @@ export function useUserBooking(
         seat_type_id: seat.seat_type.id,
       };
       seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
+      
+      // Hold seat via socket
+      if (schedules.selectedSchedule) {
+        socket.holdSeats(schedules.selectedSchedule.id, [seat.id]);
+      }
     }
   };
 
@@ -164,10 +246,8 @@ export function useUserBooking(
       return;
     }
 
-    // Hold seats via Socket.IO
-    const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
-    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
-
+    // Seats are already held when user clicks them, so no need to hold again
+    // Just add to cart and proceed
     cart.addTicketsToCart(seats.selectedSeats, seats.seatTypes);
     seats.setSelectedSeats([]);
     flow.nextStep();
@@ -188,8 +268,9 @@ export function useUserBooking(
       schedules.selectedSchedule!,
       customerId,
       paymentMethodId,
-      (orderResponse: any) => {
-        console.log("orderResponse", orderResponse);
+      () => {
+        // Success callback - không nhận orderResponse
+        console.log("Payment successful");
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
           socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
@@ -198,7 +279,7 @@ export function useUserBooking(
 
         // Save ticket info to localStorage for success page
         const ticketInfo = {
-          ticketId: orderResponse.id.toString(),
+          ticketId: "success", // Placeholder since we don't have orderResponse
           movieName: movies.selectedMovie?.name || "Unknown Movie",
           showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
           theater: `Room ${schedules.selectedSchedule?.cinema_room_id || "Unknown"}`,
@@ -210,7 +291,7 @@ export function useUserBooking(
         localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
 
         // Redirect to success page
-        window.location.href = `/booking/success?orderId=${orderResponse.id}&total=${cart.getTotalPrice()}&paymentMethod=${orderResponse.transaction?.PaymentMethod?.method_name || ''}`;
+        window.location.href = `/booking/success?total=${cart.getTotalPrice()}&paymentMethod=${paymentMethodId === "1" ? "Cash" : "Online"}`;
       },
       (error: string) => {
         // Redirect to failure page
@@ -219,10 +300,12 @@ export function useUserBooking(
     );
   };
 
-  // Reset all booking state
+  // Reset entire booking flow
   const resetBooking = () => {
-    if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
-      socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
+    // Release any held seats
+    if (schedules.selectedSchedule && seats.userHeldSeats.length > 0) {
+      socket.releaseSeats(schedules.selectedSchedule.id, seats.userHeldSeats);
+      seats.updateUserHeldSeats(seats.userHeldSeats, "remove");
     }
 
     movies.resetMovie();

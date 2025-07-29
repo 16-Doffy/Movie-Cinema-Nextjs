@@ -1,4 +1,4 @@
-import { Calendar, MapPin, Ticket, Star, Mail, Tag, Clock } from "lucide-react";
+import { Calendar, Ticket, Star, Tag } from "lucide-react";
 
 interface FeatureProps {
   icon: React.ReactNode;
@@ -31,12 +31,6 @@ export function FeaturesSection() {
         "Book your tickets in just a few clicks. Our streamlined booking process makes it simple to secure your seats for any showtime.",
     },
     {
-      icon: <MapPin className="h-6 w-6 text-primary" />,
-      title: "Multiple Locations",
-      description:
-        "Find us across the city with convenient locations near you. Each cinema offers the same premium experience and comfort.",
-    },
-    {
       icon: <Ticket className="h-6 w-6 text-primary" />,
       title: "Best Prices",
       description:
@@ -49,22 +43,10 @@ export function FeaturesSection() {
         "State-of-the-art sound systems, crystal-clear projection, and comfortable seating ensure an unforgettable movie experience.",
     },
     {
-      icon: <Mail className="h-6 w-6 text-primary" />,
-      title: "Email Notifications",
-      description:
-        "Stay updated with the latest movie releases, special offers, and booking confirmations delivered straight to your inbox.",
-    },
-    {
       icon: <Tag className="h-6 w-6 text-primary" />,
       title: "Special Offers",
       description:
         "Take advantage of exclusive deals, loyalty rewards, and seasonal promotions. More entertainment for less money.",
-    },
-    {
-      icon: <Clock className="h-6 w-6 text-primary" />,
-      title: "Flexible Showtimes",
-      description:
-        "Choose from multiple showtimes throughout the day. From early morning to late night, we accommodate your schedule.",
     },
   ];
 
@@ -96,4 +78,4 @@ export function FeaturesSection() {
       </div>
     </section>
   );
-} 
+}

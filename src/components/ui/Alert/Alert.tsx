@@ -1,23 +1,19 @@
-import React from 'react';
-import { AlertProps } from './Alert.types';
-import { alertStyles } from './Alert.styles';
-import { XIcon } from '@heroicons/react/outline';
+import React from "react";
+import { AlertProps } from "./Alert.types";
+import { alertStyles } from "./Alert.styles";
+import { XMarkIcon } from "@heroicons/react/24/outline";
 
 const Alert: React.FC<AlertProps> = ({
-  variant = 'info',
+  variant = "info",
   title,
   message,
   onClose,
-  className = ''
+  className = "",
 }) => {
   const baseClassName = alertStyles.base;
   const variantClassName = alertStyles.variants[variant];
 
-  const alertClassName = [
-    baseClassName,
-    variantClassName,
-    className
-  ].join(' ');
+  const alertClassName = [baseClassName, variantClassName, className].join(" ");
 
   return (
     <div className={alertClassName}>
@@ -33,7 +29,7 @@ const Alert: React.FC<AlertProps> = ({
             onClick={onClose}
             aria-label="Close"
           >
-            <XIcon className="h-5 w-5" />
+            <XMarkIcon className="h-5 w-5" />
           </button>
         )}
       </div>
@@ -41,4 +37,4 @@ const Alert: React.FC<AlertProps> = ({
   );
 };
 
-export default Alert; 
+export default Alert;

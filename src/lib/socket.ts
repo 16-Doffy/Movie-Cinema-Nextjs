@@ -140,7 +140,7 @@ class SocketService {
   }
 
   // Hold seats - matches backend HoldSeatType interface
-  holdSeats(scheduleId: number, seatIds: string[]) {
+  holdSeats(scheduleId: number, seatIds: string[], userId?: string) {
     if (!this.socket || !this.isConnected) {
       toast.error("❌ Socket not connected - cannot hold seats");
       return false;
@@ -151,10 +151,11 @@ class SocketService {
       this.joinSchedule(scheduleId);
     }
 
-    const holdData = {
+    const holdData: any = {
       seatIds: seatIds,
       schedule_id: scheduleId,
     };
+    if (userId) holdData.userId = userId;
 
     // Backend expects 'client_hold_seat' event with HoldSeatType data
     this.socket.emit("client_hold_seat", holdData);
@@ -163,16 +164,17 @@ class SocketService {
   }
 
   // Cancel held seats - matches backend HoldSeatType interface
-  releaseSeats(scheduleId: number, seatIds: string[]) {
+  releaseSeats(scheduleId: number, seatIds: string[], userId?: string) {
     if (!this.socket || !this.isConnected) {
       toast.error("❌ Socket not connected - cannot release seats");
       return false;
     }
 
-    const releaseData = {
+    const releaseData: any = {
       seatIds: seatIds,
       schedule_id: scheduleId,
     };
+    if (userId) releaseData.userId = userId;
 
     // Backend expects 'client_cancel_hold_seat' event with HoldSeatType data
     this.socket.emit("client_cancel_hold_seat", releaseData);

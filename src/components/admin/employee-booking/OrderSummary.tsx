@@ -19,7 +19,9 @@ import type {
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
   EmployeeBookingSelectedSeat,
+  Promotion,
 } from "@/api/types";
+import { roundUpToNearest } from "@/utils/roundUtils";
 
 // interface OrderSummaryItem extends EmployeeBookingCartItem {
 //   isTemporary?: boolean;
@@ -43,11 +45,19 @@ interface OrderSummaryProps {
   loading?: boolean;
   customerId?: string;
   selectedPaymentMethod?: string;
-  onPayment?: (customerId: string | null, paymentMethodId: string) => void;
+  selectedPromotion?: Promotion | null;
+  onPayment?: (
+    customerId: string | null,
+    paymentMethodId: string,
+    selectedPromotion?: Promotion | null
+  ) => void;
   onCustomerIdChange?: (customerId: string) => void;
   onPaymentMethodChange?: (paymentMethodId: string) => void;
+  onPromotionSelect?: (promotion: Promotion | null) => void;
   // Quantity management functions
   updateCartQuantity?: (itemId: string | number, newQuantity: number) => void;
+  // Repayment mode flag
+  isRepaymentMode?: boolean;
 }
 
 export const OrderSummary = ({
@@ -66,9 +76,85 @@ export const OrderSummary = ({
   loading,
   customerId,
   selectedPaymentMethod,
+  selectedPromotion,
   onPayment,
+
   updateCartQuantity,
+  isRepaymentMode = false,
 }: OrderSummaryProps) => {
+  // Helper function to group couple seats together
+  const groupCoupleSeats = (tickets: any[]) => {
+    const groupedTickets: any[] = [];
+    const processedIds = new Set<string>();
+
+    tickets.forEach((ticket) => {
+      if (processedIds.has(ticket.id)) return;
+
+      const seatName = ticket.name.trim();
+      const row = seatName.slice(0, -1); // Extract row (e.g., "A" from "A1")
+      const col = parseInt(seatName.slice(-1)); // Extract column (e.g., 1 from "A1")
+
+      // Check if this is a couple seat or adjacent to one
+      const isCoupleSeat =
+        ticket.name.toLowerCase().includes("couple") ||
+        ticket.name.toLowerCase().includes("đôi");
+
+      if (isCoupleSeat) {
+        // Find the adjacent seat
+        const adjacentSeat = tickets.find((t) => {
+          const tSeatName = t.name.trim();
+          const tRow = tSeatName.slice(0, -1);
+          const tCol = parseInt(tSeatName.slice(-1));
+          return tRow === row && tCol === col + 1 && !processedIds.has(t.id);
+        });
+
+        if (adjacentSeat) {
+          // Group them together
+          groupedTickets.push({
+            type: "ticket" as const,
+            id: `${ticket.id}-${adjacentSeat.id}`,
+            name: `${row}${col}-${row}${col + 1}`,
+            quantity: 2,
+            price: ticket.price + adjacentSeat.price,
+            audience_type: ticket.audience_type,
+            isTemporary: ticket.isTemporary || adjacentSeat.isTemporary,
+            isCoupleSeat: true,
+            originalSeats: [ticket, adjacentSeat],
+          });
+          processedIds.add(ticket.id);
+          processedIds.add(adjacentSeat.id);
+        } else {
+          // Single couple seat (shouldn't happen but handle gracefully)
+          groupedTickets.push({ ...ticket, isCoupleSeat: false });
+          processedIds.add(ticket.id);
+        }
+      } else {
+        // Check if this seat is adjacent to a couple seat
+        const isAdjacentToCouple = tickets.find((t) => {
+          const tSeatName = t.name.trim();
+          const tRow = tSeatName.slice(0, -1);
+          const tCol = parseInt(tSeatName.slice(-1));
+          const isCouple =
+            t.name.toLowerCase().includes("couple") ||
+            t.name.toLowerCase().includes("đôi");
+          return (
+            tRow === row &&
+            (tCol === col - 1 || tCol === col + 1) &&
+            isCouple &&
+            !processedIds.has(t.id)
+          );
+        });
+
+        if (!isAdjacentToCouple) {
+          groupedTickets.push({ ...ticket, isCoupleSeat: false });
+          processedIds.add(ticket.id);
+        }
+      }
+    });
+
+    return groupedTickets;
+  };
+
   // Get combined order items for display (cart + currently selected seats)
   const getOrderSummaryItems = () => {
     const cartTickets = cart.filter((item) => item.type === "ticket");
@@ -81,7 +167,7 @@ export const OrderSummary = ({
         return {
           type: "ticket" as const,
           id: seat.id,
-          name: `${seat.row}${seat.column} - Standard`,
+          name: `${seat.row}${seat.column}`,
           quantity: 1,
           price: seat.price,
           audience_type: seat.audience_type,
@@ -101,14 +187,13 @@ export const OrderSummary = ({
         isTemporary: false,
       }));
 
+      const allTickets = [...selectedSeatsAsTickets, ...cartTicketsNotSelected];
+      const groupedTickets = groupCoupleSeats(allTickets);
+
       return {
-        tickets: [...selectedSeatsAsTickets, ...cartTicketsNotSelected],
+        tickets: groupedTickets,
         products: cartProductsWithFlag,
-        all: [
-          ...selectedSeatsAsTickets,
-          ...cartTicketsNotSelected,
-          ...cartProductsWithFlag,
-        ],
+        all: [...groupedTickets, ...cartProductsWithFlag],
       };
     } else {
       // For other steps, show cart items normally
@@ -121,19 +206,39 @@ export const OrderSummary = ({
         isTemporary: false,
       }));
 
+      const groupedTickets = groupCoupleSeats(cartTicketsWithFlag);
+
       return {
-        tickets: cartTicketsWithFlag,
+        tickets: groupedTickets,
         products: cartProductsWithFlag,
-        all: [...cartTicketsWithFlag, ...cartProductsWithFlag],
+        all: [...groupedTickets, ...cartProductsWithFlag],
       };
     }
   };
 
   const orderItems = getOrderSummaryItems();
-  const totalAmount = orderItems.all.reduce(
+  // Calculate totals and promotion
+  const totalTickets = orderItems.tickets.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+  const totalProducts = orderItems.products.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const totalBeforePromotion = totalTickets + totalProducts;
+
+  // Promotion calculation
+  let promotionAmount = 0;
+  let finalTotal = totalBeforePromotion;
+  if (selectedPromotion && selectedPromotion.discount) {
+    const promotionDiscount = parseFloat(selectedPromotion.discount ?? "0");
+    const isPercentage = selectedPromotion.promotionType?.type === "percentage";
+    promotionAmount = isPercentage
+      ? Math.round(totalBeforePromotion * (promotionDiscount / 100))
+      : Math.round(promotionDiscount);
+    finalTotal = roundUpToNearest(totalBeforePromotion - promotionAmount, 1000);
+  }
   return (
     <Card className="p-6 bg-gradient-to-br from-gray-800/90 to-gray-900/90 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl sticky top-6">
       {/* Header */}
@@ -234,6 +339,8 @@ export const OrderSummary = ({
                     className={`flex items-center justify-between p-3 rounded-lg border ${
                       item.isTemporary
                         ? "bg-yellow-500/10 border-yellow-500/20" // Temporary selection styling
+                        : item.isCoupleSeat
+                        ? "bg-purple-500/10 border-purple-500/20" // Couple seat styling
                         : "bg-amber-500/10 border-amber-500/20" // In cart styling
                     }`}
                   >
@@ -242,6 +349,8 @@ export const OrderSummary = ({
                         className={`min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap ${
                           item.isTemporary
                             ? "bg-yellow-500/20 text-yellow-300"
+                            : item.isCoupleSeat
+                            ? "bg-purple-500/20 text-purple-300"
                             : "bg-amber-500/20 text-amber-300"
                         }`}
                       >
@@ -252,6 +361,11 @@ export const OrderSummary = ({
                           Selected
                         </span>
                       )}
+                      {item.isCoupleSeat && (
+                        <span className="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30">
+                          Couple Seat
+                        </span>
+                      )}
                     </div>
 
                     <div className="text-right">
@@ -259,6 +373,8 @@ export const OrderSummary = ({
                         className={`font-bold text-sm ${
                           item.isTemporary
                             ? "text-yellow-400"
+                            : item.isCoupleSeat
+                            ? "text-purple-400"
                             : "text-amber-400"
                         }`}
                       >
@@ -319,9 +435,9 @@ export const OrderSummary = ({
                         </div>
                       </div>
 
-                      {/* Quantity controls */}
+                      {/* Enhanced Quantity controls */}
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-3">
                           <Button
                             onClick={() =>
                               updateCartQuantity &&
@@ -332,17 +448,17 @@ export const OrderSummary = ({
                             }
                             variant="outline"
                             size="sm"
-                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                            className="h-8 w-8 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300 transition-colors"
                             disabled={item.quantity <= 1}
                           >
                             {item.quantity <= 1 ? (
-                              <Trash2 className="h-3 w-3" />
+                              <Trash2 className="h-4 w-4" />
                             ) : (
-                              <Minus className="h-3 w-3" />
+                              <Minus className="h-4 w-4" />
                             )}
                           </Button>
 
-                          <div className="px-3 py-1 bg-orange-500/20 text-orange-300 text-sm rounded border border-orange-500/30 min-w-[2.5rem] text-center font-medium">
+                          <div className="px-4 py-2 bg-orange-500/20 text-orange-300 text-base rounded-lg border border-orange-500/30 min-w-[3rem] text-center font-bold">
                             {item.quantity}
                           </div>
 
@@ -353,9 +469,9 @@ export const OrderSummary = ({
                             }
                             variant="outline"
                             size="sm"
-                            className="h-7 w-7 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300"
+                            className="h-8 w-8 p-0 border-orange-500/50 text-orange-400 hover:bg-orange-500/20 hover:text-orange-300 transition-colors"
                           >
-                            <Plus className="h-3 w-3" />
+                            <Plus className="h-4 w-4" />
                           </Button>
                         </div>
 
@@ -365,10 +481,10 @@ export const OrderSummary = ({
                           }
                           variant="outline"
                           size="sm"
-                          className="h-7 px-2 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300"
+                          className="h-8 px-3 border-red-500/50 text-red-400 hover:bg-red-500/20 hover:text-red-300 transition-colors"
                         >
-                          <Trash2 className="h-3 w-3 mr-1" />
-                          <span className="text-xs">Remove</span>
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          <span className="text-sm font-medium">Remove</span>
                         </Button>
                       </div>
                     </div>
@@ -437,19 +553,46 @@ export const OrderSummary = ({
               <div className="relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 via-red-600/15 to-red-700/10 animate-pulse"></div>
                 <div className="relative p-4 glass-effect bg-gradient-to-br from-red-500/20 to-red-700/20 rounded-xl border border-red-500/40 shadow-2xl shadow-red-500/20">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                      <div>
-                        <p className="text-red-300 font-bold text-sm">
-                          Total Amount
-                        </p>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <p className="text-red-300 font-bold text-sm">
+                            Before Discount
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-lg font-bold text-red-300">
+                          {formatVND(
+                            isNaN(Number(totalBeforePromotion))
+                              ? 0
+                              : Number(totalBeforePromotion)
+                          )}
+                        </span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <span className="text-2xl font-bold text-red-300">
-                        {formatVND(totalAmount)}
-                      </span>
-                    </div>
+                    {selectedPromotion && promotionAmount > 0 && (
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-3">
+                          <div>
+                            <p className="text-green-300 font-bold text-sm">
+                              Discount
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-lg font-bold text-green-300">
+                            -
+                            {formatVND(
+                              isNaN(Number(promotionAmount))
+                                ? 0
+                                : Number(promotionAmount)
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -493,9 +636,9 @@ export const OrderSummary = ({
               <Button
                 onClick={onMovieNext}
                 disabled={!selectedMovie || !selectedSchedule}
-                className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
               >
-                Next: Select Seats
+                Next
                 <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
               </Button>
             )}
@@ -514,7 +657,7 @@ export const OrderSummary = ({
                 {selectedSeats.length > 0 ? (
                   <Button
                     onClick={onAddToCart}
-                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                    className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
                   >
                     <ShoppingCart className="h-5 w-5 mr-2" />
                     Add to Cart & Continue
@@ -525,7 +668,7 @@ export const OrderSummary = ({
                     disabled={
                       cart.filter((item) => item.type === "ticket").length === 0
                     }
-                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                    className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
                   >
                     {cart.filter((item) => item.type === "ticket").length === 0
                       ? "Select seats to continue"
@@ -549,7 +692,7 @@ export const OrderSummary = ({
                 </Button>
                 <Button
                   onClick={onProductNext}
-                  className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                  className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                 >
                   <div className="flex items-center justify-center gap-2">
                     Next: Payment
@@ -560,7 +703,7 @@ export const OrderSummary = ({
             )}
 
             {/* Payment Step */}
-            {step === "payment" && (
+            {step === "payment" && !isRepaymentMode && (
               <div className="space-y-3">
                 <Button
                   onClick={onPaymentBack}
@@ -573,7 +716,11 @@ export const OrderSummary = ({
                 <Button
                   onClick={() =>
                     onPayment &&
-                    onPayment(customerId || null, selectedPaymentMethod || "1")
+                    onPayment(
+                      customerId || null,
+                      selectedPaymentMethod || "1",
+                      selectedPromotion
+                    )
                   }
                   disabled={loading || cart.length === 0}
                   className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
@@ -587,13 +734,10 @@ export const OrderSummary = ({
                     <div className="flex items-center justify-center gap-2">
                       <CheckCircle className="h-5 w-5" />
                       Complete Payment (
-                      {orderItems.all
-                        .reduce(
-                          (sum, item) => sum + item.price * item.quantity,
-                          0
-                        )
-                        .toLocaleString("vi-VN")}{" "}
-                      VND)
+                      {formatVND(
+                        isNaN(Number(finalTotal)) ? 0 : Number(finalTotal)
+                      )}
+                      )
                     </div>
                   )}
                 </Button>

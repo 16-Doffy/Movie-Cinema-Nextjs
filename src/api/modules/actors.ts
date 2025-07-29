@@ -1,3 +1,4 @@
+//src/api/modules/actors.ts
 import { buildUrl, fetcher } from "@/api/utils";
 
 export enum Gender {
@@ -42,6 +43,11 @@ export interface UpdateActorDto {
 }
 
 export const actorsApi = {
+  getAllForUser: async (): Promise<Actor[]> => {
+    return fetcher(buildUrl(`/actor/user`), {
+      method: "GET",
+    });
+  },
   // Get all actors
   getAll: async (): Promise<Actor[]> => {
     return fetcher(buildUrl(`/actor`), {
@@ -111,13 +117,42 @@ export const actorsApi = {
   // Get all actors with pagination
   getAllWithPagination: async (
     page: number = 1,
-    limit: number = 10
-  ): Promise<Actor[]> => {
-    return fetcher(buildUrl(`/actor?page=${page}&limit=${limit}`), {
-      method: "GET",
-    });
-  },
+    take: number = 10,
+    name?: string // ✅ thêm name filter
+  ): Promise<{
+    data: Actor[];
+    meta: {
+      total: number;
+      page: number;
+      pageSize: number;
+      totalPages: number;
+    };
+  }> => {
+    const params = new URLSearchParams();
+    params.append("page", page.toString());
+    params.append("take", take.toString());
 
+    if (name) {
+      params.append("name", name); // ✅ thêm nếu có name
+    }
+
+    const url = `/actor/admin?${params.toString()}`;
+    const result = await fetcher(
+      buildUrl(url),
+      { method: "GET" },
+      { auth: true }
+    );
+
+    return {
+      data: Array.isArray(result?.data) ? result.data : [],
+      meta: {
+        total: result?.meta?.total || 0,
+        page: result?.meta?.page || 1,
+        pageSize: result?.meta?.pageSize || take,
+        totalPages: result?.meta?.totalPages || 1,
+      },
+    };
+  },
   // Get actor by ID
   getById: async (id: number): Promise<Actor> => {
     return fetcher(buildUrl(`/actor/${id}`), {
@@ -194,4 +229,13 @@ export const actorsApi = {
       { auth: true }
     );
   },
+};
+export const actorApi = {
+  getAllActors: actorsApi.getAllWithPagination, // Gọi /actor/user
+  searchActorByName: async (name: string): Promise<Actor[]> => {
+    const result = await actorsApi.getAllWithPagination(1, 10, name);
+    return result.data;
+  },
+  // Gọi /actor/search
+  getActorById: actorsApi.getById, // Gọi /actor/:id
 };

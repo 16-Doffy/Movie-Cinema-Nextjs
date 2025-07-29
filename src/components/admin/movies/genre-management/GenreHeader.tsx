@@ -1,12 +1,5 @@
 import { Button } from "@/components/ui/button";
-import {
-  Tag,
-  Plus,
-  Sparkles,
-  Film,
-  Star,
-  Archive,
-} from "lucide-react";
+import { Tag, Plus, Sparkles, Film, Star, Archive } from "lucide-react";
 
 interface GenreStats {
   total: number;
@@ -70,4 +63,4 @@ export function GenreHeader({ stats, onCreateClick }: GenreHeaderProps) {
       </div>
     </div>
   );
-} 
+}

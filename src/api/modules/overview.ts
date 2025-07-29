@@ -1,44 +1,77 @@
-import { fetcher, buildUrl, handleApiError } from "../index";
+import { fetcher } from "../utils";
 
+// Types based on your NestJS backend DTOs
 export interface OverviewSummary {
   totalRevenue: number;
-  totalOrders: number;
-  totalUsers: number;
-  totalMovies: number;
-  totalBookings: number;
-  totalTickets: number;
-  averageOrderValue: number;
-  revenueGrowth: number;
-  orderGrowth: number;
-  userGrowth: number;
+  ticketsSold: number;
+  totalCustomers: number;
+  activeMovies: number;
 }
 
-export interface RevenueByMonth {
-  month: string;
+export interface TicketTypeSale {
+  ticketName: string;
+  audienceType: string;
+  totalSold: number;
+  totalRevenue: number;
+}
+
+export interface BestSellingCombo {
+  productName: string;
+  totalQuantity: number;
+  totalRevenue: number;
+}
+
+export interface TimeSlotReport {
+  hour: number;
+  timeSlot: string;
+  ticketsSold: number;
   revenue: number;
-  orders: number;
+}
+
+export interface PeakHoursRevenue {
+  category: string;
+  totalRevenue: number;
+  totalTickets: number;
+  averageRevenuePerHour: number;
 }
 
 export interface TopMovie {
-  movie_id: number;
-  movie_name: string;
-  total_revenue: number;
-  total_bookings: number;
-  total_tickets: number;
+  movieName: string;
+  director: string;
+  duration: number;
+  thumbnail: string;
+  trailer: string;
+  description: string;
+  ticketsSold: number;
+  totalRevenue: number;
 }
 
-export interface TopUser {
-  user_id: string;
+export interface TopCustomer {
   username: string;
   email: string;
-  total_spent: number;
-  total_orders: number;
+  avatar: string;
+  totalOrders: number;
+  totalTickets: number;
+  totalSpent: number;
+}
+
+export interface NowShowingMovie {
+  id: number;
+  name: string;
+  director: string;
+  duration: number;
+  thumbnail: string;
+  trailer: string;
+  description: string;
 }
 
 export interface OverviewReports {
-  revenueByMonth: RevenueByMonth[];
-  topMovies: TopMovie[];
-  topUsers: TopUser[];
+  ticketTypeSales: TicketTypeSale[];
+  bestSellingCombo: BestSellingCombo[];
+  timeSlotReport: TimeSlotReport[];
+  revenueByPeakHours: PeakHoursRevenue[];
+  topMoviesByRevenue: TopMovie[];
+  topCustomersByBookings: TopCustomer[];
 }
 
 export interface OverviewResponse {
@@ -46,94 +79,64 @@ export interface OverviewResponse {
   reports: OverviewReports;
 }
 
-export interface AverageOrderValueResponse {
-  currentMonth: {
-    averageOrderValue: number;
-    totalOrders: number;
-    totalRevenue: number;
-  };
-  previousMonth: {
-    averageOrderValue: number;
-    totalOrders: number;
-    totalRevenue: number;
-  };
-  growth: number;
+export interface RevenueGrowth {
+  currentPeriod: number;
+  previousPeriod: number;
+  growthPercentage: number;
 }
 
-export interface CustomerRetentionResponse {
-  totalCustomers: number;
-  returningCustomers: number;
+export interface CustomerRetention {
   retentionRate: number;
-  newCustomers: number;
-  lostCustomers: number;
+  returningCustomers: number;
+  totalCustomers: number;
 }
 
 export interface PeakHoursAnalysis {
-  hour: number;
-  totalBookings: number;
-  totalRevenue: number;
-  averageOrderValue: number;
+  peakHour: number;
+  peakRevenue: number;
+  averageHourlyRevenue: number;
 }
 
 export interface MoviePerformance {
-  movie_id: number;
-  movie_name: string;
-  total_revenue: number;
-  total_bookings: number;
-  total_tickets: number;
-  average_rating: number;
-  total_shows: number;
-  occupancy_rate: number;
+  totalMovies: number;
+  activeMovies: number;
+  averageRevenue: number;
 }
 
+// Overview API functions
 export const overviewApi = {
-  // Get overview dashboard data - GET /overview
+  // Get complete overview data
   async getOverview(): Promise<OverviewResponse> {
-    try {
-      return await fetcher(buildUrl("/overview"));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
+    return fetcher("/overview");
   },
 
-  // Get average order value - GET /overview/average-order-value
-  async getAverageOrderValue(): Promise<AverageOrderValueResponse> {
-    try {
-      return await fetcher(buildUrl("/overview/average-order-value"));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
+  // Get top movies by revenue
+  async getTopMovies(): Promise<TopMovie[]> {
+    return fetcher("/overview/top-movies");
   },
 
-  // Get customer retention rate - GET /overview/customer-retention
-  async getCustomerRetention(): Promise<CustomerRetentionResponse> {
-    try {
-      return await fetcher(buildUrl("/overview/customer-retention"));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
+  // Get now showing movies
+  async getNowShowing(): Promise<NowShowingMovie[]> {
+    return fetcher("/overview/now-showing");
   },
 
-  // Get peak hours analysis - GET /overview/peak-hours-analysis
-  async getPeakHoursAnalysis(): Promise<PeakHoursAnalysis[]> {
-    try {
-      return await fetcher(buildUrl("/overview/peak-hours-analysis"));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
+  // Get average order value
+  async getAverageOrderValue(): Promise<number> {
+    return fetcher("/overview/average-order-value");
   },
 
-  // Get movie performance analysis - GET /overview/movie-performance
-  async getMoviePerformance(): Promise<MoviePerformance[]> {
-    try {
-      return await fetcher(buildUrl("/overview/movie-performance"));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
+  // Get customer retention rate
+  async getCustomerRetention(): Promise<CustomerRetention> {
+    return fetcher("/overview/customer-retention");
   },
-}; 
+
+  // Get peak hours analysis
+  async getPeakHoursAnalysis(): Promise<PeakHoursAnalysis> {
+    return fetcher("/overview/peak-hours-analysis");
+  },
+
+  // Get movie performance analysis
+  async getMoviePerformance(): Promise<MoviePerformance> {
+    return fetcher("/overview/movie-performance");
+  },
+};

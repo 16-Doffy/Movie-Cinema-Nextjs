@@ -93,16 +93,15 @@ export const productsApi = {
   // Get all products for users (no pagination)
   getAllUser: async (): Promise<Product[]> => {
     try {
-      // Use admin endpoint with authentication since user endpoint requires auth
       const data = await fetcher(
-        buildUrl("/products/admin?take=10&is_deleted=false"),
+        buildUrl("/products/user"),
         {},
         { auth: true }
       );
-      return Array.isArray(data?.data) ? data.data : [];
+      return Array.isArray(data) ? data : [];
     } catch (error) {
-      handleApiError(error);
-      throw error;
+      console.error("❌ Products fetch failed:", error);
+      return []; // Return empty array on error instead of throwing
     }
   },
 
@@ -204,16 +203,29 @@ export const productsApi = {
     }
   },
 
-  // Legacy method for backward compatibility (used by employee booking)
   getAllProducts: async (): Promise<Product[]> => {
     try {
-      // Use admin endpoint with authentication since user endpoint requires auth
       const data = await fetcher(
         buildUrl("/products/admin?take=10&is_deleted=false"),
         {},
         { auth: true }
       );
       return Array.isArray(data?.data) ? data.data : [];
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // Get all products for user access (no admin required)
+  getAllProductsForUser: async (): Promise<Product[]> => {
+    try {
+      const data = await fetcher(
+        buildUrl("/products/user"),
+        {},
+        { auth: true }
+      );
+      return Array.isArray(data) ? data : [];
     } catch (error) {
       handleApiError(error);
       throw error;

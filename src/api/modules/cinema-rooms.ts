@@ -69,6 +69,21 @@ export interface UpdateSeatDto {
   seat_type_id?: number;
 }
 
+export interface BulkSeatOperationDto {
+  seat_ids: string[];
+  updates: {
+    seat_row?: string;
+    seat_column?: string;
+    seat_type_id?: string;
+    cinema_room_id?: string;
+  };
+}
+
+export interface BulkSeatIdsDto {
+  room_id: string;
+  seat_ids: string[];
+}
+
 export const cinemaRoomsApi = {
   /**
    * Lấy danh sách cinema rooms cho user (public)
@@ -246,6 +261,15 @@ export const seatsApi = {
     }
   },
 
+  getUser: async (): Promise<Seat[]> => {
+    try {
+      return await fetcher(buildUrl("/seat/user"));
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
   getById: async (id: string): Promise<Seat> => {
     try {
       return await fetcher(buildUrl(`/seat/${id}`));
@@ -319,6 +343,41 @@ export const seatsApi = {
         buildUrl(`/seat/${id}`),
         {
           method: "DELETE",
+        },
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  // New bulk operations
+  bulkUpdate: async (data: BulkSeatOperationDto): Promise<{ message: string }> => {
+    try {
+      return await fetcher(
+        buildUrl("/seat/bulk-update"),
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  bulkDelete: async (data: BulkSeatIdsDto): Promise<{ message: string }> => {
+    try {
+      return await fetcher(
+        buildUrl("/seat/bulk-delete"),
+        {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
         },
         { auth: true }
       );

@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { useMovies } from "./use-movies";
 import { useSchedules } from "./use-schedules";
-import { useSeats } from "./use-seats";
+import { useSeatss } from "./use-seatss";
 import { useProducts } from "./use-products";
 import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
 import { useBookingFlow } from "./use-booking-flow";
 import { usePayment } from "./use-payment";
+import { useUserId } from "@/hooks/use-user-id";
 import {
   EmployeeBookingSeat,
   EmployeeBookingMovie,
   EmployeeBookingProduct,
 } from "@/constants/employee-booking";
+import { Promotion } from "@/api/types";
+import toast from "react-hot-toast";
 
 /**
  * Main hook that orchestrates the employee booking flow
@@ -24,49 +27,96 @@ export function useEmployeeBooking(
   // Individual domain hooks
   const movies = useMovies(initialMovies, { disableFetch: true });
   const schedules = useSchedules(movies.selectedMovie?.id || null);
-  const seats = useSeats(schedules.selectedSchedule?.id || null);
+  const seats = useSeatss(schedules.selectedSchedule?.id || null);
   const products = useProducts(initialProducts);
   const cart = useCart();
   const socket = useSocket();
   const flow = useBookingFlow();
   const payment = usePayment();
+  const userId = useUserId();
 
   // Track seats that this user has held (to distinguish from other users)
   const [locallyHeldSeats, setLocallyHeldSeats] = useState<Set<string>>(
     new Set()
   );
 
-  // Setup socket listeners for real-time seat updates
+  // Confirmation modal state
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [orderData, setOrderData] = useState<any>(null);
+
+  // Socket event listeners for real-time seat updates
   useEffect(() => {
+    if (!socket.socketConnected || !schedules.selectedSchedule) return;
+
     const cleanup = socket.setupSeatListeners(
       // Seat hold update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+        console.log("Socket seat hold update:", {
+          seatIds: data.seatIds,
+          currentUserHeldSeats: seats.userHeldSeats,
+        });
+
+        // Check if this event is for the current schedule
+        if (data.schedule_id !== schedules.selectedSchedule?.id) {
+          console.log(
+            "Ignoring seat hold update for different schedule:",
+            data.schedule_id
+          );
+          return;
+        }
+
+        // Update seat status to reserved
         seats.updateSeatStatus(data.seatIds, "reserved");
         seats.updateHeldSeats(data.seatIds, "add");
 
-        // Check which seats are held by current user vs others
-        data.seatIds.forEach((seatId) => {
-          if (locallyHeldSeats.has(seatId)) {
-            // This seat was held by current user
-            seats.updateUserHeldSeats([seatId], "add");
-          }
-        });
+        // Add seats to userHeldSeats if they are not already held
+        const seatsToAdd = data.seatIds.filter(
+          (seatId) => !seats.userHeldSeats.includes(seatId)
+        );
+        if (seatsToAdd.length > 0) {
+          console.log("Adding seats to user held seats:", seatsToAdd);
+          seats.updateUserHeldSeats(seatsToAdd, "add");
+        }
       },
       // Seat cancel hold update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+        console.log("Socket seat cancel hold update:", {
+          seatIds: data.seatIds,
+          currentUserHeldSeats: seats.userHeldSeats,
+        });
+
+        // Check if this event is for the current schedule
+        if (data.schedule_id !== schedules.selectedSchedule?.id) {
+          console.log(
+            "Ignoring seat cancel hold update for different schedule:",
+            data.schedule_id
+          );
+          return;
+        }
+
+        // Update seat status to available
         seats.updateSeatStatus(data.seatIds, "available");
         seats.updateHeldSeats(data.seatIds, "remove");
-        seats.updateUserHeldSeats(data.seatIds, "remove");
+
+        // Remove seats from userHeldSeats if they are in the current user's held seats
+        const seatsToRemoveFromUser = data.seatIds.filter((seatId) =>
+          seats.userHeldSeats.includes(seatId)
+        );
+        console.log("Seats to remove from user:", seatsToRemoveFromUser);
+
+        if (seatsToRemoveFromUser.length > 0) {
+          seats.updateUserHeldSeats(seatsToRemoveFromUser, "remove");
+        }
 
         // Remove from locally held seats
         setLocallyHeldSeats((prev: Set<string>) => {
           const newSet = new Set(prev);
-          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
           return newSet;
         });
       },
       // Seat booked update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
         seats.updateSeatStatus(data.seatIds, "occupied");
         seats.updateHeldSeats(data.seatIds, "remove");
         seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -74,12 +124,12 @@ export function useEmployeeBooking(
         // Remove from locally held seats
         setLocallyHeldSeats((prev: Set<string>) => {
           const newSet = new Set(prev);
-          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
           return newSet;
         });
       },
       // Seat cancel book update
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
         seats.updateSeatStatus(data.seatIds, "available");
         seats.updateHeldSeats(data.seatIds, "remove");
         seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -87,12 +137,12 @@ export function useEmployeeBooking(
         // Remove from locally held seats
         setLocallyHeldSeats((prev: Set<string>) => {
           const newSet = new Set(prev);
-          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
           return newSet;
         });
       },
       // Seat cancel book update from cron (order expiration)
-      (data) => {
+      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
         seats.updateSeatStatus(data.seatIds, "available");
         seats.updateHeldSeats(data.seatIds, "remove");
         seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -100,26 +150,26 @@ export function useEmployeeBooking(
         // Remove from locally held seats
         setLocallyHeldSeats((prev: Set<string>) => {
           const newSet = new Set(prev);
-          data.seatIds.forEach((seatId) => newSet.delete(seatId));
+          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
           return newSet;
         });
       },
       // Joined room
-      (data) => {
+      (data: { room: string }) => {
         console.log("Joined room:", data.room);
       },
       // Error
-      (data) => {
+      (data: { msg: string }) => {
         console.error("Socket error:", data.msg);
       },
       // Error message
-      (data) => {
+      (data: { msg: string }) => {
         console.error("Socket error message:", data.msg);
       }
     );
 
     return cleanup;
-  }, [locallyHeldSeats]);
+  }, [locallyHeldSeats, userId]);
 
   // Join schedule room when schedule changes
   useEffect(() => {
@@ -128,41 +178,158 @@ export function useEmployeeBooking(
     }
   }, [schedules.selectedSchedule, socket.socketConnected]);
 
-  // Seat selection logic with orphan checking
+  // Helper function to find adjacent seat for couple seats
+  const findAdjacentSeat = (
+    seat: EmployeeBookingSeat
+  ): EmployeeBookingSeat | null => {
+    const currentCol = parseInt(seat.column);
+    const adjacentCol = currentCol + 1;
+
+    // Find the adjacent seat in the same row
+    const adjacentSeat = seats.seats.find(
+      (s) => s.row === seat.row && s.column === adjacentCol.toString()
+    );
+
+    return adjacentSeat || null;
+  };
+
+  // Helper function to check if a seat is part of a couple seat pair
+  const isPartOfCoupleSeat = (seat: EmployeeBookingSeat): boolean => {
+    const currentCol = parseInt(seat.column);
+    const prevCol = currentCol - 1;
+    const nextCol = currentCol + 1;
+
+    // Check if this seat is adjacent to a couple seat
+    const prevSeat = seats.seats.find(
+      (s) => s.row === seat.row && s.column === prevCol.toString()
+    );
+    const nextSeat = seats.seats.find(
+      (s) => s.row === seat.row && s.column === nextCol.toString()
+    );
+
+    return !!(
+      (prevSeat &&
+        (prevSeat.seat_type?.seat_type_name.toLowerCase().includes("couple") ||
+          prevSeat.seat_type?.seat_type_name.toLowerCase().includes("đôi"))) ||
+      (nextSeat &&
+        (nextSeat.seat_type?.seat_type_name.toLowerCase().includes("couple") ||
+          nextSeat.seat_type?.seat_type_name.toLowerCase().includes("đôi")))
+    );
+  };
+
+  // Helper function to validate couple seat selection
+  const validateCoupleSeatSelection = (
+    selectedSeats: any[]
+  ): { isValid: boolean; coupleSeatCount: number } => {
+    // Get couple seat type ID from seat types
+    const coupleSeatType = seats.seatTypes.find(
+      (st) =>
+        st.seat_type_name.toLowerCase().includes("couple") ||
+        st.seat_type_name.toLowerCase().includes("đôi")
+    );
+
+    if (!coupleSeatType) {
+      return { isValid: true, coupleSeatCount: 0 };
+    }
+
+    const coupleSeats = selectedSeats.filter(
+      (seat) => seat.seat_type_id === coupleSeatType.id
+    );
+
+    return {
+      isValid: coupleSeats.length % 2 === 0,
+      coupleSeatCount: coupleSeats.length,
+    };
+  };
+
+  // Seat selection logic with orphan checking and couple seat handling
   const handleSeatClick = async (seat: EmployeeBookingSeat) => {
     if (seat.status === "occupied") return;
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
     const isHeldByUser = seats.isSeatOwnedByUser(seat.id);
     const isHeldByOther = seats.isSeatHeldByOther(seat.id);
+    const isCoupleSeat =
+      (seat.seat_type?.seat_type_name.toLowerCase().includes("couple") ||
+        seat.seat_type?.seat_type_name.toLowerCase().includes("đôi")) ??
+      false;
 
-    // Prevent interaction with seats held by other users
-    if (isHeldByOther) {
-      alert(
+    // Debug logging for seat status
+    console.log("Seat click status check:", {
+      seatId: seat.id,
+      seatStatus: seat.status,
+      isSelected: !!isSelected,
+      isHeldByUser,
+      isHeldByOther,
+      userHeldSeats: seats.userHeldSeats,
+      heldSeats: seats.heldSeats,
+      selectedSeats: seats.selectedSeats.map((s) => s.id),
+    });
+
+    // Prevent interaction with seats held by other users (Redis holds or status = 2)
+    // But allow interaction with seats held by the current user
+    if (
+      (isHeldByOther && !isHeldByUser) ||
+      (seat.status === "reserved" && !isHeldByUser)
+    ) {
+      toast.error(
         "This seat is currently held by another user and cannot be selected."
       );
       return;
     }
 
     if (isSelected) {
-      // Deselect seat
-      seats.setSelectedSeats(
-        seats.selectedSeats.filter((s) => s.id !== seat.id)
-      );
-      cart.removeFromCart(seat.id);
+      // Deselect seat and its adjacent seat if it's a couple seat
+      const seatsToDeselect = [seat.id];
 
-      // If this seat was held by user, release it
-      if (isHeldByUser && schedules.selectedSchedule) {
-        socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
-        seats.updateUserHeldSeats([seat.id], "remove");
+      // Check if this is a couple seat or part of a couple seat pair
+      if (isCoupleSeat || isPartOfCoupleSeat(seat)) {
+        // Find the partner seat from the selected seats array
+        // This is more reliable than checking adjacent seats in the layout
+        const coupleSeatType = seats.seatTypes.find(
+          (st) =>
+            st.seat_type_name.toLowerCase().includes("couple") ||
+            st.seat_type_name.toLowerCase().includes("đôi")
+        );
+
+        if (coupleSeatType) {
+          // Find all couple seats in the same row that are currently selected
+          const selectedCoupleSeats = seats.selectedSeats.filter(
+            (s) => s.seat_type_id === coupleSeatType.id && s.row === seat.row
+          );
+
+          // Find the partner seat (adjacent couple seat in the same row)
+          const currentCol = parseInt(seat.column);
+          const partnerSeat = selectedCoupleSeats.find((s) => {
+            const seatCol = parseInt(s.column);
+            return Math.abs(seatCol - currentCol) === 1; // Adjacent seats
+          });
+
+          if (partnerSeat) {
+            seatsToDeselect.push(partnerSeat.id);
+          }
+        }
+      }
+
+      // Then update state (after Redis operation)
+      seatsToDeselect.forEach((seatId) => {
+        seats.setSelectedSeats(
+          seats.selectedSeats.filter((s) => s.id !== seatId)
+        );
+        cart.removeFromCart(seatId);
+      });
+
+      // Update held seats state
+      if (isHeldByUser) {
+        seats.updateUserHeldSeats(seatsToDeselect, "remove");
         setLocallyHeldSeats((prev: Set<string>) => {
           const newSet = new Set(prev);
-          newSet.delete(seat.id);
+          seatsToDeselect.forEach((seatId) => newSet.delete(seatId));
           return newSet;
         });
       }
     } else if (isHeldByUser) {
-      // Handle seat held by current user - allow selection/deselection
+      // Handle seat held by current user - allow selection/deselection (UI only)
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
@@ -173,24 +340,46 @@ export function useEmployeeBooking(
 
       // Check if this seat is already in the cart (from previous selection)
       const isInCart = cart.cart.some((item) => item.id === seat.id);
-      
+
       if (isInCart) {
-        // Remove from cart and deselect
-        cart.removeFromCart(seat.id);
-        seats.setSelectedSeats(
-          seats.selectedSeats.filter((s) => s.id !== seat.id)
-        );
-        
-        // Release the seat hold
-        if (schedules.selectedSchedule) {
-          socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
-          seats.updateUserHeldSeats([seat.id], "remove");
-          setLocallyHeldSeats((prev: Set<string>) => {
-            const newSet = new Set(prev);
-            newSet.delete(seat.id);
-            return newSet;
-          });
+        console.log("Removing seat from payload:", {
+          seatId: seat.id,
+          currentPayload: seats.selectedSeats.map((s) => s.id),
+        });
+
+        // Handle couple seat deselection (UI payload only)
+        let seatsToRemove = [seat.id];
+
+        if (isCoupleSeat || isPartOfCoupleSeat(seat)) {
+          // Find the adjacent seat
+          const adjacentSeat = findAdjacentSeat(seat);
+          if (adjacentSeat) {
+            // Check if adjacent seat is also selected
+            const isAdjacentSelected = seats.selectedSeats.find(
+              (s) => s.id === adjacentSeat.id
+            );
+            if (isAdjacentSelected) {
+              seatsToRemove.push(adjacentSeat.id);
+              console.log(
+                "Deselecting couple seat pair from UI:",
+                seatsToRemove
+              );
+            }
+          }
         }
+
+        // Update UI state only (no Redis interaction)
+        seatsToRemove.forEach((seatId) => {
+          cart.removeFromCart(seatId);
+        });
+        seats.setSelectedSeats(
+          seats.selectedSeats.filter((s) => !seatsToRemove.includes(s.id))
+        );
+
+        console.log(
+          "UI-only deselection completed. Seats still held in Redis:",
+          seats.userHeldSeats
+        );
       } else {
         // Add to selection (this handles the case when coming back from product selection)
         const newSeat = {
@@ -210,6 +399,111 @@ export function useEmployeeBooking(
         typeof seat.seat_type.seat_type_price === "undefined"
       ) {
         console.error("Seat is missing pricing information:", seat);
+        return;
+      }
+
+      // Handle couple seat selection
+      if (isCoupleSeat) {
+        const adjacentSeat = findAdjacentSeat(seat);
+        if (!adjacentSeat) {
+          toast.error(
+            "Couple seat requires an adjacent seat. Please select a different couple seat."
+          );
+          return;
+        }
+
+        // Check if adjacent seat is also a couple seat
+        const isAdjacentCouple =
+          adjacentSeat.seat_type?.seat_type_name
+            .toLowerCase()
+            .includes("couple") ||
+          adjacentSeat.seat_type?.seat_type_name.toLowerCase().includes("đôi");
+
+        if (!isAdjacentCouple) {
+          toast.error(
+            "Couple seat must be paired with another couple seat. Please select a different couple seat."
+          );
+          return;
+        }
+
+        if (adjacentSeat.status === "occupied") {
+          toast.error(
+            "The adjacent seat is occupied. Please select a different couple seat."
+          );
+          return;
+        }
+
+        if (seats.isSeatHeldByOther(adjacentSeat.id)) {
+          toast.error(
+            "The adjacent seat is held by another user. Please select a different couple seat."
+          );
+          return;
+        }
+
+        // Check orphan seat rule for both seats
+        const orphanCheck1 = seats.checkOrphanSeatRule(seat);
+        const orphanCheck2 = seats.checkOrphanSeatRule(adjacentSeat);
+
+        if (
+          (orphanCheck1.hasOrphan && !orphanCheck1.isNearSoldOut) ||
+          (orphanCheck2.hasOrphan && !orphanCheck2.isNearSoldOut)
+        ) {
+          flow.showOrphanWarning({
+            seatId: `${seat.row}${seat.column}`,
+            orphanSeat:
+              orphanCheck1.orphanSeat || orphanCheck2.orphanSeat || "",
+            alternatives: [
+              ...(orphanCheck1.alternatives || []),
+              ...(orphanCheck2.alternatives || []),
+            ],
+            isNearSoldOut:
+              orphanCheck1.isNearSoldOut || orphanCheck2.isNearSoldOut,
+            onConfirm: () => {
+              const newSeat1 = {
+                id: seat.id,
+                row: seat.row,
+                column: seat.column,
+                audience_type: "adult" as const,
+                price: parseInt(seat.seat_type!.seat_type_price, 10),
+                seat_type_id: seat.seat_type!.id,
+              };
+              const newSeat2 = {
+                id: adjacentSeat.id,
+                row: adjacentSeat.row,
+                column: adjacentSeat.column,
+                audience_type: "adult" as const,
+                price: parseInt(adjacentSeat.seat_type!.seat_type_price, 10),
+                seat_type_id: adjacentSeat.seat_type!.id,
+              };
+              seats.setSelectedSeats([
+                ...seats.selectedSeats,
+                newSeat1,
+                newSeat2,
+              ]);
+              flow.closeOrphanWarning();
+            },
+          });
+          return;
+        }
+
+        // Select both seats
+        const newSeat1 = {
+          id: seat.id,
+          row: seat.row,
+          column: seat.column,
+          audience_type: "adult" as const,
+          price: parseInt(seat.seat_type.seat_type_price, 10),
+          seat_type_id: seat.seat_type.id,
+        };
+        const newSeat2 = {
+          id: adjacentSeat.id,
+          row: adjacentSeat.row,
+          column: adjacentSeat.column,
+          audience_type: "adult" as const,
+          price: parseInt(adjacentSeat.seat_type!.seat_type_price, 10),
+          seat_type_id: adjacentSeat.seat_type!.id,
+        };
+        seats.setSelectedSeats([...seats.selectedSeats, newSeat1, newSeat2]);
         return;
       }
 
@@ -249,24 +543,83 @@ export function useEmployeeBooking(
     }
   };
 
-  // Add seats to cart and proceed to next step
+  // Add selected seats to cart
   const addToCart = () => {
     if (!schedules.selectedSchedule || seats.selectedSeats.length === 0) {
-      alert("Please select seats first");
+      toast.error("Please select seats first");
       return;
     }
 
-    // Hold seats via Socket.IO
-    const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
-    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
+    // Validate couple seat selection
+    // const validation = validateCoupleSeatSelection(seats.selectedSeats);
+    // if (!validation.isValid) {
+    //   // Show couple seat warning modal
+    //   flow.showCoupleSeatWarning({
+    //     selectedCount: validation.coupleSeatCount,
+    //     onCorrect: () => {
+    //       // Remove all couple seats from selection
+    //       const coupleSeatType = seats.seatTypes.find(
+    //         (st) =>
+    //           st.seat_type_name.toLowerCase().includes("couple") ||
+    //           st.seat_type_name.toLowerCase().includes("đôi")
+    //       );
 
-    // Track these seats as held by the current user (both globally and locally)
+    //       const validSeats = coupleSeatType
+    //         ? seats.selectedSeats.filter(
+    //             (seat) => seat.seat_type_id !== coupleSeatType.id
+    //           )
+    //         : seats.selectedSeats;
+
+    //       seats.setSelectedSeats(validSeats);
+    //       flow.closeCoupleSeatWarning();
+    //     },
+    //     onCancel: () => {
+    //       flow.closeCoupleSeatWarning();
+    //     },
+    //   });
+    //   return;
+    // }
+    // if (seats.selectedSeats.length === 0) {
+    //   console.error("No seats selected");
+    //   return;
+    // }
+
+    // Build payload of all seats user wants to hold
+    const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
+    const previouslyHeldSeats = seats.userHeldSeats;
+
+    console.log("=== SEAT PAYLOAD CREATION ===");
+    console.log("Previously held seats:", previouslyHeldSeats);
+    console.log("Current selected seats:", selectedSeatIds);
+
+    // Release ALL previously held seats first
+    if (previouslyHeldSeats.length > 0) {
+      console.log("Releasing ALL previously held seats:", previouslyHeldSeats);
+      socket.releaseSeats(schedules.selectedSchedule.id, previouslyHeldSeats);
+      seats.updateUserHeldSeats(previouslyHeldSeats, "remove");
+    }
+
+    // Hold ALL current selected seats as new payload
+    console.log(
+      "Holding ALL current selected seats as new payload:",
+      selectedSeatIds
+    );
+    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
     seats.updateUserHeldSeats(selectedSeatIds, "add");
-    setLocallyHeldSeats((prev: Set<string>) => {
-      const newSet = new Set(prev);
-      selectedSeatIds.forEach((seatId) => newSet.add(seatId));
-      return newSet;
-    });
+
+    // Console log for Redis key check
+    if (userId && schedules.selectedSchedule) {
+      const redisKey = `seat-hold-${schedules.selectedSchedule.id}-${userId}`;
+      console.log(
+        "[DEBUG] Redis seat hold key:",
+        redisKey,
+        "Final payload:",
+        selectedSeatIds
+      );
+    }
+
+    // Update locally held seats
+    setLocallyHeldSeats(new Set(selectedSeatIds));
 
     cart.addTicketsToCart(seats.selectedSeats, seats.seatTypes);
     seats.setSelectedSeats([]);
@@ -281,14 +634,16 @@ export function useEmployeeBooking(
   // Handle payment
   const handlePayment = async (
     customerId: string | null,
-    paymentMethodId: string
+    paymentMethodId: string,
+    selectedPromotion: Promotion | null
   ) => {
     await payment.processPayment(
       cart.cart,
       schedules.selectedSchedule!,
       customerId,
       paymentMethodId,
-      () => {
+      selectedPromotion,
+      (orderData) => {
         // Success callback
         if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
           socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
@@ -296,18 +651,20 @@ export function useEmployeeBooking(
           seats.updateUserHeldSeats(seats.heldSeats, "remove");
           setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
         }
+        // const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
+        // const message = customerId
+        //   ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
+        //   : `Booking successful! ${paymentMethodName} payment completed.`;
 
-        const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
-        const message = customerId
-          ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
-          : `Booking successful! ${paymentMethodName} payment completed.`;
-
-        alert(message);
-        resetBooking();
+        // toast.success(message);
+        // resetBooking();
+        // Set order data and show confirmation modal
+        setOrderData(orderData);
+        setShowConfirmationModal(true);
       },
       (error) => {
         // Error callback
-        alert(error);
+        toast.error(error);
       }
     );
   };
@@ -361,6 +718,7 @@ export function useEmployeeBooking(
 
   const handleProductBack = () => {
     // When going back to seat selection, restore seats from cart to selectedSeats
+    // The seats are already held in Redis, so we just restore the UI state
     const ticketsInCart = cart.getTicketItems();
     const restoredSeats = ticketsInCart.map((ticket) => ({
       id: ticket.id as string,
@@ -370,7 +728,22 @@ export function useEmployeeBooking(
       price: ticket.price,
       seat_type_id: 1,
     }));
+
+    // Restore seats to UI selection (they remain held in Redis)
     seats.setSelectedSeats(restoredSeats);
+
+    // Clear the cart since we're going back to seat selection
+    cart.clearCart();
+
+    console.log(
+      "Going back to seat selection. Seats held in Redis:",
+      seats.userHeldSeats
+    );
+    console.log(
+      "Seats restored to UI:",
+      restoredSeats.map((s) => s.id)
+    );
+
     flow.goToStep("seats");
   };
 
@@ -413,6 +786,7 @@ export function useEmployeeBooking(
     step: flow.step,
     setStep: flow.setStep,
     orphanWarning: flow.orphanWarning,
+    // coupleSeatWarning: flow.coupleSeatWarning,
     closeOrphanWarning: flow.closeOrphanWarning,
 
     // Socket state
@@ -420,6 +794,11 @@ export function useEmployeeBooking(
 
     // Loading states
     loading: payment.loading,
+
+    // Confirmation modal state
+    showConfirmationModal,
+    orderData,
+    setShowConfirmationModal,
 
     // Actions
     handleSeatClick,
