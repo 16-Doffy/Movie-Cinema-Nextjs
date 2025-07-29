@@ -94,20 +94,34 @@ export const fetcher = async (
       }
 
       if (!response.ok) {
+        const errorText = await response.text().catch(() => 'No error details');
+        console.error(`API Error ${response.status}:`, errorText);
         throw new Error(`❌ API Error ${response.status}`);
       }
 
-      return response.json();
+      try {
+        return await response.json();
+      } catch (jsonError) {
+        console.error('Failed to parse JSON response:', jsonError);
+        throw new Error('Invalid response format from server');
+      }
     }
 
     // Không cần token (public API)
     const response = await fetch(url, config);
 
     if (!response.ok) {
+      const errorText = await response.text().catch(() => 'No error details');
+      console.error(`Public API Error ${response.status}:`, errorText);
       throw new Error(`❌ Public API Error ${response.status}`);
     }
 
-    return response.json();
+    try {
+      return await response.json();
+    } catch (jsonError) {
+      console.error('Failed to parse JSON response:', jsonError);
+      throw new Error('Invalid response format from server');
+    }
   } catch (err) {
     handleApiError(err);
   }
@@ -121,7 +135,7 @@ export const handleApiError = (error: unknown) => {
   );
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
-    return error.message;
+    return error;
   }
   return new Error("An unknown error occurred");
 };
