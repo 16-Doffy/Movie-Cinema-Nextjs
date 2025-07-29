@@ -61,6 +61,7 @@ export function Header() {
           <nav className="hidden md:flex items-center space-x-2 static">
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
+            <NavItem href="/actorwiki" label="Actors" />
             <NavItem href="/promotions" label="Promotions" />
             <NavItem href="/about" label="About" />
           </nav>

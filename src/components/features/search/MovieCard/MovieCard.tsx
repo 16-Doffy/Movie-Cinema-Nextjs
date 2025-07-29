@@ -81,7 +81,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
               </button>
             )}
             <button onClick={toggleDetail} className={styles.ButtonDetails}>
-              Chi tiết
+              Details
             </button>
           </div>
         </div>
@@ -92,16 +92,16 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           <div className={styles.body2}>
             <p>
               {" "}
-              <span className={styles.dv}>Diễn viên: </span>{" "}
+              <span className={styles.dv}>Actor: </span>{" "}
               {actorsText || "N/A"}
             </p>
             <p>
-              <span className={styles.tl}>Thể loại </span>:{" "}
+              <span className={styles.tl}>Type </span>:{" "}
               {genresText || "N/A"}
             </p>
             <p>
               {" "}
-              <span className={styles.pb}>Phiên bản: </span>{" "}
+              <span className={styles.pb}>Version: </span>{" "}
               {versionsText || "N/A"}
             </p>
           </div>

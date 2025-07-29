@@ -15,7 +15,7 @@ const SearchResults = ({
     return (
       <div className={styles.containerLoading}>
         <Loader2 className={styles.loading2} />
-        <p className={styles.loadingResult}>Đang tải kết quả...</p>
+        <p className={styles.loadingResult}>Loading results...</p>
       </div>
     );
   }
@@ -25,7 +25,7 @@ const SearchResults = ({
       <div className={styles.containerError}>
         <h3 className={styles.error}>{error}</h3>
         <p className={styles.errorResult}>
-          Vui lòng thử lại sau hoặc kiểm tra kết nối mạng
+          Please try again or check the network connection
         </p>
       </div>
     );
@@ -34,14 +34,14 @@ const SearchResults = ({
   return (
     <div className={styles.Container} suppressHydrationWarning>
       <h2 className={styles.Containerh2}>
-        {query ? `Kết quả tìm kiếm cho "${query}"` : "Danh sách phim hiện có"}
+        {query ? `Result search's for "${query}"` : "Movie information list"}
         <span className={styles.ContainerResult}>
-          ({movies.length} kết quả)
+          ({movies.length} results)
         </span>
       </h2>
       <Link href="/booking">
         <span className="text-2xl text-white font-bold hover:scale-110 inline-flex items-center  ease-in-out duration-300">
-          Đặt vé ngay{" "}
+         Booking ticket{" "}
           <TicketsPlane className="animate-pulse ml-2 text-red-500" />
         </span>
       </Link>
@@ -55,16 +55,16 @@ const SearchResults = ({
       ) : query ? (
         <div className={styles.containerNotify}>
           <h3 className={styles.h3}>
-            Không tìm thấy phim phù hợp với "{query}"
+            NOT FOUND MOVIE WITH "{query}"
           </h3>
           <p className={styles.p}>
-            Thử với từ khóa khác hoặc kiểm tra chính tả
+           Try it with other keywords or check spelling
           </p>
         </div>
       ) : (
         <div className={styles.notifyError}>
-          <h3 className={styles.not1}>Hiện không có phim nào</h3>
-          <p className={styles.not2}>Vui lòng quay lại sau</p>
+          <h3 className={styles.not1}>Now,not movie</h3>
+          <p className={styles.not2}>Please come back later</p>
         </div>
       )}
     </div>

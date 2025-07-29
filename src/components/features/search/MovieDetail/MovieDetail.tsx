@@ -5,6 +5,8 @@ import Link from "next/link";
 import { getMovieDetails } from "@/api/modules/search";
 import type { Movie } from "../MovieCard/MovieCard.types";
 import styles from '../MovieDetail/MovieDetail.styles'
+import { slugify } from "@/utils/slugify";
+
 const MovieDetail = ({ movieId }: { movieId: string }) => {
   const [movie, setMovie] = useState<Movie | null>(null);
   const [loading, setLoading] = useState(true);
@@ -45,42 +47,45 @@ const MovieDetail = ({ movieId }: { movieId: string }) => {
 
           <div className={styles.gridBody}>
             <MovieInfoSection
-              title="Thông tin phim"
+              title="Information Movie"
               items={[
-                { label: "Đạo diễn", value: movie.director },
-                { label: "Diễn viên", value: movie.actors, isList: true },
-                { label: "Thể loại", value: movie.gernes, isList: true },
-                { label: "Quốc gia", value: movie.nation },
-                { label: "Hãng sản xuất", value: movie.production_company },
+                { label: "Director", value: movie.director },
+                { 
+                  label: "Actor", 
+                  value: movie.actors, 
+                  isList: true,
+                  isActor: true // Add this flag to indicate it's actor list
+                },
+                { label: "Type", value: movie.gernes, isList: true },
+                { label: "Nation", value: movie.nation },
+                { label: "Production", value: movie.production_company },
               ]}
             />
 
             <MovieInfoSection
-              title="Thông tin chiếu"
+              title="Movie information"
               items={[
-                { label: "Thời lượng", value: `${movie.duration} phút` },
-                { label: "Ngày chiếu", value: formatDate(movie.from_date) },
-                { label: "Đến ngày", value: formatDate(movie.to_date) },
+                { label: "Time", value: `${movie.duration} m` },
+                { label: "From Date", value: formatDate(movie.from_date) },
+                { label: "To Date", value: formatDate(movie.to_date) },
                 {
-                  label: "Độ tuổi",
+                  label: "Age",
                   value: movie.limited_age ? `${movie.limited_age}+` : "All",
                 },
-                { label: "Phiên bản", value: movie.versions, isList: true },
+                { label: "Version", value: movie.versions, isList: true },
               ]}
             />
           </div>
           <div className={styles.containerContent}>
             {movie.content && (
               <div className={styles.headerContent}>
-                <h3 className={styles.contentTitle}>Nội dung</h3>
+                <h3 className={styles.contentTitle}>Description:</h3>
                 <p className={styles.contentTitle2}>
                   {movie.content}
                 </p>
               </div>
             )}
           </div>
-          
-
         </div>
       </div>
     </div>
@@ -110,6 +115,7 @@ const MovieInfoSection = ({
     label: string;
     value: any;
     isList?: boolean;
+    isActor?: boolean; // New prop to identify actor list
   }>;
 }) => (
   <div>
@@ -120,7 +126,7 @@ const MovieInfoSection = ({
           <span className="font-medium min-w-[120px]">{item.label}:</span>
           <span className="flex-1">
             {item.isList ? (
-              <ListItems items={item.value} />
+              <ListItems items={item.value} isActor={item.isActor} />
             ) : (
               item.value || "N/A"
             )}
@@ -133,8 +139,10 @@ const MovieInfoSection = ({
 
 const ListItems = ({
   items,
+  isActor = false,
 }: {
   items?: Array<{ id: number; name: string }>;
+  isActor?: boolean;
 }) => {
   if (!items || items.length === 0) return <span>N/A</span>;
 
@@ -142,7 +150,16 @@ const ListItems = ({
     <div className="flex flex-wrap gap-1">
       {items.map((item) => (
         <span key={item.id} className="px-2 py-1 rounded text-lg font-sans">
-          {item.name}
+          {isActor ? (
+            <Link 
+              href={`/actorwiki/${slugify(item.name)}`}
+              className="text-transparent bg-gradient-to-l from-red-500 to-pink-500 bg-clip-text font-bold hover:text-black"
+            >
+              {item.name}
+            </Link>
+          ) : (
+            item.name
+          )}
         </span>
       ))}
     </div>

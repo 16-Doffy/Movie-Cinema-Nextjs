@@ -69,7 +69,7 @@ export default function SearchPage() {
           setFiltered([]);
         }
       } catch (error) {
-        setError("Không thể tải danh sách phim");
+        setError("Can't download movie lists");
         console.error("Fetch movies error:", error);
       } finally {
         setLoading(false);
