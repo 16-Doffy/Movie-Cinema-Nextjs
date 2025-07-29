@@ -61,7 +61,7 @@ export const OrderCard: React.FC<TicketCardClick> = ({
           <div className="flex items-center gap-2">
               <Coins className="w-4 h-4 text-red-400" />
               <span className="text-gray-300 text-sm">
-                Used: {ticket.exchange} 
+                Used: {ticket.exchangePoints} points
               </span>
             </div>
 
