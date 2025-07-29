@@ -40,6 +40,10 @@ export const authApi = {
         { auth: false }
       );
 
+      if (!data || !data.token) {
+        throw new Error("Invalid response: No token received");
+      }
+
       Cookies.set(TOKEN_KEYS.ACCESS, data.token.access_token, {
         path: "/",
         secure: true,
@@ -62,15 +66,24 @@ export const authApi = {
         sessionStorage.setItem("hasRedirected", "true");
       }
 
-      // console.log("✅ User data:", userData);
-      // console.log("✅ Access token:", data.token.access_token);
-      // console.log("✅ Refresh token:", data.token.refresh_token);
-      // console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
+      console.log("✅ User data:", userData);
+      console.log("✅ Access token:", data.token.access_token);
+      console.log("✅ Refresh token:", data.token.refresh_token);
+      console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
       return data;
-    } catch (error) {
+    } catch (error: any) {
       console.error("❌", AUTH_ERRORS.LOGIN_FAILED, error);
       console.log("✅ User data:", userData);
-      handleApiError(error);
+
+      // Nếu error có message chứa status code, extract ra
+      if (error?.message?.includes("Public API Error 403")) {
+        const enhancedError = new Error(error.message);
+        (enhancedError as any).status = 403;
+        throw enhancedError;
+      }
+
+      // Re-throw error để AuthHandler có thể xử lý
+      throw error;
     }
   },
 

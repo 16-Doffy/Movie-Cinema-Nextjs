@@ -98,18 +98,9 @@ export function MovieForm({
     };
   }, [isOpen, onClose]);
 
-  // Reset uploaded images tracking when form is closed
+  // Reset uploaded images tracking when modal state changes
   useEffect(() => {
-    if (!isOpen) {
-      setUploadedImages({});
-    }
-  }, [isOpen, uploadedImages]);
-
-  // Reset uploaded images tracking when form opens
-  useEffect(() => {
-    if (isOpen) {
-      setUploadedImages({});
-    }
+    setUploadedImages({});
   }, [isOpen]);
 
   // Reset form when modal opens/closes or movie changes
@@ -721,7 +712,7 @@ export function MovieForm({
   );
 
   // Use portal to render modal at document root level
-  return typeof document !== "undefined" 
+  return typeof document !== "undefined"
     ? createPortal(modalContent, document.body)
     : null;
 }
