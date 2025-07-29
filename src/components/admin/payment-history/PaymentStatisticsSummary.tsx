@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { CalendarIcon } from "lucide-react";
 import ReactApexChart from "react-apexcharts";
+import { ApexOptions } from "apexcharts";
 
 export interface PaymentStatistic {
   method: string;
@@ -88,7 +89,7 @@ export function PaymentRevenueBarChart({
         Revenue by Payment Method
       </div>
       <ReactApexChart
-        options={chartOptions}
+        options={chartOptions as ApexOptions}
         series={chartSeries}
         type="bar"
         height={300}

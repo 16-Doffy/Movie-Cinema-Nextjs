@@ -31,6 +31,8 @@ import { PaymentMethodEntity } from "@/api/modules/payment-methods";
 import OrderAdvancedFilters, {
   OrderFilterValues,
 } from "@/components/admin/payment-history/OrderAdvancedFilters";
+import ProfitComparisonTable from "@/components/admin/payment-history/ProfitComparisonTable";
+import DailyRevenueCard from "@/components/admin/payment-history/DailyRevenueCard";
 const PaymentManagement: React.FC = () => {
   const {
     orders,
@@ -211,10 +213,15 @@ const PaymentManagement: React.FC = () => {
             />
           </label>
         </div>
-        <PaymentMethodRevenueChart selectedDate={selectedDate} />
+        {/* <PaymentMethodRevenueChart selectedDate={selectedDate} />
 
         <div className="mb-4">
           <PaymentStatisticsSummary />
+        </div> */}
+
+        {/* Cards section */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          <DailyRevenueCard orders={orders} />
         </div>
 
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">

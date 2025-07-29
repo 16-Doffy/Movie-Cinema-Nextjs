@@ -16,7 +16,7 @@ import {
 const statCards = [
   {
     key: "totalOrders",
-    label: "Total Orders",
+    label: "Total Orders (updated after 12:00 AM)",
     icon: DollarSign,
     gradient: "from-blue-500/20 to-blue-700/20",
     borderColor: "border-blue-500/30",
@@ -142,7 +142,6 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
     const enhancedStatistics = {
       ...statistics,
       totalPaymentMethods: paymentMethodsData.totalMethods,
-      // Có thể thêm các thống kê khác từ gatewayStatus
     };
 
     const handleRefresh = useCallback(() => {

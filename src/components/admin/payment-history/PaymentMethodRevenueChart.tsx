@@ -14,10 +14,18 @@ import { DailyOrderReport } from "@/api/modules/payment-methods";
 import Spinner from "@/components/ui/Spinner";
 
 interface PaymentMethodRevenueChartProps {
-  selectedDate: string; // yyyy-mm-dd
+  selectedDate: string;
 }
 
-const CustomTooltip = ({ active, payload, label }) => {
+const CustomTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active: boolean;
+  payload: any;
+  label: string;
+}) => {
   if (active && payload && payload.length) {
     return (
       <div
@@ -78,7 +86,9 @@ const PaymentMethodRevenueChart: React.FC<PaymentMethodRevenueChartProps> = ({
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="paymentMethod" />
             <YAxis tickFormatter={(v) => v.toLocaleString()} />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip
+              content={<CustomTooltip active={false} payload={[]} label="" />}
+            />
             <Legend />
             <Bar dataKey="totalRevenue" name="Revenue" fill="#34d399" />
           </BarChart>
