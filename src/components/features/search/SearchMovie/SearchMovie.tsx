@@ -18,7 +18,7 @@ export default function SearchPage() {
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState(query);
   const [currentPage, setCurrentPage] = useState(1);
-  //const [itemsPerPage] = useState(10); 
+  const [itemsPerPage] = useState(8);
   const debouncedSearch = useDebounce(searchInput, 500);
 
   const sortMovies = useCallback((movies: MovieSearchResult[]) => {
@@ -45,11 +45,10 @@ export default function SearchPage() {
     [sortMovies]
   );
 
-
-  // const paginatedMovies = useMemo(() => {
-  //   const startIndex = (currentPage - 1) * itemsPerPage;
-  //   return filtered.slice(startIndex, startIndex + itemsPerPage);
-  // }, [filtered, currentPage, itemsPerPage]);
+  const paginatedMovies = useMemo(() => {
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    return filtered.slice(startIndex, startIndex + itemsPerPage);
+  }, [filtered, currentPage, itemsPerPage]);
 
   // Fetch danh sách phim
   useEffect(() => {
@@ -69,7 +68,7 @@ export default function SearchPage() {
           setFiltered([]);
         }
       } catch (error) {
-        setError("Không thể tải danh sách phim");
+        setError("Can't download movie lists");
         console.error("Fetch movies error:", error);
       } finally {
         setLoading(false);
@@ -81,67 +80,67 @@ export default function SearchPage() {
   // Cập nhật URL khi search thay đổi
   useEffect(() => {
     if (debouncedSearch !== query) {
-      setCurrentPage(1); 
+      setCurrentPage(1);
       router.replace(`/search?q=${encodeURIComponent(debouncedSearch)}`);
     }
   }, [debouncedSearch, query, router]);
-
 
   const handleSearch = (query: string) => {
     setSearchInput(query);
   };
 
+  const PaginationControls = () => {
+    const totalPages = Math.ceil(filtered.length / itemsPerPage);
 
-  // const PaginationControls = () => {
-  //   const totalPages = Math.ceil(filtered.length / itemsPerPage);
+    return (
+      <div className="flex items-center justify-center gap-2 mt-8">
+        <button
+          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+          disabled={currentPage === 1}
+          className="px-4 py-2 font-sans rounded bg-gradient-to-r from-pink-500 to-slate-800 hover:bg-red-500 "
+        >
+          Previous
+        </button>
 
-  //   return (
-  //     <div className="flex items-center justify-center gap-2 mt-8">
-  //       <button
-  //         onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-  //         disabled={currentPage === 1}
-  //         className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
-  //       >
-  //         Previous
-  //       </button>
+        {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => {
+          let pageNum;
+          if (totalPages <= 5) {
+            pageNum = i + 1;
+          } else if (currentPage <= 3) {
+            pageNum = i + 1;
+          } else if (currentPage >= totalPages - 2) {
+            pageNum = totalPages - 4 + i;
+          } else {
+            pageNum = currentPage - 2 + i;
+          }
 
-  //       {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => {
-  //         let pageNum;
-  //         if (totalPages <= 5) {
-  //           pageNum = i + 1;
-  //         } else if (currentPage <= 3) {
-  //           pageNum = i + 1;
-  //         } else if (currentPage >= totalPages - 2) {
-  //           pageNum = totalPages - 4 + i;
-  //         } else {
-  //           pageNum = currentPage - 2 + i;
-  //         }
+          return (
+            <button
+              key={pageNum}
+              onClick={() => setCurrentPage(pageNum)}
+              className={`px-4 py-2 rounded ${
+                currentPage === pageNum
+                  ? " text-black bg-slate-500"
+                  : " hover:bg-pink-700"
+              }`}
+            >
+              {pageNum}
+            </button>
+          );
+        })}
 
-  //         return (
-  //           <button
-  //             key={pageNum}
-  //             onClick={() => setCurrentPage(pageNum)}
-  //             className={`px-4 py-2 rounded ${
-  //               currentPage === pageNum ? " text-black" : " hover:bg-gray-300"
-  //             }`}
-  //           >
-  //             {pageNum}
-  //           </button>
-  //         );
-  //       })}
-
-  //       <button
-  //         onClick={() =>
-  //           setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-  //         }
-  //         disabled={currentPage === totalPages}
-  //         className="px-4 py-2 rounded bg-pink-600 hover:bg-gray-300 disabled:opacity-50"
-  //       >
-  //         Next
-  //       </button>
-  //     </div>
-  //   );
-  // };
+        <button
+          onClick={() =>
+            setCurrentPage((prev) => Math.min(prev + 1, totalPages))
+          }
+          disabled={currentPage === totalPages}
+          className="px-4 py-2 font-sans rounded bg-gradient-to-l from-pink-500 to-slate-800 hover:bg-red-500 "
+        >
+          Next
+        </button>
+      </div>
+    );
+  };
 
   return (
     <div className={styles.container}>
@@ -154,19 +153,19 @@ export default function SearchPage() {
       </div>
 
       <SearchResults
-        movies={filtered}
+        movies={paginatedMovies}
         query={query}
         loading={loading}
         error={error}
       />
-{/* 
+
       {filtered.length > itemsPerPage && (
         <div className="mt-4 text-center text-gray-600">
           Hiển thị {paginatedMovies.length} trong tổng số {filtered.length} phim
         </div>
-      )} */}
+      )}
 
-      {/* {filtered.length > itemsPerPage && <PaginationControls />} */}
+      {filtered.length > itemsPerPage && <PaginationControls />}
     </div>
   );
 }
