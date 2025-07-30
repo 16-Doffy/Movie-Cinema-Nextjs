@@ -207,10 +207,7 @@ export const MovieGrid = memo(
               } hover:scale-105 hover-lift`}
               style={staggeredAnimations.fadeIn(index, 50)}
             >
-              {/* Gradient overlay for depth */}
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-
-              {/* Movie Poster - Takes up most of the card space */}
               <div className="relative bg-gradient-to-br from-gray-900/50 to-gray-800/50">
                 <div className="aspect-[2/3] relative">
                   {movie.thumbnail ? (
@@ -226,8 +223,19 @@ export const MovieGrid = memo(
                         // Handle load error if needed
                       }}
                       fallbackComponent={
-                        <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900/80 to-gray-800/80">
-                          <Film className="h-8 w-8 text-primary" />
+                        <div
+                          className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-900/80 to-gray-800/80 ${
+                            movie.is_deleted ? "grayscale opacity-70" : ""
+                          }`}
+                        >
+                          <div className="text-center p-4">
+                            <div className="p-3 bg-primary/20 rounded-full mx-auto mb-3 glass-effect">
+                              <Film className="h-8 w-8 text-primary" />
+                            </div>
+                            <div className="text-xs text-gray-400 font-medium">
+                              No Poster
+                            </div>
+                          </div>
                         </div>
                       }
                     />
@@ -248,9 +256,6 @@ export const MovieGrid = memo(
                       </div>
                       <div className="text-xs text-gray-400 font-medium">
                         No Poster
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1 line-clamp-2">
-                        {movie.name}
                       </div>
                     </div>
                   </div>

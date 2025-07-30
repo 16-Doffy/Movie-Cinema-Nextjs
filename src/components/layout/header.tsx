@@ -17,12 +17,12 @@ export function Header() {
   useEffect(() => {
     // Only run on client side
     if (typeof window === 'undefined') return;
-    
+
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    
+
     // Set initial state
     handleScroll();
-    
+
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -61,6 +61,7 @@ export function Header() {
           <nav className="hidden md:flex items-center space-x-2 static">
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
+            <NavItem href="/actorwiki" label="Actors" />
             <NavItem href="/promotions" label="Promotions" />
             <NavItem href="/about" label="About" />
           </nav>
@@ -150,7 +151,7 @@ function NavItem({
   children?: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef < NodeJS.Timeout | null > (null);
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);

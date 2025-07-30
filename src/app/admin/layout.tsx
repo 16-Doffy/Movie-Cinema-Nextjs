@@ -8,7 +8,6 @@ import {
   Menu,
   X,
   ChevronRight,
-  Bell,
   PanelLeftClose,
   PanelLeftOpen,
   LogOut,
@@ -22,8 +21,8 @@ import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
 import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import { QRScanner } from "@/components/admin/QRScanner";
+import toast from "react-hot-toast";
 
-// Sidebar Header Component
 function SidebarHeader({
   sidebarCollapsed,
   onToggleSidebarCollapse,
@@ -194,7 +193,6 @@ function SidebarNavigation({
   const [openAdminTools, setOpenAdminTools] = useState(true);
 
   if (sidebarCollapsed) {
-    // Collapsed: show only icons, no groups/headers
     return (
       <nav className="flex flex-col items-center py-4 space-y-2 overflow-y-auto max-h-[calc(100vh-80px)] scrollbar-thin scrollbar-thumb-muted/30 scrollbar-track-transparent">
         {filteredNavItems.map((item) => {
@@ -313,7 +311,7 @@ function TopNavigation({
   };
 
   const handleQRScanSuccess = (result: any) => {
-    console.log("QR Scan successful:", result);
+    toast.success("QR Scan successful:", result);
     // You can add additional success handling here
     // For example, show a toast notification or refresh data
   };
@@ -344,12 +342,6 @@ function TopNavigation({
               title="Scan QR Code"
             >
               <QrCode className="w-5 h-5" />
-            </button>
-
-            {/* Notifications */}
-            <button className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200 relative">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
             </button>
 
             {/* User menu */}
@@ -491,7 +483,7 @@ function Sidebar({
 function AdminLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const { user, hasPermission, logout } = useAdminContext();
 
   const closeSidebar = useCallback(() => setSidebarOpen(false), []);

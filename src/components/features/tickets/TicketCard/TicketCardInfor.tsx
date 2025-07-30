@@ -100,7 +100,18 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
     document.body.removeChild(link);
   };
 
-  const isCash = orderState.order?.transaction?.PaymentMethod?.method_name === "Cash";
+  const orderDetails = orderState.order?.orderDetails || ticket.orderDetails || [];
+  const schedule = orderState.order?.schedule;
+  const cinemaRoom = orderState.order?.cinemaroom?.name;
+  const paymentMethod = orderState.order?.transaction?.PaymentMethod?.method_name;
+  const isCash = paymentMethod === "Cash";
+
+  const formatTime = (date?: string) =>
+    date ? new Date(date).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
+  const formatDate = (date?: string) =>
+    date ? new Date(date).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
+  const formatMoney = (value: string | number) =>
+    Number(value).toLocaleString("vi-VN") + " VND";
 
   return (
     <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
@@ -153,7 +164,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                     <h3 className={ticketCardStyles.sectionTitle}>Order Information</h3>
                   </div>
                   <div className="flex flex-col md:flex-row gap-8 items-start">
-                    {/* Thông tin bên trái */}
+                    {/* Thông tin bên phai */}
                     <div className="flex flex-col gap-6 flex-1">
                       <div className={ticketCardStyles.infoItem}>
                         <Calendar className={ticketCardStyles.icon} />
@@ -172,14 +183,14 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                         <DollarSign className={ticketCardStyles.icon} />
                         <span className={ticketCardStyles.label}>Total Price:</span>
                         <span className={ticketCardStyles.price}>
-                          {Number(orderState.order.total_prices).toLocaleString("vi-VN")} VND
+                          {formatMoney(orderState.order.total_prices)}
                         </span>
                       </div>
                       <div className={ticketCardStyles.infoItem}>
                         <CreditCard className={ticketCardStyles.icon} />
                         <span className={ticketCardStyles.label}>Payment:</span>
                         <span className="ml-2 font-medium text-zinc-100">
-                          {orderState.order.transaction?.PaymentMethod?.method_name}
+                          {paymentMethod}
                         </span>
                       </div>
                     </div>
@@ -218,21 +229,11 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                       <div className={ticketCardStyles.infoItem}>
                         <Calendar className={ticketCardStyles.icon} />
                         Time: <span className="ml-1 font-bold">
-                          {orderState.order?.schedule?.start_time && orderState.order?.schedule?.end_time ? (
+                          {schedule?.start_time && schedule?.end_time ? (
                             <>
-                              {new Date(orderState.order.schedule.start_time).toLocaleTimeString("vi-VN", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })} - {new Date(orderState.order.schedule.end_time).toLocaleTimeString("vi-VN", {
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              })}
+                              {formatTime(schedule.start_time)} - {formatTime(schedule.end_time)}
                               <br />
-                              {new Date(orderState.order.schedule.start_time).toLocaleDateString("vi-VN", {
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                              })}
+                              {formatDate(schedule.start_time)}
                             </>
                           ) : ""}
                         </span>
@@ -241,18 +242,16 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                         <Building className={ticketCardStyles.icon} />
                         <span className="text-zinc-100">
                           Room:
-                          <span className="ml-4 font-bold">
-                            {orderState.order?.cinemaroom?.name}
-                          </span>
+                          <span className="ml-2 font-bold">{cinemaRoom}</span>
                         </span>
                       </div>
                       <div className={ticketCardStyles.infoItem}>
                         <Armchair className={ticketCardStyles.icon} />
                         <span className="text-zinc-100">
                           Seat:
-                          <span className="ml-6 font-bold">
-                            {(orderState.order?.orderDetails || ticket.orderDetails || [])
-                              .map((d) =>
+                          <span className="ml-2 font-bold">
+                            {orderDetails
+                              .map(d =>
                                 d.seat?.seat_row && d.seat?.seat_column
                                   ? `${d.seat.seat_row}${d.seat.seat_column}`
                                   : d.seat?.id
@@ -267,7 +266,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                         <span className="text-zinc-100">
                           Ticket:
                           <span className="ml-4 font-bold">
-                            {parseFloat(first.total_each_ticket).toLocaleString("vi-VN")} VND
+                            {formatMoney(first.total_each_ticket)}
                           </span>
                         </span>
                       </div>
@@ -285,14 +284,14 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
                   </div>
                   <ul className="grid grid-cols-1 gap-4">
                     {orderState.order.orderExtras.map((extra: any) => (
-                      <li key={extra.id} className={ticketCardStyles.extraCard}>
+                      <li key={extra.id} className={ticketCardStyles. extraCard}>
                         <div>
                           <span className={ticketCardStyles.extraName}>{extra.product.name}</span>
                           <span className={ticketCardStyles.extraType}>({extra.product.type})</span>
                           <span className={ticketCardStyles.extraQty}>x{extra.quantity}</span>
                         </div>
                         <div className={ticketCardStyles.extraPrice}>
-                          {(Number(extra.unit_price) * extra.quantity).toLocaleString("vi-VN")} VND
+                          {formatMoney(Number(extra.unit_price) * extra.quantity)}
                         </div>
                       </li>
                     ))}

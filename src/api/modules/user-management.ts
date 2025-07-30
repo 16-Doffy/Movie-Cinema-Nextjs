@@ -14,11 +14,9 @@ export const userManagementApi = {
   // User CRUD Operations
   getUsers: async (
     filters: UserFilters = {}
-  ): Promise<UserManagementResponse & { meta?: any } | undefined> => {
+  ): Promise<(UserManagementResponse & { meta?: any }) | undefined> => {
     try {
       const queryParams = new URLSearchParams();
-
-      // Map frontend filters to backend parameters
       if (filters.page) queryParams.append("page", String(filters.page));
       if (filters.limit) queryParams.append("take", String(filters.limit));
       if (filters.search) queryParams.append("search", filters.search);
@@ -26,11 +24,8 @@ export const userManagementApi = {
       if (filters.isActive !== undefined)
         queryParams.append("status", String(filters.isActive));
       if (filters.sortBy) {
-        // Map frontend sort fields to backend fields
         const backendSortBy =
           filters.sortBy === "fullName"
-            ? "user.username"
-            : filters.sortBy === "createdAt"
             ? "user.username"
             : filters.sortBy === "email"
             ? "user.email"
@@ -40,14 +35,12 @@ export const userManagementApi = {
       if (filters.sortOrder) {
         queryParams.append("sortOrder", filters.sortOrder.toUpperCase());
       }
-
       const url = queryParams.toString()
         ? `${buildUrl("/users/admin")}?${queryParams.toString()}`
         : buildUrl("/users/admin");
 
       const response = await fetcher(url);
 
-      // Check if response and response.data exist
       if (!response || !response.data) {
         return {
           users: [],
@@ -58,24 +51,19 @@ export const userManagementApi = {
           meta: {},
         };
       }
-
-      // Transform backend response to match frontend expectations
       return {
         users: response.data.map((user: any) => ({
           id: user.id,
           email: user.email,
           username: user.username,
-          fullName: user.username, // Backend doesn't have fullName, use username
+          fullName: user.username,
           avatar:
             user.avatar &&
             user.avatar !== "string" &&
             user.avatar.startsWith("http")
               ? user.avatar
               : "/placeholder-movie.png", // Safe fallback for avatar
-          phone: undefined, // Not available in backend
-          dateOfBirth: undefined, // Not available in backend
-          gender: undefined, // Not available in backend
-          address: undefined, // Not available in backend
+
           score: user.score,
           roleId: user.role?.role_id,
           role: {
@@ -85,19 +73,15 @@ export const userManagementApi = {
           },
           isActive: user.status,
           isDeleted: user.is_deleted,
-          lastLoginAt: undefined, // Not available in backend
-          createdAt: new Date().toISOString(), // Not available in backend
-          updatedAt: new Date().toISOString(), // Not available in backend
         })),
         total: response.meta.total,
         page: response.meta.page,
         limit: response.meta.take,
         totalPages: response.meta.totalPages,
-        meta: response.meta, // <-- add meta here
+        meta: response.meta,
       };
     } catch (error) {
       handleApiError(error);
-      // Return empty data structure on error
       return {
         users: [],
         total: 0,
@@ -112,8 +96,6 @@ export const userManagementApi = {
   getUserById: async (id: string): Promise<UserManagement | undefined> => {
     try {
       const user = await fetcher(buildUrl(`/users/${id}`));
-
-      // Transform backend response to match frontend expectations
       return {
         id: user.id,
         email: user.email,
@@ -124,7 +106,7 @@ export const userManagementApi = {
           user.avatar !== "string" &&
           user.avatar.startsWith("http")
             ? user.avatar
-            : "/placeholder-movie.png", // Safe fallback for avatar
+            : "/placeholder-movie.png",
         phone: undefined,
         dateOfBirth: undefined,
         gender: undefined,
@@ -139,30 +121,7 @@ export const userManagementApi = {
         isActive: user.status,
         isDeleted: user.is_deleted,
         lastLoginAt: undefined,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
       };
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
-
-  createUser: async (
-    data: CreateUserRequest
-  ): Promise<UserManagement | undefined> => {
-    try {
-      // Note: This endpoint may not exist in the backend yet
-      // You'll need to create it or handle user creation through auth endpoints
-      return await fetcher(buildUrl("/users"), {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: data.username,
-          email: data.email,
-          password: data.password,
-          role_id: data.roleId,
-        }),
-      });
     } catch (error) {
       handleApiError(error);
     }
@@ -198,7 +157,7 @@ export const userManagementApi = {
           user.avatar !== "string" &&
           user.avatar.startsWith("http")
             ? user.avatar
-            : "/placeholder-movie.png", // Safe fallback for avatar
+            : "/placeholder-movie.png",
         phone: undefined,
         dateOfBirth: undefined,
         gender: undefined,
@@ -213,8 +172,6 @@ export const userManagementApi = {
         isActive: user.status,
         isDeleted: user.is_deleted,
         lastLoginAt: undefined,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
       };
     } catch (error) {
       handleApiError(error);
@@ -234,49 +191,35 @@ export const userManagementApi = {
 
   toggleUserStatus: async (id: string): Promise<UserManagement | undefined> => {
     try {
-      // Get current user to determine the opposite status
-      const currentUser = await userManagementApi.getUserById(id);
-      if (!currentUser) {
-        throw new Error("User not found");
-      }
-
-      // Use the PATCH endpoint for partial update (status only)
-      const user = await fetcher(buildUrl(`/users/${id}`), {
+      // Call the PATCH endpoint which handles the toggle logic on the backend
+      const response = await fetcher(buildUrl(`/users/${id}`), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          status: !currentUser.isActive,
-        }),
       });
 
-      // Transform response
+      // The backend returns { msg: string, status: boolean }
+      // We don't need to fetch user details again, just return a minimal response
+      // The UI will be updated through React Query invalidation
       return {
-        id: user.id,
-        email: user.email,
-        username: user.username,
-        fullName: user.username,
-        avatar:
-          user.avatar &&
-          user.avatar !== "string" &&
-          user.avatar.startsWith("http")
-            ? user.avatar
-            : "/placeholder-movie.png", // Safe fallback for avatar
+        id: id,
+        email: "", // We don't have this info from toggle response
+        username: "", // We don't have this info from toggle response
+        fullName: "",
+        avatar: "/placeholder-movie.png",
         phone: undefined,
         dateOfBirth: undefined,
         gender: undefined,
         address: undefined,
-        score: user.score,
-        roleId: user.role?.role_id,
+        score: 0,
+        roleId: 0,
         role: {
-          id: user.role?.role_id,
-          name: user.role?.role_name,
+          id: 0,
+          name: "",
           description: undefined,
         },
-        isActive: user.status,
-        isDeleted: user.is_deleted,
+        isActive: response.status, // Use the status from the toggle response
+        isDeleted: false,
         lastLoginAt: undefined,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
       };
     } catch (error) {
       handleApiError(error);
@@ -299,30 +242,8 @@ export const userManagementApi = {
   // Role Management - Using mock data since backend doesn't have dedicated role endpoints
   getRoles: async (): Promise<Role[] | undefined> => {
     try {
-      // Return hardcoded roles based on the backend enum
-      return [
-        {
-          id: 1,
-          name: "USER",
-          description: "Regular user with basic permissions",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        {
-          id: 2,
-          name: "EMPLOYEE",
-          description: "Employee with enhanced permissions",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-        {
-          id: 3,
-          name: "ADMIN",
-          description: "Administrator with full permissions",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        },
-      ];
+      // Return empty array since backend doesn't have role endpoints
+      return [];
     } catch (error) {
       handleApiError(error);
     }
