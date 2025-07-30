@@ -21,6 +21,7 @@ import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
 import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import { QRScanner } from "@/components/admin/QRScanner";
+import toast from "react-hot-toast";
 
 // Sidebar Header Component
 function SidebarHeader({
@@ -312,7 +313,7 @@ function TopNavigation({
   };
 
   const handleQRScanSuccess = (result: any) => {
-    console.log("QR Scan successful:", result);
+    toast.success("QR Scan successful:", result);
     // You can add additional success handling here
     // For example, show a toast notification or refresh data
   };
