@@ -57,22 +57,6 @@ const transformBackendTicket = (backendTicket: BackendTicket): Ticket => {
   };
 };
 
-// Note: Basic hooks removed to avoid unnecessary API calls
-// All ticket management functionality is now handled by useTicketManagement hook
-// which includes tickets data, pagination, filtering, and statistics in a single fetch
-
-// For user tickets, create a separate specialized hook when needed:
-// export function useUserTickets(filters: TicketFilters = {}) {
-//   return useQuery({
-//     queryKey: ["user-tickets", filters],
-//     queryFn: () => ticketsApi.getUserTickets(filters),
-//     retry: 3,
-//     staleTime: 5 * 60 * 1000,
-//     gcTime: 10 * 60 * 1000,
-//   });
-// }
-
-// Comprehensive management hook for ticket management interface
 export const useTicketManagement = () => {
   const [state, setState] = useState<TicketManagementState>({
     tickets: [],
@@ -89,15 +73,11 @@ export const useTicketManagement = () => {
     selectedTicket: null,
     showPrintModal: false,
   });
-
-  // Track previous total for conditional re-rendering
   const previousTotalRef = useRef(0);
-
-  // Build filters for API call - Updated to use 'take' instead of 'limit'
   const buildFilters = useCallback(
     (): TicketFilters => ({
       page: state.currentPage,
-      take: state.itemsPerPage, // Changed from 'limit' to 'take'
+      take: state.itemsPerPage,
       is_used:
         state.statusFilter === "used"
           ? true
@@ -118,7 +98,6 @@ export const useTicketManagement = () => {
     ]
   );
 
-  // Fetch tickets with React Query - Updated to use getAllAdmin
   const {
     data: ticketsResponse,
     isLoading,
@@ -225,9 +204,6 @@ export const useTicketManagement = () => {
     }
 
     const newTotal = ticketsResponse.meta.total || 0;
-
-    // Only update if current total is smaller than new total
-    // This prevents unnecessary re-renders when numbers haven't increased
     if (previousTotalRef.current < newTotal) {
       previousTotalRef.current = newTotal;
       return {

@@ -159,8 +159,8 @@ export interface UserManagement {
   isActive: boolean;
   isDeleted: boolean;
   lastLoginAt?: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Role {
@@ -168,8 +168,8 @@ export interface Role {
   name: string;
   description?: string;
   permissions?: Permission[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Permission {
@@ -178,8 +178,8 @@ export interface Permission {
   description?: string;
   resource: string;
   action: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface UserFilters {
@@ -190,7 +190,7 @@ export interface UserFilters {
   dateTo?: string;
   page?: number;
   limit?: number;
-  sortBy?: "createdAt" | "lastLoginAt" | "email" | "fullName";
+  sortBy?: "lastLoginAt" | "email" | "fullName";
   sortOrder?: "asc" | "desc";
 }
 
