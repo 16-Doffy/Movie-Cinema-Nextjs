@@ -29,7 +29,6 @@ export function Pagination({
   const startItem = totalItems === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, totalItems);
 
-  // Memoize pagination buttons for performance (similar to OrderManagement)
   const paginationButtons = () => {
     const buttons = [];
     const showButtons = Math.min(5, totalPages);
@@ -53,7 +52,7 @@ export function Pagination({
           onClick={() => onPageChange(pageNum)}
           className={`px-4 py-2 rounded-xl font-semibold transition-all duration-300 transform hover:scale-105 shadow-lg ${
             currentPage === pageNum
-              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-blue-500/25 border-2 border-blue-400/50"
+              ? "bg-gradient-to-r from-primary/80 to-primary/25 text-white shadow-primary/25 border-2 border-primary/50"
               : "glass-effect border border-gray-600/50 text-gray-300 hover:bg-gray-700/50 hover:text-white hover:border-gray-500/70 hover:shadow-gray-500/20"
           }`}
         >

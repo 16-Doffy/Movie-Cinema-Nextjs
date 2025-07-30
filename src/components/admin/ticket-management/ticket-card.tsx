@@ -30,13 +30,13 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
     TICKET_STATUS_COLORS[ticket.status] || TICKET_STATUS_COLORS["valid"];
 
   return (
-    <Card className="group relative overflow-hidden bg-gradient-to-br from-card via-card to-card/95 hover:shadow-2xl hover:shadow-primary/10 transition-all duration-500 hover:-translate-y-1 border border-border/50 hover:border-primary/30">
+    <Card className="group relative overflow-hidden bg-gradient-to-br from-card via-card to-card/95 hover:shadow-lg hover:shadow-primary/10 transition-all duration-300 hover:-translate-y-0.5 border border-border/50 hover:border-primary/30 max-w-sm">
       {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
       {/* Status indicator line */}
       <div
-        className={`absolute top-0 left-0 right-0 h-1 ${
+        className={`absolute top-0 left-0 right-0 h-0.5 ${
           ticket.status === "valid"
             ? "bg-green-500"
             : ticket.status === "used"
@@ -45,13 +45,13 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
         }`}
       />
 
-      <div className="relative p-6 space-y-6">
+      <div className="relative p-4 space-y-4">
         {/* Header with enhanced styling */}
         <div className="flex items-start justify-between">
-          <div className="space-y-2 flex-1">
+          <div className="space-y-1 flex-1">
             <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-              <h3 className="font-bold text-xl text-foreground group-hover:text-primary transition-colors duration-300">
+              <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              <h3 className="font-semibold text-lg text-foreground group-hover:text-primary transition-colors duration-300">
                 {typeof ticket.movieTitle === "string"
                   ? ticket.movieTitle
                   : typeof ticket.movieTitle === "object"
@@ -59,8 +59,8 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
                   : "Unknown Movie"}
               </h3>
             </div>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <TicketIcon className="h-4 w-4" />
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <TicketIcon className="h-3 w-3" />
               <span className="font-mono">
                 {typeof ticket.id === "string"
                   ? ticket.id
@@ -71,13 +71,13 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1">
             <Badge
-              className={`${statusColor} shadow-sm border transition-all duration-300 hover:scale-105`}
+              className={`${statusColor} shadow-sm border transition-all duration-300 hover:scale-105 text-xs`}
             >
               <div className="flex items-center gap-1">
                 <div
-                  className={`h-2 w-2 rounded-full ${
+                  className={`h-1.5 w-1.5 rounded-full ${
                     ticket.status === "valid"
                       ? "bg-green-600"
                       : ticket.status === "used"
@@ -92,17 +92,17 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
         </div>
 
         {/* Enhanced Movie & Theater Info */}
-        <div className="grid grid-cols-1 gap-6">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
-              <div className="p-2 rounded-full bg-primary/10">
-                <MapPin className="h-4 w-4 text-primary" />
+        <div className="grid grid-cols-1 gap-3">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
+              <div className="p-1.5 rounded-full bg-primary/10">
+                <MapPin className="h-3 w-3 text-primary" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">
                   Theater
                 </p>
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-sm font-medium text-foreground">
                   {typeof ticket.theaterName === "string"
                     ? ticket.theaterName
                     : typeof ticket.theaterName === "object"
@@ -112,15 +112,15 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
-              <div className="p-2 rounded-full bg-primary/10">
-                <Calendar className="h-4 w-4 text-primary" />
+            <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
+              <div className="p-1.5 rounded-full bg-primary/10">
+                <Calendar className="h-3 w-3 text-primary" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">
                   Showtime
                 </p>
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-sm font-medium text-foreground">
                   {formatDate(ticket.showtime)}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -129,15 +129,15 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
-              <div className="p-2 rounded-full bg-primary/10">
-                <TicketIcon className="h-4 w-4 text-primary" />
+            <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
+              <div className="p-1.5 rounded-full bg-primary/10">
+                <TicketIcon className="h-3 w-3 text-primary" />
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium">
                   Seat
                 </p>
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-sm font-medium text-foreground">
                   {typeof ticket.seatNumber === "string"
                     ? ticket.seatNumber
                     : typeof ticket.seatNumber === "object" && ticket.seatNumber
@@ -154,7 +154,7 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
                       ] || SEAT_TYPE_COLORS.default
                     }`}
                   >
-                    <Armchair className="h-3 w-3 mr-1" />
+                    <Armchair className="h-2.5 w-2.5 mr-1" />
                     {ticket.seatType.name}
                   </Badge>
                 )}
@@ -163,15 +163,15 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
 
             {/* Ticket Type */}
             {ticket.ticketType && (
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
-                <div className="p-2 rounded-full bg-primary/10">
-                  <Tag className="h-4 w-4 text-primary" />
+              <div className="flex items-center gap-2 p-2 rounded-md bg-muted/30 hover:bg-muted/50 transition-colors duration-300">
+                <div className="p-1.5 rounded-full bg-primary/10">
+                  <Tag className="h-3 w-3 text-primary" />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1">
                   <p className="text-xs text-muted-foreground font-medium">
                     Ticket Type
                   </p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-1">
                     <Badge
                       className={`text-xs ${
                         TICKET_TYPE_COLORS[
@@ -180,7 +180,7 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
                         ] || TICKET_TYPE_COLORS.default
                       }`}
                     >
-                      <Tag className="h-3 w-3 mr-1" />
+                      <Tag className="h-2.5 w-2.5 mr-1" />
                       {ticket.ticketType.name}
                     </Badge>
                   </div>
@@ -191,33 +191,32 @@ export function TicketCard({ ticket, handlePrint }: TicketCardProps) {
         </div>
 
         {/* Enhanced Action Buttons */}
-        <div className="flex items-center justify-between pt-4 border-t border-border/50">
+        <div className="flex items-center justify-between pt-3 border-t border-border/50">
           <div className="flex gap-2">
             <Button
               size="sm"
               onClick={() => handlePrint?.(ticket)}
               aria-label={`Print ticket ${ticket.id}`}
-              className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              className="bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-105 text-xs"
             >
-              <Printer className="h-4 w-4 mr-2" />
+              <Printer className="h-3 w-3 mr-1.5" />
               Print
             </Button>
           </div>
         </div>
       </div>
       {/* Ticket validity indicator */}
-      <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/30  ml-3 mb-3">
+      <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/30 mx-4 mb-3">
         <div className="flex items-center gap-1">
-          <Clock className="h-3 w-3" />
+          <Clock className="h-2.5 w-2.5" />
           <span>
             Valid until: {formatDate(ticket.validUntil)}{" "}
             {formatTime(ticket.validUntil)}
           </span>
         </div>
-        {/* <div className="flex items-center gap-1"></div> */}
       </div>
       {/* Hover effect overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
     </Card>
   );
 }
