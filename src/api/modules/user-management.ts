@@ -3,11 +3,9 @@ import {
   UserManagement,
   UserManagementResponse,
   UserFilters,
-  CreateUserRequest,
   UpdateUserRequest,
   Role,
   Permission,
-  UserStats,
 } from "../types";
 
 export const userManagementApi = {
@@ -134,7 +132,6 @@ export const userManagementApi = {
     try {
       const updateData: any = {};
 
-      // Only include fields that are provided
       if (data.username !== undefined) updateData.username = data.username;
       if (data.email !== undefined) updateData.email = data.email;
       if (data.isActive !== undefined) updateData.status = data.isActive;
@@ -178,32 +175,17 @@ export const userManagementApi = {
     }
   },
 
-  deleteUser: async (id: string): Promise<{ message: string } | undefined> => {
-    try {
-      const response = await fetcher(buildUrl(`/users/${id}`), {
-        method: "PATCH", // Backend uses PATCH for soft delete
-      });
-      return { message: response.msg || "User deleted successfully" };
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
-
   toggleUserStatus: async (id: string): Promise<UserManagement | undefined> => {
     try {
-      // Call the PATCH endpoint which handles the toggle logic on the backend
       const response = await fetcher(buildUrl(`/users/${id}`), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
       });
 
-      // The backend returns { msg: string, status: boolean }
-      // We don't need to fetch user details again, just return a minimal response
-      // The UI will be updated through React Query invalidation
       return {
         id: id,
-        email: "", // We don't have this info from toggle response
-        username: "", // We don't have this info from toggle response
+        email: "",
+        username: "",
         fullName: "",
         avatar: "/placeholder-movie.png",
         phone: undefined,
@@ -217,7 +199,7 @@ export const userManagementApi = {
           name: "",
           description: undefined,
         },
-        isActive: response.status, // Use the status from the toggle response
+        isActive: response.status,
         isDeleted: false,
         lastLoginAt: undefined,
       };
@@ -226,62 +208,27 @@ export const userManagementApi = {
     }
   },
 
-  resetUserPassword: async (
-    id: string
-  ): Promise<{ message: string; temporaryPassword?: string } | undefined> => {
-    try {
-      // This endpoint would need to be implemented in backend
-      return await fetcher(buildUrl(`/users/${id}/reset-password`), {
-        method: "POST",
-      });
-    } catch (error) {
-      handleApiError(error);
-    }
-  },
-
-  // Role Management - Using mock data since backend doesn't have dedicated role endpoints
   getRoles: async (): Promise<Role[] | undefined> => {
     try {
-      // Return empty array since backend doesn't have role endpoints
-      return [];
+      return [
+        {
+          id: 1,
+          name: "USER",
+          description: "Regular user with basic permissions",
+        },
+        {
+          id: 2,
+          name: "EMPLOYEE",
+          description: "Employee with enhanced permissions",
+        },
+        {
+          id: 3,
+          name: "ADMIN",
+          description: "Administrator with full permissions",
+        },
+      ];
     } catch (error) {
       handleApiError(error);
-    }
-  },
-
-  createRole: async (data: {
-    name: string;
-    description?: string;
-  }): Promise<Role | undefined> => {
-    try {
-      // This would need to be implemented in backend
-      throw new Error("Role creation not implemented in backend yet");
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  updateRole: async (
-    id: number,
-    data: { name?: string; description?: string }
-  ): Promise<Role | undefined> => {
-    try {
-      // This would need to be implemented in backend
-      throw new Error("Role update not implemented in backend yet");
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  deleteRole: async (id: number): Promise<{ message: string } | undefined> => {
-    try {
-      // This would need to be implemented in backend
-      throw new Error("Role deletion not implemented in backend yet");
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
     }
   },
 
@@ -294,185 +241,6 @@ export const userManagementApi = {
       handleApiError(error);
     }
   },
-
-  assignPermissionsToRole: async (
-    roleId: number,
-    permissionIds: number[]
-  ): Promise<{ message: string } | undefined> => {
-    try {
-      // This would need to be implemented in backend
-      throw new Error("Permission assignment not implemented in backend yet");
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  removePermissionsFromRole: async (
-    roleId: number,
-    permissionIds: number[]
-  ): Promise<{ message: string } | undefined> => {
-    try {
-      // This would need to be implemented in backend
-      throw new Error("Permission removal not implemented in backend yet");
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  // User Statistics - Mock data since backend doesn't have stats endpoint
-  getUserStats: async (): Promise<UserStats | undefined> => {
-    try {
-      // We could implement this by calling the users endpoint and calculating stats
-      const usersResponse = await userManagementApi.getUsers({ limit: 100 });
-
-      if (usersResponse && usersResponse.users) {
-        const users = usersResponse.users;
-        const activeUsers = users.filter((u) => u.isActive).length;
-        const inactiveUsers = users.filter((u) => !u.isActive).length;
-
-        return {
-          totalUsers: users.length,
-          activeUsers,
-          inactiveUsers,
-          newUsersThisMonth: 0, // Can't calculate without created_at
-          usersByRole: [
-            {
-              roleId: 1,
-              roleName: "USER",
-              count: users.filter((u) => u.roleId === 1).length,
-            },
-            {
-              roleId: 2,
-              roleName: "EMPLOYEE",
-              count: users.filter((u) => u.roleId === 2).length,
-            },
-            {
-              roleId: 3,
-              roleName: "ADMIN",
-              count: users.filter((u) => u.roleId === 3).length,
-            },
-          ],
-          recentActivity: [], // Not available in backend
-        };
-      }
-
-      // Return default stats if no users data available
-      return {
-        totalUsers: 0,
-        activeUsers: 0,
-        inactiveUsers: 0,
-        newUsersThisMonth: 0,
-        usersByRole: [
-          { roleId: 1, roleName: "USER", count: 0 },
-          { roleId: 2, roleName: "EMPLOYEE", count: 0 },
-          { roleId: 3, roleName: "ADMIN", count: 0 },
-        ],
-        recentActivity: [],
-      };
-    } catch (error) {
-      handleApiError(error);
-      // Return default stats on error
-      return {
-        totalUsers: 0,
-        activeUsers: 0,
-        inactiveUsers: 0,
-        newUsersThisMonth: 0,
-        usersByRole: [
-          { roleId: 1, roleName: "USER", count: 0 },
-          { roleId: 2, roleName: "EMPLOYEE", count: 0 },
-          { roleId: 3, roleName: "ADMIN", count: 0 },
-        ],
-        recentActivity: [],
-      };
-    }
-  },
-
-  // Bulk Operations - Not implemented in backend yet
-  bulkUpdateUsers: async (
-    userIds: string[],
-    updates: Partial<UpdateUserRequest>
-  ): Promise<{ message: string; updatedCount: number } | undefined> => {
-    try {
-      // For now, update users one by one
-      let updatedCount = 0;
-      for (const userId of userIds) {
-        try {
-          await userManagementApi.updateUser(userId, updates);
-          updatedCount++;
-        } catch (error) {
-          // Continue with other users even if one fails
-        }
-      }
-      return { message: "Bulk update completed", updatedCount };
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  bulkDeleteUsers: async (
-    userIds: string[]
-  ): Promise<{ message: string; deletedCount: number } | undefined> => {
-    try {
-      // For now, delete users one by one
-      let deletedCount = 0;
-      for (const userId of userIds) {
-        try {
-          await userManagementApi.deleteUser(userId);
-          deletedCount++;
-        } catch (error) {
-          // Continue with other users even if one fails
-        }
-      }
-      return { message: "Bulk delete completed", deletedCount };
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  // User Activity - Not available in backend
-  getUserActivity: async (
-    userId: string,
-    filters?: {
-      dateFrom?: string;
-      dateTo?: string;
-      page?: number;
-      limit?: number;
-    }
-  ): Promise<
-    | {
-        activities: Array<{
-          id: string;
-          action: string;
-          details?: string;
-          ipAddress?: string;
-          userAgent?: string;
-          createdAt: string;
-        }>;
-        total: number;
-        page: number;
-        limit: number;
-      }
-    | undefined
-  > => {
-    try {
-      // Return empty activity for now since backend doesn't have this feature
-      return {
-        activities: [],
-        total: 0,
-        page: 1,
-        limit: 10,
-      };
-    } catch (error) {
-      handleApiError(error);
-      return undefined;
-    }
-  },
-
-  // Export Users - Not implemented in backend yet
   exportUsers: async (filters: UserFilters = {}): Promise<Blob | undefined> => {
     try {
       // For now, we can't export from backend, so we'll create a simple CSV

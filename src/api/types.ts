@@ -230,7 +230,6 @@ export interface UserStats {
   totalUsers: number;
   activeUsers: number;
   inactiveUsers: number;
-  newUsersThisMonth: number;
   usersByRole: {
     roleId: number;
     roleName: string;
