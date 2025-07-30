@@ -15,7 +15,6 @@ import {
   RefreshCw,
   Grid,
   List,
-  Printer,
   X,
   BarChart3,
   Users,
@@ -42,7 +41,6 @@ export default function TicketManagementClient() {
     startDate,
     endDate,
     selectedTicket,
-    showPrintModal,
     statistics,
     actions: {
       setSearchTerm,
@@ -51,16 +49,12 @@ export default function TicketManagementClient() {
       setItemsPerPage,
       setDateFilter,
       clearFilters,
-      viewTicketDetail,
-      closeTicketDetail,
       refreshTickets,
     },
   } = useTicketManagement();
 
   const error = queryError;
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  // Build filters object for TicketFilters component
   const filters: TicketFilter = {
     searchTerm,
     status: statusFilter === "all" ? undefined : statusFilter,
@@ -69,7 +63,6 @@ export default function TicketManagementClient() {
   };
 
   const handlePrintTicket = (ticket: Ticket) => {
-    // Create a new window for printing
     const printWindow = window.open(
       "",
       "_blank",
@@ -77,22 +70,16 @@ export default function TicketManagementClient() {
     );
 
     if (printWindow) {
-      // Create a temporary div to render the PrintTicket component
       const tempDiv = document.createElement("div");
       tempDiv.style.position = "absolute";
       tempDiv.style.left = "-9999px";
       tempDiv.style.top = "-9999px";
       document.body.appendChild(tempDiv);
 
-      // Use React to render the PrintTicket component
       const root = createRoot(tempDiv);
       root.render(React.createElement(PrintTicket, { ticket }));
-
-      // Wait for rendering, then capture the HTML
       setTimeout(() => {
         const printHTML = tempDiv.innerHTML;
-
-        // Get all CSS from the current document
         const styles = Array.from(document.styleSheets)
           .map((styleSheet) => {
             try {
@@ -100,13 +87,10 @@ export default function TicketManagementClient() {
                 .map((rule) => rule.cssText)
                 .join("\n");
             } catch (e) {
-              // Handle cross-origin or other access issues
               return "";
             }
           })
           .join("\n");
-
-        // Create the print window content
         printWindow.document.write(`
           <!DOCTYPE html>
           <html>
@@ -203,12 +187,6 @@ export default function TicketManagementClient() {
       }, 500);
     } else {
       alert("Please allow pop-ups to print the ticket.");
-    }
-  };
-
-  const handlePrint = () => {
-    if (selectedTicket) {
-      handlePrintTicket(selectedTicket);
     }
   };
 
@@ -398,30 +376,6 @@ export default function TicketManagementClient() {
             onClearFilters={handleClearFilters}
           />
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-1">
-            <Button
-              variant={viewMode === "grid" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("grid")}
-              aria-label="Grid view"
-              aria-pressed={viewMode === "grid"}
-              className="h-8 w-8 p-0"
-            >
-              <Grid className="h-4 w-4" />
-            </Button>
-            <Button
-              variant={viewMode === "list" ? "default" : "ghost"}
-              size="sm"
-              onClick={() => setViewMode("list")}
-              aria-label="List view"
-              aria-pressed={viewMode === "list"}
-              className="h-8 w-8 p-0"
-            >
-              <List className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
       </div>
 
       {/* Results Info */}
@@ -447,9 +401,8 @@ export default function TicketManagementClient() {
         </div>
       )}
 
-      {/* Tickets Grid/List */}
       {loading && !tickets.length ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={i}
@@ -474,9 +427,7 @@ export default function TicketManagementClient() {
       ) : (
         <div
           className={
-            viewMode === "grid"
-              ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-              : "space-y-4"
+            "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
           }
         >
           {tickets.map((ticket) => (
@@ -499,6 +450,7 @@ export default function TicketManagementClient() {
             itemsPerPage={itemsPerPage}
             onItemsPerPageChange={handleItemsPerPageChange}
             totalItems={totalItems}
+            itemsPerPageOptions={[10, 20, 40, 100]}
           />
         </div>
       )}
