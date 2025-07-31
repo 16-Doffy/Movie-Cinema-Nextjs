@@ -93,13 +93,14 @@ export default function SearchPage() {
     const totalPages = Math.ceil(filtered.length / itemsPerPage);
 
     return (
-      <div className="flex items-center justify-center gap-2 mt-8">
+      <div className="flex items-center justify-center gap-1 sm:gap-2 mt-6 sm:mt-8 px-2">
         <button
           onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
           disabled={currentPage === 1}
-          className="px-4 py-2 font-sans rounded bg-gradient-to-r from-pink-500 to-slate-800 hover:bg-red-500 "
+          className="px-2 sm:px-4 py-1 sm:py-2 text-sm sm:text-base font-sans rounded bg-gradient-to-r from-pink-500 to-slate-800 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Previous
+          <span className="hidden sm:inline">Previous</span>
+          <span className="sm:hidden">Prev</span>
         </button>
 
         {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => {
@@ -118,10 +119,10 @@ export default function SearchPage() {
             <button
               key={pageNum}
               onClick={() => setCurrentPage(pageNum)}
-              className={`px-4 py-2 rounded ${
+              className={`px-2 sm:px-4 py-1 sm:py-2 text-sm sm:text-base rounded ${
                 currentPage === pageNum
-                  ? " text-black bg-slate-500"
-                  : " hover:bg-pink-700"
+                  ? "text-black bg-slate-500"
+                  : "hover:bg-pink-700"
               }`}
             >
               {pageNum}
@@ -134,7 +135,7 @@ export default function SearchPage() {
             setCurrentPage((prev) => Math.min(prev + 1, totalPages))
           }
           disabled={currentPage === totalPages}
-          className="px-4 py-2 font-sans rounded bg-gradient-to-l from-pink-500 to-slate-800 hover:bg-red-500 "
+          className="px-2 sm:px-4 py-1 sm:py-2 text-sm sm:text-base font-sans rounded bg-gradient-to-l from-pink-500 to-slate-800 hover:bg-red-500 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Next
         </button>
@@ -160,7 +161,7 @@ export default function SearchPage() {
       />
 
       {filtered.length > itemsPerPage && (
-        <div className="mt-4 text-center text-gray-600">
+        <div className="mt-3 sm:mt-4 text-center text-gray-600 text-sm sm:text-base px-2">
           Hiển thị {paginatedMovies.length} trong tổng số {filtered.length} phim
         </div>
       )}
