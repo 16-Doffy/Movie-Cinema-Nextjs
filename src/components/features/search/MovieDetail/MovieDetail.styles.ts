@@ -15,6 +15,4 @@ export default {
   loading: "text-white text-center py-20",
 
   error: "text-white text-center py-20",
-
-
 };
