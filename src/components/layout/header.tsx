@@ -8,7 +8,7 @@ import { useAuth } from "react-oidc-context";
 import UserMenu from "./login";
 import Searchdialog from "../features/search/MovieCard/Searchdialog";
 import { ClientOnly } from "../common/ClientOnly";
-import { ClientOnly } from "@/components/common/ClientOnly";
+
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
