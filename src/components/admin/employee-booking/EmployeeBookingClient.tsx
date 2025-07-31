@@ -209,7 +209,6 @@ export function EmployeeBookingClient() {
           )}
         </div>
 
-        {/* Enhanced Order Summary Sidebar */}
         <div className="space-y-6">
           <OrderSummary
             selectedMovie={selectedMovie}

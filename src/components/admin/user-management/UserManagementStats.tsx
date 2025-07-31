@@ -66,20 +66,10 @@ export default function UserManagementStats({
       iconColor: "text-red-400",
       textColor: "text-red-300",
     },
-    {
-      label: "New Users (This Month)",
-      value: meta?.newUsersThisMonth ?? 0,
-      icon: TrendingUp,
-      color: "purple",
-      bgGradient: "from-purple-500/20 to-purple-600/20",
-      borderColor: "border-purple-500/30",
-      iconColor: "text-purple-400",
-      textColor: "text-purple-300",
-    },
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid sm:grid-cols-1 md:grid-cols-3 lg:grid-cols-3 gap-4">
       {statCards.map((stat, index) => {
         const Icon = stat.icon;
         return (
