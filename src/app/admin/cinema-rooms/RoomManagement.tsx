@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -13,10 +13,8 @@ import {
   Trash2,
   Building2,
   AlertCircle,
-  Archive,
   ChevronUp,
   ChevronDown,
-  Filter,
   RefreshCw,
   List,
   Grid3X3,
@@ -34,13 +32,14 @@ import RoomDetailModal from "../../../components/admin/cinema-rooms/RoomDetailMo
 import CoupleSeatWarningModal from "../../../components/admin/cinema-rooms/CoupleSeatWarningModal";
 import { useAdminCinemaRooms } from "@/hooks/features/use-admin-cinema-rooms";
 import { Pagination } from "@/components/ui/pagination";
-import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
-
-
 
 interface RoomManagementProps {
   seatTypes: SeatType[];
   seatTypesError?: string | null;
+  onStatsUpdate?: (stats: {
+    activeCount: number;
+    deletedCount: number;
+  }) => void;
 }
 
 // Debounce hook
@@ -63,28 +62,15 @@ function useDebounce<T>(value: T, delay: number): T {
 export default function RoomManagement({
   seatTypes,
   seatTypesError,
+  onStatsUpdate,
 }: RoomManagementProps) {
   // Server-side filter states
   const [page, setPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(5);
+  const [itemsPerPage, setItemsPerPage] = useState(6);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>("active");
   const [sortBy, setSortBy] = useState<string>("cinemaRoom.id");
-  const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("ASC");
-  // const [showDeleted, setShowDeleted] = useState<boolean>(true);
-
-
-  ///new fix for the pagination
-
-  const [allRooms, setAllRooms] = useState<CinemaRoom[]>([]);
-  
-  // const [pages, setCurrentPage] = useState(1);
-
-
-
-  const [totalPages, setTotalPages] = useState(1);
-
-  // const itemsPerPage = 6;
+  const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
 
   // UI states
   const [showForm, setShowForm] = useState(false);
@@ -113,47 +99,48 @@ export default function RoomManagement({
       baseFilters.search = debouncedSearchTerm;
     }
 
-    return baseFilters;
-  }, [page, itemsPerPage, debouncedSearchTerm, sortBy, sortOrder]);
+    // Add is_deleted filter based on filterStatus
+    if (filterStatus === "active") {
+      baseFilters.is_deleted = false;
+    } else if (filterStatus === "deleted") {
+      baseFilters.is_deleted = true;
+    }
+    // For "all" status, we don't set is_deleted filter to get both active and deleted
 
-  // Use the hook with server-side filters
+    return baseFilters;
+  }, [
+    page,
+    itemsPerPage,
+    debouncedSearchTerm,
+    sortBy,
+    sortOrder,
+    filterStatus,
+  ]);
+
   const {
     cinemaRooms,
     pagination,
+    stats,
     loading,
     error,
-    searchLoading,
     createCinemaRoom,
     updateCinemaRoom,
     softDeleteCinemaRoom,
-    hardDeleteCinemaRoom,
     restoreCinemaRoom,
-    searchCinemaRooms,
     refreshCinemaRooms,
   } = useAdminCinemaRooms(filters);
 
-  // Client-side filtering for status and deleted items (backend doesn't support these filters)
   const filteredCinemaRooms = useMemo(() => {
     if (!Array.isArray(cinemaRooms)) return [];
+    return cinemaRooms;
+  }, [cinemaRooms]);
 
-    let filtered = cinemaRooms;
-
-    // Filter by deleted status if showDeleted is false
-    // if (!showDeleted) {
-    //   filtered = filtered.filter((room) => !room.is_deleted);
-    // }
-
-    // Filter by status
-    if (filterStatus === "active") {
-      filtered = filtered.filter((room) => !room.is_deleted);
-    } else if (filterStatus === "deleted") {
-      filtered = filtered.filter((room) => room.is_deleted);
+  useEffect(() => {
+    if (stats && onStatsUpdate) {
+      onStatsUpdate(stats);
     }
+  }, [stats, onStatsUpdate]);
 
-    return filtered;
-  }, [cinemaRooms, filterStatus]);
-
-  // Sortable column configuration
   const sortableColumns = [
     { key: "cinemaRoom.id", label: "ID" },
     { key: "cinemaRoom.cinema_room_name", label: "Room Name" },
@@ -170,10 +157,18 @@ export default function RoomManagement({
   }, []);
 
   // Handle sorting
-  const handleSort = useCallback(() => {
-  setSortOrder((prevOrder) => (prevOrder === "ASC" ? "DESC" : "ASC"));
-  setPage(1);
-}, []);
+  const handleSort = useCallback(
+    (columnKey: string) => {
+      if (sortBy === columnKey) {
+        setSortOrder(sortOrder === "ASC" ? "DESC" : "ASC");
+      } else {
+        setSortBy(columnKey);
+        setSortOrder("ASC");
+      }
+      setPage(1);
+    },
+    [sortBy, sortOrder]
+  );
 
   // Handle form submission
   const handleFormSubmit = useCallback(
@@ -209,11 +204,7 @@ export default function RoomManagement({
   const handleSoftDelete = useCallback(
     async (id: number) => {
       if (window.confirm("Are you sure you want to delete this cinema room?")) {
-        try {
-          await softDeleteCinemaRoom(id);
-        } catch (err: any) {
-          alert(err.message || "Failed to delete cinema room"); 
-        }
+        await softDeleteCinemaRoom(id);
       }
     },
     [softDeleteCinemaRoom]
@@ -230,19 +221,6 @@ export default function RoomManagement({
     [restoreCinemaRoom]
   );
 
-  const handleHardDelete = useCallback(
-    async (id: number) => {
-      if (
-        window.confirm(
-          "Are you sure you want to permanently delete this cinema room? This action cannot be undone."
-        )
-      ) {
-        await hardDeleteCinemaRoom(id);
-      }
-    },
-    [hardDeleteCinemaRoom]
-  );
-
   const handleCancel = useCallback(() => {
     setShowForm(false);
     setEditingRoom(null);
@@ -257,94 +235,30 @@ export default function RoomManagement({
   const clearFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("all");
-    // setShowDeleted(false);
     setSortBy("cinemaRoom.id");
-    setSortOrder("ASC");
+    setSortOrder("DESC");
     setPage(1);
   }, []);
-
-  const handleSearch = useCallback(
-    async (term: string) => {
-      if (term.trim()) {
-        setSearchTerm(term);
-        setPage(1);
-        await searchCinemaRooms(term);
-      }
-    },
-    [searchCinemaRooms]
-  );
 
   // Reset page when filters change
   useEffect(() => {
     setPage(1);
   }, [debouncedSearchTerm]);
 
-  // new fix for the pagination
-  // Fetch all rooms on mount and set up initial state
-  useEffect(() => {
-  const fetchRooms = async () => {
-    try {
-      const response = await cinemaRoomsApi.getAll({ page: 1, take: 100, sortOrder, });
-      const rooms = response.data || [];
-      setAllRooms(rooms);
-      setPage(1); // Reset page when new data comes in
-    } catch (error) {
-      console.error("Failed to fetch rooms:", error);
+  const getRoomStatusBadge = (room: CinemaRoom) => {
+    if (room.is_deleted) {
+      return (
+        <Badge className="bg-red-500/20 text-red-300 border-red-500/30">
+          Deleted
+        </Badge>
+      );
     }
+    return (
+      <Badge className="bg-green-500/20 text-green-300 border-green-500/30">
+        Active
+      </Badge>
+    );
   };
-
-  fetchRooms();
-}, [sortOrder]);
-
-const filteredRooms = useMemo(() => {
-  if (filterStatus === "active") {
-    return allRooms.filter((room) => !room.is_deleted);
-  } else if (filterStatus === "deleted") {
-    return allRooms.filter((room) => room.is_deleted);
-  }
-  return allRooms;
-}, [allRooms, filterStatus]);
-
-
-
-//slice the filtered rooms for pagination b4 render
-const paginatedRooms = useMemo(() => {
-  const start = (page - 1) * itemsPerPage;
-  const end = start + itemsPerPage;
-  return filteredRooms.slice(start, end);
-}, [filteredRooms, page, itemsPerPage]);
-
-useEffect(() => {
-  setTotalPages(Math.ceil(filteredRooms.length / itemsPerPage));
-  if (page > Math.ceil(filteredRooms.length / itemsPerPage)) {
-    setPage(1); // prevent out-of-range
-  }
-}, [filteredRooms, itemsPerPage]);
-////
-
-// function handler for toggle 
-const handleToggleStatus = (id: number, isDeleted: boolean) => {
-  if (isDeleted) {
-    handleRestore(id); // already exists
-  } else {
-    handleSoftDelete(id); // already exists
-  }
-};
-
-  function getRoomStatusBadge(room: CinemaRoom, onToggle: (id: number, isDeleted: boolean) => void) {
-  return (
-    <button
-      onClick={() => onToggle(room.id, room.is_deleted)}
-      className={`px-2 py-1 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer border
-        ${room.is_deleted
-          ? 'bg-red-500/20 text-red-300 border-red-500/30 hover:bg-red-500/30'
-          : 'bg-green-500/20 text-green-300 border-green-500/30 hover:bg-green-200'}`}
-      title={room.is_deleted ? "Click to restore" : "Click to delete"}
-    >
-      {room.is_deleted ? 'Deleted' : 'Active'}
-    </button>
-  );
-}
 
   const getSortIcon = (columnKey: string) => {
     if (sortBy !== columnKey) {
@@ -395,22 +309,6 @@ const handleToggleStatus = (id: number, isDeleted: boolean) => {
             </select>
 
             <div className="flex gap-2">
-              {/* <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowDeleted(!showDeleted)}
-                aria-label={
-                  showDeleted ? "Hide deleted rooms" : "Show deleted rooms"
-                }
-                className={`glass-effect border-border/50 transition-all duration-300 ${
-                  showDeleted
-                    ? "bg-primary/10 border-primary/50 text-primary"
-                    : "hover:border-primary/50"
-                }`}
-              >
-                <Archive className="h-4 w-4 mr-2" />
-                {showDeleted ? "Hide Deleted" : "Show Deleted"}
-              </Button> */}
               <Button
                 variant="outline"
                 size="sm"
@@ -480,7 +378,7 @@ const handleToggleStatus = (id: number, isDeleted: boolean) => {
                         key={column.key}
                         scope="col"
                         className="px-4 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider cursor-pointer hover:bg-muted/80 transition-colors duration-200"
-                        onClick={() => handleSort()}
+                        onClick={() => handleSort(column.key)}
                       >
                         <div className="flex items-center gap-2">
                           <span>{column.label}</span>
@@ -503,7 +401,7 @@ const handleToggleStatus = (id: number, isDeleted: boolean) => {
                   </tr>
                 </thead>
                 <tbody className="bg-background divide-y divide-border">
-                  {paginatedRooms.map((room) => (
+                  {filteredCinemaRooms.map((room) => (
                     <tr
                       key={room.id}
                       className={`hover:bg-muted/30 transition-colors duration-200 ${
@@ -517,7 +415,7 @@ const handleToggleStatus = (id: number, isDeleted: boolean) => {
                         {room.cinema_room_name}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
-                         {getRoomStatusBadge(room, handleToggleStatus)}
+                        {getRoomStatusBadge(room)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex gap-2">
@@ -540,7 +438,28 @@ const handleToggleStatus = (id: number, isDeleted: boolean) => {
                           >
                             <Edit className="h-4 w-4 mr-1" />
                             Edit
-                          </Button>                          
+                          </Button>
+                          {room.is_deleted ? (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleRestore(room.id)}
+                              className="text-green-600 hover:text-green-700 hover:bg-green-50 border-green-200"
+                              aria-label={`Restore ${room.cinema_room_name}`}
+                            >
+                              <RotateCcw className="h-4 w-4" />
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleSoftDelete(room.id)}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200"
+                              aria-label={`Delete ${room.cinema_room_name}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -550,20 +469,17 @@ const handleToggleStatus = (id: number, isDeleted: boolean) => {
             </div>
 
             {/* Pagination */}
-            {!loading && filteredRooms.length > 0 && (
+            {!loading && (
               <div className="mt-8 pt-6 border-t border-border/50 bg-muted/20 rounded-lg p-4">
                 <Pagination
                   currentPage={page}
-                  totalPages={totalPages}
-                  totalItems={filteredRooms.length}
+                  totalPages={pagination?.totalPages || 1}
+                  totalItems={pagination?.total || 0}
                   itemsPerPage={itemsPerPage}
-                  onPageChange={setPage}
-                  onItemsPerPageChange={(newSize) => {
-                    setPage(1);
-                    setItemsPerPage(newSize);
-                  }}
+                  onPageChange={handlePageChange}
+                  onItemsPerPageChange={handleItemsPerPageChange}
                   showItemsPerPage={true}
-                  itemsPerPageOptions={[5, 10, 15, 20]}
+                  itemsPerPageOptions={[6, 12, 24, 48]}
                 />
               </div>
             )}

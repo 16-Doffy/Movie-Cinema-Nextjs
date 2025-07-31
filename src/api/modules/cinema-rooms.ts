@@ -37,6 +37,7 @@ export interface CinemaRoomFilters {
   search?: string;
   sortBy?: string;
   sortOrder?: "ASC" | "DESC";
+  is_deleted?: boolean;
 }
 
 export interface CinemaRoomPaginationResponse {
@@ -118,6 +119,7 @@ export const cinemaRoomsApi = {
       if (filters.search) queryParams.append("search", filters.search);
       if (filters.sortBy) queryParams.append("sortBy", filters.sortBy);
       if (filters.sortOrder) queryParams.append("sortOrder", filters.sortOrder);
+      if (filters.is_deleted !== undefined) queryParams.append("is_deleted", filters.is_deleted.toString());
 
       const url = buildUrl(`/cinema-rooms/admin?${queryParams.toString()}`);
       return await fetcher(url, {}, { auth: true });
