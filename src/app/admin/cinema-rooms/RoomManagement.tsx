@@ -66,7 +66,7 @@ export default function RoomManagement({
 }: RoomManagementProps) {
   // Server-side filter states
   const [page, setPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(6);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<string>("active");
   const [sortBy, setSortBy] = useState<string>("cinemaRoom.id");
@@ -85,8 +85,6 @@ export default function RoomManagement({
   } | null>(null);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
-
-  // Build filters for API
   const filters: CinemaRoomFilters = useMemo(() => {
     const baseFilters: CinemaRoomFilters = {
       page,
@@ -94,18 +92,14 @@ export default function RoomManagement({
       sortBy,
       sortOrder,
     };
-
     if (debouncedSearchTerm) {
       baseFilters.search = debouncedSearchTerm;
     }
-
-    // Add is_deleted filter based on filterStatus
     if (filterStatus === "active") {
       baseFilters.is_deleted = false;
     } else if (filterStatus === "deleted") {
       baseFilters.is_deleted = true;
     }
-    // For "all" status, we don't set is_deleted filter to get both active and deleted
 
     return baseFilters;
   }, [
@@ -479,7 +473,7 @@ export default function RoomManagement({
                   onPageChange={handlePageChange}
                   onItemsPerPageChange={handleItemsPerPageChange}
                   showItemsPerPage={true}
-                  itemsPerPageOptions={[6, 12, 24, 48]}
+                  itemsPerPageOptions={[10, 20, 30, 40, 50]}
                 />
               </div>
             )}
