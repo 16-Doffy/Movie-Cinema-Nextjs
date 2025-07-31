@@ -138,6 +138,111 @@ export interface User {
   createdAt: Date;
 }
 
+// Enhanced User Management Types
+export interface UserManagement {
+  id: string;
+  email: string;
+  username: string;
+  fullName?: string;
+  avatar?: string;
+  phone?: string;
+  dateOfBirth?: string;
+  gender?: "male" | "female" | "other";
+  address?: string;
+  score?: number; // Member points
+  roleId: number;
+  role: {
+    id: number;
+    name: string;
+    description?: string;
+  };
+  isActive: boolean;
+  isDeleted: boolean;
+  lastLoginAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Role {
+  id: number;
+  name: string;
+  description?: string;
+  permissions?: Permission[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Permission {
+  id: number;
+  name: string;
+  description?: string;
+  resource: string;
+  action: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UserFilters {
+  search?: string;
+  roleId?: number;
+  isActive?: boolean;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: "lastLoginAt" | "email" | "fullName";
+  sortOrder?: "asc" | "desc";
+}
+
+export interface UserManagementResponse {
+  users: UserManagement[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface CreateUserRequest {
+  email: string;
+  username: string;
+  password: string;
+  fullName?: string;
+  phone?: string;
+  dateOfBirth?: string;
+  gender?: "male" | "female" | "other";
+  address?: string;
+  roleId: number;
+}
+
+export interface UpdateUserRequest {
+  email?: string;
+  username?: string;
+  fullName?: string;
+  phone?: string;
+  dateOfBirth?: string;
+  gender?: "male" | "female" | "other";
+  address?: string;
+  roleId?: number;
+  isActive?: boolean;
+}
+
+export interface UserStats {
+  totalUsers: number;
+  activeUsers: number;
+  inactiveUsers: number;
+  usersByRole: {
+    roleId: number;
+    roleName: string;
+    count: number;
+  }[];
+  recentActivity: {
+    id: string;
+    username: string;
+    action: string;
+    timestamp: string;
+  }[];
+}
+
 export interface Feature {
   icon: React.ReactNode;
   title: string;

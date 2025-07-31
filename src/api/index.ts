@@ -9,11 +9,13 @@ export { promotionsApi } from "./modules/promotions";
 export { usersApi } from "./modules/users";
 export { cinemaRoomsApi } from "./modules/cinema-rooms";
 export { productsApi } from "./modules/products";
+export { productsServerApi } from "./modules/products-server";
 export { seatsApi } from "./modules/seats";
 export { ordersApi } from "./modules/orders";
 export { paymentMethodsApi } from "./modules/payment-methods";
 export { overviewApi } from "./modules/overview";
 export { barcodeApi } from "./modules/barcode";
+export { userManagementApi } from "./modules/user-management";
 
 // Export utilities
 export * from "./utils";
@@ -62,13 +64,28 @@ export type {
 export type {
   OverviewSummary,
   OverviewResponse,
-  AverageOrderValueResponse,
-  CustomerRetentionResponse,
+  CustomerRetention,
   PeakHoursAnalysis,
   MoviePerformance,
+  TicketTypeSale,
+  BestSellingCombo,
+  TopMovie,
+  TopCustomer,
 } from "./modules/overview";
 
 // Re-export barcode types
 export type {
   BarcodeScanResult,
 } from "./modules/barcode";
+
+// Re-export user management types
+export type {
+  UserManagement,
+  UserManagementResponse,
+  UserFilters,
+  CreateUserRequest,
+  UpdateUserRequest,
+  Role,
+  Permission,
+  UserStats,
+} from "./types";

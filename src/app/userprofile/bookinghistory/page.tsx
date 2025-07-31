@@ -4,25 +4,22 @@
 // export const dynamic = 'force-dynamic';
 "use client";
 
-import Image from "next/image";
-import { Film, Sparkles, Star } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { Sidebar } from "@/components/layout/Sidebar";
-import {
-  OrderCard,
-  OrderHistory,
-  PointCard,
-  PointHistory,
-} from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import Image from 'next/image';
+import {  Film, Sparkles, Star } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { Sidebar } from '@/components/layout/Sidebar'; 
+import { OrderCard, OrderHistory, PointCard, PointHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
-import { toast } from "react-hot-toast";
-import { useAuth } from "react-oidc-context";
-import { jwtDecode } from "jwt-decode";
-import Cookies from "js-cookie";
-import { date } from "zod";
+import { toast } from 'react-hot-toast';
+import { useAuth } from 'react-oidc-context';
+import { jwtDecode } from 'jwt-decode';
+import Cookies from 'js-cookie';
+import { date } from 'zod';
+
+
 
 const splitDateTime = (isoString: string): { date: string; time: string } => {
   if (!isoString || typeof isoString !== "string" || !isoString.includes("T")) {
@@ -36,17 +33,18 @@ const splitDateTime = (isoString: string): { date: string; time: string } => {
 
   return { date: formattedDate, time };
 };
+export { splitDateTime };
 
 export default function BookingHistoryPage() {
   // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
-  const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
   const [userScore, setTotalScore] = useState<number | null>(null);
   // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
   // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
-  type TabOption = "upcoming" | "expired" | "point";
-  const [activeTab, setActiveTab] = useState<TabOption>("upcoming");
+  type TabOption = 'upcoming' | 'expired' | 'point';
+  const [activeTab, setActiveTab] = useState<TabOption>('upcoming');
+
 
   //   const sidebarLinks = [
   //   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
@@ -54,149 +52,136 @@ export default function BookingHistoryPage() {
   //   { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
   // ];
 
-  interface DecodedToken {
-    account_id: string;
-    username: string;
-    role_id: number;
-    iat: number;
-    exp: number;
-  }
+interface DecodedToken {
+  account_id: string;
+  username: string;
+  role_id: number;
+  iat: number;
+  exp: number;
+}
+  
+const handleClick = (id:string ) => {
+  router.push(`/tickets/${id}`); //padth to ticket/id 
+}; 
 
-  const handleClick = (id: string) => {
-    router.push(`/tickets/${id}`); //padth to ticket/id
-  };
 
   const now = new Date(); // Current date and time
 
-  const upcomingTickets = ticketHistory.filter(
-    (ticket) => new Date(ticket.rawDate) > now
-  );
-  const expiredTickets = ticketHistory.filter(
-    (ticket) => new Date(ticket.rawDate) <= now
-  );
+const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
+const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
 
-  const isUpcomingEmpty = upcomingTickets.length === 0;
-  const isExpiredEmpty = expiredTickets.length === 0;
-  const isPointEmpty = pointHistory.length === 0;
+const isUpcomingEmpty = upcomingTickets.length === 0;
+const isExpiredEmpty = expiredTickets.length === 0;
+const isPointEmpty = pointHistory.length === 0;
 
-  const filteredTickets =
-    activeTab === "upcoming" ? upcomingTickets : expiredTickets;
-
-  // use for real api call
+const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTickets;
+  
+// use for real api call
   useEffect(() => {
-    if (typeof window === "undefined") return;
+  if (typeof window === 'undefined') return;
 
-    const token = Cookies.get("accessToken");
-    if (!token) {
-      toast.error("Vui lòng đăng nhập để xem thông tin");
-      return;
-    }
+  const token = Cookies.get('accessToken');
+  if (!token) {
+    toast.error('Vui lòng đăng nhập để xem thông tin');
+    return;
+  }
 
-    const decodedToken: DecodedToken = jwtDecode(token);
-    const userID = decodedToken.account_id;
+  const decodedToken: DecodedToken = jwtDecode(token);
+  const userID = decodedToken.account_id;
 
-    const fetchAllData = async () => {
-      try {
-        const [ordersRes, pointRes, profileRes] = await Promise.all([
-          fetch(
-            `https://benestjs-production.up.railway.app/order/getOrdersByUserId`,
-            {
-              method: "GET",
-              headers: {
-                accept: "*/*",
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          ),
-          fetch(
-            `https://benestjs-production.up.railway.app/history-score/user`,
-            {
-              method: "GET",
-              headers: {
-                accept: "*/*",
-                Authorization: `Bearer ${token}`,
-              },
-            }
-          ),
-          fetch(`https://benestjs-production.up.railway.app/profile`, {
-            method: "GET",
-            headers: {
-              accept: "*/*",
-              Authorization: `Bearer ${token}`,
-            },
-          }),
-        ]);
+  const fetchAllData = async () => {
+    try {
+      const [ordersRes, pointRes, profileRes] = await Promise.all([
+        fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }),
+        fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }),
+        fetch(`https://benestjs-production.up.railway.app/profile`, {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }),
+      ]);
 
-        if (!ordersRes.ok || !pointRes.ok || !profileRes.ok) {
-          throw new Error("One or more requests failed");
-        }
-
-        const [ordersData, pointData, profileData] = await Promise.all([
-          ordersRes.json(),
-          pointRes.json(),
-          profileRes.json(),
-        ]);
-
-        const totalScore = profileData.score ?? 0;
-        setTotalScore(totalScore);
-
-        //  orders history
-        const mappedOrders: OrderHistory[] = ordersData.data.map(
-          (order: any) => {
-            const price = parseFloat(order.total_prices);
-            const startTime = order.schedule?.start_time;
-            const endTime = order.schedule?.end_time;
-            const { date: startDate, time: startClock } =
-              splitDateTime(startTime);
-            const { date: endDate, time: endClock } = splitDateTime(endTime);
-
-            return {
-              date: startDate,
-              startTime: startClock,
-              endTime: endClock,
-              rawDate: startTime,
-              price,
-              score: Math.floor(price / 1000),
-              promotion: order.promotion?.title ?? "",
-              movieName: order.movie?.name ?? "Unknown",
-            };
-          }
-        );
-
-        // point history
-        const mappedPoints: PointHistory[] = pointData.data.map(
-          (entry: any) => {
-            const orderDate = entry.order?.order_date;
-            const promotionTitle = entry.order?.promotion?.title || "";
-            const { date: startDate, time: startTime } =
-              splitDateTime(orderDate);
-
-            return {
-              id: entry.id,
-              scoreChange: entry.score_change.toString(),
-              OrderTime: `${startDate} ${startTime}`,
-              rawDate: orderDate,
-              promotion: promotionTitle,
-            };
-          }
-        );
-
-        // mapping based on tab
-        if (activeTab === "point") {
-          setPointHistory(mappedPoints);
-        } else {
-          setTicketHistory(mappedOrders);
-        }
-      } catch (error) {
-        console.error("Error fetching data:", error);
-        toast.error("Unable to load user data. Please try again later.");
+      if (!ordersRes.ok || !pointRes.ok || !profileRes.ok) {
+        throw new Error('One or more requests failed');
       }
-    };
 
-    fetchAllData();
-  }, [activeTab]);
+      const [ordersData, pointData, profileData] = await Promise.all([
+        ordersRes.json(),
+        pointRes.json(),
+        profileRes.json()
+      ]);
+      
+      const totalScore = profileData.score ?? 0;
+      setTotalScore(totalScore);
 
+      //  orders history
+      const mappedOrders: OrderHistory[] = ordersData.data.map((order: any) => {
+        const price = parseFloat(order.total_prices);
+        const startTime = order.schedule?.start_time;
+        const endTime = order.schedule?.end_time;
+        const { date: startDate, time: startClock } = splitDateTime(startTime);
+        const { date: endDate, time: endClock } = splitDateTime(endTime);
+
+        return {
+          date: startDate,
+          startTime: startClock,
+          endTime: endClock,
+          rawDate: startTime,
+          price,
+          score: Math.floor(price / 1000),
+          promotion: order.promotion?.title ?? '',
+          movieName: order.movie?.name ?? 'Unknown',
+        };
+      });
+
+      // point history
+      const mappedPoints: PointHistory[] = pointData.data.map((entry: any) => {
+        const orderDate = entry.order?.order_date;
+        const promotionTitle = entry.order?.promotion?.title || '';
+        const { date: startDate, time: startTime } = splitDateTime(orderDate);
+
+        return {
+          id: entry.id,
+          scoreChange: entry.score_change.toString(),
+          OrderTime: `${startDate} ${startTime}`,
+          rawDate: orderDate,
+          promotion: promotionTitle,
+        };
+      });
+
+      // mapping based on tab
+      if (activeTab === 'point') {
+        setPointHistory(mappedPoints);
+      } else {
+        setTicketHistory(mappedOrders);
+      }
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      toast.error('Unable to load user data. Please try again later.');
+    }
+  };
+
+  fetchAllData();
+}, [activeTab]);
+
+  
   return (
+
+    
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
@@ -232,8 +217,8 @@ export default function BookingHistoryPage() {
         >
           ☰ Menu
         </Button> */}
-
-        {/* Sidebar */}
+                    
+        {/* Sidebar */}          
         {/* <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  /> */}
 
         {/* Logo Section */}
@@ -249,40 +234,42 @@ export default function BookingHistoryPage() {
           </div>
           <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
             User Score: {userScore}
-          </h4>
+          </h4> 
           {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
             Booking History
           </h1> */}
           <Button
-            onClick={() => setActiveTab("point")}
-            highlighted={activeTab === "point"}
+            onClick={() => setActiveTab('point')}
+            highlighted={activeTab === 'point'}
             size="order"
           >
             Point History
           </Button>
-
+          
+           
+            
           <div className="flex justify-center mb-6 md:mb-8 ">
             <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
-              <div className="w-1/2">
-                <Button
-                  onClick={() => setActiveTab("upcoming")}
-                  size="order"
-                  highlighted={activeTab === "upcoming"}
-                >
-                  Upcoming
-                </Button>
-              </div>
-              <div className="w-1/2">
-                <Button
-                  onClick={() => setActiveTab("expired")}
-                  size="order"
-                  highlighted={activeTab === "expired"}
-                >
-                  Expired
-                </Button>
-              </div>
-            </div>
-          </div>
+                  <div className="w-1/2">
+                  <Button
+                    onClick={() => setActiveTab('upcoming')}                    
+                    size="order"
+                    highlighted={activeTab === 'upcoming'}
+                  >
+                    Upcoming
+                  </Button>
+                  </div>
+                  <div className="w-1/2">
+                  <Button
+                    onClick={() => setActiveTab('expired')}                    
+                    size="order"
+                    highlighted={activeTab === 'expired'}
+                  >
+                    Expired
+                  </Button>
+                  </div>
+                </div>  
+            </div>     
         </div>
         {/* <button 
           onClick={() => setIsSidebarOpen(true)} 
@@ -292,10 +279,12 @@ export default function BookingHistoryPage() {
         </button> */}
 
         <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
+          
+
           {/* Main Content */}
           <div className="flex-1 p-4 md:p-6">
             <div className="w-full rounded-lg">
-              {activeTab === "point" ? (
+              {activeTab === 'point' ? (
                 // ⭐ Point History View
                 isPointEmpty ? (
                   <div className="text-center text-muted-foreground text-white">
@@ -308,27 +297,28 @@ export default function BookingHistoryPage() {
                     ))}
                   </div>
                 )
-              ) : // 🎟 Ticket History View
-              filteredTickets.length === 0 ? (
-                <div className="text-center text-muted-foreground text-white">
-                  You have no{" "}
-                  {activeTab === "upcoming" ? "upcoming" : "expired"} tickets.
-                </div>
               ) : (
-                <div className="space-y-4">
-                  {filteredTickets.map((ticket) => (
-                    <OrderCard
-                      key={ticket.id}
-                      ticket={ticket}
-                      onClick={() => handleClick(ticket.id.toString())}
-                    />
-                  ))}
-                </div>
+                // 🎟 Ticket History View
+                filteredTickets.length === 0 ? (
+                  <div className="text-center text-muted-foreground text-white">
+                    You have no {activeTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {filteredTickets.map((ticket) => (
+                      <OrderCard
+                        key={ticket.id}
+                        ticket={ticket}
+                        onClick={() => handleClick(ticket.id.toString())}
+                      />
+                    ))}
+                  </div>
+                )
               )}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    
   );
 }

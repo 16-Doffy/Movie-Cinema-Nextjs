@@ -83,8 +83,9 @@ export function useAdminCinemaRooms(
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [CACHE_KEY] });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error("Error creating cinema room:", error);
+      throw error; 
     },
   });
 
@@ -116,7 +117,8 @@ export function useAdminCinemaRooms(
       queryClient.invalidateQueries({ queryKey: [CACHE_KEY] });
     },
     onError: (error) => {
-      console.error("Error soft deleting cinema room:", error);
+      console.error("Soft delete cinema room failed:", error);
+      throw new Error(error.message || "Failed to delete cinema room");
     },
   });
 
@@ -168,9 +170,9 @@ export function useAdminCinemaRooms(
       try {
         await createMutation.mutateAsync(data);
         return true;
-      } catch (error) {
+      } catch (error: any) {
         console.error("Create cinema room failed:", error);
-        return false;
+        throw new Error(error.message || "Failed to create cinema room");
       }
     },
     [createMutation]
@@ -190,17 +192,19 @@ export function useAdminCinemaRooms(
   );
 
   const softDeleteCinemaRoom = useCallback(
-    async (id: number): Promise<boolean> => {
-      try {
-        await softDeleteMutation.mutateAsync(id);
-        return true;
-      } catch (error) {
-        console.error("Soft delete cinema room failed:", error);
-        return false;
-      }
-    },
-    [softDeleteMutation]
-  );
+  async (id: number): Promise<boolean> => {
+    try {
+      await softDeleteMutation.mutateAsync(id);
+      return true;
+    } catch (error: any) {
+      console.error("Soft delete cinema room failed:", error);
+
+      // ✅ Important: throw the error so it bubbles up
+      throw new Error(error?.message || "Failed to delete cinema room");
+    }
+  },
+  [softDeleteMutation]
+);
 
   const hardDeleteCinemaRoom = useCallback(
     async (id: number): Promise<boolean> => {

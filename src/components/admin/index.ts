@@ -1,8 +1,19 @@
 // Permission and authentication components
-export { PermissionGuard, withPermissionGuard } from './PermissionGuard';
-export { PermissionDenied } from './PermissionDenied';
-export { AdminProvider, useAdminContext, ROLES } from '../../contexts/AdminContext';
-export type { AdminUser, AdminContextType, UserRole } from '../../contexts/AdminContext';
+export { PermissionGuard, withPermissionGuard } from "./PermissionGuard";
+export { PermissionDenied } from "./PermissionDenied";
+export {
+  AdminProvider,
+  useAdminContext,
+  ROLES,
+} from "../../contexts/AdminContext";
+export type {
+  AdminUser,
+  AdminContextType,
+  UserRole,
+} from "../../contexts/AdminContext";
+
+// QR Scanner component
+export { QRScanner } from "./QRScanner";
 
 // Existing exports
 export { TicketCard } from "./ticket-management/ticket-card";

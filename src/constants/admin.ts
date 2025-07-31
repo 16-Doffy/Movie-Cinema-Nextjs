@@ -11,6 +11,7 @@ import {
   Calendar,
   ShoppingCart,
   Package,
+  UserCog,
 } from "lucide-react";
 
 // Admin Navigation Items
@@ -83,6 +84,13 @@ export const ADMIN_NAV_ITEMS = [
     href: "/admin/analytics",
     icon: BarChart3,
     description: "Reports & insights",
+    requiredRole: "admin" as const,
+  },
+  {
+    title: "User Management",
+    href: "/admin/user-management",
+    icon: UserCog,
+    description: "Manage users & roles",
     requiredRole: "admin" as const,
   },
 ] as const;

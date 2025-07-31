@@ -7,6 +7,8 @@ import { ChevronDown } from "lucide-react";
 import { useAuth } from "react-oidc-context";
 import UserMenu from "./login";
 import Searchdialog from "../features/search/MovieCard/Searchdialog";
+import { ClientOnly } from "../common/ClientOnly";
+import { ClientOnly } from "@/components/common/ClientOnly";
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -14,7 +16,14 @@ export function Header() {
   const auth = useAuth();
 
   useEffect(() => {
+    // Only run on client side
+    if (typeof window === 'undefined') return;
+    
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    
+    // Set initial state
+    handleScroll();
+    
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -58,15 +67,18 @@ export function Header() {
           </nav>
 
           {/* Right actions */}
-
           <div>
-            <div
-              className="hidden sm:flex items-center space-x-5"
-              suppressHydrationWarning
-            >
-              <Searchdialog />
-              <UserMenu />
-            </div>
+            <ClientOnly fallback={
+              <div className="hidden sm:flex items-center space-x-5">
+                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+              </div>
+            }>
+              <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
+                <Searchdialog />
+                <UserMenu />
+              </div>
+            </ClientOnly>
 
             {/* Mobile toggle menu button */}
             <button
@@ -117,11 +129,6 @@ export function Header() {
               label="About"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-
-            <div className="pt-6 border-t border-primary/20 flex flex-col space-y-4 relative">
-              <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
-              <UserMenu />
-            </div>
           </div>
         </div>
       )}

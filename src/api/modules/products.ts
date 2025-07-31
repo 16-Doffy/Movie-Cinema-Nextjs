@@ -100,8 +100,8 @@ export const productsApi = {
       );
       return Array.isArray(data) ? data : [];
     } catch (error) {
-      handleApiError(error);
-      throw error;
+      console.error("❌ Products fetch failed:", error);
+      return []; // Return empty array on error instead of throwing
     }
   },
 

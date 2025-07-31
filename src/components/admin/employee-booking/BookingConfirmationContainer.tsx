@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import PaymentConfirmation from "./PaymentConfirmation";
 import { getCinemaRoomMap } from "@/lib/cinema-rooms";
 import { CinemaRoom } from "@/api/modules/cinema-rooms";
+import { Promotion } from "@/api/types";
 import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
@@ -18,10 +19,12 @@ interface BookingConfirmationContainerProps {
   totalPrice: number;
   customerId: string;
   selectedPaymentMethod: string;
+  selectedPromotion: Promotion | null;
   onBack: () => void;
-  onPayment: (customerId: string | null, paymentMethodId: string) => void;
+  onPayment: (customerId: string | null, paymentMethodId: string, selectedPromotion?: Promotion | null) => void;
   onCustomerIdChange: (customerId: string) => void;
   onPaymentMethodChange: (paymentMethodId: string) => void;
+  onPromotionSelect: (promotion: Promotion | null) => void;
 }
 
 export const BookingConfirmationContainer = (
@@ -54,6 +57,12 @@ export const BookingConfirmationContainer = (
   };
 
   return (
-    <PaymentConfirmation {...props} getCinemaRoomName={getCinemaRoomName} />
+    <PaymentConfirmation
+      {...props}
+      getCinemaRoomName={getCinemaRoomName}
+      onPayment={(customerId, paymentMethodId) =>
+        props.onPayment(customerId, paymentMethodId, props.selectedPromotion)
+      }
+    />
   );
 };

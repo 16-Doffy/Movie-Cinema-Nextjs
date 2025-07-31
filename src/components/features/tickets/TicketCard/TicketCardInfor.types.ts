@@ -64,6 +64,7 @@ export interface OrderHistory {
   status: 'pending' | 'success';
   promotion: string;
   movieName: string;
+  exchangePoints: string;
 }
 
 export interface PointHistory {
@@ -75,9 +76,10 @@ export interface PointHistory {
   totalScore: number;
   status: 'pending' | 'success';
   promotion: string;
+  exchangePoints: string;
 
 }
-export interface PointCardClick { // ticket is replace with order
+export interface PointCardClick { 
   score: PointHistory;
   onClick?: (ticketId: string) => void;
 }

@@ -279,14 +279,14 @@ export const seatsApi = {
     }
   },
 
-  getByRoom: async (roomId: string): Promise<Seat[]> => {
-    try {
-      return await fetcher(buildUrl(`/seat/room/${roomId}`));
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
+  getByRoomId: async (roomId: number): Promise<Seat[]> => {
+  try {
+    return await fetcher(buildUrl(`/seat/room/${roomId}`));
+  } catch (error) {
+    handleApiError(error);
+    throw error;
+  }
+},
 
   createBulk: async (data: BulkCreateSeatDto): Promise<Seat[]> => {
     try {
