@@ -87,7 +87,7 @@ export const useSeatManagement = ({
 
     try {
       setLoading(true);
-      const roomSeats = await seatsApi.getByRoom(room.id.toString());
+      const roomSeats = await seatsApi.getByRoomId(room.id);
       setSeats(roomSeats || []);
 
       // Mark existing seats in layout and detect couple seats
