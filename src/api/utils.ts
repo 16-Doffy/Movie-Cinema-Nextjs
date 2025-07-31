@@ -95,10 +95,17 @@ export const fetcher = async (
           throw new Error("Authentication failed");
         }
       }
-
+      //old
+      // if (!response.ok) {
+      //   throw new Error(`❌ API Error ${response.status}`);
+      // }
+      //new 
       if (!response.ok) {
-        throw new Error(`❌ API Error ${response.status}`);
-      }
+      const errorBody = await response.json().catch(() => null);
+      const errorMessage =
+        errorBody?.message || `❌ API Error ${response.status}`;
+      throw new Error(errorMessage);
+    }
 
       return response.json();
     }
