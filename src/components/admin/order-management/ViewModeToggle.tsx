@@ -11,15 +11,15 @@ const ViewModeToggle: React.FC<ViewModeToggleProps> = memo(
     return (
       <div className="relative">
         <div className="flex items-center gap-2 mb-3">
-          <Eye className="h-4 w-4 text-blue-400" />
-          <span className="text-sm font-medium text-blue-300">View Mode</span>
+          <Eye className="h-4 w-4 text-primary" />
+          <span className="text-sm font-medium text-primary/80">View Mode</span>
         </div>
 
-        <div className="inline-flex rounded-xl glass-effect border border-blue-500/30 bg-gray-800/50 shadow-lg overflow-hidden backdrop-blur-sm">
+        <div className="inline-flex rounded-xl glass-effect border border-primary/30 bg-gray-800/50 shadow-lg overflow-hidden backdrop-blur-sm">
           <button
-            className={`px-4 py-3 flex items-center gap-2 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:z-10 relative ${
+            className={`px-4 py-3 flex items-center gap-2 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:z-10 relative ${
               viewMode === "grid"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25"
+                ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
                 : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
             }`}
             aria-label="Grid view"
@@ -35,9 +35,9 @@ const ViewModeToggle: React.FC<ViewModeToggleProps> = memo(
           </button>
 
           <button
-            className={`px-4 py-3 flex items-center gap-2 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:z-10 relative ${
+            className={`px-4 py-3 flex items-center gap-2 text-sm font-medium transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:z-10 relative ${
               viewMode === "list"
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-500/25"
+                ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
                 : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
             }`}
             aria-label="List view"

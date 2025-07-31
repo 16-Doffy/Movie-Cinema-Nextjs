@@ -91,17 +91,17 @@ const OrderTableRow = memo(
 
     return (
       <tr
-        className="group hover:bg-gradient-to-r hover:from-blue-500/5 hover:to-purple-500/5 transition-all duration-300 border-b border-gray-700/30 hover:border-blue-500/20 animate-slide-up order-card"
+        className="group bg-secondary/50 hover:bg-gradient-to-r hover:from-primary/5 hover:to-primary/10 transition-all duration-300 border-b border-gray-700/30 hover:border-primary/20 animate-slide-up order-card"
         style={{ animationDelay: `${index * 50}ms` }}
       >
         {/* Order ID */}
         <td className="px-6 py-4 whitespace-nowrap">
           <div className="flex items-center gap-2">
-            <div className="p-2 bg-gradient-to-br from-blue-500/20 to-indigo-600/20 rounded-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <Hash className="h-4 w-4 text-blue-400" />
+            <div className="p-2 bg-gradient-to-br from-primary/20 to-primary/10 rounded-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
+              <Hash className="h-4 w-4 text-primary/50" />
             </div>
             <div>
-              <div className="font-mono font-bold text-blue-400 group-hover:text-blue-300 transition-colors">
+              <div className="font-mono font-bold text-primary/50 group-hover:text-primary/30 transition-colors">
                 #{order.id}
               </div>
               <div className="text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
@@ -295,19 +295,19 @@ const OrderTable: React.FC<OrderTableProps> = ({
         onClick: () => onSortChange(column, nextOrder),
         icon: isActive ? (
           sortOrder === "ASC" ? (
-            <ArrowUp className="w-4 h-4 text-blue-400 animate-bounce" />
+            <ArrowUp className="w-4 h-4 text-primary/50 animate-bounce" />
           ) : (
-            <ArrowDown className="w-4 h-4 text-blue-400 animate-bounce" />
+            <ArrowDown className="w-4 h-4 text-primary/50 animate-bounce" />
           )
         ) : (
           <div className="w-4 h-4 opacity-0 group-hover:opacity-50 transition-opacity">
             <ArrowUp className="w-4 h-4 text-gray-400" />
           </div>
         ),
-        className: `group cursor-pointer select-none transition-all duration-300 hover:bg-blue-500/10 rounded-lg px-2 py-1 -mx-2 -my-1 ${
+        className: `group cursor-pointer select-none transition-all duration-300 hover:bg-primary/10  px-2 py-1 -mx-2 -my-1 ${
           isActive
-            ? "text-blue-400 bg-blue-500/5 shadow-lg shadow-blue-500/20"
-            : "text-gray-300 hover:text-blue-300"
+            ? "text-primary/50 bg-primary/10 shadow-lg shadow-primary/20"
+            : "text-gray-300 hover:text-primary/50"
         }`,
       };
     },
@@ -326,18 +326,18 @@ const OrderTable: React.FC<OrderTableProps> = ({
 
   return (
     <div className="relative">
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/3 via-purple-500/3 to-teal-500/3 rounded-2xl blur-xl"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-primary/10 to-primary/5  blur-xl"></div>
 
       <div className="relative overflow-hidden rounded-2xl glass-effect-strong border border-gray-700/50 shadow-2xl shadow-gray-900/50">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-gray-700/30">
-            <thead className="bg-gradient-to-r from-gray-800/60 via-gray-900/60 to-gray-800/60 backdrop-blur-xl sticky top-0 z-10">
+            <thead className="bg-gradient-to-r from-secondary/60 via-secondary/80 to-secondary/60 backdrop-blur-xl sticky top-0 z-10">
               <tr>
                 <th
-                  className={`px-6 py-4 text-left font-bold tracking-wide ${sortProps.orderId.className}`}
+                  className={`px-6 py-4 text-left font-bold  tracking-wide ${sortProps.orderId.className}`}
                 >
                   <div
-                    className="flex items-center gap-2"
+                    className="flex items-center gap-2 text-primary/50"
                     onClick={sortProps.orderId.onClick}
                   >
                     <Hash className="h-4 w-4" />
