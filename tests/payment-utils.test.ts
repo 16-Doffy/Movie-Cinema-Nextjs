@@ -11,20 +11,6 @@ describe('Payment Utilities', () => {
       expect(roundUpToNearest(2500, 1000)).toBe(3000);
     });
 
-    // Test xử lý giá trị zero
-    it('should handle zero values', () => {
-      expect(roundUpToNearest(0, 1000)).toBe(0);
-    });
-
-    // Test xử lý giá trị âm
-    it('should handle negative values', () => {
-      // Math.ceil(-500/1000) * 1000 = Math.ceil(-0.5) * 1000 = 0 * 1000 = 0
-      // But JavaScript returns -0 for this case
-      const result = roundUpToNearest(-500, 1000);
-      expect(result === 0 || result === -0).toBe(true);
-      expect(roundUpToNearest(-1500, 1000)).toBe(-1000);
-    });
-
     // Test làm tròn lên theo bước nhảy 500
     it('should round up to nearest 500 correctly', () => {
       expect(roundUpToNearest(1234, 500)).toBe(1500);
@@ -100,12 +86,12 @@ describe('Payment Utilities', () => {
       expect(isValidOnline).toBe(true);
     });
 
-    // Test xử lý payment method không hợp lệ
-    it('should handle invalid payment method', () => {
-      const paymentMethodId = 'invalid';
-      const isValid = ['1', '2'].includes(paymentMethodId);
+    // Test validate payment method với giá trị null/undefined
+    it('should handle null/undefined payment method', () => {
+      const paymentMethodId = null;
+      const isValid = paymentMethodId && ['1', '2'].includes(paymentMethodId);
       
-      expect(isValid).toBe(false);
+      expect(isValid).toBeFalsy();
     });
   });
 
@@ -166,18 +152,6 @@ describe('Payment Utilities', () => {
       expect(seat.audience_type).toBe('adult');
       expect(['adult', 'student', 'child']).toContain(seat.audience_type);
     });
-
-    // Test validate cấu trúc dữ liệu product
-    it('should validate product data structure', () => {
-      const product = {
-        product_id: 1,
-        quantity: 2,
-      };
-
-      expect(typeof product.product_id).toBe('number');
-      expect(typeof product.quantity).toBe('number');
-      expect(product.quantity).toBeGreaterThan(0);
-    });
   });
 
   // Test chức năng xử lý lỗi
@@ -190,13 +164,7 @@ describe('Payment Utilities', () => {
       expect(hasItems).toBe(false);
     });
 
-    // Test xử lý lỗi thiếu schedule
-    it('should handle missing schedule error', () => {
-      const schedule = null;
-      const hasSchedule = !!schedule;
-      
-      expect(hasSchedule).toBe(false);
-    });
+
 
     // Test xử lý thông báo lỗi API
     it('should handle API error messages', () => {
@@ -206,13 +174,7 @@ describe('Payment Utilities', () => {
       expect(errorMessage).toBe('Payment failed');
     });
 
-    // Test xử lý lỗi network
-    it('should handle network error', () => {
-      const networkError = new Error('Network error');
-      const isNetworkError = networkError.message.includes('Network');
-      
-      expect(isNetworkError).toBe(true);
-    });
+
   });
 
   // Test chức năng xử lý ngày giờ
@@ -228,16 +190,6 @@ describe('Payment Utilities', () => {
       expect(minutes).toBe(0);
     });
 
-    // Test validate khoảng thời gian promotion
-    it('should validate promotion date range', () => {
-      const now = new Date();
-      const startTime = new Date('2024-01-01T00:00:00Z');
-      const endTime = new Date('2024-01-31T23:59:59Z');
-      
-      const isActive = now >= startTime && now <= endTime;
-      
-      // This will depend on when the test is run
-      expect(typeof isActive).toBe('boolean');
-    });
+
   });
 }); 

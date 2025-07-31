@@ -29,9 +29,8 @@ const mockLocation = {
 const originalLocation = window.location;
 
 beforeAll(() => {
-  // Delete the original location property
+  // Mock window.location by replacing it entirely
   delete (window as any).location;
-  // Set our mock location
   (window as any).location = mockLocation;
 });
 
