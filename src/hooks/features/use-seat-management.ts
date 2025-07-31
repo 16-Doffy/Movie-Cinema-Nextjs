@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   CinemaRoom,
   Seat,
@@ -15,7 +15,7 @@ interface SeatLayoutCell {
   exists?: boolean;
   databaseId?: string;
   isCoupleSeat?: boolean;
-  couplePartner?: string; // ID of the partner seat for couple seats
+  couplePartner?: string;
 }
 
 interface DragArea {
@@ -81,8 +81,7 @@ export const useSeatManagement = ({
     setSeatLayout(layout);
   };
 
-  // Load existing seats for the room
-  const loadSeats = async () => {
+  const loadSeats = useCallback(async () => {
     if (!room) return;
 
     try {
@@ -149,7 +148,6 @@ export const useSeatManagement = ({
               );
 
               if (adjacentSeat) {
-                // Mark both as couple seats - check bounds for seatRow/seatCol
                 if (
                   seatRow >= 0 &&
                   seatRow < newLayout.length &&
@@ -187,24 +185,41 @@ export const useSeatManagement = ({
     } finally {
       setLoading(false);
     }
-  };
-
-  // Initialize when modal opens
+  }, [room?.id, layoutRows, layoutCols]);
   useEffect(() => {
     if (isOpen && room) {
-      initializeLayout();
-      loadSeats();
-      setError(null);
-    }
-  }, [isOpen, room, layoutRows, layoutCols]);
+      const initializeData = async () => {
+        initializeLayout();
+        await loadSeats();
+        setError(null);
+      };
 
-  // Handle mouse events for dragging
+      initializeData();
+    }
+  }, [isOpen, room?.id, layoutRows, layoutCols]);
+
+  const refreshSeatsData = useCallback(async () => {
+    if (!room) return;
+
+    try {
+      setLoading(true);
+      initializeLayout();
+      await loadSeats();
+      setError(null);
+      onUpdate?.();
+    } catch (err) {
+      setError("Failed to refresh seat data");
+      console.error("Error refreshing seats:", err);
+    } finally {
+      setLoading(false);
+    }
+  }, [room?.id, loadSeats, onUpdate]);
+
   const handleMouseDown = (
     row: number,
     col: number,
     event: React.MouseEvent
   ) => {
-    // Prevent text selection and default drag behavior
     event.preventDefault();
     event.stopPropagation();
 
@@ -605,8 +620,6 @@ export const useSeatManagement = ({
 
     try {
       setLoading(true);
-
-      // Group seats by type to create sections
       const seatsByType = selectedSeats.reduce((acc, seat) => {
         if (!acc[seat.type]) {
           acc[seat.type] = [];
@@ -615,13 +628,11 @@ export const useSeatManagement = ({
         return acc;
       }, {} as Record<number, string[]>);
 
-      // Convert to sections format for bulk API
       const sections = Object.entries(seatsByType).map(([typeId, seatIds]) => ({
         seat_type_id: parseInt(typeId),
         seat_ids: seatIds,
       }));
 
-      // Use bulk create API with proper structure
       const bulkData = {
         seat_column: layoutCols,
         sections: sections,
@@ -629,8 +640,10 @@ export const useSeatManagement = ({
       };
 
       await seatsApi.createBulk(bulkData);
-      await loadSeats(); // Reload to show created seats
-      onUpdate?.(); // Notify parent to update
+      await loadSeats();
+      clearLayout();
+      onUpdate?.();
+
       setError(null);
     } catch (err) {
       setError("Failed to create seats");
@@ -640,13 +653,14 @@ export const useSeatManagement = ({
     }
   };
 
-  // Delete seat (hard delete)
+  // Delete seat (soft delete)
   const handleDeleteSeat = async (databaseId: string) => {
     try {
       setLoading(true);
-      await seatsApi.hardDelete(databaseId);
+      await seatsApi.softDelete(databaseId);
       await loadSeats();
       onUpdate?.();
+      setError(null);
     } catch (err) {
       setError("Failed to delete seat");
       console.error("Error deleting seat:", err);
@@ -761,5 +775,6 @@ export const useSeatManagement = ({
     handleCreateSeats,
     handleDeleteSeat,
     getCellStyle,
+    refreshSeatsData, // New refresh function
   };
 };
