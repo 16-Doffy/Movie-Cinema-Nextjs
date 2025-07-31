@@ -105,8 +105,9 @@ export function MemberBenefits({
 
       const response = await promotionsApi.getAll(token, {
         is_active: true,
-        exchange: score, // Filter promotions where exchange <= userScore (user has enough points)
-        take: 50, // Get up to 50 promotions
+        exchangeTo: score,
+        exchangeFrom: 0,
+        take: 50,
       });
 
       setAvailablePromotions(response.data);
