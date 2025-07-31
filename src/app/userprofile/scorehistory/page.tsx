@@ -17,7 +17,7 @@ export default function ScoreHistoryPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [token, setToken] = useState<string | null>(null);
-  const itemsPerPage = 6; // Match with booking history page
+  const itemsPerPage = 6; 
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -76,13 +76,16 @@ export default function ScoreHistoryPage() {
     }
   };
 
+  useEffect(() => {
+  if (!token) return;
+
   const fetchProfile = async () => {
     try {
       const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
         method: 'GET',
         headers: {
-          'accept': '*/*',
-          'Authorization': `Bearer ${token}`,
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
         },
       });
 
@@ -92,6 +95,9 @@ export default function ScoreHistoryPage() {
       console.error('Failed to fetch profile', err);
     }
   };
+
+  fetchProfile();
+}, [token]);
 
   return (
     <div className="min-h-screen relative overflow-hidden center bg-gradient-to-br from-primary/8 via-background to-primary/12">
@@ -112,7 +118,7 @@ export default function ScoreHistoryPage() {
             />
           </div>
           <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8">
-            Total Score: {userScore}
+            User Score: {userScore}
           </h4>
         </div>
 
@@ -179,19 +185,52 @@ export default function ScoreHistoryPage() {
 
                 {/* Page Numbers */}
                 <div className="flex gap-2">
-                  {[...Array(totalPages)].map((_, index) => (
-                    <button
-                      key={index + 1}
-                      onClick={() => loadPoints(index + 1)}
-                      className={`w-8 h-8 rounded-lg ${
-                        currentPage === index + 1
-                          ? 'bg-primary text-white'
-                          : 'bg-black/40 text-white hover:bg-primary/60'
-                      }`}
-                    >
-                      {index + 1}
-                    </button>
-                  ))}
+                  {(() => {
+                    const pages = [];
+                    if (totalPages <= 5) {
+                      // If 5 or fewer pages, show all
+                      for (let i = 1; i <= totalPages; i++) {
+                        pages.push(i);
+                      }
+                    } else {
+                      // Always show first page
+                      pages.push(1);
+                      
+                      if (currentPage > 3) {
+                        pages.push('...');
+                      }
+                      
+                      // Show current page and neighbors
+                      for (let i = Math.max(2, currentPage - 1); i <= Math.min(currentPage + 1, totalPages - 1); i++) {
+                        pages.push(i);
+                      }
+                      
+                      if (currentPage < totalPages - 2) {
+                        pages.push('...');
+                      }
+                      
+                      // Always show last page
+                      pages.push(totalPages);
+                    }
+
+                    return pages.map((page, index) => 
+                      page === '...' ? (
+                        <span key={`ellipsis-${index}`} className="px-2 text-white">...</span>
+                      ) : (
+                        <button
+                          key={page}
+                          onClick={() => loadPoints(page as number)}
+                          className={`w-8 h-8 rounded-lg ${
+                            currentPage === page
+                              ? 'bg-primary text-white'
+                              : 'bg-black/40 text-white hover:bg-primary/60'
+                          }`}
+                        >
+                          {page}
+                        </button>
+                      )
+                    );
+                  })()}
                 </div>
 
                 {/* Next Page Button */}

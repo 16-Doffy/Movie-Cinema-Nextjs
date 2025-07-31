@@ -37,6 +37,7 @@ export default function SeatManagement() {
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRoom, setSelectedRoom] = useState<string>("all");
+  const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
 
   // Modal states
   const [showBulkForm, setShowBulkForm] = useState(false);
@@ -64,18 +65,22 @@ export default function SeatManagement() {
   });
 
   // Load data
-  const loadData = async () => {
+  const loadData = async (roomId: number | null) => {
+    if (roomId === null) {
+      setError("Room ID is required to load data.");
+      return;
+    }
+
     try {
       setLoading(true);
-      
-      // Try both endpoints to see which one works
+
       let seatsData;
       try {
-        seatsData = await seatsApi.getAll();
+        seatsData = await seatsApi.getByRoomId(roomId);
       } catch (seatError) {
         seatsData = await seatsApi.getUser();
       }
-      
+
       const [roomsData, seatTypesData] = await Promise.all([
         cinemaRoomsApi.getAll(),
         seatTypesApi.getAll(),
@@ -84,7 +89,6 @@ export default function SeatManagement() {
       setSeats(seatsData || []);
       setRooms(roomsData?.data?.filter((r: any) => !r.is_deleted) || []);
       setSeatTypes(seatTypesData || []);
-
       setError(null);
     } catch (err) {
       setError("Failed to load data: " + (err as Error).message);
@@ -93,9 +97,13 @@ export default function SeatManagement() {
     }
   };
 
-  useEffect(() => {
-    loadData(); 
-  }, []);
+
+useEffect(() => {
+  if (selectedRoomId !== null) {
+    loadData(selectedRoomId);
+  }
+}, [selectedRoomId]);
+
 
   // Filter seats
   const filteredSeats = seats.filter((seat) => {
@@ -121,7 +129,7 @@ export default function SeatManagement() {
     try {
       setLoading(true);
       await seatsApi.createBulk(bulkFormData);
-      await loadData();
+      await loadData(selectedRoomId);
       setShowBulkForm(false);
       setBulkFormData({
         seat_column: 8,
@@ -162,33 +170,40 @@ export default function SeatManagement() {
   };
 
   const handleBulkUpdate = async () => {
-    if (selectedSeats.length === 0 || !bulkUpdateData.seat_type_id) {
-      setError("Please select seats and a seat type");
-      return;
-    }
+  if (selectedSeats.length === 0 || !bulkUpdateData.seat_type_id) {
+    setError("Please select seats and a seat type");
+    console.warn("Validation failed: missing seat or type");
+    return;
+  }
 
-    try {
-      setLoading(true);
+  try {
+    console.log("Updating with:", selectedSeats, bulkUpdateData.seat_type_id);
+    setLoading(true);
 
-      const updateData: BulkSeatOperationDto = {
-        seat_ids: selectedSeats,
-        updates: {
-          seat_type_id: bulkUpdateData.seat_type_id,
-        },
-      };
+    const updateData: BulkSeatOperationDto = {
+      seat_ids: selectedSeats,
+      updates: {
+        seat_type_id: bulkUpdateData.seat_type_id,
+      },
+    };
 
-      await seatsApi.bulkUpdate(updateData);
-      await loadData();
-      setShowBulkUpdateModal(false);
-      setSelectedSeats([]);
-      setBulkUpdateData({ seat_type_id: "" });
-      setError(null);
-    } catch (err) {
-      setError("Failed to update seats: " + (err as Error).message);
-    } finally {
-      setLoading(false);
-    }
-  };
+    console.log("Sending to API:", updateData);
+    const result = await seatsApi.bulkUpdate(updateData);
+    console.log("Update result:", result);
+
+    await loadData(selectedRoomId);
+    setShowBulkUpdateModal(false);
+    setSelectedSeats([]);
+    setBulkUpdateData({ seat_type_id: "" });
+    setError(null);
+  } catch (err) {
+    console.error("Bulk update error:", err);
+    setError("Failed to update seats: " + (err as Error).message);
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   const handleBulkDelete = async () => {
     if (selectedSeats.length === 0) {
@@ -211,7 +226,7 @@ export default function SeatManagement() {
       };
       
       await seatsApi.bulkDelete(deleteData);
-      await loadData();
+      await loadData(selectedRoomId);
       setShowBulkDeleteModal(false);
       setSelectedSeats([]);
       setError(null);
@@ -300,7 +315,7 @@ export default function SeatManagement() {
             Create Seats
           </Button>
           <Button
-            onClick={loadData}
+            onClick={() => loadData(selectedRoomId)}
             variant="outline"
             aria-label="Refresh data"
           >

@@ -60,13 +60,15 @@ export default function BookingHistoryPage() {
 //   { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
 // ];
 
-interface DecodedToken {
-  account_id: string;
-  username: string;
-  role_id: number;
-  iat: number;
-  exp: number;
-}
+
+//for api bug fix
+// interface DecodedToken {
+//   account_id: string;
+//   username: string;
+//   role_id: number;
+//   iat: number;
+//   exp: number;
+// }
   
 const handleClick = (id: string) => {
   // console.log('Navigating to:', `/tickets/${id}`); // for debugging
@@ -87,14 +89,6 @@ const [ticketPage, setTicketPage] = useState(1); // for score history API
 const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
 
 // const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
-
-
-// Add this function to handle pagination
-const loadMoreTickets = (page: number) => {
-  if (page < 1 || page > totalPages) return;
-  fetchTickets(historyTab, page);
-};
-
 
 
 // const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
@@ -311,6 +305,87 @@ useEffect(() => {
           </div>
         )}
       </div>
+      {/* Pagination Controls */}
+      {activeTab === 'history' && totalPages > 1 && (
+        <div className="flex justify-center gap-2 mt-6">
+          {/* Previous Page Button */}
+          <button
+            onClick={() => fetchTickets(historyTab, currentPage - 1)}
+            disabled={currentPage === 1}
+            className={`px-3 py-1 rounded-lg ${
+              currentPage === 1 
+                ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                : 'bg-primary text-white hover:bg-primary/80'
+            }`}
+          >
+            Previous
+          </button>
+
+          {/* Page Numbers */}
+          <div className="flex gap-2">
+            {(() => {
+              const pages = [];
+              if (totalPages <= 5) {
+                // If 5 or fewer pages, show all
+                for (let i = 1; i <= totalPages; i++) {
+                  pages.push(i);
+                }
+              } else {
+                // Always show first page
+                pages.push(1);
+                
+                if (currentPage > 3) {
+                  pages.push('...');
+                }
+                
+                // Show current page and neighbors
+                for (let i = Math.max(2, currentPage - 1); i <= Math.min(currentPage + 1, totalPages - 1); i++) {
+                  pages.push(i);
+                }
+                
+                if (currentPage < totalPages - 2) {
+                  pages.push('...');
+                }
+                
+                // Always show last page
+                pages.push(totalPages);
+              }
+
+              return pages.map((page, index) => 
+                page === '...' ? (
+                  <span key={`ellipsis-${index}`} className="px-2 text-white">...</span>
+                ) : (
+                  <button
+                    key={page}
+                    onClick={() => fetchTickets(historyTab, page as number)}
+                    className={`w-8 h-8 rounded-lg ${
+                      currentPage === page
+                        ? 'bg-primary text-white'
+                        : 'bg-black/40 text-white hover:bg-primary/60'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                )
+              );
+            })()}
+          </div>
+
+          {/* Next Page Button */}
+          <button
+            onClick={() => fetchTickets(historyTab, currentPage + 1)}
+            disabled={currentPage === totalPages}
+            className={`px-3 py-1 rounded-lg ${
+              currentPage === totalPages
+                ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                : 'bg-primary text-white hover:bg-primary/80'
+            }`}
+          >
+            Next
+          </button>
+        </div>
+      )}
+      {/* End of Pagination Controls */}
   </div>
 
   {/* Navigation and Content Layout */}
@@ -374,56 +449,11 @@ useEffect(() => {
         )}
       </div>
 
-      {/* Pagination Controls - Add this section */}
-      {activeTab === 'history' && totalPages > 1 && (
-  <div className="flex justify-center gap-2 mt-6">
-    {/* Previous Page Button */}
-    <button
-      onClick={() => fetchTickets(historyTab, currentPage - 1)}
-      disabled={currentPage === 1}
-      className={`px-3 py-1 rounded-lg ${
-        currentPage === 1 
-          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-          : 'bg-primary text-white hover:bg-primary/80'
-      }`}
-    >
-      Previous
-    </button>
-
-    {/* Page Numbers */}
-    <div className="flex gap-2">
-      {[...Array(totalPages)].map((_, index) => (
-        <button
-          key={index + 1}
-          onClick={() => fetchTickets(historyTab, index + 1)}
-          className={`w-8 h-8 rounded-lg ${
-            currentPage === index + 1
-              ? 'bg-primary text-white'
-              : 'bg-black/40 text-white hover:bg-primary/60'
-          }`}
-        >
-          {index + 1}
-        </button>
-      ))}
+      
     </div>
-
-    {/* Next Page Button */}
-    <button
-      onClick={() => fetchTickets(historyTab, currentPage + 1)}
-      disabled={currentPage === totalPages}
-      className={`px-3 py-1 rounded-lg ${
-        currentPage === totalPages
-          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-          : 'bg-primary text-white hover:bg-primary/80'
-      }`}
-    >
-      Next
-    </button>
+    
   </div>
-)}
-      {/* End of Pagination Controls */}
-    </div>
-  </div>
+  
 </div>
       </div>
     

@@ -40,6 +40,7 @@ export default function RoomForm({
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const [globalError, setGlobalError] = useState("");
 
   // Reset form when editing room changes
   useEffect(() => {
@@ -76,13 +77,10 @@ export default function RoomForm({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-
-    // Clear error when user starts typing
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
+  const { name, value } = e.target;
+  setFormData((prev) => ({ ...prev, [name]: value }));
+  setErrors((prev) => ({ ...prev, [name]: "" }));
+  setGlobalError(""); // clear backend error on input
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -95,7 +93,6 @@ export default function RoomForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Validate all fields
     const newErrors: Record<string, string> = {};
     Object.keys(formData).forEach((key) => {
       const error = validateField(key, formData[key as keyof typeof formData]);
@@ -108,9 +105,15 @@ export default function RoomForm({
     setTouched({ cinema_room_name: true });
 
     if (Object.keys(newErrors).length === 0) {
-      await onSubmit(formData);
+      try {
+        await onSubmit(formData);
+        setGlobalError(""); // Clear error if successful
+      } catch (err: any) {
+        setGlobalError(err.message || "Something went wrong");
+      }
     }
   };
+
 
   const handleClose = () => {
     setFormData({ cinema_room_name: "" });
@@ -121,7 +124,7 @@ export default function RoomForm({
 
   if (!isOpen) return null;
 
-  const isValid = !errors.cinema_room_name && formData.cinema_room_name.trim();
+  const isValid = !errors.cinema_room_name && formData.cinema_room_name.trim() && !globalError;
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -183,7 +186,7 @@ export default function RoomForm({
                 onBlur={handleBlur}
                 placeholder="Enter room name (e.g., Room A, Hall 1, IMAX Theater)"
                 className={`transition-all ${
-                  errors.cinema_room_name && touched.cinema_room_name
+                  (errors.cinema_room_name && touched.cinema_room_name) || globalError
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                     : isValid
                     ? "border-green-500 focus:border-green-500 focus:ring-green-500/20"
@@ -202,6 +205,11 @@ export default function RoomForm({
                       {errors.cinema_room_name}
                     </span>
                   </>
+                ) : globalError ? (
+                  <>
+                    <AlertCircle className="h-4 w-4 text-red-500" />
+                    <span className="text-sm text-red-500">{globalError}</span>
+                  </>
                 ) : isValid ? (
                   <>
                     <CheckCircle className="h-4 w-4 text-green-500" />
@@ -218,6 +226,7 @@ export default function RoomForm({
                   </>
                 ) : null}
               </div>
+
             </div>
 
             {/* Preview */}
