@@ -12,6 +12,9 @@ import {
   CheckCircle,
   Clock,
   XCircle,
+  Grid3X3,
+  List,
+  Eye,
 } from "lucide-react";
 import { OrderStatusWithAll } from "@/api/modules/orders";
 
@@ -21,11 +24,13 @@ interface OrderFiltersProps {
   startDate: string;
   endDate: string;
   paymentMethodFilter: string;
+  viewMode: "grid" | "list";
   onSearchChange: (value: string) => void;
   onStatusChange: (status: OrderStatusWithAll) => void;
   onDateRangeChange: (startDate: string, endDate: string) => void;
   onPaymentMethodChange: (method: string) => void;
   onClearFilters: () => void;
+  onViewModeChange: (mode: "grid" | "list") => void;
 }
 
 const statusOptions = [
@@ -114,11 +119,13 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
   startDate,
   endDate,
   paymentMethodFilter,
+  viewMode,
   onSearchChange,
   onStatusChange,
   onDateRangeChange,
   onPaymentMethodChange,
   onClearFilters,
+  onViewModeChange,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const hasActiveFilters =
@@ -169,12 +176,42 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
+            {/* View Mode Toggle */}
+            <div className="flex items-center gap-1 glass-effect rounded-lg border border-gray-600/50 overflow-hidden">
+              <button
+                onClick={() => onViewModeChange("grid")}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                className={`p-2 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
+                  viewMode === "grid"
+                    ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
+                    : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
+                }`}
+              >
+                <Grid3X3 className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => onViewModeChange("list")}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                className={`p-2 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
+                  viewMode === "list"
+                    ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
+                    : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
+                }`}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
+
             {hasActiveFilters && (
-              <div className="flex items-center gap-2 glass-effect px-3 py-1 rounded-lg border border-orange-500/30">
-                <Sparkles className="h-4 w-4 text-orange-400" />
-                <span className="text-orange-300 text-sm font-medium">
-                  {activeFiltersCount} Active
-                </span>
+              <div className="flex items-end animate-slide-up animation-delay-400">
+                <button
+                  onClick={onClearFilters}
+                  className=" flex items-center px-3 py-3 rounded-xl bg-gradient-to-r from-red-600/20 to-red-700/20 border border-red-500/30 text-red-300 font-medium hover:from-red-600/30 hover:to-red-700/30 hover:border-red-500/50 transition-all duration-300 transform hover:scale-105 glass-effect w-full justify-center enhanced-button"
+                >
+                  <RotateCcw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300" />
+                </button>
               </div>
             )}
             <button
@@ -205,7 +242,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
             <div className="relative group animate-slide-up">
               <label
                 htmlFor="search-orders"
-                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+                className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
               >
                 <Search className="w-4 h-4 text-blue-400" />
                 Search Orders
@@ -237,7 +274,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
             <div className="relative group animate-slide-up animation-delay-100">
               <label
                 htmlFor="status-filter"
-                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+                className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
               >
                 <Badge className="w-4 h-4 text-green-400" />
                 Order Status
@@ -279,7 +316,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
             <div className="relative group animate-slide-up animation-delay-200">
               <label
                 htmlFor="payment-method-filter"
-                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+                className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
               >
                 <CreditCard className="w-4 h-4 text-purple-400" />
                 Payment Method
@@ -310,7 +347,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
 
             {/* Enhanced Date Range */}
             <div className="md:col-span-2 lg:col-span-1 animate-slide-up animation-delay-300">
-              <label className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <label className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-indigo-400" />
                 Date Range
               </label>
@@ -356,23 +393,6 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                 </div>
               </div>
             </div>
-
-            {/* Enhanced Clear Filters Button */}
-            {hasActiveFilters && (
-              <div className="flex items-end animate-slide-up animation-delay-400">
-                <button
-                  onClick={onClearFilters}
-                  className="group flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-red-600/20 to-red-700/20 border border-red-500/30 text-red-300 font-medium hover:from-red-600/30 hover:to-red-700/30 hover:border-red-500/50 transition-all duration-300 transform hover:scale-105 glass-effect w-full justify-center enhanced-button"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
-                  <div className="relative flex items-center gap-2">
-                    <RotateCcw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300" />
-                    <span>Clear All Filters</span>
-                    <Sparkles className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>

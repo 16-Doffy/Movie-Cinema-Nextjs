@@ -13,7 +13,6 @@ import {
   Hash,
   Crown,
   Award,
-  CreditCard,
 } from "lucide-react";
 
 interface OrderTableProps {
@@ -177,38 +176,6 @@ const OrderTableRow = memo(
           </div>
         </td>
 
-        {/* Payment Method */}
-        <td className="px-6 py-4 whitespace-nowrap">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-gradient-to-br from-yellow-500/20 to-orange-400/20 rounded-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
-              <CreditCard className="h-4 w-4 text-yellow-400" />
-            </div>
-            <div>
-              <div
-                className={
-                  "font-bold transition-colors " +
-                  (methodName === "MoMo"
-                    ? "text-pink-400"
-                    : methodName === "Paypal" ||
-                      methodName === "Visa" ||
-                      methodName === "ZaloPay"
-                    ? "text-blue-400"
-                    : methodName === "VNPay"
-                    ? "text-yellow-400"
-                    : methodName === "Cash"
-                    ? "text-green-400"
-                    : "text-gray-400")
-                }
-              >
-                {methodName}
-              </div>
-              <div className="text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
-                Payment Method
-              </div>
-            </div>
-          </div>
-        </td>
-
         {/* Total */}
         <td className="px-6 py-4 whitespace-nowrap">
           <div className="flex items-center gap-2">
@@ -220,7 +187,24 @@ const OrderTableRow = memo(
                 {formatCurrency(order.total_prices)}
               </div>
               <div className="text-xs text-gray-500 group-hover:text-gray-400 transition-colors">
-                Total Amount
+                <div
+                  className={
+                    "font-bold transition-colors " +
+                    (methodName === "MoMo"
+                      ? "text-[#D82D8B]"
+                      : methodName === "Paypal" ||
+                        methodName === "Visa" ||
+                        methodName === "ZaloPay"
+                      ? "text-blue-400"
+                      : methodName === "VNPay"
+                      ? "text-indigo-400"
+                      : methodName === "Cash"
+                      ? "text-gray-400"
+                      : "text-gray-400")
+                  }
+                >
+                  {methodName}
+                </div>
               </div>
             </div>
           </div>
@@ -387,13 +371,7 @@ const OrderTable: React.FC<OrderTableProps> = ({
                     {sortProps.movie.icon}
                   </div>
                 </th>
-                {/* Cột Payment Method mới */}
-                <th className="px-6 py-4 text-left font-bold text-gray-300 tracking-wide">
-                  <div className="flex items-center gap-2">
-                    <CreditCard className="h-4 w-4" />
-                    <span>Payment</span>
-                  </div>
-                </th>
+
                 <th className="px-6 py-4 text-left font-bold text-gray-300 tracking-wide">
                   <div className="flex items-center gap-2">
                     <DollarSign className="h-4 w-4" />

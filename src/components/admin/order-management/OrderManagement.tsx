@@ -9,7 +9,6 @@ import {
   OrderHeader,
   OrderFilters,
 } from "./index";
-import ViewModeToggle from "./ViewModeToggle";
 import { CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { TrendingUp } from "lucide-react";
@@ -126,10 +125,9 @@ const OrderManagement: React.FC = () => {
               onDateRangeChange={setDateFilter}
               onPaymentMethodChange={setPaymentMethodFilter}
               onClearFilters={clearFilters}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
             />
-          </div>
-          <div className="flex-shrink-0">
-            <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
         </div>
 
