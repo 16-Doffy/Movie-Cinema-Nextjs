@@ -32,10 +32,14 @@ export function usePayment() {
         .filter((item) => item.type === "ticket")
         .map((item) => {
           const nameStr = typeof item.name === "string" ? item.name : "";
+          // Parse seat information from name format: "A5 - Standard"
+          const seatPart = nameStr.split(" - ")[0]; // Get "A5" part
+          const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/); // Match letter(s) and number(s)
+
           return {
             id: item.id as string,
-            seat_row: String(nameStr.split(" - ")[0].slice(0, 1)),
-            seat_column: String(nameStr.split(" - ")[0].slice(1)),
+            seat_row: seatMatch ? seatMatch[1] : "N/A", // Extract letter part (A, B, etc.)
+            seat_column: seatMatch ? seatMatch[2] : "N/A", // Extract number part (1, 2, etc.)
             audience_type: item.audience_type || "adult",
           };
         });
@@ -100,23 +104,23 @@ export function usePayment() {
           );
           return;
         }
-        
+
         // For cash payments or successful online payments, return order data
         const confirmationData = {
           id: `ORDER_${Date.now()}`,
-          total_prices: String(totalPrice),
+          total_prices: `${totalPrice.toLocaleString("vi-VN")} VND`,
           status: "success",
           created_at: new Date().toISOString(),
           payment_method: {
             name: paymentMethodId === "1" ? "Cash" : "Online Payment",
-            type: paymentMethodId === "1" ? "cash" : "online"
+            type: paymentMethodId === "1" ? "cash" : "online",
           },
           schedule: {
             movie: selectedSchedule.movie,
             show_time: selectedSchedule.start_movie_time,
             cinema_room: {
-              name: `Room ${selectedSchedule.cinema_room_id}`
-            }
+              name: `Room ${selectedSchedule.cinemaRoom.id}`,
+            },
           },
           seats: ticketSeats.map((seat, index) => ({
             seat_row: seat.seat_row,
@@ -124,30 +128,34 @@ export function usePayment() {
             audience_type: seat.audience_type,
             ticket_type: {
               ticket_name: "Standard",
-              price: cart.find(item => item.id === seat.id)?.price || 0
-            }
+              price: cart.find((item) => item.id === seat.id)?.price || 0,
+            },
           })),
           orderExtras: cart
             .filter((item) => item.type === "product")
             .map((item) => ({
               product: {
                 name: item.name,
-                type: "Food & Beverage"
+                type: "Food & Beverage",
               },
               quantity: item.quantity,
-              unit_price: String(item.price)
+              unit_price: String(item.price),
             })),
           qr_code: paymentMethodId !== "1" ? `QR_${Date.now()}` : undefined,
-          customer: customerId ? {
-            username: customerId,
-            email: ""
-          } : undefined,
-          promotion: selectedPromotion ? {
-            title: selectedPromotion.title,
-            discount: selectedPromotion.discount || 0
-          } : undefined
+          customer: customerId
+            ? {
+                username: customerId,
+                email: "",
+              }
+            : undefined,
+          promotion: selectedPromotion
+            ? {
+                title: selectedPromotion.title,
+                discount: selectedPromotion.discount || 0,
+              }
+            : undefined,
         };
-        
+
         onSuccess(confirmationData);
       }
     } catch (error) {

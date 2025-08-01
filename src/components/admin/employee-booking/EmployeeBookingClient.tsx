@@ -252,13 +252,19 @@ export function EmployeeBookingClient() {
       )}
 
       {/* Employee Booking Confirmation Modal */}
-      {showConfirmationModal && orderData && (
+      {showConfirmationModal && (
         <EmployeeBookingConfirmationModal
           isOpen={showConfirmationModal}
           onClose={handleCloseConfirmation}
-          orderData={orderData}
+          cart={cart}
+          selectedSchedule={selectedSchedule}
+          selectedMovie={selectedMovie}
+          totalPrice={getTotalPrice()}
+          customerId={customerId}
+          selectedPaymentMethod={selectedPaymentMethod}
+          selectedPromotion={selectedPromotion}
           formatCurrency={(amount) =>
-            `$${parseFloat(String(amount)).toFixed(2)}`
+            `${parseFloat(String(amount)).toLocaleString('vi-VN')} VND`
           }
           formatDate={(dateString) => new Date(dateString).toLocaleString()}
         />
