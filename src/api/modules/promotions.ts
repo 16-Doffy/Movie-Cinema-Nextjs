@@ -142,7 +142,7 @@ export const promotionsApi = {
 
   delete: async (id: string, token: string): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl(`/promotion/${id}`), {
+      return await fetcher(buildUrl(`/promotion/${id}/toggle-status`), {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -162,7 +162,7 @@ export const promotionsApi = {
    */
   restore: async (id: string, token: string): Promise<{ message: string }> => {
     try {
-      return await fetcher(buildUrl(`/promotion/${id}/restore`), {
+      return await fetcher(buildUrl(`/promotion/${id}/toggle-status`), {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,

@@ -13,7 +13,13 @@ interface PromotionCardProps {
   promotion: Promotion;
   onEdit: (promotion: Promotion) => void;
   onDelete: (promotionId: string) => void;
-  onRestore: (promotionId: string) => void;
+  onRestore?: (promotionId: string) => void;
+  actionLoading?: {
+    create: boolean;
+    update: boolean;
+    delete: string | null;
+    restore?: string | null;
+  };
 }
 
 const PromotionCard = ({
@@ -21,6 +27,7 @@ const PromotionCard = ({
   onEdit,
   onDelete,
   onRestore,
+  actionLoading,
 }: PromotionCardProps) => {
   const getStatus = (startTime: number, endTime: number, isActive: boolean) => {
     const now = new Date().getTime();
@@ -53,6 +60,10 @@ const PromotionCard = ({
 
   const promotionType = promotion.promotionType;
 
+  // Loading states
+  const isDeleting = actionLoading?.delete === promotion.id.toString();
+  const isRestoring = actionLoading?.restore === promotion.id.toString();
+
   return (
     <div className="glass-effect rounded-xl p-6 hover-lift animate-fade-in hover:glass-effect-neon transition-all duration-300">
       <div className="flex items-start justify-between mb-4">
@@ -72,19 +83,37 @@ const PromotionCard = ({
           </button>
           {status === "inactive" ? (
             <button
-              onClick={() => onRestore(promotion.id.toString())}
+              onClick={() => onRestore?.(promotion.id.toString())}
               aria-label="Restore Promotion"
-              className="p-2 text-muted-foreground hover:text-green-600 transition-colors duration-200"
+              disabled={isRestoring || !onRestore}
+              className={`p-2 transition-colors duration-200 ${
+                isRestoring || !onRestore
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "text-muted-foreground hover:text-green-600"
+              }`}
             >
-              <RotateCcw className="w-4 h-4" />
+              {isRestoring ? (
+                <div className="w-4 h-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <RotateCcw className="w-4 h-4" />
+              )}
             </button>
           ) : (
             <button
               onClick={() => onDelete(promotion.id.toString())}
               aria-label="Delete Promotion"
-              className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
+              disabled={isDeleting}
+              className={`p-2 transition-colors duration-200 ${
+                isDeleting
+                  ? "text-gray-400 cursor-not-allowed"
+                  : "text-muted-foreground hover:text-destructive"
+              }`}
             >
-              <Trash2 className="w-4 h-4" />
+              {isDeleting ? (
+                <div className="w-4 h-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <Trash2 className="w-4 h-4" />
+              )}
             </button>
           )}
         </div>
