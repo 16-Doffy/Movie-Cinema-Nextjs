@@ -326,7 +326,10 @@ export interface EmployeeBookingSchedule {
   end_movie_time: string;
   is_deleted?: boolean;
   movie: EmployeeBookingMovie;
-  cinema_room_id: number;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
   version?: {
     id: number;
     name: string;

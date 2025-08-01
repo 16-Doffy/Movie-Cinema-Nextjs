@@ -2,7 +2,10 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, CheckCircle, Clock, Film, Monitor } from "lucide-react";
 import { WeeklyScheduleSelector } from "./WeeklyScheduleSelector";
-import type { EmployeeBookingMovie, EmployeeBookingSchedule } from "@/api/types";
+import type {
+  EmployeeBookingMovie,
+  EmployeeBookingSchedule,
+} from "@/api/types";
 import { formatVietnameseDate, formatVietnameseTime } from "@/lib/utils";
 import Image from "next/image";
 
@@ -14,7 +17,6 @@ interface MovieSelectionProps {
   availableDates: string[];
   selectedMovie: EmployeeBookingMovie | null;
   selectedSchedule: EmployeeBookingSchedule | null;
-  getCinemaRoomName: (roomId: number) => string;
   onDateSelection: (date: string) => void;
   onMovieSelect: (movie: EmployeeBookingMovie) => void;
   onScheduleSelect: (schedule: EmployeeBookingSchedule) => void;
@@ -29,7 +31,7 @@ export const MovieSelection = ({
   availableDates,
   selectedMovie,
   selectedSchedule,
-  getCinemaRoomName,
+
   onDateSelection,
   onMovieSelect,
   onScheduleSelect,
@@ -220,7 +222,7 @@ export const MovieSelection = ({
                               <div className="flex items-center gap-2">
                                 <Monitor className="h-3.5 w-3.5 text-gray-400" />
                                 <span className="text-xs text-gray-400 font-medium">
-                                  {getCinemaRoomName(schedule.cinema_room_id)}
+                                  {schedule.cinemaRoom.name}
                                 </span>
                               </div>
                               {schedule.version?.name && (
