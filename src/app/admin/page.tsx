@@ -15,7 +15,6 @@ import {
   Building,
   Package,
   Tag,
-  BarChart3,
   RefreshCw,
   ExternalLink,
 } from "lucide-react";
@@ -280,14 +279,7 @@ function QuickActionsSection() {
       color: "from-red-500 to-red-600",
       bgColor: "from-red-50 to-red-100",
     },
-    {
-      title: "Advanced Analytics",
-      description: "Detailed reports and business insights",
-      href: "/admin/analytics",
-      icon: BarChart3,
-      color: "from-emerald-500 to-emerald-600",
-      bgColor: "from-emerald-50 to-emerald-100",
-    },
+
   ];
 
   return (
