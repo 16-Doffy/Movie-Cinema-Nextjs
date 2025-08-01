@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
+import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import {
   Plus,
   Search,
@@ -34,6 +35,7 @@ import { movieServerApi } from "@/api/modules/movies-server";
 import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
 import { Movie } from "@/api/modules/movies";
 import { CinemaRoom } from "@/api/types";
+import toast from "react-hot-toast";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -64,6 +66,25 @@ export default function ScheduleManagementClient() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [cinemaRooms, setCinemaRooms] = useState<CinemaRoom[]>([]);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // Confirmation modal states
+  const [confirmationModal, setConfirmationModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void | Promise<void>;
+    variant: "danger" | "warning" | "info" | "success";
+    confirmText: string;
+    icon: "delete" | "restore" | "warning" | "info" | "success" | "error";
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: () => {},
+    variant: "warning",
+    confirmText: "Confirm",
+    icon: "warning",
+  });
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -172,20 +193,44 @@ export default function ScheduleManagementClient() {
 
   const handleDelete = useCallback(
     async (id: number) => {
-      if (window.confirm("Are you sure you want to delete this schedule?")) {
-        await softDeleteSchedule(id);
-      }
+      const schedule = filteredSchedules.find((s) => s.id === id);
+      const movieName = schedule?.movie?.name || "this schedule";
+
+      setConfirmationModal({
+        isOpen: true,
+        title: "Delete Schedule",
+        message: `Are you sure you want to delete the schedule for "${movieName}"? This action will move the schedule to the trash and it can be restored later.`,
+        confirmText: "Delete Schedule",
+        variant: "danger",
+        icon: "delete",
+        onConfirm: async () => {
+          await softDeleteSchedule(id);
+          setConfirmationModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
     },
-    [softDeleteSchedule]
+    [softDeleteSchedule, filteredSchedules]
   );
 
   const handleRestore = useCallback(
     async (id: number) => {
-      if (window.confirm("Are you sure you want to restore this schedule?")) {
-        await restoreSchedule(id);
-      }
+      const schedule = filteredSchedules.find((s) => s.id === id);
+      const movieName = schedule?.movie?.name || "this schedule";
+
+      setConfirmationModal({
+        isOpen: true,
+        title: "Restore Schedule",
+        message: `Are you sure you want to restore the schedule for "${movieName}"? This will make the schedule active again and available for booking.`,
+        confirmText: "Restore Schedule",
+        variant: "success",
+        icon: "restore",
+        onConfirm: async () => {
+          await restoreSchedule(id);
+          setConfirmationModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
     },
-    [restoreSchedule]
+    [restoreSchedule, filteredSchedules]
   );
 
   const handleFormSubmit = useCallback(
@@ -194,7 +239,7 @@ export default function ScheduleManagementClient() {
         editingSchedule &&
         getScheduleStatus(editingSchedule) === "completed"
       ) {
-        alert(
+        toast.error(
           "Cannot update completed schedules. This movie schedule has already finished."
         );
         setShowForm(false);
@@ -1161,6 +1206,21 @@ export default function ScheduleManagementClient() {
           onClose={() => setViewingSchedule(null)}
         />
       )}
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmationModal.isOpen}
+        onClose={() =>
+          setConfirmationModal((prev) => ({ ...prev, isOpen: false }))
+        }
+        onConfirm={confirmationModal.onConfirm}
+        title={confirmationModal.title}
+        message={confirmationModal.message}
+        confirmText={confirmationModal.confirmText}
+        variant={confirmationModal.variant}
+        icon={confirmationModal.icon}
+        loading={loading}
+      />
     </div>
   );
 }
