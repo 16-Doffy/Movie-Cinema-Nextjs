@@ -185,7 +185,7 @@ function SidebarNavigation({
     ].includes(item.href)
   );
   const adminToolsItems = filteredNavItems.filter((item: any) =>
-    ["/admin", "/admin/analytics", "/admin/user-management"].includes(item.href)
+    ["/admin", "/admin/user-management"].includes(item.href)
   );
 
   // Collapsible state

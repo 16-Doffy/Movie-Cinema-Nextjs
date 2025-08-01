@@ -23,7 +23,6 @@ export function PermissionGuard({
     isAuthenticated,
     isLoading,
     hasPermission,
-    canAccessAnalytics,
     canAccessDashboard,
   } = useAdminContext();
   const router = useRouter();
@@ -48,10 +47,6 @@ export function PermissionGuard({
       }
 
       // Check specific page permissions
-      if (pathname === "/admin/analytics" && !canAccessAnalytics) {
-        // Show permission denied for analytics
-        return;
-      }
 
       if (pathname === "/admin" && !canAccessDashboard) {
         // Show permission denied for dashboard
@@ -64,7 +59,6 @@ export function PermissionGuard({
     user,
     pathname,
     router,
-    canAccessAnalytics,
     canAccessDashboard,
     auth,
   ]);
@@ -176,14 +170,6 @@ export function PermissionGuard({
   }
 
   // Check specific page permissions
-  if (pathname === "/admin/analytics" && !canAccessAnalytics) {
-    return (
-      <PermissionDenied
-        message="Analytics dashboard access is restricted to administrators only. Contact your admin for access."
-        redirectTo="/admin/employee-booking"
-      />
-    );
-  }
 
   if (pathname === "/admin" && !canAccessDashboard) {
     return (
