@@ -60,7 +60,6 @@ export default function RoomDetailModal({
     "create" | "delete" | "update"
   >("create");
 
-  // Use the seat management hook
   const {
     loading,
     error,
@@ -83,8 +82,9 @@ export default function RoomDetailModal({
     handleCellClick,
     clearLayout,
     handleCreateSeats,
-
+    handleDeleteSeat,
     getCellStyle,
+    refreshSeatsData, // Add the refresh function
   } = useSeatManagement({
     room,
     seatTypes,
@@ -145,7 +145,10 @@ export default function RoomDetailModal({
       };
 
       await seatsApi.bulkDelete(deleteData);
-      await onUpdate?.();
+
+      // Use the refresh function to ensure complete data reload
+      await refreshSeatsData();
+
       setShowBulkDeleteModal(false);
       setSelectedExistingSeats([]);
       setError(null);
@@ -169,7 +172,10 @@ export default function RoomDetailModal({
       };
 
       await seatsApi.bulkUpdate(updateData);
-      await onUpdate?.();
+
+      // Use the refresh function to ensure complete data reload
+      await refreshSeatsData();
+
       setSelectedExistingSeats([]);
       setError(null);
     } catch (err) {
@@ -273,6 +279,20 @@ export default function RoomDetailModal({
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={refreshSeatsData}
+                disabled={loading}
+                className="text-muted-foreground hover:text-foreground glass-effect border border-border/30 hover:border-border/50"
+                aria-label="Refresh seat data"
+                title="Refresh seat data to get the latest information"
+              >
+                <RotateCcw
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -476,7 +496,7 @@ export default function RoomDetailModal({
                   <div className="space-y-2">
                     <label
                       htmlFor="layout-rows"
-                      className="block text-sm font-medium flex items-center gap-2"
+                      className="text-sm font-medium flex items-center gap-2"
                     >
                       <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                       Rows
@@ -497,7 +517,7 @@ export default function RoomDetailModal({
                   <div className="space-y-2">
                     <label
                       htmlFor="layout-columns"
-                      className="block text-sm font-medium flex items-center gap-2"
+                      className="text-sm font-medium flex items-center gap-2"
                     >
                       <div className="w-2 h-2 rounded-full bg-green-500"></div>
                       Columns
@@ -537,7 +557,7 @@ export default function RoomDetailModal({
                     <div className="space-y-2">
                       <label
                         htmlFor="seat-type-select"
-                        className="block text-sm font-medium flex items-center gap-2"
+                        className="text-sm font-medium flex items-center gap-2"
                       >
                         <div className="w-2 h-2 rounded-full bg-purple-500"></div>
                         Seat Type
@@ -603,7 +623,7 @@ export default function RoomDetailModal({
                 {interactionMode === "delete" && (
                   <>
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium flex items-center gap-2">
+                      <label className="text-sm font-medium flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-red-500"></div>
                         Delete Mode
                       </label>
@@ -662,7 +682,7 @@ export default function RoomDetailModal({
                     <div className="space-y-2">
                       <label
                         htmlFor="update-seat-type-select"
-                        className="block text-sm font-medium flex items-center gap-2"
+                        className="text-sm font-medium flex items-center gap-2"
                       >
                         <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                         New Seat Type

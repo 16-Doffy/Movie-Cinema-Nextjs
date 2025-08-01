@@ -9,7 +9,6 @@ import {
   OrderHeader,
   OrderFilters,
 } from "./index";
-import ViewModeToggle from "./ViewModeToggle";
 import { CardContent } from "@/components/ui/card";
 import { Pagination } from "@/components/ui/pagination";
 import { TrendingUp } from "lucide-react";
@@ -60,9 +59,11 @@ const OrderManagement: React.FC = () => {
   } = useOrderManagement();
 
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
-  const [repayModalOrder, setRepayModalOrder] = useState<EnhancedOrder | null>(null);
+  const [repayModalOrder, setRepayModalOrder] = useState<EnhancedOrder | null>(
+    null
+  );
   const [showRepayModal, setShowRepayModal] = useState(false);
-  
+
   const hasActiveFilters =
     searchTerm ||
     statusFilter !== "all" ||
@@ -102,24 +103,13 @@ const OrderManagement: React.FC = () => {
 
       <main className="relative container mx-auto p-6 space-y-8" role="main">
         <h1 className="sr-only">Order Management Dashboard</h1>
-        {/* Enhanced Header Card */}
-        <section
-          className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-blue-500/30 shadow-2xl shadow-blue-500/10 backdrop-blur-2xl animate-fade-in-up"
-          aria-labelledby="order-stats-heading"
-        >
-          <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
-          <div className="absolute inset-0 bg-gradient-to-br from-blue-500/15 via-transparent to-indigo-500/8" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
 
-          <div className="relative p-8 md:p-12 group">
-            <OrderHeader
-              statistics={statistics}
-              onRefresh={refreshOrders}
-              loading={loading}
-              formatCurrency={formatCurrency}
-            />
-          </div>
-        </section>
+        <OrderHeader
+          statistics={statistics}
+          onRefresh={refreshOrders}
+          loading={loading}
+          formatCurrency={formatCurrency}
+        />
 
         {/* Enhanced Filters Card */}
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -135,32 +125,24 @@ const OrderManagement: React.FC = () => {
               onDateRangeChange={setDateFilter}
               onPaymentMethodChange={setPaymentMethodFilter}
               onClearFilters={clearFilters}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
             />
-          </div>
-          <div className="flex-shrink-0">
-            <ViewModeToggle viewMode={viewMode} setViewMode={setViewMode} />
           </div>
         </div>
 
         {orders.length > 0 && (
           <div className="flex flex-col gap-2 animate-slide-up animation-delay-800">
-            <div className="flex items-center justify-between text-sm">
-              <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-blue-400" />
-                <span className="text-gray-400">
-                  Showing{" "}
-                  <span className="text-blue-400 font-bold">
-                    {orders.length}
-                  </span>{" "}
-                  of <span className="text-white font-bold">{totalItems}</span>{" "}
-                  orders
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-gray-400">
-                  Page {currentPage} of {totalPages}
-                </span>
-              </div>
+            <div className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-primary/50" />
+              <span className="text-gray-400">
+                Showing{" "}
+                <span className="text-primary/50 font-bold">
+                  {orders.length}
+                </span>{" "}
+                of <span className="text-white font-bold">{totalItems}</span>{" "}
+                orders
+              </span>
             </div>
           </div>
         )}
@@ -231,7 +213,7 @@ const OrderManagement: React.FC = () => {
         formatCurrency={formatCurrency}
         formatDate={formatDate}
       />
-      
+
       {/* Cancel Order Modal */}
       <OrderCancelModal
         open={!!cancelModalOrder}

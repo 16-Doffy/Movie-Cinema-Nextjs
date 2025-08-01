@@ -2,6 +2,7 @@
 
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   TrendingUp,
   TrendingDown,
@@ -387,8 +388,26 @@ function MovieItem({ movie, index }: { movie: any; index: number }) {
       style={staggeredAnimations.fadeIn(index, 100)}
     >
       <div className="relative">
-        <div className="w-16 h-20 bg-gradient-to-br from-muted to-muted/80 rounded-lg flex-shrink-0 shadow-lg border border-border/50 group-hover:shadow-xl group-hover:border-primary/30 transition-all duration-300" />
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="w-16 h-20 bg-gradient-to-br from-muted to-muted/80 rounded-lg flex-shrink-0 shadow-lg border border-border/50 group-hover:shadow-xl group-hover:border-primary/30 transition-all duration-300 overflow-hidden">
+          {movie.thumbnail ? (
+            <Image
+              src={movie.thumbnail}
+              alt={movie.title}
+              width={64}
+              height={80}
+              className="w-full h-full object-cover rounded-lg"
+              onError={(e) => {
+                // Hide image on error and show placeholder
+                e.currentTarget.style.display = "none";
+              }}
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <Film className="w-6 h-6 text-muted-foreground" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        </div>
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-bold text-foreground truncate group-hover:text-primary transition-colors duration-300">
@@ -397,14 +416,6 @@ function MovieItem({ movie, index }: { movie: any; index: number }) {
         <p className="text-sm text-muted-foreground">
           {movie.director} • {movie.duration}min
         </p>
-        <div className="flex items-center space-x-2 mt-2">
-          <div className="flex items-center space-x-1">
-            <Star className="w-4 h-4 text-yellow-400 fill-current" />
-            <span className="text-sm text-muted-foreground font-medium">
-              {movie.rating}
-            </span>
-          </div>
-        </div>
       </div>
       <div className="text-right">
         <div className="px-3 py-1 rounded-lg bg-primary/10 border border-primary/30">

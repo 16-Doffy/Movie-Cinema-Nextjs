@@ -36,25 +36,6 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
 }) => {
   if (!isOpen || !order) return null;
 
-  const getPaymentMethodIcon = (method: string) => {
-    switch (method?.toLowerCase()) {
-      case "cash":
-        return "💵";
-      case "momo":
-        return "📱";
-      case "paypal":
-        return "🌐";
-      case "visa":
-        return "💳";
-      case "vnpay":
-        return "🏦";
-      case "zalopay":
-        return "⚡";
-      default:
-        return "💳";
-    }
-  };
-
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-hidden animate-fade-in-up">
@@ -138,11 +119,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 <div className="space-y-2">
                   <p className="text-foreground flex items-center gap-2">
                     <span className="font-medium">Method:</span>{" "}
-                    {getPaymentMethodIcon(
-                      order.transaction?.PaymentMethod?.method_name || "Unknown"
-                    )}{" "}
-                    {order.transaction?.PaymentMethod?.method_name ||
-                      "Unknown Payment"}
+                    {order.transaction?.PaymentMethod?.method_name || "Unknown"}
                   </p>
                   {order.transaction && (
                     <>

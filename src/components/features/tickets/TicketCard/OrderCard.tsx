@@ -65,9 +65,24 @@ export const OrderCard: React.FC<TicketCardClick> = ({
               </span>
             </div>
 
-          <div className="flex items-center gap-2 bg-green-500/20 border border-green-500/30 rounded-full px-3 py-1">
-            <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-            <span className="text-green-400 font-medium text-xs">{ticket.status}</span>
+          <div
+            className={`flex items-center gap-2 border rounded-full px-3 py-1
+              ${
+                ticket.status === 'success'
+                  ? 'bg-green-500/20 border-green-500/30'
+                  : 'bg-red-500/20 border-red-500/30'
+              }`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full animate-pulse 
+                ${ticket.status === 'success' ? 'bg-green-400' : 'bg-red-400'}`}
+            ></div>
+            <span
+              className={`font-medium text-xs 
+                ${ticket.status === 'success' ? 'text-green-400' : 'text-red-400'}`}
+            >
+              {ticket.status}
+            </span>
           </div>
 
         </div>

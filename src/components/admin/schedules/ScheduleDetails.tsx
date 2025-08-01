@@ -198,7 +198,7 @@ export default function ScheduleDetails({
                   </div>
                   <div className="pl-6">
                     <p className="text-white font-medium">
-                      Room {schedule.cinema_room_id}
+                      Room {schedule.cinemaRoom.name}
                     </p>
                   </div>
                 </div>

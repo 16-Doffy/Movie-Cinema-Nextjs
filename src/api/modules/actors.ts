@@ -63,6 +63,7 @@ export const actorsApi = {
       search?: string;
       sortBy?: string;
       sortOrder?: "ASC" | "DESC";
+      is_deleted?: boolean;
       name?: string;
       stage_name?: string;
       nationality?: string;
@@ -76,6 +77,8 @@ export const actorsApi = {
       page: number;
       pageSize: number;
       totalPages: number;
+      activeCount?: number;
+      deletedCount?: number;
     };
   }> => {
     try {
@@ -93,6 +96,7 @@ export const actorsApi = {
       if (filters.date_of_birth)
         params.append("date_of_birth", filters.date_of_birth);
       if (filters.gender) params.append("gender", filters.gender);
+      if (filters.is_deleted !== undefined) params.append("is_deleted", filters.is_deleted.toString());
 
       const url = params.toString()
         ? `/actor/admin?${params.toString()}`
@@ -106,6 +110,8 @@ export const actorsApi = {
           page: data?.meta?.page || 1,
           pageSize: data?.meta?.pageSize || 10,
           totalPages: data?.meta?.totalPages || 0,
+          activeCount: data?.meta?.activeCount || 0,
+          deletedCount: data?.meta?.deletedCount || 0,
         },
       };
     } catch (error) {

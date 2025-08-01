@@ -90,6 +90,7 @@ export function useAdminMovies() {
       take: 9, // Get enough to calculate accurate metadata
       sortBy: "gerne.genre_name",
       sortOrder: "ASC" as const,
+      is_deleted: false,
     }),
     []
   );
@@ -108,6 +109,7 @@ export function useAdminMovies() {
       page: 1,
       take: 8, // Get enough to calculate accurate metadata
       sortBy: "actor.name",
+      is_deleted: false,
       sortOrder: "ASC" as const,
     }),
     []
@@ -127,6 +129,7 @@ export function useAdminMovies() {
       page: 1,
       take: 8, // Get enough to calculate accurate metadata
       sortBy: "version.name",
+      is_deleted: false,
       sortOrder: "ASC" as const,
     }),
     []

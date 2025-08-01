@@ -53,6 +53,10 @@ export interface Schedule {
   start_movie_time: Date;
   end_movie_time: Date;
   is_deleted: boolean;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
   movie: {
     id: number;
     name: string;

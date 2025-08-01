@@ -23,9 +23,9 @@ interface UseGenreManagementProps {
   };
 }
 
-export function useGenreManagement({ 
-  initialGenres = [], 
-  initialStats = { total: 0, active: 0, deleted: 0 } 
+export function useGenreManagement({
+  initialGenres = [],
+  initialStats = { total: 0, active: 0, deleted: 0 },
 }: UseGenreManagementProps = {}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
@@ -43,13 +43,19 @@ export function useGenreManagement({
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
+  const [itemsPerPage, setItemsPerPage] = useState(9);
   const [totalItems, setTotalItems] = useState(initialStats.total);
   const [totalPages, setTotalPages] = useState(0);
 
-  // Server-side data state - initialize with props
+  // Server-side data state
   const [genres, setGenres] = useState<Genre[]>(initialGenres);
-  const [hasInitialData, setHasInitialData] = useState(initialGenres.length > 0);
+  const [stats, setStats] = useState({
+    total: initialStats.total,
+    active: initialStats.active,
+    deleted: initialStats.deleted,
+    filtered: initialGenres.length,
+  });
+  const [hasFetched, setHasFetched] = useState(false);
 
   // Build server-side filters with pagination
   const filters = useMemo((): GenreFilters => {
@@ -65,23 +71,23 @@ export function useGenreManagement({
       baseFilters.search = searchTerm.trim();
     }
 
-    // Add status filter - note: genres API doesn't support is_deleted filter
-    // We'll handle this by fetching all and filtering client-side for now
-    // In a real implementation, the API should support is_deleted filtering
+    // Add status filter - now supported by backend
+    if (filterStatus === "active") {
+      baseFilters.is_deleted = false;
+    } else if (filterStatus === "deleted") {
+      baseFilters.is_deleted = true;
+    }
 
     return baseFilters;
-  }, [searchTerm, currentPage, itemsPerPage]);
+  }, [searchTerm, currentPage, itemsPerPage, filterStatus]);
 
-  // Memoized stats
-  const stats = useMemo(
-    () => ({
-      total: totalItems,
-      active: genres.filter(g => !g.is_deleted).length,
-      deleted: genres.filter(g => g.is_deleted).length,
-      filtered: genres.length,
-    }),
-    [totalItems, genres]
-  );
+  // Determine if we should use initial data (first render, page 1, no search/filter)
+  const shouldUseInitialData =
+    !hasFetched &&
+    currentPage === 1 &&
+    itemsPerPage === 9 &&
+    !searchTerm.trim() &&
+    filterStatus === "active";
 
   // Memoized callbacks
   const handleCreateClick = useCallback(() => {
@@ -110,54 +116,50 @@ export function useGenreManagement({
       setError(null);
 
       const response = await movieApi.getAllGenresAdmin(filters);
-      const allGenres = response.data;
-      
-      // Apply client-side status filtering since API doesn't support is_deleted filter
-      let filteredGenres = allGenres;
-      if (filterStatus === "active") {
-        filteredGenres = allGenres.filter((g) => !g.is_deleted);
-      } else if (filterStatus === "deleted") {
-        filteredGenres = allGenres.filter((g) => g.is_deleted);
-      }
-      
-      setGenres(filteredGenres);
+      const genres = response.data;
+
+      setGenres(genres);
       setTotalItems(response.meta.total);
       setTotalPages(response.meta.totalPages);
       setCurrentPage(response.meta.page);
       setItemsPerPage(response.meta.pageSize);
-      setHasInitialData(true);
+      setStats({
+        total: response.meta.total,
+        active: response.meta.activeCount || 0,
+        deleted: response.meta.deletedCount || 0,
+        filtered: genres.length,
+      });
+      setHasFetched(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch genres");
     } finally {
       setLoading(false);
     }
-  }, [filters, filterStatus]);
+  }, [filters]);
 
-  // Fetch genres when filters change
+  // Fetch genres when filters change, but only if not using initial data
   useEffect(() => {
-    // Reset to page 1 when search or filter changes
-    if (searchTerm.trim() || filterStatus !== "active") {
-      setCurrentPage(1);
-    }
-    
-    // If we have initial data and no search term and active filter, use initial data
-    if (hasInitialData && !searchTerm.trim() && filterStatus === "active" && currentPage === 1) {
-      // Apply client-side filtering to initial data
-      let filteredGenres = initialGenres;
-      if (filterStatus === "active") {
-        filteredGenres = initialGenres.filter((g) => !g.is_deleted);
-      } else if (filterStatus === "deleted") {
-        filteredGenres = initialGenres.filter((g) => g.is_deleted);
-      }
-      
-      setGenres(filteredGenres);
+    if (!shouldUseInitialData) {
+      fetchGenres();
+    } else {
+      // Use initial data
+      setGenres(initialGenres);
       setTotalItems(initialStats.total);
       setTotalPages(Math.ceil(initialStats.total / itemsPerPage));
-    } else {
-      // Fetch from server if we need to search, change filters, or paginate
-      fetchGenres();
+      setStats({
+        total: initialStats.total,
+        active: initialStats.active,
+        deleted: initialStats.deleted,
+        filtered: initialGenres.length,
+      });
     }
-  }, [fetchGenres, hasInitialData, searchTerm, filterStatus, currentPage, itemsPerPage, initialGenres, initialStats]);
+  }, [
+    fetchGenres,
+    shouldUseInitialData,
+    initialGenres,
+    initialStats,
+    itemsPerPage,
+  ]);
 
   const refreshGenres = useCallback(async () => {
     await fetchGenres();
@@ -236,24 +238,31 @@ export function useGenreManagement({
     }
   }, [showDeleteDialog, refreshGenres]);
 
-  const handleRestoreClick = useCallback(async (genre: Genre) => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      await movieApi.restoreGenre(genre.id);
-      await refreshGenres();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to restore genre");
-    } finally {
-      setLoading(false);
-    }
-  }, [refreshGenres]);
+  const handleRestoreClick = useCallback(
+    async (genre: Genre) => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        await movieApi.restoreGenre(genre.id);
+        await refreshGenres();
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to restore genre"
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [refreshGenres]
+  );
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("active");
     setCurrentPage(1);
+    setItemsPerPage(9);
+    setHasFetched(false);
   }, []);
 
   const clearSearch = useCallback(() => setSearchTerm(""), []);

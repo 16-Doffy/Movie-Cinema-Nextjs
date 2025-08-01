@@ -37,14 +37,12 @@ export function GenreHeader({ stats, onCreateClick }: GenreHeaderProps) {
                   {stats.active} active
                 </span>
               </div>
-              {stats.deleted > 0 && (
-                <div className="flex items-center gap-2 glass-effect px-3 py-1 rounded-lg border border-amber-500/30">
-                  <Archive className="h-4 w-4 text-amber-400" />
-                  <span className="text-amber-300 text-sm font-medium">
-                    {stats.deleted} archived
-                  </span>
-                </div>
-              )}
+              <div className="flex items-center gap-2 glass-effect px-3 py-1 rounded-lg border border-amber-500/30">
+                <Archive className="h-4 w-4 text-amber-400" />
+                <span className="text-amber-300 text-sm font-medium">
+                  {stats.deleted} archived
+                </span>
+              </div>
             </div>
           </div>
         </div>
