@@ -6,24 +6,29 @@ import {
   Trash2,
   Edit2,
   Calendar,
+  RotateCcw,
 } from "lucide-react";
 
 interface PromotionCardProps {
   promotion: Promotion;
   onEdit: (promotion: Promotion) => void;
   onDelete: (promotionId: string) => void;
+  onRestore: (promotionId: string) => void;
 }
 
-const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
+const PromotionCard = ({
+  promotion,
+  onEdit,
+  onDelete,
+  onRestore,
+}: PromotionCardProps) => {
   const getStatus = (startTime: number, endTime: number, isActive: boolean) => {
     const now = new Date().getTime();
 
-    // Use is_active field as primary status indicator
     if (!isActive) {
       return { status: "inactive", color: "text-red-600", icon: XCircle };
     }
 
-    // Then check time-based status for active promotions
     if (now < startTime)
       return { status: "upcoming", color: "text-blue-600", icon: Clock };
     if (now > endTime)
@@ -31,7 +36,6 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
     return { status: "active", color: "text-green-600", icon: CheckCircle };
   };
 
-  // Convert times to numbers if they're strings, handle null values
   const startTime =
     typeof promotion.start_time === "string"
       ? new Date(promotion.start_time).getTime()
@@ -39,7 +43,7 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
   const endTime =
     typeof promotion.end_time === "string"
       ? new Date(promotion.end_time).getTime()
-      : promotion.end_time ?? Date.now() + 86400000; // Default to tomorrow if null
+      : promotion.end_time ?? Date.now() + 86400000;
 
   const {
     status,
@@ -47,7 +51,6 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
     icon: StatusIcon,
   } = getStatus(startTime, endTime, promotion.is_active);
 
-  // Get the promotion type from the promotion object
   const promotionType = promotion.promotionType;
 
   return (
@@ -63,27 +66,27 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
           <button
             onClick={() => onEdit(promotion)}
             aria-label="Edit Promotion"
-            className={`p-2 transition-colors duration-200 ${
-              status === "inactive"
-                ? "text-gray-400 cursor-not-allowed"
-                : "text-muted-foreground hover:text-primary"
-            }`}
-            disabled={status === "inactive"}
+            className="p-2 text-muted-foreground hover:text-primary transition-colors duration-200"
           >
             <Edit2 className="w-4 h-4" />
           </button>
-          <button
-            onClick={() => onDelete(promotion.id.toString())}
-            aria-label="Delete Promotion"
-            className={`p-2 transition-colors duration-200 ${
-              status === "inactive"
-                ? "text-gray-400 cursor-not-allowed"
-                : "text-muted-foreground hover:text-destructive"
-            }`}
-            disabled={status === "inactive"}
-          >
-            <Trash2 className="w-4 h-4" />
-          </button>
+          {status === "inactive" ? (
+            <button
+              onClick={() => onRestore(promotion.id.toString())}
+              aria-label="Restore Promotion"
+              className="p-2 text-muted-foreground hover:text-green-600 transition-colors duration-200"
+            >
+              <RotateCcw className="w-4 h-4" />
+            </button>
+          ) : (
+            <button
+              onClick={() => onDelete(promotion.id.toString())}
+              aria-label="Delete Promotion"
+              className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
       <h2 className="text-xl font-bold text-foreground mb-2 line-clamp-2">

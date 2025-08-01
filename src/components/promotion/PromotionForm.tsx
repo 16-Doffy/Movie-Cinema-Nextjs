@@ -6,15 +6,14 @@ import {
   ValidationErrors,
 } from "../../utils/promotionValidation";
 
-// Type for API submission (without promotionType)
 type PromotionSubmitData = Omit<Promotion, "promotionType">;
 
 interface PromotionFormProps {
   initialData?: Promotion;
   onSubmit: (formData: PromotionSubmitData) => void;
   onCancel: () => void;
-  maxHeight?: string; // Add this prop
-  loading?: boolean; // Add this prop
+  maxHeight?: string;
+  loading?: boolean;
 }
 
 const PromotionForm = ({
@@ -43,7 +42,7 @@ const PromotionForm = ({
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
     promotion_type_id: initialData?.promotion_type_id ?? 1,
-    promotionType: initialData?.promotionType ?? null, // <-- Add this line
+    promotionType: initialData?.promotionType ?? null,
   });
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -58,7 +57,7 @@ const PromotionForm = ({
     if (errors[field as keyof ValidationErrors]) {
       setErrors((prev) => ({
         ...prev,
-        [field]: undefined, // Use undefined instead of empty string
+        [field]: undefined,
       }));
     }
   };
@@ -73,17 +72,15 @@ const PromotionForm = ({
   const handleSubmit = async () => {
     setIsSubmitting(true);
 
-    // Remove leading zeros from discount and exchange before validation/submission
     const safeFormData = {
       ...formData,
       discount:
         typeof formData.discount === "string"
           ? formData.discount.replace(/^0+(\d)/, "$1")
           : formData.discount,
-      promotionType: formData.promotionType ?? null, // Ensure this is present
+      promotionType: formData.promotionType ?? null,
     };
 
-    // Validate with the full Promotion object (including promotionType)
     const validationErrors = validatePromotion(safeFormData);
 
     if (hasValidationErrors(validationErrors)) {
@@ -96,27 +93,18 @@ const PromotionForm = ({
     try {
       // Remove promotionType only before submitting to API
       const { promotionType, ...submitData } = safeFormData;
-
-      // Call onSubmit with cleaned data
       onSubmit(submitData);
     } catch (apiError: unknown) {
-      console.log("API Error:", apiError); // Debug log
-
       let message = "Submission failed";
-
-      // Handle Error objects (which is what our service functions throw)
       if (apiError instanceof Error) {
         message = apiError.message;
-      }
-      // Handle other error formats as fallback
-      else if (apiError && typeof apiError === "object") {
+      } else if (apiError && typeof apiError === "object") {
         if ("message" in apiError && typeof apiError.message === "string") {
           message = apiError.message;
         }
       } else if (typeof apiError === "string") {
         message = apiError;
       }
-
       setErrors({
         general: message,
       });

@@ -22,9 +22,10 @@ interface PromotionContentProps {
   actionLoading: ActionLoading;
   onEdit: (promotion: Promotion) => void;
   onDelete: (id: string) => void;
+  onRestore?: (id: string) => void;
+  onCreateNew: () => void;
   onPageChange: (page: number) => void;
   onItemsPerPageChange: (take: number) => void;
-  onCreateNew: () => void;
 }
 
 export function PromotionContent({
