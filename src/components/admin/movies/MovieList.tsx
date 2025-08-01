@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Alert from "@/components/ui/Alert";
-import { Plus, Users, Tag, AlertTriangle, Film, Monitor } from "lucide-react";
+import { Users, Tag, AlertTriangle, Film, Monitor } from "lucide-react";
 import {
   Movie,
   Genre,
@@ -28,16 +28,6 @@ import {
   MovieGrid,
   MovieFilters,
 } from "./movie-management";
-
-// Staggered animations utility - only used for remaining elements
-const staggeredAnimations = {
-  fadeIn: (index: number, delay: number = 50) => ({
-    animationDelay: `${index * delay}ms`,
-    animationDuration: "500ms",
-    animationFillMode: "both",
-    animationName: "fadeInUp",
-  }),
-};
 
 class ErrorBoundary extends React.Component<
   { children: React.ReactNode; fallback?: React.ReactNode },
@@ -390,14 +380,17 @@ export function MovieList({
     }
   }, [onCreateClick]);
 
-  const handleEditClick = useCallback((movie: Movie) => {
-    if (onEditClick) {
-      onEditClick(movie);
-    } else {
-      setSelectedMovie(movie);
-      setShowForm(true);
-    }
-  }, [onEditClick]);
+  const handleEditClick = useCallback(
+    (movie: Movie) => {
+      if (onEditClick) {
+        onEditClick(movie);
+      } else {
+        setSelectedMovie(movie);
+        setShowForm(true);
+      }
+    },
+    [onEditClick]
+  );
 
   const handleFormSubmit = useCallback(
     async (data: CreateMovieDto | UpdateMovieDto) => {
