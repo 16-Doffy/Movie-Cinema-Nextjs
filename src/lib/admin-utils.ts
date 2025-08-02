@@ -58,22 +58,22 @@ export const logAdminAction = (
   level: "info" | "warn" | "error" = "info"
 ): void => {
   const timestamp = new Date().toISOString();
-  const logEntry = {
-    timestamp,
-    action,
-    data,
-    level,
-  };
+  // const logEntry = {
+  //   timestamp,
+  //   action,
+  //   data,
+  //   level,
+  // };
 
   // In a real application, this would send logs to a proper logging service
   // For now, we'll use console methods but in a structured way
-  if (level === "error") {
-    console.error("[ADMIN ERROR]", logEntry);
-  } else if (level === "warn") {
-    console.warn("[ADMIN WARN]", logEntry);
-  } else {
-    console.info("[ADMIN INFO]", logEntry);
-  }
+  // if (level === "error") {
+  //   console.error("[ADMIN ERROR]", logEntry);
+  // } else if (level === "warn") {
+  //   console.warn("[ADMIN WARN]", logEntry);
+  // } else {
+  //   console.info("[ADMIN INFO]", logEntry);
+  // }
 };
 
 // Validation utilities

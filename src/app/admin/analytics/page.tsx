@@ -73,7 +73,7 @@ export default function AnalyticsPage() {
   // Auto-refresh animation trigger
   useEffect(() => {
     const interval = setInterval(() => {
-      setAnimationKey(prev => prev + 1);
+      setAnimationKey((prev) => prev + 1);
     }, 30000); // Refresh animation every 30 seconds
     return () => clearInterval(interval);
   }, []);
@@ -83,7 +83,7 @@ export default function AnalyticsPage() {
     // Simulate refresh delay
     setTimeout(() => {
       setIsRefreshing(false);
-      setAnimationKey(prev => prev + 1);
+      setAnimationKey((prev) => prev + 1);
     }, 1000);
   };
 
@@ -199,8 +199,12 @@ export default function AnalyticsPage() {
             </div>
           </div>
           <div className="text-center space-y-2">
-            <h3 className="text-lg font-semibold text-foreground">Loading Analytics</h3>
-            <p className="text-sm text-muted-foreground">Gathering your latest data insights...</p>
+            <h3 className="text-lg font-semibold text-foreground">
+              Loading Analytics
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Gathering your latest data insights...
+            </p>
           </div>
         </div>
       </div>
@@ -216,8 +220,12 @@ export default function AnalyticsPage() {
               <div className="w-12 h-12 bg-destructive/10 rounded-full flex items-center justify-center mx-auto mb-4">
                 <Activity className="h-6 w-6 text-destructive" />
               </div>
-              <h3 className="text-lg font-semibold text-foreground mb-2">Failed to Load Analytics</h3>
-              <p className="text-muted-foreground mb-4">{overviewError.message}</p>
+              <h3 className="text-lg font-semibold text-foreground mb-2">
+                Failed to Load Analytics
+              </h3>
+              <p className="text-muted-foreground mb-4">
+                {overviewError.message}
+              </p>
               <button
                 onClick={handleRefresh}
                 className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
@@ -247,18 +255,19 @@ export default function AnalyticsPage() {
               </h1>
             </div>
             <p className="text-lg text-muted-foreground max-w-2xl">
-              Comprehensive insights into revenue trends, customer behavior, and performance metrics
+              Comprehensive insights into revenue trends, customer behavior, and
+              performance metrics
             </p>
           </div>
-          
+
           {/* Control Panel */}
           <div className="flex items-center gap-3">
             <div className="flex items-center bg-card rounded-lg border shadow-sm">
               <button
                 onClick={() => setTimeRange("7d")}
                 className={`px-4 py-2 text-sm font-medium rounded-l-lg transition-all ${
-                  timeRange === "7d" 
-                    ? "bg-primary text-primary-foreground shadow-sm" 
+                  timeRange === "7d"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-foreground hover:bg-muted"
                 }`}
               >
@@ -267,8 +276,8 @@ export default function AnalyticsPage() {
               <button
                 onClick={() => setTimeRange("30d")}
                 className={`px-4 py-2 text-sm font-medium transition-all ${
-                  timeRange === "30d" 
-                    ? "bg-primary text-primary-foreground shadow-sm" 
+                  timeRange === "30d"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-foreground hover:bg-muted"
                 }`}
               >
@@ -277,24 +286,26 @@ export default function AnalyticsPage() {
               <button
                 onClick={() => setTimeRange("90d")}
                 className={`px-4 py-2 text-sm font-medium rounded-r-lg transition-all ${
-                  timeRange === "90d" 
-                    ? "bg-primary text-primary-foreground shadow-sm" 
+                  timeRange === "90d"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-foreground hover:bg-muted"
                 }`}
               >
                 90 Days
               </button>
             </div>
-            
+
             <button
               onClick={handleRefresh}
               disabled={isRefreshing}
               className="flex items-center gap-2 px-4 py-2 bg-card border rounded-lg hover:bg-muted transition-all shadow-sm disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+              />
               <span className="text-sm font-medium">Refresh</span>
             </button>
-            
+
             <button className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-all shadow-sm">
               <Download className="h-4 w-4" />
               <span className="text-sm font-medium">Export</span>
@@ -307,7 +318,9 @@ export default function AnalyticsPage() {
           <Card className="analytics-card relative overflow-hidden group hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border-0 bg-card/80 backdrop-blur-sm card-hover-effect">
             <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Revenue
+              </CardTitle>
               <div className="p-2 bg-primary rounded-lg pulse-glow">
                 <DollarSign className="h-4 w-4 text-primary-foreground" />
               </div>
@@ -339,7 +352,9 @@ export default function AnalyticsPage() {
           <Card className="analytics-card relative overflow-hidden group hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border-0 bg-card/80 backdrop-blur-sm card-hover-effect">
             <div className="absolute inset-0 bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Orders</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Orders
+              </CardTitle>
               <div className="p-2 bg-emerald-500 rounded-lg pulse-glow">
                 <ShoppingCart className="h-4 w-4 text-white" />
               </div>
@@ -371,7 +386,9 @@ export default function AnalyticsPage() {
           <Card className="analytics-card relative overflow-hidden group hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 border-0 bg-card/80 backdrop-blur-sm card-hover-effect">
             <div className="absolute inset-0 bg-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 relative z-10">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Total Users</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Total Users
+              </CardTitle>
               <div className="p-2 bg-purple-500 rounded-lg pulse-glow">
                 <Users className="h-4 w-4 text-white" />
               </div>
@@ -436,7 +453,9 @@ export default function AnalyticsPage() {
                       )}
                       {formatPercentage(avgOrderValue?.growth)}
                     </span>
-                    <span className="text-muted-foreground">from last month</span>
+                    <span className="text-muted-foreground">
+                      from last month
+                    </span>
                   </>
                 )}
               </p>
@@ -483,7 +502,7 @@ export default function AnalyticsPage() {
             <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-lg"></div>
             <CardHeader className="relative z-10 pb-4">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-3 text-xl font-bold text-foreground">
+                <CardTitle className="flex items-center gap-3 text-xl font-bold text-white">
                   <div className="p-2 bg-primary rounded-lg shadow-lg bounce-subtle">
                     <LineChart className="h-5 w-5 text-primary-foreground" />
                   </div>
@@ -491,10 +510,12 @@ export default function AnalyticsPage() {
                 </CardTitle>
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                  <span className="text-xs text-muted-foreground font-medium">Live</span>
+                  <span className="text-xs text-white/70 font-medium">
+                    Live
+                  </span>
                 </div>
               </div>
-              <p className="text-muted-foreground mt-2 text-sm">
+              <p className="text-white/70 mt-2 text-sm">
                 Monthly revenue performance with growth indicators
               </p>
             </CardHeader>
@@ -503,23 +524,55 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart data={revenueChartData} key={animationKey}>
                     <defs>
-                      <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0.05}/>
+                      <linearGradient
+                        id="revenueGradient"
+                        x1="0"
+                        y1="0"
+                        x2="0"
+                        y2="1"
+                      >
+                        <stop
+                          offset="5%"
+                          stopColor="hsl(var(--primary))"
+                          stopOpacity={0.3}
+                        />
+                        <stop
+                          offset="95%"
+                          stopColor="hsl(var(--primary))"
+                          stopOpacity={0.05}
+                        />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" strokeOpacity={0.8} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255, 255, 255, 0.2)"
+                      strokeOpacity={0.8}
+                    />
                     <XAxis
                       dataKey="month"
-                      tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
-                      axisLine={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
-                      tickLine={{ stroke: "hsl(var(--border))" }}
+                      tick={{
+                        fontSize: 11,
+                        fill: "rgba(255, 255, 255, 0.9)",
+                      }}
+                      axisLine={{
+                        stroke: "rgba(255, 255, 255, 0.3)",
+                        strokeWidth: 1,
+                      }}
+                      tickLine={{ stroke: "rgba(255, 255, 255, 0.3)" }}
                     />
                     <YAxis
-                      tickFormatter={(value) => `${(value / 1000000).toFixed(1)}M`}
-                      tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
-                      axisLine={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
-                      tickLine={{ stroke: "hsl(var(--border))" }}
+                      tickFormatter={(value) =>
+                        `${(value / 1000000).toFixed(1)}M`
+                      }
+                      tick={{
+                        fontSize: 11,
+                        fill: "rgba(255, 255, 255, 0.9)",
+                      }}
+                      axisLine={{
+                        stroke: "rgba(255, 255, 255, 0.3)",
+                        strokeWidth: 1,
+                      }}
+                      tickLine={{ stroke: "rgba(255, 255, 255, 0.3)" }}
                     />
                     <Tooltip
                       formatter={(value: number, name: string) => [
@@ -528,12 +581,13 @@ export default function AnalyticsPage() {
                       ]}
                       labelFormatter={(label) => `Month: ${label}`}
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "rgba(0, 0, 0, 0.8)",
+                        border: "1px solid rgba(255, 255, 255, 0.2)",
                         borderRadius: "12px",
-                        boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                        boxShadow:
+                          "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
                         backdropFilter: "blur(16px)",
-                        color: "hsl(var(--foreground))"
+                        color: "rgba(255, 255, 255, 0.9)",
                       }}
                     />
                     <Area
@@ -542,8 +596,18 @@ export default function AnalyticsPage() {
                       stroke="hsl(var(--primary))"
                       strokeWidth={3}
                       fill="url(#revenueGradient)"
-                      dot={{ fill: "hsl(var(--primary))", strokeWidth: 3, r: 5, stroke: "hsl(var(--card))" }}
-                      activeDot={{ r: 8, fill: "hsl(var(--primary))", stroke: "hsl(var(--card))", strokeWidth: 3 }}
+                      dot={{
+                        fill: "hsl(var(--primary))",
+                        strokeWidth: 3,
+                        r: 5,
+                        stroke: "hsl(var(--card))",
+                      }}
+                      activeDot={{
+                        r: 8,
+                        fill: "hsl(var(--primary))",
+                        stroke: "hsl(var(--card))",
+                        strokeWidth: 3,
+                      }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -556,20 +620,22 @@ export default function AnalyticsPage() {
             <div className="absolute inset-0 bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-lg"></div>
             <CardHeader className="relative z-10 pb-4">
               <div className="flex items-center justify-between">
-                <CardTitle className="flex items-center gap-3 text-xl font-bold text-foreground">
+                <CardTitle className="flex items-center gap-3 text-xl font-bold text-white">
                   <div className="p-2 bg-emerald-500 rounded-lg shadow-lg">
                     <PieChart className="h-5 w-5 text-white" />
                   </div>
                   Customer Distribution
                 </CardTitle>
                 <div className="text-right">
-                  <div className="text-2xl font-bold text-foreground">
-                    {(customerRetentionChartData.reduce((sum, item) => sum + item.value, 0)).toLocaleString()}
+                  <div className="text-2xl font-bold text-white">
+                    {customerRetentionChartData
+                      .reduce((sum, item) => sum + item.value, 0)
+                      .toLocaleString()}
                   </div>
-                  <div className="text-xs text-muted-foreground">Total Customers</div>
+                  <div className="text-xs text-white/70">Total Customers</div>
                 </div>
               </div>
-              <p className="text-muted-foreground mt-2 text-sm">
+              <p className="text-white/70 mt-2 text-sm">
                 New vs returning customer breakdown analysis
               </p>
             </CardHeader>
@@ -578,11 +644,27 @@ export default function AnalyticsPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   <RechartsPieChart>
                     <defs>
-                      <linearGradient id="newCustomersGradient" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--primary))" />
-                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0.8} />
+                      <linearGradient
+                        id="newCustomersGradient"
+                        x1="0"
+                        y1="0"
+                        x2="1"
+                        y2="1"
+                      >
+                        <stop offset="0%" stopColor="#ef4444" />
+                        <stop
+                          offset="100%"
+                          stopColor="#dc2626"
+                          stopOpacity={0.8}
+                        />
                       </linearGradient>
-                      <linearGradient id="returningCustomersGradient" x1="0" y1="0" x2="1" y2="1">
+                      <linearGradient
+                        id="returningCustomersGradient"
+                        x1="0"
+                        y1="0"
+                        x2="1"
+                        y2="1"
+                      >
                         <stop offset="0%" stopColor="#10b981" />
                         <stop offset="100%" stopColor="#047857" />
                       </linearGradient>
@@ -599,9 +681,13 @@ export default function AnalyticsPage() {
                       animationDuration={1500}
                     >
                       {customerRetentionChartData.map((entry, index) => (
-                        <Cell 
-                          key={`cell-${index}`} 
-                          fill={index === 0 ? "url(#newCustomersGradient)" : "url(#returningCustomersGradient)"}
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={
+                            entry.name === "New Customers"
+                              ? "url(#newCustomersGradient)"
+                              : "url(#returningCustomersGradient)"
+                          }
                           stroke="hsl(var(--card))"
                           strokeWidth={2}
                         />
@@ -613,23 +699,24 @@ export default function AnalyticsPage() {
                         "Customers",
                       ]}
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        backgroundColor: "rgba(0, 0, 0, 0.8)",
+                        border: "1px solid rgba(255, 255, 255, 0.2)",
                         borderRadius: "12px",
-                        boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                        boxShadow:
+                          "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
                         backdropFilter: "blur(16px)",
-                        color: "hsl(var(--foreground))"
+                        color: "rgba(255, 255, 255, 0.9)",
                       }}
                     />
-                    <Legend 
-                      verticalAlign="bottom" 
+                    <Legend
+                      verticalAlign="bottom"
                       height={36}
                       iconType="circle"
                       wrapperStyle={{
                         paddingTop: "20px",
                         fontSize: "14px",
                         fontWeight: "500",
-                        color: "hsl(var(--foreground))"
+                        color: "rgba(255, 255, 255, 0.9)",
                       }}
                     />
                   </RechartsPieChart>
@@ -658,19 +745,25 @@ export default function AnalyticsPage() {
               <div className="flex items-center gap-4">
                 <div className="text-center">
                   <div className="text-2xl font-bold text-purple-600">
-                    {peakHoursChartData.length > 0 ? 
-                      Math.max(...peakHoursChartData.map(h => h.bookings)) : 0
-                    }
+                    {peakHoursChartData.length > 0
+                      ? Math.max(...peakHoursChartData.map((h) => h.bookings))
+                      : 0}
                   </div>
-                  <div className="text-xs text-muted-foreground">Peak Bookings</div>
+                  <div className="text-xs text-muted-foreground">
+                    Peak Bookings
+                  </div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-emerald-600">
-                    {peakHoursChartData.length > 0 ? 
-                      formatCurrency(Math.max(...peakHoursChartData.map(h => h.revenue))) : formatCurrency(0)
-                    }
+                    {peakHoursChartData.length > 0
+                      ? formatCurrency(
+                          Math.max(...peakHoursChartData.map((h) => h.revenue))
+                        )
+                      : formatCurrency(0)}
                   </div>
-                  <div className="text-xs text-muted-foreground">Peak Revenue</div>
+                  <div className="text-xs text-muted-foreground">
+                    Peak Revenue
+                  </div>
                 </div>
               </div>
             </div>
@@ -678,28 +771,67 @@ export default function AnalyticsPage() {
           <CardContent className="relative z-10">
             <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={peakHoursChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                <BarChart
+                  data={peakHoursChartData}
+                  margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
+                >
                   <defs>
-                    <linearGradient id="bookingsGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.9}/>
-                      <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0.6}/>
+                    <linearGradient
+                      id="bookingsGradient"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.9} />
+                      <stop
+                        offset="95%"
+                        stopColor="#8b5cf6"
+                        stopOpacity={0.6}
+                      />
                     </linearGradient>
-                    <linearGradient id="revenueGradient2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.9}/>
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0.6}/>
+                    <linearGradient
+                      id="revenueGradient2"
+                      x1="0"
+                      y1="0"
+                      x2="0"
+                      y2="1"
+                    >
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.9} />
+                      <stop
+                        offset="95%"
+                        stopColor="#10b981"
+                        stopOpacity={0.6}
+                      />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" strokeOpacity={0.8} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="rgba(255, 255, 255, 0.2)"
+                    strokeOpacity={0.8}
+                  />
                   <XAxis
                     dataKey="hour"
-                    tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
-                    axisLine={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
-                    tickLine={{ stroke: "hsl(var(--border))" }}
+                    tick={{
+                      fontSize: 12,
+                      fill: "rgba(255, 255, 255, 0.9)",
+                    }}
+                    axisLine={{
+                      stroke: "rgba(255, 255, 255, 0.3)",
+                      strokeWidth: 1,
+                    }}
+                    tickLine={{ stroke: "rgba(255, 255, 255, 0.3)" }}
                   />
                   <YAxis
-                    tick={{ fontSize: 12, fill: 'hsl(var(--muted-foreground))' }}
-                    axisLine={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
-                    tickLine={{ stroke: "hsl(var(--border))" }}
+                    tick={{
+                      fontSize: 12,
+                      fill: "rgba(255, 255, 255, 0.9)",
+                    }}
+                    axisLine={{
+                      stroke: "rgba(255, 255, 255, 0.3)",
+                      strokeWidth: 1,
+                    }}
+                    tickLine={{ stroke: "rgba(255, 255, 255, 0.3)" }}
                   />
                   <Tooltip
                     formatter={(value: number, name: string) => [
@@ -707,12 +839,13 @@ export default function AnalyticsPage() {
                       name === "revenue" ? "Revenue" : "Bookings",
                     ]}
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
+                      backgroundColor: "rgba(0, 0, 0, 0.8)",
+                      border: "1px solid rgba(255, 255, 255, 0.2)",
                       borderRadius: "12px",
-                      boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                      boxShadow:
+                        "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
                       backdropFilter: "blur(16px)",
-                      color: "hsl(var(--foreground))"
+                      color: "rgba(255, 255, 255, 0.9)",
                     }}
                   />
                   <Bar
@@ -756,13 +889,22 @@ export default function AnalyticsPage() {
                   <div className="text-2xl font-bold text-amber-600">
                     {moviePerformanceChartData.length}
                   </div>
-                  <div className="text-xs text-muted-foreground">Movies Tracked</div>
+                  <div className="text-xs text-muted-foreground">
+                    Movies Tracked
+                  </div>
                 </div>
                 <div className="text-center">
                   <div className="text-2xl font-bold text-orange-600">
-                    {formatCurrency(moviePerformanceChartData.reduce((sum, movie) => sum + movie.revenue, 0))}
+                    {formatCurrency(
+                      moviePerformanceChartData.reduce(
+                        (sum, movie) => sum + movie.revenue,
+                        0
+                      )
+                    )}
                   </div>
-                  <div className="text-xs text-muted-foreground">Total Revenue</div>
+                  <div className="text-xs text-muted-foreground">
+                    Total Revenue
+                  </div>
                 </div>
               </div>
             </div>
@@ -770,18 +912,41 @@ export default function AnalyticsPage() {
           <CardContent className="relative z-10">
             <div className="h-96">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={moviePerformanceChartData} layout="horizontal" margin={{ top: 20, right: 30, left: 80, bottom: 5 }}>
+                <BarChart
+                  data={moviePerformanceChartData}
+                  layout="horizontal"
+                  margin={{ top: 20, right: 30, left: 80, bottom: 5 }}
+                >
                   <defs>
-                    <linearGradient id="movieRevenueGradient" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.9}/>
-                      <stop offset="95%" stopColor="#d97706" stopOpacity={0.7}/>
+                    <linearGradient
+                      id="movieRevenueGradient"
+                      x1="0"
+                      y1="0"
+                      x2="1"
+                      y2="0"
+                    >
+                      <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.9} />
+                      <stop
+                        offset="95%"
+                        stopColor="#d97706"
+                        stopOpacity={0.7}
+                      />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted))" strokeOpacity={0.8} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="hsl(var(--muted))"
+                    strokeOpacity={0.8}
+                  />
                   <XAxis
                     type="number"
-                    tickFormatter={(value) => `${(value / 1000000).toFixed(1)}M`}
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                    tickFormatter={(value) =>
+                      `${(value / 1000000).toFixed(1)}M`
+                    }
+                    tick={{
+                      fontSize: 11,
+                      fill: "hsl(var(--muted-foreground))",
+                    }}
                     axisLine={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
                     tickLine={{ stroke: "hsl(var(--border))" }}
                   />
@@ -789,7 +954,10 @@ export default function AnalyticsPage() {
                     dataKey="name"
                     type="category"
                     width={100}
-                    tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                    tick={{
+                      fontSize: 11,
+                      fill: "hsl(var(--muted-foreground))",
+                    }}
                     axisLine={{ stroke: "hsl(var(--border))", strokeWidth: 1 }}
                     tickLine={{ stroke: "hsl(var(--border))" }}
                   />
@@ -802,9 +970,10 @@ export default function AnalyticsPage() {
                       backgroundColor: "hsl(var(--card))",
                       border: "1px solid hsl(var(--border))",
                       borderRadius: "12px",
-                      boxShadow: "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
+                      boxShadow:
+                        "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
                       backdropFilter: "blur(16px)",
-                      color: "hsl(var(--foreground))"
+                      color: "hsl(var(--foreground))",
                     }}
                   />
                   <Bar
@@ -830,7 +999,9 @@ export default function AnalyticsPage() {
                 </div>
                 Customer Retention Metrics
               </CardTitle>
-              <p className="text-muted-foreground mt-1">Detailed customer behavior and loyalty insights</p>
+              <p className="text-muted-foreground mt-1">
+                Detailed customer behavior and loyalty insights
+              </p>
             </CardHeader>
             <CardContent className="relative z-10">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -838,11 +1009,15 @@ export default function AnalyticsPage() {
                   <div className="text-3xl font-bold text-green-600 mb-2">
                     {formatPercentage(customerRetention.retentionRate)}
                   </div>
-                  <p className="text-sm text-muted-foreground font-medium">Retention Rate</p>
+                  <p className="text-sm text-muted-foreground font-medium">
+                    Retention Rate
+                  </p>
                   <div className="w-full bg-muted rounded-full h-2 mt-2">
-                    <div 
+                    <div
                       className="bg-green-500 h-2 rounded-full transition-all duration-1000"
-                      style={{ width: `${customerRetention.retentionRate || 0}%` }}
+                      style={{
+                        width: `${customerRetention.retentionRate || 0}%`,
+                      }}
                     ></div>
                   </div>
                 </div>
@@ -850,7 +1025,9 @@ export default function AnalyticsPage() {
                   <div className="text-3xl font-bold text-foreground mb-2">
                     {(customerRetention.totalCustomers || 0).toLocaleString()}
                   </div>
-                  <p className="text-sm text-muted-foreground font-medium">Total Customers</p>
+                  <p className="text-sm text-muted-foreground font-medium">
+                    Total Customers
+                  </p>
                   <div className="flex items-center justify-center mt-2 text-xs text-muted-foreground">
                     <Activity className="h-3 w-3 mr-1" />
                     Active Base
@@ -860,7 +1037,9 @@ export default function AnalyticsPage() {
                   <div className="text-3xl font-bold text-blue-600 mb-2">
                     {(customerRetention.newCustomers || 0).toLocaleString()}
                   </div>
-                  <p className="text-sm text-muted-foreground font-medium">New Customers</p>
+                  <p className="text-sm text-muted-foreground font-medium">
+                    New Customers
+                  </p>
                   <div className="flex items-center justify-center mt-2 text-xs text-blue-600">
                     <Zap className="h-3 w-3 mr-1" />
                     Recent Joins
@@ -868,9 +1047,13 @@ export default function AnalyticsPage() {
                 </div>
                 <div className="text-center p-4 bg-card/60 rounded-xl border border-border hover:shadow-lg transition-all duration-300">
                   <div className="text-3xl font-bold text-green-600 mb-2">
-                    {(customerRetention.returningCustomers || 0).toLocaleString()}
+                    {(
+                      customerRetention.returningCustomers || 0
+                    ).toLocaleString()}
                   </div>
-                  <p className="text-sm text-muted-foreground font-medium">Returning Customers</p>
+                  <p className="text-sm text-muted-foreground font-medium">
+                    Returning Customers
+                  </p>
                   <div className="flex items-center justify-center mt-2 text-xs text-green-600">
                     <Star className="h-3 w-3 mr-1 fill-current" />
                     Loyal Base
@@ -892,15 +1075,21 @@ export default function AnalyticsPage() {
                     <Clock className="h-5 w-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-foreground">Peak Hours Analysis</h3>
-                    <p className="text-muted-foreground text-sm">Hourly performance breakdown</p>
+                    <h3 className="text-xl font-bold text-foreground">
+                      Peak Hours Analysis
+                    </h3>
+                    <p className="text-muted-foreground text-sm">
+                      Hourly performance breakdown
+                    </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-2xl font-bold text-purple-600">
                     {peakHours.length}
                   </div>
-                  <div className="text-xs text-muted-foreground">Hours Tracked</div>
+                  <div className="text-xs text-muted-foreground">
+                    Hours Tracked
+                  </div>
                 </div>
               </CardTitle>
             </CardHeader>
@@ -913,12 +1102,17 @@ export default function AnalyticsPage() {
                   >
                     <div className="flex items-center gap-4">
                       <div className="relative">
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-lg ${
-                          index === 0 ? 'bg-yellow-500' :
-                          index === 1 ? 'bg-gray-500' :
-                          index === 2 ? 'bg-orange-500' :
-                          'bg-purple-500'
-                        }`}>
+                        <div
+                          className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-lg ${
+                            index === 0
+                              ? "bg-yellow-500"
+                              : index === 1
+                              ? "bg-gray-500"
+                              : index === 2
+                              ? "bg-orange-500"
+                              : "bg-purple-500"
+                          }`}
+                        >
                           {index + 1}
                         </div>
                         {index === 0 && (
@@ -949,10 +1143,17 @@ export default function AnalyticsPage() {
                         {formatCurrency(hour.totalRevenue)}
                       </div>
                       <div className="w-20 bg-muted rounded-full h-2 mt-2">
-                        <div 
+                        <div
                           className="bg-purple-500 h-2 rounded-full transition-all duration-1000"
-                          style={{ 
-                            width: `${Math.min(100, (hour.totalRevenue / Math.max(...peakHours.map(h => h.totalRevenue))) * 100)}%` 
+                          style={{
+                            width: `${Math.min(
+                              100,
+                              (hour.totalRevenue /
+                                Math.max(
+                                  ...peakHours.map((h) => h.totalRevenue)
+                                )) *
+                                100
+                            )}%`,
                           }}
                         ></div>
                       </div>
@@ -977,8 +1178,12 @@ export default function AnalyticsPage() {
                       <Film className="h-5 w-5 text-white" />
                     </div>
                     <div>
-                      <h3 className="text-xl font-bold text-foreground">Top Movies Performance</h3>
-                      <p className="text-muted-foreground text-sm">Revenue leaders and audience favorites</p>
+                      <h3 className="text-xl font-bold text-foreground">
+                        Top Movies Performance
+                      </h3>
+                      <p className="text-muted-foreground text-sm">
+                        Revenue leaders and audience favorites
+                      </p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -998,12 +1203,17 @@ export default function AnalyticsPage() {
                     >
                       <div className="flex items-center gap-4">
                         <div className="relative">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-lg ${
-                            index === 0 ? 'bg-amber-500' :
-                            index === 1 ? 'bg-gray-500' :
-                            index === 2 ? 'bg-orange-500' :
-                            'bg-blue-500'
-                          }`}>
+                          <div
+                            className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white shadow-lg ${
+                              index === 0
+                                ? "bg-amber-500"
+                                : index === 1
+                                ? "bg-gray-500"
+                                : index === 2
+                                ? "bg-orange-500"
+                                : "bg-blue-500"
+                            }`}
+                          >
                             {index + 1}
                           </div>
                           {index < 3 && (
@@ -1039,10 +1249,19 @@ export default function AnalyticsPage() {
                           {formatCurrency(movie.total_revenue)}
                         </div>
                         <div className="w-24 bg-muted rounded-full h-2 mt-2">
-                          <div 
+                          <div
                             className="bg-amber-500 h-2 rounded-full transition-all duration-1000"
-                            style={{ 
-                              width: `${Math.min(100, (movie.total_revenue / Math.max(...moviePerformance.map(m => m.total_revenue))) * 100)}%` 
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                (movie.total_revenue /
+                                  Math.max(
+                                    ...moviePerformance.map(
+                                      (m) => m.total_revenue
+                                    )
+                                  )) *
+                                  100
+                              )}%`,
                             }}
                           ></div>
                         </div>

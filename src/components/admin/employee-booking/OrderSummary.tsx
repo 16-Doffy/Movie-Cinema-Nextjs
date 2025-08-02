@@ -19,7 +19,9 @@ import type {
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
   EmployeeBookingSelectedSeat,
+  Promotion,
 } from "@/api/types";
+import { roundUpToNearest } from "@/utils/roundUtils";
 
 // interface OrderSummaryItem extends EmployeeBookingCartItem {
 //   isTemporary?: boolean;
@@ -43,9 +45,15 @@ interface OrderSummaryProps {
   loading?: boolean;
   customerId?: string;
   selectedPaymentMethod?: string;
-  onPayment?: (customerId: string | null, paymentMethodId: string) => void;
+  selectedPromotion?: Promotion | null;
+  onPayment?: (
+    customerId: string | null,
+    paymentMethodId: string,
+    selectedPromotion?: Promotion | null
+  ) => void;
   onCustomerIdChange?: (customerId: string) => void;
   onPaymentMethodChange?: (paymentMethodId: string) => void;
+  onPromotionSelect?: (promotion: Promotion | null) => void;
   // Quantity management functions
   updateCartQuantity?: (itemId: string | number, newQuantity: number) => void;
   // Repayment mode flag
@@ -68,7 +76,9 @@ export const OrderSummary = ({
   loading,
   customerId,
   selectedPaymentMethod,
+  selectedPromotion,
   onPayment,
+
   updateCartQuantity,
   isRepaymentMode = false,
 }: OrderSummaryProps) => {
@@ -126,7 +136,7 @@ export const OrderSummary = ({
           const tCol = parseInt(tSeatName.slice(-1));
           const isCouple =
             t.name.toLowerCase().includes("couple") ||
-            t.name.toLowerCase().includes("đôi"); 
+            t.name.toLowerCase().includes("đôi");
           return (
             tRow === row &&
             (tCol === col - 1 || tCol === col + 1) &&
@@ -207,10 +217,28 @@ export const OrderSummary = ({
   };
 
   const orderItems = getOrderSummaryItems();
-  const totalAmount = orderItems.all.reduce(
+  // Calculate totals and promotion
+  const totalTickets = orderItems.tickets.reduce(
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+  const totalProducts = orderItems.products.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  const totalBeforePromotion = totalTickets + totalProducts;
+
+  // Promotion calculation
+  let promotionAmount = 0;
+  let finalTotal = totalBeforePromotion;
+  if (selectedPromotion && selectedPromotion.discount) {
+    const promotionDiscount = parseFloat(selectedPromotion.discount ?? "0");
+    const isPercentage = selectedPromotion.promotionType?.type === "percentage";
+    promotionAmount = isPercentage
+      ? Math.round(totalBeforePromotion * (promotionDiscount / 100))
+      : Math.round(promotionDiscount);
+    finalTotal = roundUpToNearest(totalBeforePromotion - promotionAmount, 1000);
+  }
   return (
     <Card className="p-6 bg-gradient-to-br from-gray-800/90 to-gray-900/90 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl sticky top-6">
       {/* Header */}
@@ -525,19 +553,46 @@ export const OrderSummary = ({
               <div className="relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 via-red-600/15 to-red-700/10 animate-pulse"></div>
                 <div className="relative p-4 glass-effect bg-gradient-to-br from-red-500/20 to-red-700/20 rounded-xl border border-red-500/40 shadow-2xl shadow-red-500/20">
-                  <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                      <div>
-                        <p className="text-red-300 font-bold text-sm">
-                          Total Amount
-                        </p>
+                  <div className="flex flex-col gap-2">
+                    <div className="flex justify-between items-center">
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <p className="text-red-300 font-bold text-sm">
+                            Before Discount
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-lg font-bold text-red-300">
+                          {formatVND(
+                            isNaN(Number(totalBeforePromotion))
+                              ? 0
+                              : Number(totalBeforePromotion)
+                          )}
+                        </span>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <span className="text-2xl font-bold text-red-300">
-                        {formatVND(totalAmount)}
-                      </span>
-                    </div>
+                    {selectedPromotion && promotionAmount > 0 && (
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-3">
+                          <div>
+                            <p className="text-green-300 font-bold text-sm">
+                              Discount
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <span className="text-lg font-bold text-green-300">
+                            -
+                            {formatVND(
+                              isNaN(Number(promotionAmount))
+                                ? 0
+                                : Number(promotionAmount)
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -581,9 +636,9 @@ export const OrderSummary = ({
               <Button
                 onClick={onMovieNext}
                 disabled={!selectedMovie || !selectedSchedule}
-                className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
               >
-                Next: Select Seats
+                Next
                 <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
               </Button>
             )}
@@ -602,7 +657,7 @@ export const OrderSummary = ({
                 {selectedSeats.length > 0 ? (
                   <Button
                     onClick={onAddToCart}
-                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                    className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
                   >
                     <ShoppingCart className="h-5 w-5 mr-2" />
                     Add to Cart & Continue
@@ -613,7 +668,7 @@ export const OrderSummary = ({
                     disabled={
                       cart.filter((item) => item.type === "ticket").length === 0
                     }
-                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+                    className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
                   >
                     {cart.filter((item) => item.type === "ticket").length === 0
                       ? "Select seats to continue"
@@ -637,7 +692,7 @@ export const OrderSummary = ({
                 </Button>
                 <Button
                   onClick={onProductNext}
-                  className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                  className="w-full bg-gradient-to-r from-primary/50 via-primary/40 to-primary/30  hover:from-primary/15 hover:to-primary-10 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                 >
                   <div className="flex items-center justify-center gap-2">
                     Next: Payment
@@ -661,7 +716,11 @@ export const OrderSummary = ({
                 <Button
                   onClick={() =>
                     onPayment &&
-                    onPayment(customerId || null, selectedPaymentMethod || "1")
+                    onPayment(
+                      customerId || null,
+                      selectedPaymentMethod || "1",
+                      selectedPromotion
+                    )
                   }
                   disabled={loading || cart.length === 0}
                   className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
@@ -675,13 +734,10 @@ export const OrderSummary = ({
                     <div className="flex items-center justify-center gap-2">
                       <CheckCircle className="h-5 w-5" />
                       Complete Payment (
-                      {orderItems.all
-                        .reduce(
-                          (sum, item) => sum + item.price * item.quantity,
-                          0
-                        )
-                        .toLocaleString("vi-VN")}{" "}
-                      VND)
+                      {formatVND(
+                        isNaN(Number(finalTotal)) ? 0 : Number(finalTotal)
+                      )}
+                      )
                     </div>
                   )}
                 </Button>

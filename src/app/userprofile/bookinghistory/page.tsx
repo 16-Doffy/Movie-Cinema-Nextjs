@@ -9,7 +9,7 @@ import {  Film, Sparkles, Star } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sidebar } from '@/components/layout/Sidebar'; 
-import { OrderCard, OrderHistory, PointCard, PointHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
+import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
 // import { FilterDropdown } from "@/components/ui/Dropdown";
 import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
 import Button from "@/components/common/Button"; // Import Button component
@@ -18,6 +18,9 @@ import { useAuth } from 'react-oidc-context';
 import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
 import { date } from 'zod';
+import { useRef } from 'react';
+import Link from 'next/link';
+import { userProfileStyles as styles } from '../../../components/features/users/UserProfile/UserProfile.styles';
 
 
 
@@ -33,17 +36,22 @@ const splitDateTime = (isoString: string): { date: string; time: string } => {
 
   return { date: formattedDate, time };
 };
+export { splitDateTime };
 
 export default function BookingHistoryPage() {
   // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
-  const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);
   const [userScore, setTotalScore] = useState<number | null>(null);
   // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
   // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
-  type TabOption = 'upcoming' | 'expired' | 'point';
-  const [activeTab, setActiveTab] = useState<TabOption>('upcoming');
+  type TabOption = 'history';
+  type HistorySubTab = 'upcoming' | 'expired';
+
+  const [activeTab, setActiveTab] = useState<TabOption>('history');
+  
+  const [isSidebarOpen,] = useState(true);
+  
 
 
 //   const sidebarLinks = [
@@ -60,129 +68,182 @@ interface DecodedToken {
   exp: number;
 }
   
-const handleClick = (id:string ) => {
-  router.push(`/tickets/${id}`); //padth to ticket/id 
+const handleClick = (id: string) => {
+  // console.log('Navigating to:', `/tickets/${id}`); // for debugging
+  router.push(`/tickets/${id}`);
 }; 
 
 
 const now = new Date(); // Current date and time
 
-const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
-const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
+const [token, setToken] = useState<string | null>(null);
+const [isLoading, setIsLoading] = useState(false);
 
-const isUpcomingEmpty = upcomingTickets.length === 0;
-const isExpiredEmpty = expiredTickets.length === 0;
-const isPointEmpty = pointHistory.length === 0;
+const [currentPage, setCurrentPage] = useState(1);
+const [totalPages, setTotalPages] = useState(1);
+const itemsPerPage = 3; // Changed to 7 to match your API example
 
-const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTickets;
-  
-// use for real api call
-  useEffect(() => {
+const [ticketPage, setTicketPage] = useState(1); // for score history API
+const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
+
+// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
+
+
+// Add this function to handle pagination
+const loadMoreTickets = (page: number) => {
+  if (page < 1 || page > totalPages) return;
+  fetchTickets(historyTab, page);
+};
+
+
+
+// const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
+// const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
+
+// const isUpcomingEmpty = upcomingTickets.length === 0;
+// const isExpiredEmpty = expiredTickets.length === 0;
+
+// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
+
+
+
+useEffect(() => {
   if (typeof window === 'undefined') return;
 
-  const token = Cookies.get('accessToken');
-  if (!token) {
+  const t = Cookies.get('accessToken');
+  if (!t) {
     toast.error('Vui lòng đăng nhập để xem thông tin');
     return;
   }
 
-  const decodedToken: DecodedToken = jwtDecode(token);
-  const userID = decodedToken.account_id;
+  setToken(t);
+}, []);
 
-  const fetchAllData = async () => {
+useEffect(() => {
+  if (!token) return;
+
+  const fetchProfile = async () => {
     try {
-      const [ordersRes, pointRes, profileRes] = await Promise.all([
-        fetch(`https://benestjs-production.up.railway.app/order/getOrdersByUserId`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`,
-          },
-        }),
-        fetch(`https://benestjs-production.up.railway.app/history-score/user`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`,
-          },
-        }),
-        fetch(`https://benestjs-production.up.railway.app/profile`, {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${token}`,
-          },
-        }),
-      ]);
-
-      if (!ordersRes.ok || !pointRes.ok || !profileRes.ok) {
-        throw new Error('One or more requests failed');
-      }
-
-      const [ordersData, pointData, profileData] = await Promise.all([
-        ordersRes.json(),
-        pointRes.json(),
-        profileRes.json()
-      ]);
-      
-      const totalScore = profileData.score ?? 0;
-      setTotalScore(totalScore);
-
-      //  orders history
-      const mappedOrders: OrderHistory[] = ordersData.data.map((order: any) => {
-        const price = parseFloat(order.total_prices);
-        const startTime = order.schedule?.start_time;
-        const endTime = order.schedule?.end_time;
-        const { date: startDate, time: startClock } = splitDateTime(startTime);
-        const { date: endDate, time: endClock } = splitDateTime(endTime);
-
-        return {
-          date: startDate,
-          startTime: startClock,
-          endTime: endClock,
-          rawDate: startTime,
-          price,
-          score: Math.floor(price / 1000),
-          promotion: order.promotion?.title ?? '',
-          movieName: order.movie?.name ?? 'Unknown',
-        };
+      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
       });
 
-      // point history
-      const mappedPoints: PointHistory[] = pointData.data.map((entry: any) => {
-        const orderDate = entry.order?.order_date;
-        const promotionTitle = entry.order?.promotion?.title || '';
-        const { date: startDate, time: startTime } = splitDateTime(orderDate);
-
-        return {
-          id: entry.id,
-          scoreChange: entry.score_change.toString(),
-          OrderTime: `${startDate} ${startTime}`,
-          rawDate: orderDate,
-          promotion: promotionTitle,
-        };
-      });
-
-      // mapping based on tab
-      if (activeTab === 'point') {
-        setPointHistory(mappedPoints);
-      } else {
-        setTicketHistory(mappedOrders);
-      }
-    } catch (error) {
-      console.error('Error fetching data:', error);
-      toast.error('Unable to load user data. Please try again later.');
+      const data = await res.json();
+      setTotalScore(data.score ?? 0);
+    } catch (err) {
+      console.error('Failed to fetch profile', err);
     }
   };
 
-  fetchAllData();
-}, [activeTab]);
+  fetchProfile();
+}, [token]);
 
-  
+
+const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number = 1) => {
+  if (!token) return;
+
+  try {
+    setIsLoading(true);
+
+    const url = `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
+
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        accept: '*/*',
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`HTTP error! status: ${res.status}`);
+    }
+
+    const data = await res.json();
+    
+    // Update pagination info
+    setCurrentPage(data.meta.page);
+    setTotalPages(data.meta.totalPages);
+
+    // Fetch point history
+    const pointRes = await fetch(
+      `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+      {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    const pointData = await pointRes.json();
+    const pointMap = new Map(
+      pointData.data.map((point: any) => [
+        point.order?.id, 
+        {
+          scoreChange: point.score_change,
+          exchangePoints: point.order?.promotion?.exchange
+        }
+      ])
+    );
+
+    // const mapped = data.data.map((order: any) => ({
+    //   id: order.id,
+    //   date: splitDateTime(order.schedule?.start_time).date,
+    //   startTime: splitDateTime(order.schedule?.start_time).time,
+    //   endTime: splitDateTime(order.schedule?.end_time).time,
+    //   rawDate: order.schedule?.start_time,
+    //   price: parseFloat(order.total_prices),
+    //   score: Math.floor(parseFloat(order.total_prices) / 1000),
+    //   promotion: order.promotion?.title ?? '',
+    //   movieName: order.movie?.name ?? 'Unknown',
+    //   status: order.status,
+    //   scoreChange: pointMap.get(order.id),
+    // }));
+    const mapped = data.data.map((order: any) => {
+    const pointInfo = pointMap.get(order.id) as { scoreChange?: number; exchangePoints?: number } | undefined;
+    return {
+      id: order.id,
+      date: splitDateTime(order.schedule?.start_time).date,
+      startTime: splitDateTime(order.schedule?.start_time).time,
+      endTime: splitDateTime(order.schedule?.end_time).time,
+      rawDate: order.schedule?.start_time,
+      price: parseFloat(order.total_prices),
+      // score: Math.floor(parseFloat(order.total_prices) / 1000),
+      promotion: order.promotion?.title ?? '',
+      movieName: order.movie?.name ?? 'Unknown',
+      status: order.status,
+      score: pointInfo?.scoreChange?.toString() ?? '0',
+      exchangePoints: pointInfo?.exchangePoints ?? 0,
+    };
+  });
+
+    setTicketHistory(mapped);
+  } catch (err) {
+    console.error(`Failed to load ${type} tickets:`, err);
+    toast.error('Failed to load tickets. Please try again.');
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+
+
+useEffect(() => {
+  if (!token) return;
+  fetchTickets(historyTab, 1); // Reset to page 1 when tab changes
+}, [token, historyTab]); // Add historyTab as dependency
+    
   return (
+    
 
     
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
+    <div className="min-h-screen relative overflow-hidden center bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
       <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
       <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
@@ -201,124 +262,170 @@ const filteredTickets = activeTab === 'upcoming' ? upcomingTickets : expiredTick
       </div>
 
       <div className="container mx-auto px-4 py-4 md:py-8 relative">
-        {/* Back Button */}
-        {/* <div className="mb-4 md:mb-8">
-          <BackButton href="/" label="Go Back" />
-        </div> */}
-        {/* <button 
-          onClick={() => setIsSidebarOpen(true)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
-        >
-          ☰ Menu
-        </button> */}
-        {/* <Button
-          onClick={() => setIsSidebarOpen(true)}
-          size="order"
-        >
-          ☰ Menu
-        </Button> */}
-                    
-        {/* Sidebar */}          
-        {/* <Sidebar links={sidebarLinks} isSidebarOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)}  /> */}
-
-        {/* Logo Section */}
-        <div className="text-center mb-6 md:mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-            <Image
-              src="/Logo.png"
-              alt="TixCiné"
-              width={48}
-              height={48}
-              className="object-contain md:w-[60px] md:h-[60px]"
-            />
-          </div>
-          <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8 ">
-            User Score: {userScore}
-          </h4> 
-          {/* <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-1 md:mb-2">
-            Booking History
-          </h1> */}
-          <Button
-            onClick={() => setActiveTab('point')}
-            highlighted={activeTab === 'point'}
-            size="order"
-          >
-            Point History
-          </Button>
-          
-           
-            
-          <div className="flex justify-center mb-6 md:mb-8 ">
+  {/* Logo Section */}
+  <div className="text-center mb-6 md:mb-8">
+    <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
+      <Image
+        src="/Logo.png"
+        alt="TixCiné"
+        width={48}
+        height={48}
+        className="object-contain md:w-[60px] md:h-[60px]"
+      />
+    </div>
+    <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8">
+      User Score: {userScore}
+    </h4>
+    <div className="flex flex-col gap-4 mb-6">      
+        {activeTab === 'history' && (
+          <div className="flex justify-center">
             <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
-                  <div className="w-1/2">
-                  <Button
-                    onClick={() => setActiveTab('upcoming')}                    
-                    size="order"
-                    highlighted={activeTab === 'upcoming'}
-                  >
-                    Upcoming
-                  </Button>
-                  </div>
-                  <div className="w-1/2">
-                  <Button
-                    onClick={() => setActiveTab('expired')}                    
-                    size="order"
-                    highlighted={activeTab === 'expired'}
-                  >
-                    Expired
-                  </Button>
-                  </div>
-                </div>  
-            </div>     
-        </div>
-        {/* <button 
-          onClick={() => setIsSidebarOpen(true)} 
-          className="text-2xl text-foreground hover:text-foreground/80 transition-colors"
-        >
-          ☰
-        </button> */}
-
-        <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-0 animate-fade-in-up">
-          
-
-          {/* Main Content */}
-          <div className="flex-1 p-4 md:p-6">
-            <div className="w-full rounded-lg">
-              {activeTab === 'point' ? (
-                // ⭐ Point History View
-                isPointEmpty ? (
-                  <div className="text-center text-muted-foreground text-white">
-                    You have no point history yet.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {pointHistory.map((entry) => (
-                      <PointCard key={entry.id} score={entry} />
-                    ))}
-                  </div>
-                )
-              ) : (
-                // 🎟 Ticket History View
-                filteredTickets.length === 0 ? (
-                  <div className="text-center text-muted-foreground text-white">
-                    You have no {activeTab === 'upcoming' ? 'upcoming' : 'expired'} tickets.
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {filteredTickets.map((ticket) => (
-                      <OrderCard
-                        key={ticket.id}
-                        ticket={ticket}
-                        onClick={() => handleClick(ticket.id.toString())}
-                      />
-                    ))}
-                  </div>
-                )
-              )}
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('pending')}
+                  highlighted={historyTab === 'pending'}
+                  size="order"
+                >
+                  Pending
+                </Button>
+              </div>
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('success')}
+                  highlighted={historyTab === 'success'}
+                  size="order"
+                >
+                  Success
+                </Button>
+              </div>
+              <div className="w-1/3">
+                <Button
+                  onClick={() => setHistoryTab('failed')}
+                  highlighted={historyTab === 'failed'}
+                  size="order"
+                >
+                  Failed
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
+        )}
+      </div>
+  </div>
+
+  {/* Navigation and Content Layout */}
+  <div className="flex flex-col md:flex-row gap-6">
+    {/* Sidebar */}
+    <div className="md:w-64">
+      <div className={`${styles.sidebar} bg-black/40 backdrop-blur-sm rounded-3xl p-6`}>
+        <div className={styles.sidebarContent}>
+          <h2 className="text-xl font-semibold text-white mb-4">Menu</h2>
+          <nav className="flex flex-col gap-2">
+            <Link 
+              href="/userprofile" 
+              className={`${styles.navLink}`}
+            >
+              Profile
+            </Link>            
+            <Link 
+              href="/userprofile/bookinghistory" 
+              className={`${styles.navLink} ${styles.navLinkActive}`}
+            >
+              Booking History
+            </Link>
+            <Link 
+              href="/userprofile/scorehistory" 
+              className={`${styles.navLink}`}
+            >
+              Score History
+            </Link> 
+          </nav>
+        </div>  
       </div>
     </div>
+
+    {/* Main Content Area */}
+    <div className="flex-1">
+      {/* Tab Buttons */}
+      
+
+      {/* Content Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {activeTab === 'history' && (
+          <>
+            {ticketHistory.length === 0 ? (
+              <div className="col-span-full text-center text-muted-foreground text-white">
+                You have no {
+                  historyTab === 'pending' ? 'pending' : 
+                  historyTab === 'success' ? 'successful' : 
+                  'failed'
+                } tickets.
+              </div>
+            ) : (
+              ticketHistory.map((ticket) => (
+                <OrderCard
+                  key={ticket.id}
+                  ticket={ticket}
+                  onClick={() => handleClick(ticket.id.toString())}
+                />
+              ))
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Pagination Controls - Add this section */}
+      {activeTab === 'history' && totalPages > 1 && (
+  <div className="flex justify-center gap-2 mt-6">
+    {/* Previous Page Button */}
+    <button
+      onClick={() => fetchTickets(historyTab, currentPage - 1)}
+      disabled={currentPage === 1}
+      className={`px-3 py-1 rounded-lg ${
+        currentPage === 1 
+          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+          : 'bg-primary text-white hover:bg-primary/80'
+      }`}
+    >
+      Previous
+    </button>
+
+    {/* Page Numbers */}
+    <div className="flex gap-2">
+      {[...Array(totalPages)].map((_, index) => (
+        <button
+          key={index + 1}
+          onClick={() => fetchTickets(historyTab, index + 1)}
+          className={`w-8 h-8 rounded-lg ${
+            currentPage === index + 1
+              ? 'bg-primary text-white'
+              : 'bg-black/40 text-white hover:bg-primary/60'
+          }`}
+        >
+          {index + 1}
+        </button>
+      ))}
+    </div>
+
+    {/* Next Page Button */}
+    <button
+      onClick={() => fetchTickets(historyTab, currentPage + 1)}
+      disabled={currentPage === totalPages}
+      className={`px-3 py-1 rounded-lg ${
+        currentPage === totalPages
+          ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+          : 'bg-primary text-white hover:bg-primary/80'
+      }`}
+    >
+      Next
+    </button>
+  </div>
+)}
+      {/* End of Pagination Controls */}
+    </div>
+  </div>
+</div>
+      </div>
+    
   );
 }

@@ -1,7 +1,7 @@
 // src/api/utils.ts
 import Cookies from "js-cookie";
 
-export const BASE_URL = "https://benestjs-production.up.railway.app";
+export const BASE_URL = "https://benestjs-production-shu.up.railway.app/api";
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
 const refreshTokenInternal = async (): Promise<string | undefined> => {
@@ -88,7 +88,10 @@ export const fetcher = async (
         } catch (refreshError) {
           console.error("❌ Token refresh failed:", refreshError);
 
-          // window.location.href = "/";
+          // Redirect to login on authentication failure
+          if (typeof window !== 'undefined') {
+            window.location.href = "/login";
+          }
           throw new Error("Authentication failed");
         }
       }
@@ -123,7 +126,8 @@ export const fetcher = async (
       throw new Error('Invalid response format from server');
     }
   } catch (err) {
-    handleApiError(err);
+    console.error("API Error:", err);
+    throw err; // Re-throw the error instead of returning string
   }
 };
 
@@ -135,7 +139,7 @@ export const handleApiError = (error: unknown) => {
   );
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
-    return error;
+    throw error;
   }
-  return new Error("An unknown error occurred");
+  throw new Error("An unknown error occurred");
 };

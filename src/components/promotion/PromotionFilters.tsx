@@ -183,37 +183,37 @@ export default function PromotionFilters({
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-foreground">
-            Exchange
+          From  Exchange
           </label>
           <input
             type="number"
-            placeholder="Exchange ID..."
+            placeholder="From..."
             value={exchange ?? ""}
             onChange={(e) => onExchangeChange(e.target.value)}
             className="w-full px-3 py-2 bg-background/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
         </div>
 
-        <div className="space-y-2">
+        {/* <div className="space-y-2">
           <label className="block text-sm font-medium text-foreground">
             Exchange From
           </label>
           <input
             type="number"
-            placeholder="From ID..."
+            placeholder="From Exchange point..."
             value={exchangeFrom ?? ""}
             onChange={(e) => onExchangeFromChange(e.target.value)}
             className="w-full px-3 py-2 bg-background/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
           />
-        </div>
+        </div> */}
 
         <div className="space-y-2">
           <label className="block text-sm font-medium text-foreground">
-            Exchange To
+           To Exchange 
           </label>
           <input
             type="number"
-            placeholder="To ID..."
+            placeholder="To ..."
             value={exchangeTo ?? ""}
             onChange={(e) => onExchangeToChange(e.target.value)}
             className="w-full px-3 py-2 bg-background/50 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"

@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import React from "react";
+import { createRoot } from "react-dom/client";
 import { Ticket, TicketFilter } from "@/api/types";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
@@ -67,18 +69,147 @@ export default function TicketManagementClient() {
   };
 
   const handlePrintTicket = (ticket: Ticket) => {
-    viewTicketDetail(ticket);
-    logAdminAction("Print ticket requested", {
-      ticketId: ticket.id,
-      movieTitle: ticket.movieTitle,
-    });
+    // Create a new window for printing
+    const printWindow = window.open(
+      "",
+      "_blank",
+      "width=800,height=1000,scrollbars=yes"
+    );
+
+    if (printWindow) {
+      // Create a temporary div to render the PrintTicket component
+      const tempDiv = document.createElement("div");
+      tempDiv.style.position = "absolute";
+      tempDiv.style.left = "-9999px";
+      tempDiv.style.top = "-9999px";
+      document.body.appendChild(tempDiv);
+
+      // Use React to render the PrintTicket component
+      const root = createRoot(tempDiv);
+      root.render(React.createElement(PrintTicket, { ticket }));
+
+      // Wait for rendering, then capture the HTML
+      setTimeout(() => {
+        const printHTML = tempDiv.innerHTML;
+
+        // Get all CSS from the current document
+        const styles = Array.from(document.styleSheets)
+          .map((styleSheet) => {
+            try {
+              return Array.from(styleSheet.cssRules)
+                .map((rule) => rule.cssText)
+                .join("\n");
+            } catch (e) {
+              // Handle cross-origin or other access issues
+              return "";
+            }
+          })
+          .join("\n");
+
+        // Create the print window content
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <title>Print Ticket - ${ticket.movieTitle}</title>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <script src="https://cdn.tailwindcss.com"></script>
+              <style>
+                ${styles}
+                
+                /* Enhanced print styles to preserve colors and layouts */
+                @media print {
+                  * {
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                    print-color-adjust: exact !important;
+                  }
+                  
+                  body {
+                    margin: 0 !important;
+                    padding: 20px !important;
+                    background: white !important;
+                  }
+                  
+                  .print\\:shadow-none {
+                    box-shadow: none !important;
+                  }
+                  
+                  /* Ensure gradients and backgrounds print */
+                  .bg-gradient-to-r,
+                  .bg-gradient-to-br,
+                  .bg-gradient-to-t,
+                  .bg-primary,
+                  .text-primary,
+                  .border-primary {
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                  }
+                  
+                  /* Force glass effects to show */
+                  .glass-effect,
+                  .glass-effect-strong {
+                    background: rgba(255, 255, 255, 0.1) !important;
+                    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+                    -webkit-print-color-adjust: exact !important;
+                    color-adjust: exact !important;
+                  }
+                }
+                
+                /* Base styles for the print version */
+                body {
+                  font-family: system-ui, -apple-system, sans-serif;
+                  -webkit-print-color-adjust: exact !important;
+                  color-adjust: exact !important;
+                }
+                
+                /* Ensure all background colors and gradients are preserved */
+                * {
+                  -webkit-print-color-adjust: exact !important;
+                  color-adjust: exact !important;
+                }
+              </style>
+            </head>
+            <body>
+              ${printHTML}
+              
+              <script>
+                // Auto-trigger print dialog when window loads
+                window.onload = function() {
+                  setTimeout(function() {
+                    window.print();
+                    // Close window after printing
+                    window.onafterprint = function() {
+                      window.close();
+                    };
+                  }, 1000);
+                };
+              </script>
+            </body>
+          </html>
+        `);
+
+        printWindow.document.close();
+
+        // Clean up
+        root.unmount();
+        document.body.removeChild(tempDiv);
+
+        logAdminAction("Print ticket requested", {
+          ticketId: ticket.id,
+          movieTitle: ticket.movieTitle,
+        });
+      }, 500);
+    } else {
+      alert("Please allow pop-ups to print the ticket.");
+    }
   };
 
   const handlePrint = () => {
     if (selectedTicket) {
-      logAdminAction("Ticket printed", { ticketId: selectedTicket.id });
+      handlePrintTicket(selectedTicket);
     }
-    window.print();
   };
 
   const handleClearFilters = () => {
@@ -198,17 +329,6 @@ export default function TicketManagementClient() {
               </p>
             </div>
             <div className="flex items-center gap-4">
-              {/* <Button
-                onClick={handleRefresh}
-                disabled={loading}
-                variant="outline"
-                className="border-primary/20 text-primary hover:bg-primary/10"
-              >
-                <RefreshCw
-                  className={`h-4 w-4 mr-2 ${loading ? "animate-spin" : ""}`}
-                />
-                {loading ? "Refreshing..." : "Refresh"}
-              </Button> */}
               <Button
                 onClick={handleExportData}
                 aria-label="Export tickets to CSV file"
@@ -363,7 +483,7 @@ export default function TicketManagementClient() {
             <TicketCard
               key={ticket.id}
               ticket={ticket}
-              onPrint={() => handlePrintTicket(ticket)}
+              handlePrint={handlePrintTicket}
             />
           ))}
         </div>
@@ -380,51 +500,6 @@ export default function TicketManagementClient() {
             onItemsPerPageChange={handleItemsPerPageChange}
             totalItems={totalItems}
           />
-        </div>
-      )}
-
-      {/* Print Modal */}
-      {showPrintModal && selectedTicket && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-background rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-auto shadow-2xl border border-border/50">
-            <div className="flex items-center justify-between p-6 border-b border-border/50 bg-gradient-to-r from-card via-card to-card/95">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-gradient-to-br from-primary/20 to-secondary/20">
-                  <Printer className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <h3 className="text-xl font-bold text-foreground">
-                    Print Ticket
-                  </h3>
-                  <p className="text-sm text-muted-foreground">
-                    Preview and print ticket
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center space-x-3">
-                <Button
-                  onClick={handlePrint}
-                  aria-label="Print ticket"
-                  className="print:hidden bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
-                >
-                  <Printer className="h-4 w-4 mr-2" />
-                  Print Ticket
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={closeTicketDetail}
-                  aria-label="Close print modal"
-                  className="print:hidden hover:bg-muted transition-all duration-300"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-
-            <div className="p-6">
-              <PrintTicket ticket={selectedTicket} />
-            </div>
-          </div>
         </div>
       )}
     </main>

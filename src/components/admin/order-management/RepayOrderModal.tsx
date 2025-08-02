@@ -14,6 +14,7 @@ import {
   ProductSelection,
   PaymentMethodSelect,
   OrderSummary,
+  EmployeeBookingConfirmationModal,
 } from "@/components/admin/employee-booking";
 
 interface RepayOrderModalProps {
@@ -38,6 +39,8 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
   const [errorMessage, setErrorMessage] = useState("");
   const [cashPaymentConfirmed, setCashPaymentConfirmed] = useState(false);
   const [showCashConfirmation, setShowCashConfirmation] = useState(false);
+  const [showConfirmationModal, setShowConfirmationModal] = useState(false);
+  const [orderData, setOrderData] = useState<any>(null);
 
   // Get employee booking hook - only for products and payment
   const {
@@ -194,28 +197,62 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         throw new Error("Schedule ID is required");
       }
 
-      console.log("=== REPAYMENT PAYLOAD ===");
-      console.log("Order ID:", order.id);
-      console.log("Order Details:", order.orderDetails);
-      console.log("Complete Order Data:", JSON.stringify(orderData, null, 2));
-      console.log("Raw Cart Items:", cart);
-      console.log("Total Price:", getTotalPrice());
-      console.log(
-        "API Endpoint:",
-        `POST /order/admin/update-order/${order.id}`
-      );
-      console.log("========================");
-
       const result = await ordersApi.adminUpdateOrder(order.id, orderData);
 
-      console.log("Order update result:", result);
-
-      if (result.payUrl) {
+      if (
+        selectedPaymentMethod !== "1" &&
+        result.payUrl &&
+        /^https?:\/\//.test(result.payUrl)
+      ) {
         window.open(result.payUrl, "_blank");
       }
 
-      onSuccess();
-      onClose();
+      // Show confirmation modal instead of immediately closing
+      setOrderData({
+        id: order.id,
+        total_prices: getTotalPrice().toString(),
+        status: "success",
+        created_at: new Date().toISOString(),
+        payment_method: {
+          name: selectedPaymentMethod === "1" ? "Cash" : "Online Payment",
+          type: selectedPaymentMethod === "1" ? "cash" : "online",
+        },
+        schedule: {
+          movie: order.movie,
+          show_time: order.schedule.start_time,
+          cinema_room: { name: order.cinemaroom.name },
+        },
+        seats: order.orderDetails?.map((detail) => ({
+          seat_row: detail.seat.seat_row,
+          seat_column: detail.seat.seat_column,
+          audience_type: detail.ticketType.audience_type,
+          ticket_type: {
+            ticket_name: detail.ticketType.ticket_name,
+            price: parseInt(detail.total_each_ticket, 10),
+          },
+        })),
+        orderExtras: cart
+          .filter((item) => item.type === "product")
+          .map((item) => ({
+            product: { name: item.name, type: "Food & Beverage" },
+            quantity: item.quantity,
+            unit_price: item.price.toString(),
+          })),
+        qr_code: undefined,
+        customer: order.user
+          ? { username: order.user.username, email: order.user.email }
+          : undefined,
+        promotion:
+          order.promotion && "discount" in order.promotion
+            ? {
+                title: order.promotion.title,
+                discount: (order.promotion as any).discount ?? 0,
+              }
+            : order.promotion
+            ? { title: order.promotion.title, discount: 0 }
+            : undefined,
+      });
+      setShowConfirmationModal(true);
     } catch (error) {
       console.error("Failed to update order:", error);
       const errorMsg =
@@ -225,6 +262,13 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
     } finally {
       setIsUpdating(false);
     }
+  };
+
+  const handleCloseConfirmation = () => {
+    setShowConfirmationModal(false);
+    setOrderData(null);
+    onSuccess();
+    onClose();
   };
 
   const canProceedToNext = () => {
@@ -658,6 +702,24 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {/* Confirmation Modal */}
+      {showConfirmationModal && orderData && (
+        <EmployeeBookingConfirmationModal
+          isOpen={showConfirmationModal}
+          onClose={handleCloseConfirmation}
+          orderData={orderData}
+          formatCurrency={(amount) =>
+            new Intl.NumberFormat("vi-VN", {
+              style: "currency",
+              currency: "VND",
+            }).format(Number(amount))
+          }
+          formatDate={(dateString) =>
+            new Date(dateString).toLocaleString("vi-VN")
+          }
+        />
       )}
     </>
   );

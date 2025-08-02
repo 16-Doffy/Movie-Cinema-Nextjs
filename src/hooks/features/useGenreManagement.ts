@@ -14,7 +14,19 @@ interface GenreFilters {
   sortOrder?: "ASC" | "DESC";
 }
 
-export function useGenreManagement() {
+interface UseGenreManagementProps {
+  initialGenres?: Genre[];
+  initialStats?: {
+    total: number;
+    active: number;
+    deleted: number;
+  };
+}
+
+export function useGenreManagement({ 
+  initialGenres = [], 
+  initialStats = { total: 0, active: 0, deleted: 0 } 
+}: UseGenreManagementProps = {}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
     "all" | "active" | "deleted"
@@ -29,17 +41,21 @@ export function useGenreManagement() {
     type: "soft" | "hard";
   } | null>(null);
 
-  // Server-side data state
-  const [genres, setGenres] = useState<Genre[]>([]);
-  const [totalGenres, setTotalGenres] = useState(0);
-  const [activeCount, setActiveCount] = useState(0);
-  const [deletedCount, setDeletedCount] = useState(0);
+  // Pagination state
+  const [currentPage, setCurrentPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useState(12);
+  const [totalItems, setTotalItems] = useState(initialStats.total);
+  const [totalPages, setTotalPages] = useState(0);
 
-  // Build server-side filters
+  // Server-side data state - initialize with props
+  const [genres, setGenres] = useState<Genre[]>(initialGenres);
+  const [hasInitialData, setHasInitialData] = useState(initialGenres.length > 0);
+
+  // Build server-side filters with pagination
   const filters = useMemo((): GenreFilters => {
     const baseFilters: GenreFilters = {
-      page: 1,
-      take: 100,
+      page: currentPage,
+      take: itemsPerPage,
       sortBy: "gerne.genre_name",
       sortOrder: "ASC",
     };
@@ -49,21 +65,22 @@ export function useGenreManagement() {
       baseFilters.search = searchTerm.trim();
     }
 
-    // Note: is_deleted filtering is not supported by the genres API
-    // We'll handle status filtering client-side after fetching
+    // Add status filter - note: genres API doesn't support is_deleted filter
+    // We'll handle this by fetching all and filtering client-side for now
+    // In a real implementation, the API should support is_deleted filtering
 
     return baseFilters;
-  }, [searchTerm]);
+  }, [searchTerm, currentPage, itemsPerPage]);
 
   // Memoized stats
   const stats = useMemo(
     () => ({
-      total: totalGenres,
-      active: activeCount,
-      deleted: deletedCount,
+      total: totalItems,
+      active: genres.filter(g => !g.is_deleted).length,
+      deleted: genres.filter(g => g.is_deleted).length,
       filtered: genres.length,
     }),
-    [totalGenres, activeCount, deletedCount, genres.length]
+    [totalItems, genres]
   );
 
   // Memoized callbacks
@@ -86,7 +103,7 @@ export function useGenreManagement() {
     setError(null);
   }, []);
 
-  // Fetch genres with server-side filtering
+  // Fetch genres with server-side filtering and pagination
   const fetchGenres = useCallback(async () => {
     try {
       setLoading(true);
@@ -104,14 +121,11 @@ export function useGenreManagement() {
       }
       
       setGenres(filteredGenres);
-      
-      // Calculate counts from all genres
-      const activeCount = allGenres.filter((g) => !g.is_deleted).length;
-      const deletedCount = allGenres.filter((g) => g.is_deleted).length;
-      
-      setTotalGenres(allGenres.length);
-      setActiveCount(activeCount);
-      setDeletedCount(deletedCount);
+      setTotalItems(response.meta.total);
+      setTotalPages(response.meta.totalPages);
+      setCurrentPage(response.meta.page);
+      setItemsPerPage(response.meta.pageSize);
+      setHasInitialData(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch genres");
     } finally {
@@ -121,12 +135,43 @@ export function useGenreManagement() {
 
   // Fetch genres when filters change
   useEffect(() => {
-    fetchGenres();
-  }, [fetchGenres]);
+    // Reset to page 1 when search or filter changes
+    if (searchTerm.trim() || filterStatus !== "active") {
+      setCurrentPage(1);
+    }
+    
+    // If we have initial data and no search term and active filter, use initial data
+    if (hasInitialData && !searchTerm.trim() && filterStatus === "active" && currentPage === 1) {
+      // Apply client-side filtering to initial data
+      let filteredGenres = initialGenres;
+      if (filterStatus === "active") {
+        filteredGenres = initialGenres.filter((g) => !g.is_deleted);
+      } else if (filterStatus === "deleted") {
+        filteredGenres = initialGenres.filter((g) => g.is_deleted);
+      }
+      
+      setGenres(filteredGenres);
+      setTotalItems(initialStats.total);
+      setTotalPages(Math.ceil(initialStats.total / itemsPerPage));
+    } else {
+      // Fetch from server if we need to search, change filters, or paginate
+      fetchGenres();
+    }
+  }, [fetchGenres, hasInitialData, searchTerm, filterStatus, currentPage, itemsPerPage, initialGenres, initialStats]);
 
   const refreshGenres = useCallback(async () => {
     await fetchGenres();
   }, [fetchGenres]);
+
+  // Pagination handlers
+  const goToPage = useCallback((page: number) => {
+    setCurrentPage(page);
+  }, []);
+
+  const changeItemsPerPage = useCallback((newItemsPerPage: number) => {
+    setItemsPerPage(newItemsPerPage);
+    setCurrentPage(1); // Reset to first page when changing items per page
+  }, []);
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
@@ -207,7 +252,8 @@ export function useGenreManagement() {
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
-    setFilterStatus("all");
+    setFilterStatus("active");
+    setCurrentPage(1);
   }, []);
 
   const clearSearch = useCallback(() => setSearchTerm(""), []);
@@ -227,6 +273,14 @@ export function useGenreManagement() {
     error,
     showDeleteDialog,
     setShowDeleteDialog,
+
+    // Pagination
+    currentPage,
+    itemsPerPage,
+    totalItems,
+    totalPages,
+    goToPage,
+    changeItemsPerPage,
 
     // Computed
     genres,
