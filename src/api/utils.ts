@@ -107,17 +107,29 @@ export const fetcher = async (
       throw new Error(errorMessage);
     }
 
-      return response.json();
+      try {
+        return await response.json();
+      } catch (jsonError) {
+        console.error('Failed to parse JSON response:', jsonError);
+        throw new Error('Invalid response format from server');
+      }
     }
 
     // Không cần token (public API)
     const response = await fetch(url, config);
 
     if (!response.ok) {
+      const errorText = await response.text().catch(() => 'No error details');
+      console.error(`Public API Error ${response.status}:`, errorText);
       throw new Error(`❌ Public API Error ${response.status}`);
     }
 
-    return response.json();
+    try {
+      return await response.json();
+    } catch (jsonError) {
+      console.error('Failed to parse JSON response:', jsonError);
+      throw new Error('Invalid response format from server');
+    }
   } catch (err) {
     console.error("API Error:", err);
     throw err; // Re-throw the error instead of returning string

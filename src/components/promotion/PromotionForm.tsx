@@ -6,7 +6,7 @@ import {
   ValidationErrors,
 } from "../../utils/promotionValidation";
 
-// Type for API submission (without promotionType)
+// Type for API submission (without Type)
 type PromotionSubmitData = Omit<Promotion, "promotionType">;
 
 interface PromotionFormProps {
@@ -293,21 +293,13 @@ const PromotionForm = ({
             <input
               id="start_time"
               type="datetime-local"
-              value={
-                formData.start_time
-                  ? new Date(formData.start_time).toISOString().slice(0, 16)
-                  : ""
-              }
-              onChange={(e) =>
-                handleFieldChange(
-                  "start_time",
-                  new Date(e.target.value).toISOString()
-                )
-              }
+              value={formData.start_time || ""}
+              onChange={(e) => handleFieldChange("start_time", e.target.value)}
               className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
                 errors.start_time ? "border-red-500" : "border-border"
               }`}
             />
+
             {errors.start_time && (
               <p className="mt-1 text-sm text-white-600">{errors.start_time}</p>
             )}
@@ -322,21 +314,13 @@ const PromotionForm = ({
             <input
               id="end_time"
               type="datetime-local"
-              value={
-                formData.end_time
-                  ? new Date(formData.end_time).toISOString().slice(0, 16)
-                  : ""
-              }
-              onChange={(e) =>
-                handleFieldChange(
-                  "end_time",
-                  new Date(e.target.value).toISOString()
-                )
-              }
+              value={formData.end_time || ""}
+              onChange={(e) => handleFieldChange("end_time", e.target.value)}
               className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
                 errors.end_time ? "border-red-500" : "border-border"
               }`}
             />
+
             {errors.end_time && (
               <p className="mt-1 text-sm text-white-600">{errors.end_time}</p>
             )}

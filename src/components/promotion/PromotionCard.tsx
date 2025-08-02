@@ -35,17 +35,20 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
   const startTime =
     typeof promotion.start_time === "string"
       ? new Date(promotion.start_time).getTime()
-      : promotion.start_time || 0;
+      : promotion.start_time ?? 0;
   const endTime =
     typeof promotion.end_time === "string"
       ? new Date(promotion.end_time).getTime()
-      : promotion.end_time || Date.now() + 86400000; // Default to tomorrow if null
+      : promotion.end_time ?? Date.now() + 86400000; // Default to tomorrow if null
 
   const {
     status,
     color,
     icon: StatusIcon,
   } = getStatus(startTime, endTime, promotion.is_active);
+
+  // Get the promotion type from the promotion object
+  const promotionType = promotion.promotionType;
 
   return (
     <div className="glass-effect rounded-xl p-6 hover-lift animate-fade-in hover:glass-effect-neon transition-all duration-300">
@@ -60,14 +63,24 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
           <button
             onClick={() => onEdit(promotion)}
             aria-label="Edit Promotion"
-            className="p-2 text-muted-foreground hover:text-primary transition-colors duration-200"
+            className={`p-2 transition-colors duration-200 ${
+              status === "inactive"
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-muted-foreground hover:text-primary"
+            }`}
+            disabled={status === "inactive"}
           >
             <Edit2 className="w-4 h-4" />
           </button>
           <button
             onClick={() => onDelete(promotion.id.toString())}
             aria-label="Delete Promotion"
-            className="p-2 text-muted-foreground hover:text-destructive transition-colors duration-200"
+            className={`p-2 transition-colors duration-200 ${
+              status === "inactive"
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-muted-foreground hover:text-destructive"
+            }`}
+            disabled={status === "inactive"}
           >
             <Trash2 className="w-4 h-4" />
           </button>
@@ -81,11 +94,15 @@ const PromotionCard = ({ promotion, onEdit, onDelete }: PromotionCardProps) => {
       </p>
       <div className="space-y-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm text-foreground">
-            {"Discount: "}
-            <span className="font-semibold text-primary text-lg">
-              {promotion.discount}
-            </span>
+          <span className="font-semibold text-primary text-lg">
+            {promotionType?.type === "percentage"
+              ? `Discount: ${promotion.discount}%`
+              : `Amount: ${promotion.discount} VND`}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="font-semibold text-primary text-lg">
+            Exchange: {promotion.exchange} {"points"}
           </span>
         </div>
         {promotion.start_time && (
