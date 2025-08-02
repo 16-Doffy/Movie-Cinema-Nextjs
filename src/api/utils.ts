@@ -1,8 +1,9 @@
 // src/api/utils.ts
 import Cookies from "js-cookie";
 import { toast } from "react-hot-toast";
-export const BASE_URL = "https://benestjs-production.up.railway.app";
-export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
+export const BASE_URL = "https://mock-api-url.com";
+export const buildUrl = jest.fn((endpoint) => `${BASE_URL}${endpoint}`);
+
 
 const refreshTokenInternal = async (): Promise<string | undefined> => {
   const storedRefreshToken = Cookies.get("refreshToken");
