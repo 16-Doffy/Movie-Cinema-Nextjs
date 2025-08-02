@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Pencil, User, Mail, QrCode } from 'lucide-react';
+import { Pencil, User, Mail, QrCode, UserCircle } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
 import Cookies from 'js-cookie';
@@ -10,7 +10,8 @@ const UserProfile: React.FC = () => {
   const [profile, setProfile] = useState({
     username: '',
     email: '',
-    qr_code: '', 
+    qr_code: '',
+    avatar: '', // Thêm avatar field
   });
 
   useEffect(() => {
@@ -44,7 +45,8 @@ const UserProfile: React.FC = () => {
           ...prev,
           email: data.email,
           username: data.username,
-          qr_code: data.qr_code, 
+          qr_code: data.qr_code,
+          avatar: data.avatar || '', // Thêm avatar từ API
         }));
         
       } catch (error) {
@@ -111,8 +113,55 @@ const UserProfile: React.FC = () => {
     }));
   };
 
+  // Tạo initials từ username
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(word => word.charAt(0))
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   return (
     <div className="max-w-4xl mx-auto">
+      {/* Avatar Section */}
+      <div className="flex flex-col items-center mb-8">
+        <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-red-600 to-red-800 flex items-center justify-center shadow-2xl border-4 border-red-500/30 overflow-hidden">
+          {profile.avatar ? (
+            <img 
+              src={profile.avatar} 
+              alt="User Avatar" 
+              className="w-full h-full object-cover"
+              onError={(e) => {
+                // Fallback nếu ảnh lỗi
+                e.currentTarget.style.display = 'none';
+                e.currentTarget.nextElementSibling?.classList.remove('hidden');
+              }}
+            />
+          ) : null}
+          {!profile.avatar && (
+            <UserCircle className="w-16 h-16 sm:w-20 sm:h-20 text-white" />
+          )}
+          {profile.username && !profile.avatar && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-white font-bold text-2xl sm:text-3xl">
+                {getInitials(profile.username)}
+              </span>
+            </div>
+          )}
+        </div>
+        
+        <div className="text-center mt-4">
+          <h2 className="text-xl sm:text-2xl font-bold text-white mb-1">
+            {profile.username || 'User'}
+          </h2>
+          <p className="text-white/60 text-sm sm:text-base">
+            {profile.email || 'No email provided'}
+          </p>
+        </div>
+      </div>
+
       {/* Action Button */}
       <div className="flex justify-end mb-6">
         <button
@@ -163,10 +212,6 @@ const UserProfile: React.FC = () => {
           {/* QR Code Section */}
           {profile.qr_code && (
             <div className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <QrCode className="w-5 h-5 text-red-400" />
-                <h3 className="text-white font-semibold text-lg sm:text-xl">QR Code</h3>
-              </div>
               <div className="flex justify-center">
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-red-500/30">
                   <img 
