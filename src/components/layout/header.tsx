@@ -16,7 +16,7 @@ export function Header() {
 
   useEffect(() => {
     // Only run on client side
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
 
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
 
@@ -171,7 +171,7 @@ function NavItem({
   children?: React.ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef < NodeJS.Timeout | null > (null);
 
   const handleMouseEnter = () => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);

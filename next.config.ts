@@ -132,6 +132,11 @@ const nextConfig: NextConfig = {
         hostname: "example.com",
         pathname: "**",
       },
+      {
+        protocol: "https",
+        hostname: "img.tripi.vn",
+        pathname: "**",
+      },
     ],
     // Optimize image loading
     minimumCacheTTL: 86400, // 24 hours

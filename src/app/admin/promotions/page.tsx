@@ -27,7 +27,7 @@ export default function PromotionsManagementPage() {
     search: "",
     sortBy: "promotion.start_time",
     sortOrder: "ASC" as const,
-    is_active: null,
+    is_active: true,
     endTime: null,
     startTime: null,
     promotion_type_id: null,

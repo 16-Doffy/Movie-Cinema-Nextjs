@@ -90,7 +90,7 @@ export const fetcher = async (
 
           // Redirect to login on authentication failure
           if (typeof window !== "undefined") {
-            window.location.href = "/login";
+            // window.location.href = "/login";
           }
           throw new Error("Authentication failed");
         }
