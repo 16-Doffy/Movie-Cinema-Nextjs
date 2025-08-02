@@ -15,7 +15,7 @@ type Ticket = {
 };
 
 type TicketPageProps = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 function mapOrderToTicket(order: OrderResponse): Ticket {
@@ -33,8 +33,8 @@ function mapOrderToTicket(order: OrderResponse): Ticket {
 }
 
 export default function TicketPage({ params }: TicketPageProps) {
-  const { id } = params;
-  const [ticket, setTicket] = useState < Ticket | null > (null);
+  const { id } = React.use(params);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
 
   useEffect(() => {
     getOrderByOrderId(id).then((data) => {
