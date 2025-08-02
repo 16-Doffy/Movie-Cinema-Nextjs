@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ChevronDown, Banknote, CreditCard } from "lucide-react";
 import { PAYMENT_METHODS, PaymentMethod } from "@/api/modules/orders";
 import Image from "next/image";
+import { createPortal } from "react-dom";
 
 interface PaymentMethodSelectProps {
   selectedPaymentMethod: string;
@@ -15,6 +16,51 @@ export const PaymentMethodSelect = ({
   onPaymentMethodChange,
 }: PaymentMethodSelectProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Close dropdown when scrolling
+  useEffect(() => {
+    const handleScroll = () => {
+      if (isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (isOpen && buttonRef.current) {
+      const updatePosition = () => {
+        const rect = buttonRef.current?.getBoundingClientRect();
+        if (rect) {
+          setDropdownPosition({
+            top: rect.bottom + 8,
+            left: rect.left,
+            width: rect.width,
+          });
+        }
+      };
+
+      updatePosition();
+      
+      // Update position on scroll and resize
+      window.addEventListener('scroll', updatePosition, true);
+      window.addEventListener('resize', updatePosition);
+      
+      return () => {
+        window.removeEventListener('scroll', updatePosition, true);
+        window.removeEventListener('resize', updatePosition);
+      };
+    }
+  }, [isOpen]);
 
   const selectedMethod = PAYMENT_METHODS.find(
     (method) => method.id === selectedPaymentMethod
@@ -29,15 +75,16 @@ export const PaymentMethodSelect = ({
     <div className="relative">
       {/* Select Button */}
       <button
+        ref={buttonRef}
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full p-4 bg-gray-800/50 border border-gray-600 rounded-lg text-white hover:border-blue-500 hover:bg-gray-700/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
+        className="w-full p-3 sm:p-4 bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/50 rounded-lg text-white hover:border-blue-500/50 hover:bg-gray-700/70 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500/50"
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Selected Method Display */}
             {selectedMethod ? (
               <>
-                <div className="flex items-center justify-center w-8 h-8 bg-white rounded-md p-1">
+                <div className="flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 bg-white rounded-md p-1">
                   {selectedMethod.logo ? (
                     <Image
                       src={selectedMethod.logo}
@@ -56,21 +103,21 @@ export const PaymentMethodSelect = ({
                   ) : null}
                   <div className={`${selectedMethod.logo ? "hidden" : ""}`}>
                     {selectedMethod.type === "cash" ? (
-                      <Banknote className="w-5 h-5 text-gray-600" />
+                      <Banknote className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
                     ) : (
-                      <CreditCard className="w-5 h-5 text-gray-600" />
+                      <CreditCard className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
                     )}
                   </div>
                 </div>
                 <div className="text-left">
-                  <p className="font-medium">{selectedMethod.name}</p>
+                  <p className="font-medium text-sm sm:text-base">{selectedMethod.name}</p>
                   <p className="text-xs text-gray-400 capitalize">
                     {selectedMethod.type} payment
                   </p>
                 </div>
               </>
             ) : (
-              <span className="text-gray-400">Chọn phương thức thanh toán...</span>
+              <span className="text-gray-400 text-sm sm:text-base">Chọn phương thức thanh toán...</span>
             )}
           </div>
           <ChevronDown
@@ -82,30 +129,37 @@ export const PaymentMethodSelect = ({
       </button>
 
       {/* Dropdown Options */}
-      {isOpen && (
+      {isOpen && mounted && createPortal(
         <>
           {/* Backdrop */}
           <div
-            className="fixed inset-0 z-50"
+            className="fixed inset-0 z-[9998]"
             onClick={() => setIsOpen(false)}
           />
 
           {/* Options List */}
-          <div className="absolute top-full left-0 right-0 mt-2 bg-gray-800 border border-gray-600 rounded-lg shadow-2xl z-50 overflow-hidden">
-            <div className="max-h-64 overflow-y-auto">
-              {PAYMENT_METHODS.filter((method) => method.type !== "cash").map((method) => (
+          <div 
+            className="fixed bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-600/50 rounded-lg shadow-2xl z-[9999] overflow-hidden"
+            style={{
+              top: dropdownPosition.top,
+              left: dropdownPosition.left,
+              width: dropdownPosition.width,
+            }}
+          >
+            <div className="max-h-48 overflow-y-auto">
+              {PAYMENT_METHODS.map((method) => (
                 <button
                   key={method.id}
                   onClick={() => handleMethodSelect(method)}
-                  className={`w-full p-3 text-left hover:bg-gray-700/50 transition-colors duration-150 border-b border-gray-700/50 last:border-b-0 ${
+                  className={`w-full p-2.5 sm:p-3 text-left hover:bg-gray-700/50 transition-colors duration-150 border-b border-gray-700/30 last:border-b-0 ${
                     selectedPaymentMethod === method.id
-                      ? "bg-blue-500/20 text-blue-300"
+                      ? "bg-blue-500/20 text-blue-300 border-blue-500/30"
                       : "text-white"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2 sm:gap-3">
                     {/* Payment Method Logo/Icon */}
-                    <div className="flex items-center justify-center w-8 h-8 bg-white rounded-md p-1 flex-shrink-0">
+                    <div className="flex items-center justify-center w-6 h-6 sm:w-8 sm:h-8 bg-white rounded-md p-1 flex-shrink-0">
                       {method.logo ? (
                         <Image
                           src={method.logo}
@@ -151,7 +205,8 @@ export const PaymentMethodSelect = ({
               ))}
             </div>
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );

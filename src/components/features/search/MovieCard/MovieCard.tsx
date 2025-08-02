@@ -130,17 +130,17 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           {/* Movie Info */}
           <div className={styles.movieInfoContainer}>
             <div className={styles.movieInfoRow}>
-              <span className={styles.movieInfoLabel}>Thể loại:</span> 
+              <span className={styles.movieInfoLabel}>Gernes:</span> 
               <span className={styles.movieInfoValuePrimary}>{genresText}</span>
             </div>
             
             <div className={styles.movieInfoRow}>
-              <span className={styles.movieInfoLabel}>Thời lượng:</span> 
-              <span className={styles.movieInfoValue}>{movie.duration ? `${movie.duration} phút` : "N/A"}</span>
+              <span className={styles.movieInfoLabel}>Duration:</span> 
+              <span className={styles.movieInfoValue}>{movie.duration ? `${movie.duration}m` : "N/A"}</span>
             </div>
             
             <div className={styles.movieInfoRow}>
-              <span className={styles.movieInfoLabel}>Khởi chiếu:</span> 
+              <span className={styles.movieInfoLabel}>Movie day:</span> 
               <span className={styles.movieInfoValue}>
                 {movie.from_date 
                   ? new Date(movie.from_date).toLocaleDateString('vi-VN')
@@ -178,7 +178,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
               onClick={toggleDetail} 
               className={styles.mobileDetailButton}
             >
-              Chi tiết
+              Details
             </button>
           </div>
           
@@ -187,7 +187,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             onClick={handleBookingClick}
             className={styles.mainActionButton}
           >
-            MUA VÉ
+            Booking Now
           </button>
         </div>
       </div>

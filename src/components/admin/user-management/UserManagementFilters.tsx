@@ -51,7 +51,6 @@ export default function UserManagementFilters({
       search: "",
       roleId: undefined,
       isActive: undefined,
-      sortBy: "createdAt",
       sortOrder: "desc",
       page: 1,
     });
@@ -84,78 +83,86 @@ export default function UserManagementFilters({
             )}
           </div>
 
-        {/* Filter Controls */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Search */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Search</label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={filters.search || ""}
-                onChange={handleSearchChange}
-                placeholder="Name, email, username..."
-                className="w-full pl-10 pr-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-sm"
-              />
+          {/* Filter Controls */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {/* Search */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Search
+              </label>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type="text"
+                  value={filters.search || ""}
+                  onChange={handleSearchChange}
+                  placeholder="Name, email, username..."
+                  className="w-full pl-10 pr-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-sm"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Role Filter */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Role</label>
-            <select
-              value={filters.roleId || ""}
-              onChange={handleRoleChange}
-              disabled={isLoadingRoles}
-              className="w-full px-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all disabled:opacity-50 backdrop-blur-sm"
-            >
-              <option value="">All roles</option>
-              {roles.map((role) => (
-                <option key={role.id} value={role.id}>
-                  {role.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            {/* Role Filter */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Role
+              </label>
+              <select
+                value={filters.roleId || ""}
+                onChange={handleRoleChange}
+                disabled={isLoadingRoles}
+                className="w-full px-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all disabled:opacity-50 backdrop-blur-sm"
+              >
+                <option value="">All roles</option>
+                {roles.map((role) => (
+                  <option key={role.id} value={role.id}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {/* Status Filter */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Status</label>
-            <select
-              value={
-                filters.isActive === undefined
-                  ? ""
-                  : filters.isActive.toString()
-              }
-              onChange={handleStatusChange}
-              className="w-full px-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-sm"
-            >
-              <option value="">All statuses</option>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
-            </select>
-          </div>
+            {/* Status Filter */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Status
+              </label>
+              <select
+                value={
+                  filters.isActive === undefined
+                    ? ""
+                    : filters.isActive.toString()
+                }
+                onChange={handleStatusChange}
+                className="w-full px-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-sm"
+              >
+                <option value="">All statuses</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
 
-          {/* Sort Options */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Sort by</label>
-            <select
-              value={`${filters.sortBy}:${filters.sortOrder}`}
-              onChange={handleSortChange}
-              className="w-full px-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-sm"
-            >
-              <option value="createdAt:desc">Newest first</option>
-              <option value="createdAt:asc">Oldest first</option>
-              <option value="email:asc">Email (A-Z)</option>
-              <option value="email:desc">Email (Z-A)</option>
-              <option value="fullName:asc">Name (A-Z)</option>
-              <option value="fullName:desc">Name (Z-A)</option>
-            </select>
+            {/* Sort Options */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Sort by
+              </label>
+              <select
+                value={`${filters.sortBy}:${filters.sortOrder}`}
+                onChange={handleSortChange}
+                className="w-full px-4 py-2 bg-background/50 border border-primary/30 rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all backdrop-blur-sm"
+              >
+                <option value="createdAt:desc">Newest first</option>
+                <option value="createdAt:asc">Oldest first</option>
+                <option value="email:asc">Email (A-Z)</option>
+                <option value="email:desc">Email (Z-A)</option>
+                <option value="fullName:asc">Name (A-Z)</option>
+                <option value="fullName:desc">Name (Z-A)</option>
+              </select>
+            </div>
           </div>
         </div>
       </div>
-    </div>
     </div>
   );
 }

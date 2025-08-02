@@ -18,8 +18,7 @@ interface OrderHeaderProps {
 const OrderHeader: React.FC<OrderHeaderProps> = memo(
   ({ statistics, onRefresh, loading, formatCurrency }) => {
     return (
-      //   <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
-      <div>
+      <div className="relative p-6 overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
         <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />
         <div className="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-primary/8" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent" />
@@ -34,9 +33,9 @@ const OrderHeader: React.FC<OrderHeaderProps> = memo(
         <div className="relative p-8 md:p-12 group">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div className="space-y-4">
-              <h2 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
                 Order Management
-              </h2>
+              </h1>
               <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
                 Track and manage all customer orders in real-time
               </p>
@@ -45,7 +44,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = memo(
               onClick={onRefresh}
               disabled={loading}
               aria-label={loading ? "Refreshing data..." : "Refresh order data"}
-              className="group bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-6 py-3 rounded-xl shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 transform hover:scale-105 disabled:hover:scale-100 relative overflow-hidden"
+              className="group bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 disabled:from-gray-600 disabled:to-gray-700 text-white font-bold px-6 py-3 rounded-xl shadow-2xl shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all duration-300 transform hover:scale-105 disabled:hover:scale-100 relative overflow-hidden"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
               <div className="relative flex items-center gap-3">
@@ -69,7 +68,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = memo(
                 <div
                   key={card.key}
                   style={{ animationDelay: `${index * 100}ms` }}
-                  className={`group relative overflow-hidden rounded-2xl glass-effect bg-gradient-to-br ${card.gradient} border ${card.borderColor} shadow-lg ${card.hoverShadow} backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:scale-[1.02] p-6 animate-slide-up`}
+                  className={`group relative overflow-hidden rounded-2xl glass-effect bg-gradient-to-br ${card.gradient} border ${card.borderColor} shadow-lg ${card.hoverShadow} backdrop-blur-sm transition-all duration-500 hover:-translate-y-1 hover:scale-[1.02] p-3 animate-slide-up`}
                 >
                   <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
                     <div
@@ -86,7 +85,7 @@ const OrderHeader: React.FC<OrderHeaderProps> = memo(
                       <Icon className={`w-6 h-6 ${card.textColor}`} />
                     </div>
                     <div
-                      className={`text-2xl font-bold ${card.textColor} mb-1 transition-all duration-300`}
+                      className={`text-xl font-bold ${card.textColor} mb-1 transition-all duration-300`}
                     >
                       {value}
                     </div>

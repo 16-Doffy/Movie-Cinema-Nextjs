@@ -6,6 +6,22 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { MovieSearchResult } from "@/components/features/search/SearchMovie";
 import { getAllMovies } from "@/api/modules/search";
 
+function useDebounce<T>(value: T, delay = 500): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
 export default function Searchdialog() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -13,6 +29,9 @@ export default function Searchdialog() {
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  
+  // Use the debounce hook
+  const debouncedQuery = useDebounce(query, 300);
   
   // Thêm phím tắt Escape để đóng dialog
   useHotkeys("cmd+k, ctrl+shift+k", () => {
@@ -46,9 +65,9 @@ export default function Searchdialog() {
   }, [open]);
 
   const filtered =
-    query.length > 0
+    debouncedQuery.length > 0
       ? movies.filter((movie) =>
-          movie.name?.toLowerCase().includes(query.toLowerCase())
+          movie.name?.toLowerCase().includes(debouncedQuery.toLowerCase())
         )
       : [];
 
@@ -132,9 +151,9 @@ export default function Searchdialog() {
                 </li>
               ))}
             </ul>
-          ) : query ? (
+          ) : debouncedQuery ? (
             <div className="p-3 text-sm text-center text-muted-foreground">
-              No results found for "{query}"
+              No results found for "{debouncedQuery}"
             </div>
           ) : (
             <div className="p-3 text-sm text-center text-muted-foreground">

@@ -53,6 +53,10 @@ export interface Schedule {
   start_movie_time: Date;
   end_movie_time: Date;
   is_deleted: boolean;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
   movie: {
     id: number;
     name: string;
@@ -159,8 +163,8 @@ export interface UserManagement {
   isActive: boolean;
   isDeleted: boolean;
   lastLoginAt?: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Role {
@@ -168,8 +172,8 @@ export interface Role {
   name: string;
   description?: string;
   permissions?: Permission[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Permission {
@@ -178,8 +182,8 @@ export interface Permission {
   description?: string;
   resource: string;
   action: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface UserFilters {
@@ -190,7 +194,7 @@ export interface UserFilters {
   dateTo?: string;
   page?: number;
   limit?: number;
-  sortBy?: "createdAt" | "lastLoginAt" | "email" | "fullName";
+  sortBy?: "lastLoginAt" | "email" | "fullName";
   sortOrder?: "asc" | "desc";
 }
 
@@ -230,7 +234,6 @@ export interface UserStats {
   totalUsers: number;
   activeUsers: number;
   inactiveUsers: number;
-  newUsersThisMonth: number;
   usersByRole: {
     roleId: number;
     roleName: string;
@@ -323,7 +326,10 @@ export interface EmployeeBookingSchedule {
   end_movie_time: string;
   is_deleted?: boolean;
   movie: EmployeeBookingMovie;
-  cinema_room_id: number;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
   version?: {
     id: number;
     name: string;

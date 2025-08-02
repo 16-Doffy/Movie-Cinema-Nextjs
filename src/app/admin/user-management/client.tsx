@@ -4,7 +4,6 @@ import { useState, useMemo } from "react";
 import {
   useUserManagement,
   useRoles,
-  useUserStats,
 } from "@/hooks/features/use-user-management";
 import { UserFilters } from "@/api/types";
 import UserManagementHeader from "@/components/admin/user-management/UserManagementHeader";
@@ -14,18 +13,14 @@ import UserManagementFilters from "@/components/admin/user-management/UserManage
 import UserManagementSkeleton from "@/components/admin/user-management/UserManagementSkeleton";
 
 export default function UserManagementClient() {
-  // State for filters and pagination
   const [filters, setFilters] = useState<UserFilters>({
     page: 1,
     limit: 10,
     search: "",
     roleId: undefined,
     isActive: undefined,
-    sortBy: "createdAt",
     sortOrder: "desc",
   });
-
-  // Data fetching hooks - only fetch filtered data
   const {
     data: usersData,
     isLoading: isLoadingUsers,
@@ -33,14 +28,12 @@ export default function UserManagementClient() {
   } = useUserManagement(filters);
   const { data: roles, isLoading: isLoadingRoles } = useRoles();
 
-  // Calculate stats from filtered data instead of making separate API call
-  // Note: For accurate stats, we need to fetch without pagination once for stats calculation
   const { data: allUsersData, isLoading: isLoadingAllUsers } =
     useUserManagement({
       search: filters.search,
       roleId: filters.roleId,
       isActive: filters.isActive,
-      limit: 1, // Get all users for accurate stats
+      limit: 1,
     });
 
   const userStats = useMemo(() => {
@@ -54,7 +47,6 @@ export default function UserManagementClient() {
       totalUsers: allUsers.length,
       activeUsers: activeUsers,
       inactiveUsers: inactiveUsers,
-      newUsersThisMonth: 0, // Can't calculate without created_at from backend
       usersByRole: [
         {
           roleId: 1,
@@ -92,7 +84,7 @@ export default function UserManagementClient() {
     setFilters((prev) => ({
       ...prev,
       ...newFilters,
-      page: newFilters.page || 1, // Reset to first page when changing filters
+      page: newFilters.page || 1,
     }));
   };
 
@@ -103,12 +95,10 @@ export default function UserManagementClient() {
     }));
   };
 
-  // Show loading skeleton
   if (isLoadingUsers && !usersData) {
     return <UserManagementSkeleton />;
   }
 
-  // Show error state
   if (usersError) {
     return (
       <div className="flex items-center justify-center p-8">
@@ -127,29 +117,24 @@ export default function UserManagementClient() {
 
   return (
     <div className="space-y-6">
-      {/* Header with actions */}
       <UserManagementHeader
         totalUsers={totalUsers}
         filters={filters}
         isExporting={isExporting}
         onExportChange={setIsExporting}
       />
-
-      {/* Statistics */}
       <UserManagementStats
         stats={userStats}
         isLoading={isLoadingAllUsers}
         meta={usersData?.meta}
       />
-      {/* Filters */}
+
       <UserManagementFilters
         filters={filters}
         roles={roles || []}
         isLoadingRoles={isLoadingRoles}
         onFilterChange={handleFilterChange}
       />
-
-      {/* Main Table */}
       <UserManagementTable
         users={users}
         roles={roles || []}

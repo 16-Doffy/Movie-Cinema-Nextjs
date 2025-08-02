@@ -13,5 +13,4 @@ export { MemberBenefits } from "./MemberBenefits";
 export { PaymentMethodSelect } from "./PaymentMethodSelect";
 export { default as PaymentConfirmation } from "./PaymentConfirmation";
 export { default as PaymentConfirmationClient } from "./PaymentConfirmationClient";
-export { BarcodeScanner } from "./BarcodeScanner";
 export { MovieSelection } from "./MovieSelection";

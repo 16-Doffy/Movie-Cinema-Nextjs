@@ -194,9 +194,6 @@ export default function UserManagementTable({
               <th className="px-6 py-4 text-left text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Status
               </th>
-              <th className="px-6 py-4 text-left text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                Created
-              </th>
               <th className="px-6 py-4 text-right text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Actions
               </th>
@@ -247,9 +244,6 @@ export default function UserManagementTable({
                     >
                       {user.isActive ? "Active" : "Inactive"}
                     </span>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-muted-foreground">
-                    {new Date(user.createdAt).toLocaleDateString("en-US")}
                   </td>
                   <td className="px-6 py-4 text-right">
                     <div className="relative">

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import {
   cinemaRoomsApi,
   CinemaRoom,
@@ -18,10 +18,13 @@ interface UseAdminCinemaRoomsReturn {
     total: number;
     totalPages: number;
   } | null;
+  stats: {
+    activeCount: number;
+    deletedCount: number;
+  } | null;
 
   // Loading states
   loading: boolean;
-  searchLoading: boolean;
   error: string | null;
 
   // Actions
@@ -30,7 +33,6 @@ interface UseAdminCinemaRoomsReturn {
   softDeleteCinemaRoom: (id: number) => Promise<boolean>;
   hardDeleteCinemaRoom: (id: number) => Promise<boolean>;
   restoreCinemaRoom: (id: number) => Promise<boolean>;
-  searchCinemaRooms: (term: string) => Promise<void>;
   refreshCinemaRooms: () => void;
 }
 
@@ -40,7 +42,6 @@ export function useAdminCinemaRooms(
   filters: CinemaRoomFilters
 ): UseAdminCinemaRoomsReturn {
   const queryClient = useQueryClient();
-  const [searchLoading, setSearchLoading] = useState(false);
 
   // Main query for fetching cinema rooms with server-side pagination and filtering
   const {
@@ -73,6 +74,13 @@ export function useAdminCinemaRooms(
         totalPages: response.meta.totalPages,
       }
     : null;
+  const stats = useMemo(() => {
+    if (!response?.meta) return null;
+    return {
+      activeCount: response.meta.activeCount || 0,
+      deletedCount: response.meta.deletedCount || 0,
+    };
+  }, [response?.meta?.activeCount, response?.meta?.deletedCount]);
   const error = queryError instanceof Error ? queryError.message : null;
 
   // Create cinema room mutation
@@ -83,8 +91,9 @@ export function useAdminCinemaRooms(
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [CACHE_KEY] });
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error("Error creating cinema room:", error);
+      throw error;
     },
   });
 
@@ -116,7 +125,8 @@ export function useAdminCinemaRooms(
       queryClient.invalidateQueries({ queryKey: [CACHE_KEY] });
     },
     onError: (error) => {
-      console.error("Error soft deleting cinema room:", error);
+      console.error("Soft delete cinema room failed:", error);
+      throw new Error(error.message || "Failed to delete cinema room");
     },
   });
 
@@ -146,31 +156,15 @@ export function useAdminCinemaRooms(
     },
   });
 
-  // Search mutation with debounce
-  const searchMutation = useMutation({
-    mutationFn: async (term: string) => {
-      setSearchLoading(true);
-      // Add delay for search as per user memory requirements
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      return term;
-    },
-    onSuccess: () => {
-      setSearchLoading(false);
-    },
-    onError: () => {
-      setSearchLoading(false);
-    },
-  });
-
   // Action handlers
   const createCinemaRoom = useCallback(
     async (data: CreateCinemaRoomDto): Promise<boolean> => {
       try {
         await createMutation.mutateAsync(data);
         return true;
-      } catch (error) {
+      } catch (error: any) {
         console.error("Create cinema room failed:", error);
-        return false;
+        throw new Error(error.message || "Failed to create cinema room");
       }
     },
     [createMutation]
@@ -194,9 +188,11 @@ export function useAdminCinemaRooms(
       try {
         await softDeleteMutation.mutateAsync(id);
         return true;
-      } catch (error) {
+      } catch (error: any) {
         console.error("Soft delete cinema room failed:", error);
-        return false;
+
+        // ✅ Important: throw the error so it bubbles up
+        throw new Error(error?.message || "Failed to delete cinema room");
       }
     },
     [softDeleteMutation]
@@ -228,17 +224,6 @@ export function useAdminCinemaRooms(
     [restoreMutation]
   );
 
-  const searchCinemaRooms = useCallback(
-    async (term: string): Promise<void> => {
-      try {
-        await searchMutation.mutateAsync(term);
-      } catch (error) {
-        console.error("Search cinema rooms failed:", error);
-      }
-    },
-    [searchMutation]
-  );
-
   const refreshCinemaRooms = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: [CACHE_KEY] });
   }, [queryClient]);
@@ -246,15 +231,14 @@ export function useAdminCinemaRooms(
   return {
     cinemaRooms,
     pagination,
+    stats,
     loading,
-    searchLoading,
     error,
     createCinemaRoom,
     updateCinemaRoom,
     softDeleteCinemaRoom,
     hardDeleteCinemaRoom,
     restoreCinemaRoom,
-    searchCinemaRooms,
     refreshCinemaRooms,
   };
 }

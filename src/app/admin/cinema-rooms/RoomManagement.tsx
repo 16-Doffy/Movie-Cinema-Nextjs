@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -13,10 +13,8 @@ import {
   Trash2,
   Building2,
   AlertCircle,
-  Archive,
   ChevronUp,
   ChevronDown,
-  Filter,
   RefreshCw,
   List,
   Grid3X3,
@@ -38,6 +36,10 @@ import { Pagination } from "@/components/ui/pagination";
 interface RoomManagementProps {
   seatTypes: SeatType[];
   seatTypesError?: string | null;
+  onStatsUpdate?: (stats: {
+    activeCount: number;
+    deletedCount: number;
+  }) => void;
 }
 
 // Debounce hook
@@ -60,15 +62,15 @@ function useDebounce<T>(value: T, delay: number): T {
 export default function RoomManagement({
   seatTypes,
   seatTypesError,
+  onStatsUpdate,
 }: RoomManagementProps) {
   // Server-side filter states
   const [page, setPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(6);
+  const [itemsPerPage, setItemsPerPage] = useState(10);
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState<string>("all");
+  const [filterStatus, setFilterStatus] = useState<string>("active");
   const [sortBy, setSortBy] = useState<string>("cinemaRoom.id");
   const [sortOrder, setSortOrder] = useState<"ASC" | "DESC">("DESC");
-  const [showDeleted, setShowDeleted] = useState<boolean>(false);
 
   // UI states
   const [showForm, setShowForm] = useState(false);
@@ -83,8 +85,6 @@ export default function RoomManagement({
   } | null>(null);
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
-
-  // Build filters for API
   const filters: CinemaRoomFilters = useMemo(() => {
     const baseFilters: CinemaRoomFilters = {
       page,
@@ -92,52 +92,49 @@ export default function RoomManagement({
       sortBy,
       sortOrder,
     };
-
     if (debouncedSearchTerm) {
       baseFilters.search = debouncedSearchTerm;
     }
+    if (filterStatus === "active") {
+      baseFilters.is_deleted = false;
+    } else if (filterStatus === "deleted") {
+      baseFilters.is_deleted = true;
+    }
 
     return baseFilters;
-  }, [page, itemsPerPage, debouncedSearchTerm, sortBy, sortOrder]);
+  }, [
+    page,
+    itemsPerPage,
+    debouncedSearchTerm,
+    sortBy,
+    sortOrder,
+    filterStatus,
+  ]);
 
-  // Use the hook with server-side filters
   const {
     cinemaRooms,
     pagination,
+    stats,
     loading,
     error,
-    searchLoading,
     createCinemaRoom,
     updateCinemaRoom,
     softDeleteCinemaRoom,
-    hardDeleteCinemaRoom,
     restoreCinemaRoom,
-    searchCinemaRooms,
     refreshCinemaRooms,
   } = useAdminCinemaRooms(filters);
 
-  // Client-side filtering for status and deleted items (backend doesn't support these filters)
   const filteredCinemaRooms = useMemo(() => {
     if (!Array.isArray(cinemaRooms)) return [];
+    return cinemaRooms;
+  }, [cinemaRooms]);
 
-    let filtered = cinemaRooms;
-
-    // Filter by deleted status if showDeleted is false
-    if (!showDeleted) {
-      filtered = filtered.filter((room) => !room.is_deleted);
+  useEffect(() => {
+    if (stats && onStatsUpdate) {
+      onStatsUpdate(stats);
     }
+  }, [stats, onStatsUpdate]);
 
-    // Filter by status
-    if (filterStatus === "active") {
-      filtered = filtered.filter((room) => !room.is_deleted);
-    } else if (filterStatus === "deleted") {
-      filtered = filtered.filter((room) => room.is_deleted);
-    }
-
-    return filtered;
-  }, [cinemaRooms, filterStatus, showDeleted]);
-
-  // Sortable column configuration
   const sortableColumns = [
     { key: "cinemaRoom.id", label: "ID" },
     { key: "cinemaRoom.cinema_room_name", label: "Room Name" },
@@ -218,19 +215,6 @@ export default function RoomManagement({
     [restoreCinemaRoom]
   );
 
-  const handleHardDelete = useCallback(
-    async (id: number) => {
-      if (
-        window.confirm(
-          "Are you sure you want to permanently delete this cinema room? This action cannot be undone."
-        )
-      ) {
-        await hardDeleteCinemaRoom(id);
-      }
-    },
-    [hardDeleteCinemaRoom]
-  );
-
   const handleCancel = useCallback(() => {
     setShowForm(false);
     setEditingRoom(null);
@@ -245,22 +229,10 @@ export default function RoomManagement({
   const clearFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("all");
-    setShowDeleted(false);
     setSortBy("cinemaRoom.id");
     setSortOrder("DESC");
     setPage(1);
   }, []);
-
-  const handleSearch = useCallback(
-    async (term: string) => {
-      if (term.trim()) {
-        setSearchTerm(term);
-        setPage(1);
-        await searchCinemaRooms(term);
-      }
-    },
-    [searchCinemaRooms]
-  );
 
   // Reset page when filters change
   useEffect(() => {
@@ -331,22 +303,6 @@ export default function RoomManagement({
             </select>
 
             <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowDeleted(!showDeleted)}
-                aria-label={
-                  showDeleted ? "Hide deleted rooms" : "Show deleted rooms"
-                }
-                className={`glass-effect border-border/50 transition-all duration-300 ${
-                  showDeleted
-                    ? "bg-primary/10 border-primary/50 text-primary"
-                    : "hover:border-primary/50"
-                }`}
-              >
-                <Archive className="h-4 w-4 mr-2" />
-                {showDeleted ? "Hide Deleted" : "Show Deleted"}
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -517,7 +473,7 @@ export default function RoomManagement({
                   onPageChange={handlePageChange}
                   onItemsPerPageChange={handleItemsPerPageChange}
                   showItemsPerPage={true}
-                  itemsPerPageOptions={[6, 12, 24, 48]}
+                  itemsPerPageOptions={[10, 20, 30, 40, 50]}
                 />
               </div>
             )}

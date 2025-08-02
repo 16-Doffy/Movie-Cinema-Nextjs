@@ -399,6 +399,7 @@ export const movieApi = {
       search?: string;
       sortBy?: string;
       sortOrder?: "ASC" | "DESC";
+      is_deleted?: boolean;
     } = {}
   ): Promise<{
     data: Genre[];
@@ -407,6 +408,8 @@ export const movieApi = {
       page: number;
       pageSize: number;
       totalPages: number;
+      activeCount?: number;
+      deletedCount?: number;
     };
   }> {
     try {
@@ -417,6 +420,7 @@ export const movieApi = {
       if (filters.search) params.append("search", filters.search);
       if (filters.sortBy) params.append("sortBy", filters.sortBy);
       if (filters.sortOrder) params.append("sortOrder", filters.sortOrder);
+      if (filters.is_deleted !== undefined) params.append("is_deleted", filters.is_deleted.toString());
 
       const url = params.toString()
         ? `/gernes/admin?${params.toString()}`
@@ -430,6 +434,8 @@ export const movieApi = {
           page: data?.meta?.page || 1,
           pageSize: data?.meta?.pageSize || 10,
           totalPages: data?.meta?.totalPages || 0,
+          activeCount: data?.meta?.activeCount || 0,
+          deletedCount: data?.meta?.deletedCount || 0,
         },
       };
     } catch (error) {
@@ -495,6 +501,8 @@ export const movieApi = {
       page: number;
       pageSize: number;
       totalPages: number;
+      activeCount?: number;
+      deletedCount?: number;
     };
   }> {
     try {
@@ -520,6 +528,8 @@ export const movieApi = {
           page: data?.meta?.page || 1,
           pageSize: data?.meta?.pageSize || 10,
           totalPages: data?.meta?.totalPages || 0,
+          activeCount: data?.meta?.activeCount || 0,
+          deletedCount: data?.meta?.deletedCount || 0,
         },
       };
     } catch (error) {
@@ -533,13 +543,17 @@ export const movieApi = {
   // Create genre
   async createGenre(data: { genre_name: string }): Promise<Genre> {
     try {
-      return await fetcher(buildUrl("/gernes"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      return await fetcher(
+        buildUrl("/gernes"),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
         },
-        body: JSON.stringify(data),
-      }, { auth: true });
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -549,13 +563,17 @@ export const movieApi = {
   // Update genre
   async updateGenre(id: number, data: { genre_name: string }): Promise<Genre> {
     try {
-      return await fetcher(buildUrl(`/gernes/${id}`), {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
+      return await fetcher(
+        buildUrl(`/gernes/${id}`),
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
         },
-        body: JSON.stringify(data),
-      }, { auth: true });
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -565,9 +583,13 @@ export const movieApi = {
   // Soft delete genre
   async softDeleteGenre(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/gernes/${id}/soft-delete`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/gernes/${id}/soft-delete`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -577,9 +599,13 @@ export const movieApi = {
   // Hard delete genre
   async deleteGenre(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/gernes/${id}`), {
-        method: "DELETE",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/gernes/${id}`),
+        {
+          method: "DELETE",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -591,13 +617,17 @@ export const movieApi = {
   // Create version
   async createVersion(data: { name: string }): Promise<Version> {
     try {
-      return await fetcher(buildUrl("/versions"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      return await fetcher(
+        buildUrl("/versions"),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
         },
-        body: JSON.stringify(data),
-      }, { auth: true });
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -607,13 +637,17 @@ export const movieApi = {
   // Update version
   async updateVersion(id: number, data: { name: string }): Promise<Version> {
     try {
-      return await fetcher(buildUrl(`/versions/${id}`), {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
+      return await fetcher(
+        buildUrl(`/versions/${id}`),
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(data),
         },
-        body: JSON.stringify(data),
-      }, { auth: true });
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -623,9 +657,13 @@ export const movieApi = {
   // Soft delete version
   async softDeleteVersion(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/versions/${id}/soft-delete`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/versions/${id}/soft-delete`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -635,9 +673,13 @@ export const movieApi = {
   // Hard delete version
   async deleteVersion(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/versions/${id}`), {
-        method: "DELETE",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/versions/${id}`),
+        {
+          method: "DELETE",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -647,9 +689,13 @@ export const movieApi = {
   // Restore movie
   async restoreMovie(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/movies/${id}/restore`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/movies/${id}/restore`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -659,9 +705,13 @@ export const movieApi = {
   // Restore genre
   async restoreGenre(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/gernes/${id}/restore`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/gernes/${id}/restore`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -671,9 +721,13 @@ export const movieApi = {
   // Restore actor
   async restoreActor(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/actors/${id}/restore`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/actors/${id}/restore`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;
@@ -683,9 +737,13 @@ export const movieApi = {
   // Restore version
   async restoreVersion(id: number): Promise<{ message: string }> {
     try {
-      return await fetcher(buildUrl(`/versions/${id}/restore`), {
-        method: "PATCH",
-      }, { auth: true });
+      return await fetcher(
+        buildUrl(`/versions/${id}/restore`),
+        {
+          method: "PATCH",
+        },
+        { auth: true }
+      );
     } catch (error) {
       handleApiError(error);
       throw error;

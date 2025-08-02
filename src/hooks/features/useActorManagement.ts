@@ -35,9 +35,9 @@ interface UseActorManagementProps {
   };
 }
 
-export function useActorManagement({ 
-  initialActors = [], 
-  initialStats = { total: 0, active: 0, deleted: 0 } 
+export function useActorManagement({
+  initialActors = [],
+  initialStats = { total: 0, active: 0, deleted: 0 },
 }: UseActorManagementProps = {}) {
   const [searchTerm, setSearchTerm] = useState("");
   const [filterStatus, setFilterStatus] = useState<
@@ -64,13 +64,19 @@ export function useActorManagement({
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(12);
+  const [itemsPerPage, setItemsPerPage] = useState(8);
   const [totalItems, setTotalItems] = useState(initialStats.total);
   const [totalPages, setTotalPages] = useState(0);
 
-  // Server-side data state - initialize with props
+  // Server-side data state
   const [actors, setActors] = useState<Actor[]>(initialActors);
-  const [hasInitialData, setHasInitialData] = useState(initialActors.length > 0);
+  const [stats, setStats] = useState({
+    total: initialStats.total,
+    active: initialStats.active,
+    deleted: initialStats.deleted,
+    filtered: initialActors.length,
+  });
+  const [hasFetched, setHasFetched] = useState(false);
 
   // Build server-side filters with pagination
   const filters = useMemo((): ActorFilters => {
@@ -86,22 +92,24 @@ export function useActorManagement({
       baseFilters.search = searchTerm.trim();
     }
 
-    // Note: actors API doesn't support is_deleted filter
-    // We'll handle status filtering client-side after fetching
+    // Add status filter - actors API now supports is_deleted filter
+    if (filterStatus === "active") {
+      baseFilters.is_deleted = false;
+    } else if (filterStatus === "deleted") {
+      baseFilters.is_deleted = true;
+    }
+    // For "all", don't set is_deleted filter
 
     return baseFilters;
-  }, [searchTerm, currentPage, itemsPerPage]);
+  }, [searchTerm, filterStatus, currentPage, itemsPerPage]);
 
-  // Memoized stats
-  const stats = useMemo(
-    () => ({
-      total: totalItems,
-      active: actors.filter(a => !a.is_deleted).length,
-      deleted: actors.filter(a => a.is_deleted).length,
-      filtered: actors.length,
-    }),
-    [totalItems, actors]
-  );
+  // Determine if we should use initial data (first render, page 1, no search/filter)
+  const shouldUseInitialData =
+    !hasFetched &&
+    currentPage === 1 &&
+    itemsPerPage === 8 &&
+    !searchTerm.trim() &&
+    filterStatus === "active";
 
   // Fetch actors with server-side filtering and pagination
   const fetchActors = useCallback(async () => {
@@ -110,54 +118,48 @@ export function useActorManagement({
       setError(null);
 
       const response = await actorsApi.getAllActorsAdmin(filters);
-      const allActors = response.data;
-
-      // Apply client-side status filtering since API doesn't support is_deleted filter
-      let filteredActors = allActors;
-      if (filterStatus === "active") {
-        filteredActors = allActors.filter((a) => !a.is_deleted);
-      } else if (filterStatus === "deleted") {
-        filteredActors = allActors.filter((a) => a.is_deleted);
-      }
-
-      setActors(filteredActors);
+      setActors(response.data);
       setTotalItems(response.meta.total);
       setTotalPages(response.meta.totalPages);
       setCurrentPage(response.meta.page);
       setItemsPerPage(response.meta.pageSize);
-      setHasInitialData(true);
+      setStats({
+        total: response.meta.total,
+        active: response.meta.activeCount || 0,
+        deleted: response.meta.deletedCount || 0,
+        filtered: response.data.length,
+      });
+      setHasFetched(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch actors");
     } finally {
       setLoading(false);
     }
-  }, [filters, filterStatus]);
+  }, [filters]);
 
-  // Fetch actors when filters change
+  // Fetch actors when filters change, but only if not using initial data
   useEffect(() => {
-    // Reset to page 1 when search or filter changes
-    if (searchTerm.trim() || filterStatus !== "active") {
-      setCurrentPage(1);
-    }
-    
-    // If we have initial data and no search term and active filter, use initial data
-    if (hasInitialData && !searchTerm.trim() && filterStatus === "active" && currentPage === 1) {
-      // Apply client-side filtering to initial data
-      let filteredActors = initialActors;
-      if (filterStatus === "active") {
-        filteredActors = initialActors.filter((a) => !a.is_deleted);
-      } else if (filterStatus === "deleted") {
-        filteredActors = initialActors.filter((a) => a.is_deleted);
-      }
-      
-      setActors(filteredActors);
+    if (!shouldUseInitialData) {
+      fetchActors();
+    } else {
+      // Use initial data
+      setActors(initialActors);
       setTotalItems(initialStats.total);
       setTotalPages(Math.ceil(initialStats.total / itemsPerPage));
-    } else {
-      // Fetch from server if we need to search, change filters, or paginate
-      fetchActors();
+      setStats({
+        total: initialStats.total,
+        active: initialStats.active,
+        deleted: initialStats.deleted,
+        filtered: initialActors.length,
+      });
     }
-  }, [fetchActors, hasInitialData, searchTerm, filterStatus, currentPage, itemsPerPage, initialActors, initialStats]);
+  }, [
+    fetchActors,
+    shouldUseInitialData,
+    initialActors,
+    initialStats,
+    itemsPerPage,
+  ]);
 
   const refreshActors = useCallback(async () => {
     await fetchActors();
@@ -265,10 +267,7 @@ export function useActorManagement({
         if (isCreating) {
           await actorsApi.create(submitData as CreateActorDto);
         } else if (editingActor) {
-          await actorsApi.update(
-            editingActor.id,
-            submitData as UpdateActorDto
-          );
+          await actorsApi.update(editingActor.id, submitData as UpdateActorDto);
         }
 
         await refreshActors();
@@ -319,24 +318,31 @@ export function useActorManagement({
     }
   }, [showDeleteDialog, refreshActors]);
 
-  const handleRestoreClick = useCallback(async (actor: Actor) => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      await actorsApi.restore(actor.id);
-      await refreshActors();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to restore actor");
-    } finally {
-      setLoading(false);
-    }
-  }, [refreshActors]);
+  const handleRestoreClick = useCallback(
+    async (actor: Actor) => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        await actorsApi.restore(actor.id);
+        await refreshActors();
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to restore actor"
+        );
+      } finally {
+        setLoading(false);
+      }
+    },
+    [refreshActors]
+  );
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm("");
     setFilterStatus("active");
     setCurrentPage(1);
+    setItemsPerPage(8);
+    setHasFetched(false);
   }, []);
 
   const clearSearch = useCallback(() => setSearchTerm(""), []);

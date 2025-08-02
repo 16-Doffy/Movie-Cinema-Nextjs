@@ -1,7 +1,6 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { SeatLegend } from "./SeatLegend";
@@ -10,7 +9,7 @@ interface SeatSelectionProps {
   seats: any[];
   selectedSeats: any[];
   heldSeats: string[];
-  userHeldSeats?: string[]; // Seats held by current user
+  userHeldSeats?: string[];
   cart: any[];
   onSeatClick: (seat: any) => void;
   onAddToCart: () => void;
@@ -18,8 +17,39 @@ interface SeatSelectionProps {
   onNext: () => void;
 }
 
-// Icon ghế SVG đẹp, nhận props màu
-function SeatIcon({ color, selected, ...props }: { color: string; selected?: boolean; [key: string]: any }) {
+function SeatIcon({ color, selected, isCouple = false, ...props }: { color: string; selected?: boolean; isCouple?: boolean; [key: string]: any }) {
+  if (isCouple) {
+    return (
+      <svg
+        width="32"
+        height="32"
+        viewBox="0 0 32 32"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className={`transition-all duration-200 ${selected ? 'scale-110 drop-shadow-lg' : ''}`}
+        style={{ filter: selected ? 'brightness(1.2)' : undefined }}
+        {...props}
+      >
+        {/* Left seat */}
+        <rect x="2" y="12" width="14" height="10" rx="4" fill={color} />
+        <rect x="4" y="22" width="3" height="6" rx="2" fill={color} />
+        <rect x="13" y="22" width="3" height="6" rx="2" fill={color} />
+        <rect x="6" y="6" width="6" height="8" rx="4" fill={color} opacity="0.7" />
+        <rect x="8" y="2" width="2" height="6" rx="2" fill={color} opacity="0.5" />
+        
+        {/* Right seat */}
+        <rect x="16" y="12" width="14" height="10" rx="4" fill={color} />
+        <rect x="18" y="22" width="3" height="6" rx="2" fill={color} />
+        <rect x="27" y="22" width="3" height="6" rx="2" fill={color} />
+        <rect x="20" y="6" width="6" height="8" rx="4" fill={color} opacity="0.7" />
+        <rect x="22" y="2" width="2" height="6" rx="2" fill={color} opacity="0.5" />
+        
+        {/* Connecting line */}
+        <rect x="15" y="16" width="2" height="2" rx="1" fill={color} opacity="0.8" />
+      </svg>
+    );
+  }
+
   return (
     <svg
       width="32"
@@ -36,55 +66,79 @@ function SeatIcon({ color, selected, ...props }: { color: string; selected?: boo
       <rect x="20" y="22" width="4" height="6" rx="2" fill={color} />
       <rect x="10" y="6" width="12" height="8" rx="4" fill={color} opacity="0.7" />
       <rect x="14" y="2" width="4" height="6" rx="2" fill={color} opacity="0.5" />
-      <rect x="0" y="0" width="32" height="32" rx="8" fill="transparent" />
     </svg>
   );
 }
 
-// Enhanced seat type styling with distinct visual indicators
 const getSeatTypeStyle = (seatType?: any) => {
   if (!seatType) return {
-    color: "#22c55e", // green-500
-    typeName: "Standard",
-    price: "45,000"
+    color: "#22c55e",
+    typeName: "Tiêu chuẩn",
+    price: "0",
+    bgColor: "#dcfce7",
+    borderColor: "#22c55e"
   };
 
   const typeName = seatType.seat_type_name?.toLowerCase() || "";
-  const price = parseInt(seatType.seat_type_price || "45000").toLocaleString();
+  // Lấy giá từ API, không hardcode
+  const price = seatType.seat_type_price ? parseInt(seatType.seat_type_price).toLocaleString() : "0";
   
-  // VIP seats - Purple theme
   if (typeName.includes("vip") || typeName.includes("premium")) {
     return {
-      color: "#8b5cf6", // purple-500
+      color: "#8b5cf6",
       typeName: seatType.seat_type_name,
-      price
+      price,
+      bgColor: "#f3e8ff",
+      borderColor: "#8b5cf6"
     };
   }
   
-  // Child seats - Pink theme
   if (typeName.includes("child") || typeName.includes("kid")) {
     return {
-      color: "#ec4899", // pink-500
+      color: "#ec4899",
       typeName: seatType.seat_type_name,
-      price
+      price,
+      bgColor: "#fce7f3",
+      borderColor: "#ec4899"
+    };
+  }
+
+  if (typeName.includes("couple") || typeName.includes("đôi") || typeName.includes("double")) {
+    return {
+      color: "#f59e0b",
+      typeName: seatType.seat_type_name,
+      price,
+      bgColor: "#fef3c7",
+      borderColor: "#f59e0b"
+    };
+  }
+
+  if (typeName.includes("recliner") || typeName.includes("nằm")) {
+    return {
+      color: "#06b6d4",
+      typeName: seatType.seat_type_name,
+      price,
+      bgColor: "#cffafe",
+      borderColor: "#06b6d4"
     };
   }
   
-  // Standard/Adult seats - Teal theme
   return {
-    color: "#14b8a6", // teal-500
+    color: "#14b8a6",
     typeName: seatType.seat_type_name,
-    price
+    price,
+    bgColor: "#ccfbf1",
+    borderColor: "#14b8a6"
   };
 };
 
 function getSeatColor(status: string) {
   switch (status) {
     case "selected": 
-    case "user-held": return "#2563eb"; // blue-600 (user's selection - both selected and held)
-    case "held": return "#d97706"; // amber-600 (held by others)
-    case "occupied": return "#ef4444"; // red-500
-    default: return "#22c55e"; // green-500 (available)
+    case "user-held": return "#2563eb";
+    case "held": return "#d97706";
+    case "occupied": return "#ef4444";
+    default: return "#22c55e";
   }
 }
 
@@ -99,227 +153,289 @@ export function SeatSelection({
   onBack,
   onNext,
 }: SeatSelectionProps) {
-  const [selectedSeatType, setSelectedSeatType] = useState<string>("all");
-
   const getSeatStatus = (seat: any) => {
-    if (seat.status === "occupied") return "occupied";
-    const isSelected = selectedSeats.find(s => s.id === seat.id);
-    const isUserHeld = userHeldSeats?.includes(seat.id);
-    console.log('Seat:', seat.id, 'Selected seats:', selectedSeats.map(s => s.id), 'Is selected:', !!isSelected);
-    if (isSelected) return "selected";
-    if (isUserHeld) return "user-held";
-    // Updated to check both Redis holds and database status 2 (reserved)
-    if (heldSeats.includes(seat.id) || seat.status === "reserved") return "held";
-    return "available";
+    if (selectedSeats.some(s => s.id === seat.id)) return 'selected';
+    if (userHeldSeats?.includes(seat.id)) return 'user-held';
+    if (heldSeats.includes(seat.id)) return 'held';
+    if (seat.is_occupied) return 'occupied';
+    return 'available';
   };
 
   const canProceed = selectedSeats.length > 0;
 
+  // Create seat map and get rows/cols
+  const seatMap = new Map<string, any>();
+  seats.forEach((seat) => {
+    seatMap.set(`${seat.row}${seat.column}`, seat);
+  });
 
+  const rowSet = new Set(seats.map((s) => s.row));
+  const colSet = new Set(seats.map((s) => parseInt(s.column)));
+  const rows = Array.from(rowSet).sort();
+  const cols = Array.from(colSet).sort((a, b) => a - b);
 
   return (
-    <div className="flex flex-col items-center w-full">
-      <div className="flex items-center justify-between w-full max-w-3xl mb-4">
-        <h2 className="text-2xl font-bold text-white">Chọn Ghế</h2>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={onBack}>
-            <ArrowLeft className="w-4 h-4 mr-2" />
+    <div className="flex flex-col items-center w-full h-full max-h-screen overflow-hidden bg-background">
+      {/* Header */}
+      <div className="flex items-center justify-between w-full max-w-3xl mb-4 sm:mb-6 px-4">
+        <h2 className="text-lg sm:text-2xl font-bold text-foreground">Chọn Ghế</h2>
+        <div className="flex gap-1 sm:gap-2">
+          <Button variant="outline" onClick={onBack} className="text-xs sm:text-sm px-2 sm:px-4">
+            <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
             Quay lại
           </Button>
           {canProceed && (
-            <Button onClick={onAddToCart}>
+            <Button onClick={onAddToCart} className="text-xs sm:text-sm px-2 sm:px-4">
               Thêm vào giỏ
-              <ArrowRight className="w-4 h-4 ml-2" />
+              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2" />
             </Button>
           )}
         </div>
       </div>
 
       {/* Seat Legend */}
-      <SeatLegend seatTypes={Array.from(
-        new Set(seats.map(seat => seat.seat_type?.seat_type_name).filter(Boolean))
-      ).map(typeName => {
-        const seatWithType = seats.find(seat => seat.seat_type?.seat_type_name === typeName);
-        return {
-          id: (seatWithType?.seat_type?.id || typeName || 'unknown').toString(),
-          seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Tiêu chuẩn',
-          seat_type_price: seatWithType?.seat_type?.seat_type_price || "45000"
-        };
-      })} />
-
-      {/* Màn hình nổi bật */}
-      <div className="w-full flex flex-col items-center mb-8">
-        <div className="w-2/3 md:w-1/2 h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-2"></div>
-        <div className="text-gray-400 text-sm font-bold tracking-widest">MÀN HÌNH</div>
+      <div className="w-full px-4 mb-3 sm:mb-4">
+        <SeatLegend seatTypes={Array.from(
+          new Set(seats.map(seat => seat.seat_type?.seat_type_name).filter(Boolean))
+        ).map(typeName => {
+          const seatWithType = seats.find(seat => seat.seat_type?.seat_type_name === typeName);
+          return {
+            id: (seatWithType?.seat_type?.id || typeName || 'unknown').toString(),
+            seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Tiêu chuẩn',
+            seat_type_price: seatWithType?.seat_type?.seat_type_price || "45000"
+          };
+        })} />
       </div>
 
-      {/* Seat Grid căn giữa */}
-      <div className="flex flex-col items-center w-full max-w-4xl">
-        {(() => {
-          // Tạo grid layout cố định như admin
-          const seatMap = new Map<string, any>();
-          seats.forEach((seat) => {
-            seatMap.set(`${seat.row}${seat.column}`, seat);
-          });
+      {/* Screen */}
+      <div className="w-full flex flex-col items-center mb-4 sm:mb-6">
+        <div className="w-2/3 md:w-1/2 h-2 sm:h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-1 sm:mb-2"></div>
+        <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">MÀN HÌNH</div>
+      </div>
 
-          // Tìm rows và cols từ data
-          const rowSet = new Set(seats.map((s) => s.row));
-          const colSet = new Set(seats.map((s) => parseInt(s.column)));
-          const rows = Array.from(rowSet).sort();
-          const cols = Array.from(colSet).sort((a, b) => a - b);
+      {/* Seat Grid Container */}
+      <div className="flex flex-col items-center w-full max-w-4xl px-4 flex-1 overflow-hidden">
+        {/* Scroll indicator for mobile only */}
+        <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
+          ← Kéo ngang/dọc để xem thêm ghế →
+        </div>
+        
+        {/* Main seat grid with scroll - Mobile only */}
+        <div className="w-full h-96 sm:h-auto max-h-96 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
+          <div className="flex flex-col items-center gap-1 sm:gap-2 min-w-max py-4 px-2">
+            {/* Row legends */}
+            <div className="flex items-center gap-1 sm:gap-4 w-full justify-center">
+              {/* Left row legend */}
+              <div className="flex flex-col justify-center gap-1 sm:gap-2 mr-2 sm:mr-8">
+                {rows.map((row) => (
+                                        <span
+                        key={`legend-left-${row}`}
+                        className="w-4 h-6 sm:w-6 sm:h-8 flex items-center justify-center text-xs font-semibold text-foreground"
+                      >
+                        {row}
+                      </span>
+                ))}
+              </div>
 
-          return (
-            <div className="flex flex-col items-center gap-2">
-              {/* Row legends */}
-              <div className="flex items-center gap-4">
-                {/* Left row legend */}
-                <div className="flex flex-col justify-center gap-2 mr-8">
-                  {rows.map((row) => (
-                    <span
-                      key={`legend-left-${row}`}
-                      className="w-6 h-8 flex items-center justify-center text-sm font-semibold text-white"
-                    >
-                      {row}
-                    </span>
-                  ))}
-                </div>
+              {/* Seat grid */}
+              <div className="flex flex-col items-center gap-1 sm:gap-2">
+                {rows.map((row) => (
+                  <div key={row} className="flex items-center gap-1 sm:gap-2">
+                    {cols.map((col) => {
+                      const seatKey = `${row}${col}`;
+                      const seat = seatMap.get(seatKey);
 
-                {/* Seat grid */}
-                <div className="flex flex-col items-center gap-2">
-                  {rows.map((row) => (
-                    <div key={row} className="flex items-center gap-2">
-                      {cols.map((col) => {
-                        const seatKey = `${row}${col}`;
-                        const seat = seatMap.get(seatKey);
-
-                        // Chỉ hiển thị ghế có data
-                        if (!seat) {
-                          return (
-                            <div
-                              key={`empty-${row}-${col}`}
-                              className="w-8 h-8"
-                              aria-hidden="true"
-                            />
-                          );
-                        }
-
-                        const seatStatus = getSeatStatus(seat);
-                        const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
-                        
+                      if (!seat) {
                         return (
-                          <button
-                            key={seat.id}
-                            className="focus:outline-none relative group"
-                            onClick={() => {
-                              if (seatStatus === 'occupied') return;
-                              if (seatStatus === 'held') {
-                                alert('Ghế này đang được người khác giữ và không thể chọn.');
-                                return;
-                              }
-                              onSeatClick(seat);
-                            }}
-                            title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
-                              seatStatus === 'held' ? ' (Người khác giữ)' : 
-                              seatStatus === 'user-held' ? ' (Ghế của bạn)' : ''
-                            }`}
+                          <div
+                            key={`empty-${row}-${col}`}
+                            className="w-8 h-8"
+                            aria-hidden="true"
+                          />
+                        );
+                      }
+
+                      const seatStatus = getSeatStatus(seat);
+                      const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
+                      const isCoupleSeat = seatTypeStyle.typeName.toLowerCase().includes("couple") || 
+                                         seatTypeStyle.typeName.toLowerCase().includes("đôi") ||
+                                         seatTypeStyle.typeName.toLowerCase().includes("double");
+                      
+                      return (
+                        <button
+                          key={seat.id}
+                          className="focus:outline-none relative group"
+                          onClick={() => {
+                            if (seatStatus === 'occupied') return;
+                            if (seatStatus === 'held') {
+                              alert('Ghế này đang được người khác giữ và không thể chọn.');
+                              return;
+                            }
+                            onSeatClick(seat);
+                          }}
+                          title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
+                            seatStatus === 'held' ? ' (Người khác giữ)' : 
+                            seatStatus === 'user-held' ? ' (Ghế của bạn)' : ''
+                          }`}
+                          style={{ 
+                            cursor: seatStatus === 'occupied' || seatStatus === 'held' 
+                              ? 'not-allowed' 
+                              : 'pointer' 
+                          }}
+                        >
+                          <SeatIcon 
+                            color={getSeatColor(seatStatus)} 
+                            selected={seatStatus === 'selected'}
+                            isCouple={isCoupleSeat}
+                          />
+                          
+                          {/* Seat type indicator */}
+                          <div 
+                            className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white shadow-sm"
+                            style={{ backgroundColor: seatTypeStyle.color }}
+                          />
+                          
+                          {/* Price tooltip */}
+                          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                            {seatTypeStyle.price} VNĐ
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </div>
+
+              {/* Right row legend */}
+              <div className="flex flex-col justify-center gap-1 sm:gap-2 ml-2 sm:ml-8">
+                {rows.map((row) => (
+                                        <span
+                        key={`legend-right-${row}`}
+                        className="w-4 h-6 sm:w-6 sm:h-8 flex items-center justify-center text-xs font-semibold text-foreground"
+                      >
+                        {row}
+                      </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Bottom column legend */}
+            <div className="flex items-center gap-1 sm:gap-2 mt-2 sm:mt-4 w-full justify-center">
+              <span className="w-4 h-6 sm:w-6 sm:h-8" />
+              <div className="flex items-center gap-1 sm:gap-2">
+                {cols.map((col) => (
+                                          <span
+                          key={`bottom-col-${col}`}
+                          className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-xs font-semibold text-muted-foreground"
+                        >
+                          {col}
+                        </span>
+                ))}
+              </div>
+              <span className="w-4 h-6 sm:w-6 sm:h-8" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+              {/* Selected Seats Summary - Improved Design */}
+        <div className="mt-4 sm:mt-8 w-full max-w-2xl">
+          {selectedSeats.length > 0 ? (
+            <Card className="border-2 border-primary/20 shadow-lg">
+              <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 to-primary/10">
+                <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2">
+                  <div className="w-2 h-2 bg-primary rounded-full"></div>
+                  Ghế đã chọn ({selectedSeats.length})
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-4">
+                <div className="space-y-3">
+                  {selectedSeats.map((seat: any) => {
+                    const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
+                    return (
+                      <div 
+                        key={seat.id} 
+                        className="flex items-center justify-between p-3 sm:p-4 rounded-xl border-2 shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-card to-muted/30"
+                        style={{ 
+                          borderColor: seatTypeStyle.borderColor
+                        }}
+                      >
+                        <div className="flex items-center gap-3 sm:gap-4">
+                          <div className="relative">
+                            <SeatIcon 
+                              color={seatTypeStyle.color} 
+                              selected 
+                              isCouple={seatTypeStyle.typeName.toLowerCase().includes("couple") || 
+                                        seatTypeStyle.typeName.toLowerCase().includes("đôi") ||
+                                        seatTypeStyle.typeName.toLowerCase().includes("double")}
+                            />
+                            <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white shadow-sm"
+                                 style={{ backgroundColor: seatTypeStyle.color }}></div>
+                          </div>
+                          <div className="text-left min-w-0 flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="text-foreground font-bold text-base sm:text-lg">
+                                {seat.row}{seat.column}
+                              </span>
+                              <span className="text-muted-foreground text-xs px-2 py-0.5 bg-muted rounded-full">
+                                {seat.audience_type}
+                              </span>
+                            </div>
+                            <div className="text-muted-foreground text-sm flex items-center gap-2">
+                              <span className="font-medium text-foreground">{seatTypeStyle.typeName}</span>
+                              {(seatTypeStyle.typeName.toLowerCase().includes("couple") || 
+                                seatTypeStyle.typeName.toLowerCase().includes("đôi") ||
+                                seatTypeStyle.typeName.toLowerCase().includes("double")) && (
+                                <span className="inline-flex items-center gap-1 text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full flex-shrink-0 font-medium">
+                                  <span className="w-1.5 h-1.5 bg-yellow-500 rounded-full"></span>
+                                  <span className="hidden sm:inline">Ghế đôi</span>
+                                  <span className="sm:hidden">Đôi</span>
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Badge 
+                            className="font-bold text-sm sm:text-base px-3 py-1 shadow-md"
                             style={{ 
-                              cursor: seatStatus === 'occupied' || seatStatus === 'held' 
-                                ? 'not-allowed' 
-                                : 'pointer' 
+                              backgroundColor: seatTypeStyle.color,
+                              color: 'white'
                             }}
                           >
-                            <SeatIcon 
-                              color={getSeatColor(seatStatus)} 
-                              selected={seatStatus === 'selected'} 
-                            />
-                            
-                            {/* Small circle represents SEAT TYPE */}
-                            <div 
-                              className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-gray-800"
-                              style={{ backgroundColor: seatTypeStyle.color }}
-                            />
-                            
-                            {/* Price tooltip on hover */}
-                            <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                              {seatTypeStyle.price} VNĐ
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Right row legend */}
-                <div className="flex flex-col justify-center gap-2 ml-8">
-                  {rows.map((row) => (
-                    <span
-                      key={`legend-right-${row}`}
-                      className="w-6 h-8 flex items-center justify-center text-sm font-semibold text-white"
-                    >
-                      {row}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Bottom column legend */}
-              <div className="flex items-center gap-2 mt-4">
-                <span className="w-6 h-8" />
-                {cols.map((col) => (
-                  <span
-                    key={`bottom-col-${col}`}
-                    className="w-8 h-8 flex items-center justify-center text-xs font-semibold text-gray-400"
-                  >
-                    {col}
-                  </span>
-                ))}
-                <span className="w-6 h-8" />
-              </div>
-            </div>
-          );
-        })()}
-      </div>
-
-      {/* Selected Seats Summary */}
-      {selectedSeats.length > 0 && (
-        <Card className="bg-gray-800/50 mt-8 w-full max-w-2xl">
-          <CardHeader>
-            <CardTitle className="text-white text-lg">Ghế đã chọn</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
-              {selectedSeats.map((seat: any) => {
-                const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
-                return (
-                  <div key={seat.id} className="flex items-center justify-between p-2 bg-gray-700/50 rounded">
-                    <div className="flex items-center gap-2">
-                      <SeatIcon color="#2563eb" selected />
-                      <div className="text-left">
-                        <span className="text-white">
-                          {seat.row}{seat.column} - {seat.audience_type}
-                        </span>
-                        <div className="text-gray-400 text-sm">{seatTypeStyle.typeName}</div>
+                            {seat.price.toLocaleString()} VNĐ
+                          </Badge>
+                        </div>
                       </div>
+                    );
+                  })}
+                  <div className="border-t-2 border-primary/20 pt-4 mt-4">
+                    <div className="flex items-center justify-between bg-gradient-to-r from-primary/5 to-primary/10 p-3 rounded-lg">
+                      <span className="text-foreground font-bold text-base sm:text-lg">Tổng cộng:</span>
+                      <span className="text-foreground font-bold text-lg sm:text-xl text-primary">
+                        {selectedSeats.reduce((total: number, seat: any) => total + seat.price, 0).toLocaleString()} VNĐ
+                      </span>
                     </div>
-                    <Badge variant="secondary">
-                      {seat.price.toLocaleString()} VNĐ
-                    </Badge>
                   </div>
-                );
-              })}
-              <div className="border-t border-gray-600 pt-2 mt-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-white font-semibold">Tổng cộng:</span>
-                  <span className="text-white font-bold text-lg">
-                    {selectedSeats.reduce((total: number, seat: any) => total + seat.price, 0).toLocaleString()} VNĐ
-                  </span>
                 </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      )}
+              </CardContent>
+            </Card>
+          ) : (
+            <Card className="border-2 border-dashed border-muted-foreground/30 bg-muted/20">
+              <CardContent className="py-8 sm:py-12">
+                <div className="text-center text-muted-foreground">
+                  <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
+                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                  </div>
+                  <div className="text-base sm:text-lg font-medium mb-2">Chưa chọn ghế nào</div>
+                  <div className="text-sm">Vui lòng chọn ghế từ bản đồ phía trên</div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
     </div>
   );
 } 

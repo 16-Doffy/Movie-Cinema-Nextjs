@@ -16,13 +16,13 @@ export function Header() {
 
   useEffect(() => {
     // Only run on client side
-    if (typeof window === 'undefined') return;
-    
+    if (typeof window === "undefined") return;
+
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    
+
     // Set initial state
     handleScroll();
-    
+
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -37,7 +37,7 @@ export function Header() {
       )}
     >
       <div className="container px-6 mx-auto relative">
-        <div className="flex h-24 items-center justify-between relative">
+        <div className="flex h-24 items-center relative">
           {/* Logo */}
           <div className="flex items-center">
             <Link
@@ -57,8 +57,8 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center space-x-2 static">
+          {/* Desktop Nav - Centered */}
+          <nav className="hidden md:flex items-center space-x-2 absolute left-1/2 transform -translate-x-1/2">
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
             <NavItem href="/actorwiki" label="Actors" />
@@ -67,14 +67,19 @@ export function Header() {
           </nav>
 
           {/* Right actions */}
-          <div>
-            <ClientOnly fallback={
-              <div className="hidden sm:flex items-center space-x-5">
-                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
-                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
-              </div>
-            }>
-              <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
+          <div className="ml-auto">
+            <ClientOnly
+              fallback={
+                <div className="hidden sm:flex items-center space-x-5">
+                  <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+                  <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+                </div>
+              }
+            >
+              <div
+                className="hidden sm:flex items-center space-x-5"
+                suppressHydrationWarning
+              >
                 <Searchdialog />
                 <UserMenu />
               </div>

@@ -59,24 +59,35 @@ export const PointCard: React.FC<PointCardClick> = ({
         
 
           {/* Transaction Type Badge */}
-          <div className={`flex items-center gap-2 ${
-            parseInt(score.scoreChange) >= 0 
-              ? 'bg-green-500/20 border border-green-500/30' 
-              : 'bg-red-500/20 border border-red-500/30'
-            } rounded-full px-3 py-1`}>
-            <div className={`w-2 h-2 ${
-              parseInt(score.scoreChange) >= 0 
-                ? 'bg-green-400' 
-                : 'bg-red-400'
-              } rounded-full animate-pulse`}></div>
-            <span className={`${
-              parseInt(score.scoreChange) >= 0 
-                ? 'text-green-400' 
-                : 'text-red-400'
-              } font-medium text-xs`}>
-              {parseInt(score.scoreChange) >= 0 ? 'Points Earned' : 'Points Used'}
-            </span>
-          </div>
+          {(parseInt(score.scoreChange) > 0 || parseInt(score.exchangePoints) > 0) && (
+            <div
+              className={`flex items-center gap-2 rounded-full px-3 py-1
+                ${
+                  parseInt(score.scoreChange) > 0
+                    ? 'bg-green-500/20 border border-green-500/30'
+                    : 'bg-red-500/20 border border-red-500/30'
+                }`}
+            >
+              <div
+                className={`w-2 h-2 rounded-full animate-pulse
+                  ${
+                    parseInt(score.scoreChange) > 0
+                      ? 'bg-green-400'
+                      : 'bg-red-400'
+                  }`}
+              ></div>
+              <span
+                className={`font-medium text-xs
+                  ${
+                    parseInt(score.scoreChange) > 0
+                      ? 'text-green-400'
+                      : 'text-red-400'
+                  }`}
+              >
+                {parseInt(score.scoreChange) > 0 ? 'Points Earned' : 'Points Used'}
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

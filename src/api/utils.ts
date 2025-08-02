@@ -1,6 +1,6 @@
 // src/api/utils.ts
 import Cookies from "js-cookie";
-
+import { toast } from "react-hot-toast";
 export const BASE_URL = "https://benestjs-production.up.railway.app";
 export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
 
@@ -89,16 +89,23 @@ export const fetcher = async (
           console.error("❌ Token refresh failed:", refreshError);
 
           // Redirect to login on authentication failure
-          if (typeof window !== 'undefined') {
+          if (typeof window !== "undefined") {
             window.location.href = "/login";
           }
           throw new Error("Authentication failed");
         }
       }
-
+      //old
+      // if (!response.ok) {
+      //   throw new Error(`❌ API Error ${response.status}`);
+      // }
+      //new 
       if (!response.ok) {
-        throw new Error(`❌ API Error ${response.status}`);
-      }
+      const errorBody = await response.json().catch(() => null);
+      const errorMessage =
+        errorBody?.message || `❌ API Error ${response.status}`;
+      throw new Error(errorMessage);
+    }
 
       return response.json();
     }
@@ -118,11 +125,22 @@ export const fetcher = async (
 };
 
 export const handleApiError = (error: unknown) => {
+  // Delete this after production=============
   console.error(
     "API Error:",
     error,
     error instanceof Error ? error.message : "Unknown error"
   );
+  //==========================================
+  const errorMessage =
+    error instanceof Error ? error.message : "An unknown error occurred";
+
+  // Show user-friendly toast notification
+  toast.error(errorMessage, {
+    duration: 4000,
+    position: "top-right",
+  });
+
   // Re-throw the error to preserve the message
   if (error instanceof Error) {
     throw error;
