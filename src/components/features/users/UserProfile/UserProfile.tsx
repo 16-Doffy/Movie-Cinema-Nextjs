@@ -227,10 +227,6 @@ const UserProfile: React.FC = () => {
           {/* QR Code Section */}
           {profile.qr_code && (
             <div className="space-y-4">
-              <div className="flex items-center space-x-2">
-                <QrCode className="w-5 h-5 text-red-400" />
-                <h3 className="text-white font-semibold text-lg sm:text-xl">QR Code</h3>
-              </div>
               <div className="flex justify-center">
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-red-500/30">
                   <img 
