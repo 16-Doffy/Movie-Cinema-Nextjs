@@ -39,7 +39,7 @@ export default function ScoreHistoryPage() {
   const loadPoints = async (page: number = 1) => {
     try {
       const res = await fetch(
-        `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+        `https://benestjs-production-shu.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
         {
           method: 'GET',
           headers: {
@@ -81,7 +81,7 @@ export default function ScoreHistoryPage() {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+      const res = await fetch(`https://benestjs-production-shu.up.railway.app/profile`, {
         method: 'GET',
         headers: {
           accept: '*/*',

@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { MovieSearchResult } from '@/components/features/search/SearchMovie';
 
-const BASE_URL = 'https://benestjs-production.up.railway.app';
+const BASE_URL = 'https://benestjs-production-shu.up.railway.app';
 
 export const getAllMovies = async (): Promise<MovieSearchResult[]> => {
   try {

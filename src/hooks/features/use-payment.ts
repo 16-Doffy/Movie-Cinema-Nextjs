@@ -18,7 +18,8 @@ export function usePayment() {
     paymentMethodId: string,
     selectedPromotion: Promotion | null,
     onSuccess: (orderData?: any) => void,
-    onError: (error: string) => void
+    onError: (error: string) => void,
+    showCashModal?: (orderData: any) => void // New callback for cash modal
   ) => {
     if (!selectedSchedule || cart.length === 0) {
       onError("Please select seats before completing the booking");
@@ -156,7 +157,12 @@ export function usePayment() {
             : undefined,
         };
 
-        onSuccess(confirmationData);
+        // For cash payments, show modal instead of redirecting
+        if (paymentMethodId === "1" && showCashModal) {
+          showCashModal(confirmationData);
+        } else {
+          onSuccess(confirmationData);
+        }
       }
     } catch (error) {
       toast.error(

@@ -30,7 +30,7 @@ const UserProfile: React.FC = () => {
           return;
         }
 
-        const response = await fetch('https://benestjs-production.up.railway.app/profile', {
+        const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -82,7 +82,7 @@ const UserProfile: React.FC = () => {
         username: profile.username
       };
 
-      const response = await fetch('https://benestjs-production.up.railway.app/profile/me', {
+      const response = await fetch('https://benestjs-production-shu.up.railway.app/profile/me', {
         method: 'PUT',
         headers: {
           'accept': '*/*',

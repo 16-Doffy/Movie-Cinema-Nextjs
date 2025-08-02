@@ -118,7 +118,7 @@ useEffect(() => {
 
   const fetchProfile = async () => {
     try {
-      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+      const res = await fetch(`https://benestjs-production-shu.up.railway.app/profile`, {
         method: 'GET',
         headers: {
           accept: '*/*',
@@ -143,7 +143,7 @@ const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number
   try {
     setIsLoading(true);
 
-    const url = `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
+    const url = `https://benestjs-production-shu.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
 
     const res = await fetch(url, {
       method: 'GET',
@@ -165,7 +165,7 @@ const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number
 
     // Fetch point history
     const pointRes = await fetch(
-      `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+      `https://benestjs-production-shu.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
       {
         method: 'GET',
         headers: {

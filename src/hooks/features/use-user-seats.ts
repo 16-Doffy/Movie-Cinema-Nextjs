@@ -30,7 +30,7 @@ export function useUserSeats(scheduleId: string | null) {
       setLoading(true);
       setError(null);
       
-      const response = await fetch(`https://benestjs-production.up.railway.app/api/seat/schedule/${scheduleId}`);
+      const response = await fetch(`https://benestjs-production-shu.up.railway.app/api/seat/schedule/${scheduleId}`);
       const responseData = await response.json();
       const seatData = Array.isArray(responseData) ? responseData : responseData.data || [];
 
