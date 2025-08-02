@@ -15,6 +15,7 @@ import {
 } from "@/components/features/booking";
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
 import { PAYMENT_METHODS } from '@/api/modules/orders';
+import { UserPromotionSelection } from "./UserPromotionSelection";
 
 type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
 
@@ -29,30 +30,28 @@ export function UserBookingFlow({
 }: UserBookingFlowProps) {
   // Sử dụng logic mới (giống admin)
   const booking = useUserBooking(initialMovies, initialProducts);
-  const [customerId, setCustomerId] = useState("");
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1");
 
   // Nếu selectedPaymentMethod là cash, tự động chuyển sang online đầu tiên
   useEffect(() => {
-    if (selectedPaymentMethod === "1") {
+    if (booking.selectedPaymentMethod === "1") {
       const firstOnline = PAYMENT_METHODS.find((m) => m.type !== "cash");
-      if (firstOnline) setSelectedPaymentMethod(firstOnline.id);
+      if (firstOnline) booking.setSelectedPaymentMethod(firstOnline.id);
     }
-  }, [selectedPaymentMethod]);
+  }, [booking.selectedPaymentMethod]);
 
   if (!booking || !USER_BOOKING_STEPS) {
     return <div>Loading...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-gray-900">
-      <div className="container mx-auto py-8">
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto px-4 py-4 sm:py-8">
         <UserBookingHeader onReset={booking.resetBooking} />
-        <div className="mt-8">
+        <div className="mt-6 sm:mt-10">
           <UserBookingSteps currentStep={booking.step} />
         </div>
-        <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2">
+        <div className="mt-4 sm:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-8">
+          <div className="lg:col-span-2 order-2 lg:order-1">
             {booking.step === "movie" && (
               <MovieSelection
                 movies={booking.movies.filteredMovies}
@@ -83,9 +82,23 @@ export function UserBookingFlow({
             {booking.step === "products" && (
               <FoodSelection
                 products={booking.products.products}
+                cart={booking.cart.cart}
                 onProductAdd={booking.addProductToCart}
                 onNext={booking.handleProductNext}
                 onBack={booking.handleProductBack}
+                totalPrice={booking.getTotalPrice()}
+                discountAmount={booking.getDiscountAmount()}
+                selectedPromotion={booking.selectedPromotion}
+              />
+            )}
+            {booking.step === "promotion" && (
+              <UserPromotionSelection
+                onBack={booking.handlePromotionBack}
+                onNext={booking.handlePromotionNext}
+                onPromotionSelect={booking.setSelectedPromotion}
+                selectedPromotion={booking.selectedPromotion}
+                totalPrice={booking.getTotalPrice()}
+                discountAmount={booking.getDiscountAmount()}
               />
             )}
             {booking.step === "payment" && (
@@ -95,22 +108,27 @@ export function UserBookingFlow({
                 cart={booking.cart.cart}
                 loading={false}
                 totalPrice={booking.getTotalPrice()}
-                customerId={customerId}
-                selectedPaymentMethod={selectedPaymentMethod}
+                customerId={booking.customerId}
+                selectedPaymentMethod={booking.selectedPaymentMethod}
+                selectedPromotion={booking.selectedPromotion}
                 onBack={booking.handlePaymentBack}
                 onPayment={booking.handlePayment}
-                onCustomerIdChange={setCustomerId}
-                onPaymentMethodChange={setSelectedPaymentMethod}
+                onCustomerIdChange={booking.setCustomerId}
+                onPaymentMethodChange={booking.setSelectedPaymentMethod}
               />
             )}
           </div>
-          <div className="lg:col-span-1">
+          {/* Order Summary - Hidden on mobile, shown on desktop */}
+          <div className="hidden lg:block lg:col-span-1 order-1 lg:order-2">
             <BookingSummary
               selectedMovie={booking.movies.selectedMovie}
               selectedSchedule={booking.schedules.selectedSchedule}
               cart={booking.cart.cart}
               selectedSeats={booking.seats.selectedSeats}
               step={booking.step}
+              selectedPromotion={booking.selectedPromotion}
+              getTotalPrice={booking.getTotalPrice}
+              getDiscountAmount={booking.getDiscountAmount}
             />
           </div>
         </div>

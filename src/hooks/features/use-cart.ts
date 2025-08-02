@@ -5,6 +5,7 @@ import {
   EmployeeBookingSelectedSeat,
   EmployeeBookingSeatType,
 } from "@/constants/employee-booking";
+import { Promotion } from "@/api/types";
 
 export function useCart() {
   const [cart, setCart] = useState<EmployeeBookingCartItem[]>([]);
@@ -100,8 +101,63 @@ export function useCart() {
     setCart([]);
   };
 
-  const getTotalPrice = () => {
-    return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+  const getTotalPrice = (selectedPromotion?: Promotion | null) => {
+    const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    
+    if (!selectedPromotion) {
+      return subtotal;
+    }
+
+    // Calculate discount based on promotion type
+    let discountAmount = 0;
+    
+    if (selectedPromotion.promotionType?.type === "percentage") {
+      // Percentage discount
+      const discountPercentage = parseFloat(selectedPromotion.discount.toString().replace('%', ''));
+      discountAmount = subtotal * (discountPercentage / 100);
+    } else if (selectedPromotion.promotionType?.type === "amount") {
+      // Fixed amount discount
+      discountAmount = parseFloat(selectedPromotion.discount.toString());
+    } else {
+      // Fallback: try to parse discount as percentage
+      const discountStr = selectedPromotion.discount.toString();
+      if (discountStr.includes('%')) {
+        const discountPercentage = parseFloat(discountStr.replace('%', ''));
+        discountAmount = subtotal * (discountPercentage / 100);
+      } else {
+        discountAmount = parseFloat(discountStr);
+      }
+    }
+
+    // Ensure discount doesn't exceed subtotal
+    discountAmount = Math.min(discountAmount, subtotal);
+    
+    return Math.max(0, subtotal - discountAmount);
+  };
+
+  const getDiscountAmount = (selectedPromotion?: Promotion | null) => {
+    if (!selectedPromotion) return 0;
+    
+    const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    
+    let discountAmount = 0;
+    
+    if (selectedPromotion.promotionType?.type === "percentage") {
+      const discountPercentage = parseFloat(selectedPromotion.discount.toString().replace('%', ''));
+      discountAmount = subtotal * (discountPercentage / 100);
+    } else if (selectedPromotion.promotionType?.type === "amount") {
+      discountAmount = parseFloat(selectedPromotion.discount.toString());
+    } else {
+      const discountStr = selectedPromotion.discount.toString();
+      if (discountStr.includes('%')) {
+        const discountPercentage = parseFloat(discountStr.replace('%', ''));
+        discountAmount = subtotal * (discountPercentage / 100);
+      } else {
+        discountAmount = parseFloat(discountStr);
+      }
+    }
+
+    return Math.min(discountAmount, subtotal);
   };
 
   const getTicketItems = () => cart.filter((item) => item.type === "ticket");
@@ -126,6 +182,7 @@ export function useCart() {
     removeFromCart,
     clearCart,
     getTotalPrice,
+    getDiscountAmount,
     getTicketItems,
     getProductItems,
     getCartSummary,

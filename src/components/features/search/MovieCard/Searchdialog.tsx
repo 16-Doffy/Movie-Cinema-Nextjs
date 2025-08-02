@@ -6,6 +6,22 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { MovieSearchResult } from "@/components/features/search/SearchMovie";
 import { getAllMovies } from "@/api/modules/search";
 
+function useDebounce<T>(value: T, delay = 500): T {
+  const [debouncedValue, setDebouncedValue] = useState<T>(value);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedValue(value);
+    }, delay);
+
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [value, delay]);
+
+  return debouncedValue;
+}
+
 export default function Searchdialog() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -13,7 +29,19 @@ export default function Searchdialog() {
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
+  
+  // Use the debounce hook
+  const debouncedQuery = useDebounce(query, 300);
+  
+  // Thêm phím tắt Escape để đóng dialog
+  useHotkeys("cmd+k, ctrl+shift+k", () => {
+    setOpen((prev) => !prev);
+    return false; // Ngăn chặn hành vi mặc định
+  });
+  useHotkeys("esc", () => {
+    setOpen(false);
+    return false;
+  });
 
   useEffect(() => {
     const fetchMovies = async () => {
@@ -31,16 +59,15 @@ export default function Searchdialog() {
     fetchMovies();
   }, []);
 
-  /* focus khi open */
   useEffect(() => {
     if (open) inputRef.current?.focus();
     else setQuery("");
   }, [open]);
 
   const filtered =
-    query.length > 0
+    debouncedQuery.length > 0
       ? movies.filter((movie) =>
-          movie.name?.toLowerCase().includes(query.toLowerCase())
+          movie.name?.toLowerCase().includes(debouncedQuery.toLowerCase())
         )
       : [];
 
@@ -54,17 +81,18 @@ export default function Searchdialog() {
 
   return (
     <div className="relative flex items-center">
-      {/* Nút kính lúp – ẩn đi khi ô input mở */}
+      {/* Nút kính lúp */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
           className="p-2 text-muted-foreground hover:text-primary transition"
+          aria-label="Search movies"
         >
           <Search className="w-5 h-5" />
         </button>
       )}
 
-      {/* Khung input trượt ra bên trái */}
+      {/* Khung search */}
       <form
         onSubmit={handleSubmit}
         className={`flex items-center gap-2 border bg-background rounded-full pl-3 pr-1 transition-all duration-300 overflow-hidden
@@ -75,6 +103,7 @@ export default function Searchdialog() {
           }
         `}
       >
+        <Search className="w-4 h-4 text-muted-foreground" />
         <input
           ref={inputRef}
           type="text"
@@ -84,20 +113,15 @@ export default function Searchdialog() {
           className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground text-sm"
         />
 
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="p-1 text-muted-foreground hover:text-destructive"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-
+        {/* Chỉ hiển thị 1 nút X:
+           - Khi có query: hiển thị nút clear
+           - Khi không có query: hiển thị nút đóng dialog
+        */}
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={() => query ? setQuery("") : setOpen(false)}
           className="p-1 text-muted-foreground hover:text-destructive"
+          aria-label={query ? "Clear search" : "Close search"}
         >
           <X className="w-4 h-4" />
         </button>
@@ -127,9 +151,9 @@ export default function Searchdialog() {
                 </li>
               ))}
             </ul>
-          ) : query ? (
+          ) : debouncedQuery ? (
             <div className="p-3 text-sm text-center text-muted-foreground">
-              No results found for "{query}"
+              No results found for "{debouncedQuery}"
             </div>
           ) : (
             <div className="p-3 text-sm text-center text-muted-foreground">

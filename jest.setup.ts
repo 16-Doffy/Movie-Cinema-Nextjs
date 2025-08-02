@@ -1,3 +1,3 @@
 
 jest.mock('axios'); 
-global.fetch = jest.fn();
+global.fetch = jest.fn();export {}; // Thêm dòng này

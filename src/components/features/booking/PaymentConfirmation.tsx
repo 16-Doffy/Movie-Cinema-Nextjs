@@ -19,6 +19,7 @@ import {
   Clock,
   Receipt,
   Zap,
+  Gift,
 } from "lucide-react";
 import { formatDate, formatTime } from "@/lib/utils";
 import { PaymentMethodSelect } from "./PaymentMethodSelect";
@@ -26,6 +27,7 @@ import type {
   EmployeeBookingMovie,
   EmployeeBookingSchedule,
   EmployeeBookingCartItem,
+  Promotion,
 } from "@/api/types";
 
 interface PaymentConfirmationProps {
@@ -36,8 +38,9 @@ interface PaymentConfirmationProps {
   totalPrice: number;
   customerId: string;
   selectedPaymentMethod: string;
+  selectedPromotion: Promotion | null;
   onBack: () => void;
-  onPayment: (customerId: string | null, paymentMethodId: string) => void;
+  onPayment: (customerId: string | null, paymentMethodId: string, selectedPromotion: Promotion | null) => void;
   onCustomerIdChange: (customerId: string) => void;
   onPaymentMethodChange: (paymentMethodId: string) => void;
 }
@@ -50,6 +53,7 @@ export const PaymentConfirmation = ({
   totalPrice,
   customerId,
   selectedPaymentMethod,
+  selectedPromotion,
   onBack,
   onPayment,
   onCustomerIdChange,
@@ -103,92 +107,166 @@ export const PaymentConfirmation = ({
   };
 
   return (
-    <Card className="p-6 bg-gradient-to-br from-gray-800/80 to-gray-900/80 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
+    <Card className="p-4 sm:p-6 bg-card border border-border backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
       {/* Enhanced Header with Animation */}
-      <div className="text-center mb-8">
-        <div className="relative inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500/20 to-green-700/20 rounded-full mb-4 animate-pulse">
+      <div className="text-center mb-6 sm:mb-8">
+        <div className="relative inline-flex items-center justify-center w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500/20 to-green-700/20 rounded-full mb-3 sm:mb-4 animate-pulse">
           <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-green-700/10 rounded-full animate-ping"></div>
-          <CheckCircle className="h-8 w-8 text-green-400 relative z-10" />
+          <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-400 relative z-10" />
         </div>
-        <h2 className="text-2xl font-bold text-white mb-2 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
+        <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
           Xác nhận đặt vé
         </h2>
-        <p className="text-gray-400 text-sm flex items-center justify-center gap-2">
-          <Receipt className="h-4 w-4" />
+        <p className="text-gray-400 text-xs sm:text-sm flex items-center justify-center gap-2">
+          <Receipt className="h-3 w-3 sm:h-4 sm:w-4" />
           Kiểm tra chi tiết đơn hàng trước khi hoàn tất
         </p>
       </div>
 
-      <div className="space-y-6">
-        {/* Enhanced Movie & Schedule Info */}
-        <div className="p-5 bg-gradient-to-br from-gray-700/40 to-gray-800/40 rounded-xl border border-gray-600/50 shadow-lg">
+      <div className="space-y-4 sm:space-y-6">
+        {/* Mobile Movie & Schedule Info - New Layout */}
+        <div className="lg:hidden p-4 bg-card border border-border rounded-xl shadow-lg">
           <div className="flex items-center gap-2 mb-4">
-            <Film className="h-5 w-5 text-cyan-400" />
-            <h3 className="text-cyan-300 font-semibold">Chi tiết đặt vé</h3>
+            <Film className="h-5 w-5 text-primary" />
+            <h3 className="text-foreground font-semibold text-base">Chi tiết đặt vé</h3>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="flex gap-4">
+            {/* Movie Image */}
+            <div className="flex-shrink-0">
+              <div className="w-20 h-28 bg-muted rounded-lg border border-border flex items-center justify-center">
+                {selectedMovie?.thumbnail ? (
+                  <img 
+                    src={selectedMovie.thumbnail} 
+                    alt={selectedMovie.name}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                ) : (
+                  <Film className="w-8 h-8 text-muted-foreground" />
+                )}
+              </div>
+            </div>
+
+            {/* Movie Info */}
+            <div className="flex-1 space-y-3">
+              <div>
+                <h4 className="text-foreground font-bold text-base mb-1">
+                  {selectedMovie?.name}
+                </h4>
+                <div className="flex items-center gap-2">
+                  <span className="text-muted-foreground text-sm">
+                    {selectedMovie?.duration} phút
+                  </span>
+                  {selectedSchedule?.version && (
+                    <span className="px-2 py-1 bg-primary/10 text-primary text-xs rounded font-medium">
+                      {selectedSchedule.version.name}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <span className="text-muted-foreground text-xs">Phòng chiếu</span>
+                  <p className="text-foreground font-medium text-sm">
+                    Phòng {selectedSchedule?.cinema_room_id || "Cinema Hall"}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-muted-foreground text-xs">Ghế đã chọn</span>
+                  <div className="flex flex-wrap gap-1 mt-1">
+                    {cart
+                      .filter((item) => item.type === "ticket")
+                      .map((seat, index) => (
+                        <span
+                          key={index}
+                          className="px-2 py-1 bg-primary/10 text-primary text-xs rounded font-medium"
+                        >
+                          {seat.name}
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <span className="text-muted-foreground text-xs">Ngày giờ</span>
+                <p className="text-foreground font-medium text-sm">
+                  {selectedSchedule && formatDate(new Date(selectedSchedule.start_movie_time))}
+                </p>
+                <p className="text-muted-foreground text-sm">
+                  {selectedSchedule && formatTime(new Date(selectedSchedule.start_movie_time))}
+                  {selectedSchedule && (
+                    <>
+                      <span className="mx-1">-</span>
+                      {formatTime(new Date(selectedSchedule.end_movie_time))}
+                    </>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Movie & Schedule Info - New Design */}
+        <div className="hidden lg:block p-6 bg-card border border-border rounded-xl shadow-lg">
+          <div className="flex items-center gap-2 mb-4">
+            <Film className="h-5 w-5 text-primary" />
+            <h3 className="text-foreground font-semibold text-lg">Chi tiết đặt vé</h3>
+          </div>
+
+          <div className="grid grid-cols-2 gap-8">
+            {/* Left Section - Movie Details */}
             <div className="space-y-4">
               <div>
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-3">
                   <Film className="h-4 w-4 text-blue-400" />
-                  <span className="text-blue-300 font-medium text-sm">
-                    Phim
-                  </span>
+                  <span className="text-blue-300 font-medium text-sm">Phim</span>
                 </div>
-                <p className="text-white font-bold text-lg">
+                <p className="text-foreground font-bold text-xl mb-3">
                   {selectedMovie?.name}
                 </p>
-                <div className="flex items-center gap-3 mt-2">
-                  <div className="flex items-center gap-1">
-                    <Clock className="h-3 w-3 text-gray-400" />
-                    <span className="text-gray-400 text-xs">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
+                    <span className="text-muted-foreground text-sm">
                       {selectedMovie?.duration} phút
                     </span>
                   </div>
                   {selectedSchedule?.version && (
-                    <div
-                      className={`px-2 py-1 rounded text-[10px] font-bold border ${getVersionBadgeColor(
-                        selectedSchedule.version.name
-                      )}`}
-                    >
+                    <span className="px-3 py-1 bg-blue-500/20 text-blue-300 text-sm rounded-lg border border-blue-500/30 font-medium">
                       {selectedSchedule.version.name}
-                    </div>
+                    </span>
                   )}
                 </div>
               </div>
 
               <div>
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-3">
                   <MapPin className="h-4 w-4 text-purple-400" />
-                  <span className="text-purple-300 font-medium text-sm">
-                    Phòng chiếu
-                  </span>
+                  <span className="text-purple-300 font-medium text-sm">Phòng chiếu</span>
                 </div>
-                <p className="text-white font-semibold">
+                <p className="text-foreground font-semibold text-base">
                   Phòng {selectedSchedule?.cinema_room_id || "Cinema Hall"}
                 </p>
               </div>
             </div>
 
+            {/* Right Section - Booking Details */}
             <div className="space-y-4">
               <div>
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-3">
                   <Calendar className="h-4 w-4 text-green-400" />
-                  <span className="text-green-300 font-medium text-sm">
-                    Ngày & Giờ
-                  </span>
+                  <span className="text-green-300 font-medium text-sm">Ngày & Giờ</span>
                 </div>
-                <p className="text-white font-semibold">
-                  {selectedSchedule &&
-                    formatDate(new Date(selectedSchedule.start_movie_time))}
+                <p className="text-foreground font-semibold text-base mb-1">
+                  {selectedSchedule && formatDate(new Date(selectedSchedule.start_movie_time))}
                 </p>
-                <p className="text-gray-300 text-sm">
-                  {selectedSchedule &&
-                    formatTime(new Date(selectedSchedule.start_movie_time))}
+                <p className="text-muted-foreground text-sm">
+                  {selectedSchedule && formatTime(new Date(selectedSchedule.start_movie_time))}
                   {selectedSchedule && (
                     <>
-                      <span className="text-gray-500 mx-2">-</span>
+                      <span className="text-muted-foreground mx-2">-</span>
                       {formatTime(new Date(selectedSchedule.end_movie_time))}
                     </>
                   )}
@@ -196,11 +274,9 @@ export const PaymentConfirmation = ({
               </div>
 
               <div>
-                <div className="flex items-center gap-2 mb-2">
+                <div className="flex items-center gap-2 mb-3">
                   <Ticket className="h-4 w-4 text-amber-400" />
-                  <span className="text-amber-300 font-medium text-sm">
-                    Ghế đã chọn
-                  </span>
+                  <span className="text-amber-300 font-medium text-sm">Ghế đã chọn</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {cart
@@ -208,7 +284,7 @@ export const PaymentConfirmation = ({
                     .map((seat, index) => (
                       <span
                         key={index}
-                        className="px-3 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-lg border border-amber-500/30 font-medium"
+                        className="px-3 py-1 bg-amber-500/20 text-amber-300 text-sm rounded-lg border border-amber-500/30 font-medium"
                       >
                         {seat.name}
                       </span>
@@ -262,6 +338,30 @@ export const PaymentConfirmation = ({
               ))}
             </div>
 
+            {/* Promotion Applied */}
+            {selectedPromotion && (
+              <div className="mt-4 pt-4 border-t border-gray-600/50">
+                <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-500/10 to-green-600/10 rounded-lg border border-green-500/20">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-green-500/20 rounded-full">
+                      <Gift className="h-5 w-5 text-green-400" />
+                    </div>
+                    <div>
+                      <p className="text-green-300 font-semibold">Khuyến mãi áp dụng</p>
+                      <p className="text-green-200 text-xs">
+                        {selectedPromotion.title}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="text-green-300 font-semibold">
+                      {selectedPromotion.discount}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Total Price with Enhanced Design */}
             <div className="mt-4 pt-4 border-t border-gray-600/50">
               <div className="flex items-center justify-between p-4 bg-gradient-to-r from-green-500/20 to-green-600/20 rounded-lg border border-green-500/30">
@@ -272,7 +372,7 @@ export const PaymentConfirmation = ({
                   <div>
                     <p className="text-green-300 font-semibold">Tổng tiền</p>
                     <p className="text-green-200 text-xs">
-                      Bao gồm tất cả mục
+                      {selectedPromotion ? "Đã áp dụng khuyến mãi" : "Bao gồm tất cả mục"}
                     </p>
                   </div>
                 </div>
@@ -324,7 +424,13 @@ export const PaymentConfirmation = ({
           </Button>
 
           <Button
-            onClick={() => onPayment(customerId || null, selectedPaymentMethod)}
+            onClick={() => {
+              console.log("Payment button clicked"); // Debug log
+              console.log("Customer ID:", customerId);
+              console.log("Payment Method:", selectedPaymentMethod);
+              console.log("Selected Promotion:", selectedPromotion);
+              onPayment(customerId || null, selectedPaymentMethod, selectedPromotion);
+            }}
             disabled={loading || !selectedPaymentMethod}
             className="flex-1 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-3 transition-all duration-200 transform hover:scale-[1.02] disabled:scale-100 shadow-lg hover:shadow-xl disabled:shadow-none"
           >
@@ -336,7 +442,7 @@ export const PaymentConfirmation = ({
             ) : (
               <>
                 <CheckCircle className="h-4 w-4 mr-2" />
-                Hoàn tất đặt vé ({formatVND(totalPrice)})
+                Hoàn tất đặt vé
               </>
             )}
           </Button>

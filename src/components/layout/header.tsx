@@ -62,7 +62,7 @@ export function Header() {
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
             <NavItem href="/actorwiki" label="Actors" />
-            <NavItem href="/promotions" label="Promotions" />
+            <NavItem href="/promotion" label="Promotion" />
             <NavItem href="/about" label="About" />
           </nav>
 

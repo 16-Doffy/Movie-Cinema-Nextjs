@@ -2,6 +2,7 @@ export const USER_BOOKING_STEPS = [
   "movie",
   "seats", 
   "products",
+  "promotion",
   "payment"
 ] as const;
 

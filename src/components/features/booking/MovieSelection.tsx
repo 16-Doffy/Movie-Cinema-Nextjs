@@ -74,24 +74,24 @@ export const MovieSelection = ({
   const movieList = Array.isArray(movies) ? movies : [];
 
   return (
-    <div className="p-8 bg-gradient-to-br from-gray-800/80 to-gray-900/80 border-gray-700/50 backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
-      <h2 className="text-xl font-bold mb-6 flex items-center gap-3 text-white">
-        <div className="p-2 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl">
-          <Film className="h-5 w-5 text-white" />
+    <div className="p-4 sm:p-8 bg-card border border-border backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
+      <h2 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-foreground">
+        <div className="p-1.5 sm:p-2 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl">
+          <Film className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
         </div>
         Chọn phim
       </h2>
       
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-6">
         {/* Movie Selection */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {movieList.length > 0 ? (
             movieList.map((movie, index) => (
               <div
                 key={movie.id}
-                className={`p-4 cursor-pointer transition-all duration-300 border-2 rounded-lg ${
+                className={`p-3 sm:p-4 cursor-pointer transition-all duration-300 border-2 rounded-lg ${
                   selectedMovie?.id === movie.id
-                    ? "border-blue-500 ring-2 ring-blue-500 bg-gradient-to-br from-blue-900/30 to-gray-900/60"
+                    ? "border-primary ring-2 ring-primary bg-gradient-to-br from-primary/20 to-gray-900/60"
                     : "border-transparent hover:shadow-md bg-gradient-to-br from-gray-800/60 to-gray-900/60"
                 }`}
                 onClick={() => onMovieSelect(movie)}
@@ -107,8 +107,101 @@ export const MovieSelection = ({
                 <h3 className="font-semibold text-lg mb-2 text-white">{movie.name}</h3>
                 <p className="text-gray-400 text-sm mb-2">{movie.nation || ''}</p>
                 <p className="text-gray-500 text-sm">{movie.duration} phút</p>
+                
+                {/* Mobile: Show schedule info directly in movie card */}
                 {selectedMovie?.id === movie.id && (
-                  <CheckCircle className="h-5 w-5 text-blue-400 mt-2" />
+                  <div className="mt-3 sm:hidden animate-in slide-in-from-bottom-2 duration-300">
+                    {/* Date Selection */}
+                    {availableDates.length > 0 && (
+                      <div className="mb-3 animate-in fade-in duration-300">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Calendar className="h-3 w-3 text-gray-400" />
+                          <span className="text-xs text-gray-400 font-medium">Ngày:</span>
+                        </div>
+                        <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none">
+                          {availableDates.map((date, index) => (
+                            <button
+                              key={date}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onDateSelection(date);
+                              }}
+                              className={`flex-shrink-0 px-2 py-1 rounded text-xs font-medium transition-all duration-300 border animate-in slide-in-from-left-2 duration-300 ${
+                                selectedDate === date
+                                  ? "bg-primary border-primary text-primary-foreground"
+                                  : "bg-muted border-border text-muted-foreground hover:border-primary hover:text-primary"
+                              }`}
+                              style={{ animationDelay: `${index * 50}ms` }}
+                            >
+                              {formatDateForPicker(date)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Schedule Selection - Show all schedules for selected date */}
+                    {schedules.length > 0 && selectedDate && (
+                      <div className="animate-in fade-in duration-300">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Calendar className="h-3 w-3 text-gray-400" />
+                          <span className="text-xs text-gray-400 font-medium">Suất chiếu:</span>
+                        </div>
+                        <div className="grid grid-cols-3 gap-1">
+                          {schedules.map((schedule, index) => (
+                            <div
+                              key={schedule.id}
+                              className={`p-1.5 cursor-pointer transition-all duration-300 bg-muted border rounded text-center hover:border-primary animate-in slide-in-from-bottom-2 duration-300 ${
+                                selectedSchedule?.id === schedule.id
+                                  ? "border-primary bg-primary/10"
+                                  : "border-border"
+                              }`}
+                              style={{ animationDelay: `${index * 100}ms` }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onScheduleSelect(schedule);
+                              }}
+                            >
+                              <p className="text-xs text-gray-400">
+                                {formatTime(new Date(schedule.start_movie_time))}
+                              </p>
+                              {selectedSchedule?.id === schedule.id && (
+                                <CheckCircle className="h-2.5 w-2.5 text-primary mx-auto mt-0.5" />
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* No schedules at all message */}
+                    {selectedDate && schedules.length === 0 && (
+                      <div className="text-center py-2 text-gray-400 text-xs animate-in fade-in duration-300">
+                        Không có suất chiếu cho ngày này
+                      </div>
+                    )}
+
+                    {/* Mobile: Show Next button when both date and schedule are selected */}
+                    {selectedDate && selectedSchedule && (
+                      <div className="mt-3 animate-in fade-in duration-300">
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onNext();
+                          }}
+                          className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2 px-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] text-xs"
+                        >
+                          Tiếp theo: Chọn ghế
+                          <ArrowLeft className="h-3 w-3 ml-1 rotate-180" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Desktop: Show check icon */}
+                {selectedMovie?.id === movie.id && (
+                  <CheckCircle className="h-4 w-4 sm:h-5 sm:w-5 text-primary mt-2 hidden sm:block" />
                 )}
               </div>
             ))
@@ -117,13 +210,13 @@ export const MovieSelection = ({
           )}
         </div>
 
-        {/* Schedule Selection */}
+        {/* Schedule Selection - Hidden on mobile, visible on desktop */}
         {selectedMovie && (
           <div 
             ref={scheduleSectionRef}
-            className="p-6 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50 rounded-lg animate-in slide-in-from-bottom-4 duration-500"
+            className="p-4 sm:p-6 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50 rounded-lg animate-in slide-in-from-bottom-4 duration-500 hidden sm:block"
           >
-            <h3 className="text-lg font-semibold mb-4 text-white">
+            <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-white">
               Chọn suất chiếu cho {selectedMovie.name}
             </h3>
             
@@ -140,11 +233,11 @@ export const MovieSelection = ({
                     <button
                       key={date}
                       onClick={() => onDateSelection(date)}
-                      className={`flex-shrink-0 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-300 border ${
-                        selectedDate === date
-                          ? "bg-gradient-to-br from-blue-500/30 to-blue-600/30 border-blue-500/50 text-blue-200 shadow-lg shadow-blue-500/20"
-                          : "bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50 text-gray-300 hover:border-blue-500/30 hover:text-blue-300"
-                      }`}
+                                          className={`flex-shrink-0 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs font-medium transition-all duration-300 border ${
+                      selectedDate === date
+                        ? "bg-primary border-primary text-primary-foreground shadow-lg shadow-primary/20"
+                        : "bg-muted border-border text-muted-foreground hover:border-primary hover:text-primary"
+                    }`}
                     >
                       <div className="text-center">
                         <div className="font-bold">
@@ -168,14 +261,14 @@ export const MovieSelection = ({
                     Chọn suất chiếu
                   </span>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
                   {schedules.map((schedule) => (
                     <div
                       key={schedule.id}
-                      className={`p-3 cursor-pointer transition-all duration-300 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border rounded-lg hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-500/10 ${
+                      className={`p-2 sm:p-3 cursor-pointer transition-all duration-300 bg-muted border rounded-lg hover:border-primary hover:shadow-lg hover:shadow-primary/10 ${
                         selectedSchedule?.id === schedule.id
-                          ? "border-blue-500 shadow-lg shadow-blue-500/20 bg-gradient-to-br from-blue-900/30 to-gray-900/60"
-                          : "border-gray-700/50"
+                          ? "border-primary shadow-lg shadow-primary/20 bg-primary/10"
+                          : "border-border"
                       }`}
                       onClick={(e) => {
                         e.stopPropagation();
@@ -194,7 +287,7 @@ export const MovieSelection = ({
                           )}
                         </p>
                         {selectedSchedule?.id === schedule.id && (
-                          <CheckCircle className="h-3 w-3 text-blue-400 mx-auto mt-1" />
+                          <CheckCircle className="h-3 w-3 text-primary mx-auto mt-1" />
                         )}
                       </div>
                     </div>
@@ -206,11 +299,12 @@ export const MovieSelection = ({
         )}
       </div>
       
-      <div className="mt-6 flex gap-3">
+      {/* Desktop: Show Next button at bottom */}
+      <div className="mt-6 flex gap-3 hidden sm:flex">
         <Button
           onClick={onNext}
           disabled={!selectedMovie || !selectedSchedule}
-          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
+          className="flex-1 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
         >
           Tiếp theo: Chọn ghế
           <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />

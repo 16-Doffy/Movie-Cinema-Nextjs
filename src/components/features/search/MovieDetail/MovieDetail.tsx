@@ -42,10 +42,10 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
       {showCloseButton && onClose && (
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 text-muted-foreground hover:text-primary text-2xl w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted/20 transition-all duration-200 bg-black/50 backdrop-blur-sm border border-border/30"
+          className="absolute top-4 right-4 z-20  text-muted-foreground hover:text-primary text-2xl w-10 h-10 flex items-center justify-center rounded-full hover:bg-muted/20 transition-all duration-200 bg-black/50 backdrop-blur-sm border border-border/30"
           aria-label="Đóng chi tiết phim"
         >
-          <X className="w-6 h-6" />
+          <X className="w-6 h-6 " />
         </button>
       )}
       
@@ -71,46 +71,42 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
         <div className={styles.body2}>
           <h1 className={styles.nameMovie}> {movie.name}</h1>
           
-          {/* Movie Info Grid for Desktop - 2 Column Layout */}
+      
           <div className="hidden lg:block">
             <div className="grid grid-cols-2 gap-4 mb-4">
-              {/* Left Column - Combined Info */}
-              <div className="space-y-3">
-                {/* Combined Basic & Production Info */}
-                <div className="bg-gradient-to-r from-slate-800/50 to-slate-700/50 rounded-lg p-3 border border-slate-600/30 backdrop-blur-sm">
-                  <h4 className="text-cyan-400 font-semibold mb-3 text-sm">Thông tin phim</h4>
+           
+              <div className="space-y-5 ">
+            
+                <div className="bg-gradient-to-r from-slate-800/50 to-slate-700/50 rounded-lg p-3 border border-slate-600/30 backdrop-blur-sm ">
+                  <h4 className="text-cyan-400 font-semibold mb-3 text-sm">Information Movie's</h4>
                   <div className="space-y-3">
-                    {/* Basic Info Section */}
+                 
                     <div className="space-y-2">
                       <div className="flex items-center gap-2 text-sm">
                         <span className="text-orange-400">⏱️</span>
-                        <span className="text-slate-200">{movie.duration ? `${movie.duration} Phút` : "N/A"}</span>
+                        <span className="text-slate-200">{movie.duration ? `${movie.duration}m` : "N/A"}</span>
                       </div>
                       <div className="flex items-center gap-2 text-sm">
                         <span className="text-blue-400">📅</span>
                         <span className="text-slate-200">{formatDate(movie.from_date)}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <span className="text-yellow-400">⭐</span>
-                        <span className="text-slate-200">9.6 (288 votes)</span>
-                      </div>
                     </div>
                     
-                    {/* Divider */}
+            
                     <div className="border-t border-slate-600/30 my-2"></div>
                     
-                    {/* Production Info Section */}
+      
                     <div className="space-y-2 text-sm">
                       <div>
-                        <span className="text-slate-300">Quốc gia: </span>
+                        <span className="text-slate-300">Nation: </span>
                         <span className="text-slate-100">{movie.nation || "N/A"}</span>
                       </div>
                       <div>
-                        <span className="text-slate-300">Nhà sản xuất: </span>
+                        <span className="text-slate-300">Production-Company": </span>
                         <span className="text-slate-100">{movie.production_company || "N/A"}</span>
                       </div>
                       <div>
-                        <span className="text-slate-300">Đạo diễn: </span>
+                        <span className="text-slate-300">Director: </span>
                         <span className="text-slate-100">{movie.director || "N/A"}</span>
                       </div>
                     </div>
@@ -118,12 +114,23 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
                 </div>
               </div>
               
-              {/* Right Column - Genres & Actors */}
-              <div className="space-y-3">
-                {/* Genres */}
+   
+              <div className="space-y-1">
+                {movie.gernes && movie.gernes.length > 0 && (
+                  <div className="bg-gradient-to-r from-slate-800/40 to-slate-700/40 rounded-lg p-3 border border-slate-600/30 backdrop-blur-sm">
+                    <h4 className="text-cyan-400 font-semibold mb-2 text-sm">Gernes</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {movie.gernes.map((gernes) => (
+                        <span key={gernes.id} className="px-3 py-1 bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 rounded-full text-xs border border-orange-500/40 hover:from-orange-500/30 hover:to-red-500/30 hover:scale-105 transition-all duration-300 font-medium">
+                          {gernes.genre_name}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 {movie.versions && movie.versions.length > 0 && (
                   <div className="bg-gradient-to-r from-slate-800/40 to-slate-700/40 rounded-lg p-3 border border-slate-600/30 backdrop-blur-sm">
-                    <h4 className="text-cyan-400 font-semibold mb-2 text-sm">Thể loại</h4>
+                    <h4 className="text-cyan-400 font-semibold mb-2 text-sm">Version</h4>
                     <div className="flex flex-wrap gap-2">
                       {movie.versions.map((version) => (
                         <span key={version.id} className="px-3 py-1 bg-gradient-to-r from-orange-500/20 to-red-500/20 text-orange-300 rounded-full text-xs border border-orange-500/40 hover:from-orange-500/30 hover:to-red-500/30 hover:scale-105 transition-all duration-300 font-medium">
@@ -137,7 +144,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
                 {/* Actors */}
                 {movie.actors && movie.actors.length > 0 && (
                   <div className="bg-gradient-to-r from-slate-800/40 to-slate-700/40 rounded-lg p-3 border border-slate-600/30 backdrop-blur-sm">
-                    <h4 className="text-cyan-400 font-semibold mb-2 text-sm">Diễn viên</h4>
+                    <h4 className="text-cyan-400 font-semibold mb-2 text-sm">Actors</h4>
                     <div className="flex flex-wrap gap-2">
                       {movie.actors.slice(0, 6).map((actor) => (
                         <Link 
@@ -150,7 +157,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
                       ))}
                       {movie.actors.length > 6 && (
                         <span className="px-3 py-1 bg-slate-600/20 text-slate-400 rounded-full text-xs border border-slate-500/40 font-medium">
-                          +{movie.actors.length - 6} khác
+                          +{movie.actors.length - 6} other
                         </span>
                       )}
                     </div>
@@ -162,7 +169,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
             {/* Description Section - Full Width at Bottom */}
              {movie.content && (
                <div className="bg-gradient-to-r from-slate-800/40 to-slate-700/40 rounded-lg p-4 border border-slate-600/30 backdrop-blur-sm w-full">
-                 <h4 className="text-cyan-400 font-semibold mb-3 text-base">📖 Mô tả phim</h4>
+                 <h4 className="text-cyan-400 font-semibold mb-3 text-base">📖 Movie description</h4>
                  <div className="text-slate-200 text-sm leading-relaxed space-y-2 max-h-none overflow-visible columns-1 lg:columns-2 gap-6">
                    {movie.content.split('\n').map((paragraph, index) => (
                      paragraph.trim() && (
@@ -213,7 +220,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
           <div className="lg:hidden">
             {movie.content && (
               <div className="bg-gradient-to-r from-slate-800/40 to-slate-700/40 rounded-lg p-4 border border-slate-600/30 backdrop-blur-sm mt-4">
-                <h3 className="text-cyan-400 font-semibold mb-3 text-base">📖 Mô tả phim</h3>
+                <h3 className="text-cyan-400 font-semibold mb-3 text-base">📖 Movie description</h3>
                 <div className="text-slate-200 text-sm leading-relaxed space-y-3 max-h-none overflow-visible">
                   {movie.content.split('\n').map((paragraph, index) => (
                     paragraph.trim() && (
@@ -236,13 +243,13 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
 const LoadingState = () => (
   <div className="p-8 text-center">
     <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mx-auto mb-4"></div>
-    <p>Đang tải thông tin phim...</p>
+    <p>Loading movies...</p>
   </div>
 );
 
 const NotFoundState = () => (
   <div className="p-8 text-center text-red-500">
-    <p>Không tìm thấy thông tin phim</p>
+    <p>NOT FOUND MOVIES</p>
   </div>
 );
 
