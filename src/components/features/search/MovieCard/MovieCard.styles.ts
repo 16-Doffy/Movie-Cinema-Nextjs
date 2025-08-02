@@ -52,12 +52,12 @@ const styles = {
   // Modals - Mobile optimized
   modalOverlay: "fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-1 sm:p-2 lg:p-4",
   modalContainer: "bg-card/95 backdrop-blur-xl rounded-lg sm:rounded-xl lg:rounded-2xl max-w-full sm:max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh] lg:max-h-[70vh] overflow-y-auto relative border border-border/50 shadow-2xl mx-1 sm:mx-2 lg:mx-0",
-  modalCloseButton: "absolute top-1 right-1 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-muted-foreground hover:text-primary text-lg sm:text-xl lg:text-2xl z-10 w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-full hover:bg-muted/20 transition-all duration-200",
+  modalCloseButton: "absolute top-1 right-1 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-muted-foreground hover:text-primary text-lg sm:text-xl lg:text-2xl z-[9999] w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center rounded-full hover:bg-muted/20 transition-all duration-200 bg-black/70 backdrop-blur-sm border border-border/30 hover:bg-black/90 hover:scale-110 cursor-pointer",
   
   // Trailer modal - Mobile optimized
   trailerModalOverlay: "fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-1 sm:p-2 lg:p-4",
   trailerModalContainer: "relative w-full max-w-full sm:max-w-4xl aspect-video bg-black rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden border border-border/30 shadow-2xl mx-1 sm:mx-2 lg:mx-0",
-  trailerCloseButton: "absolute top-1 right-1 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-white hover:text-primary text-lg sm:text-xl lg:text-2xl z-10 w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 flex items-center justify-center rounded-full hover:bg-black/50 transition-all duration-200",
+  trailerCloseButton: "absolute top-1 right-1 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-white hover:text-primary text-lg sm:text-xl lg:text-2xl z-[9999] w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center rounded-full hover:bg-black/50 transition-all duration-200 bg-black/70 backdrop-blur-sm border border-border/30 hover:bg-black/90 hover:scale-110 cursor-pointer",
   trailerIframe: "absolute inset-0 w-full h-full",
   
   // Play icon
