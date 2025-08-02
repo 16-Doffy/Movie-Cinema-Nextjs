@@ -30,7 +30,7 @@ const UserProfile: React.FC = () => {
           return;
         }
 
-        const response = await fetch('https://benestjs-production.up.railway.app/profile', {
+        const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -82,7 +82,7 @@ const UserProfile: React.FC = () => {
         username: profile.username
       };
 
-      const response = await fetch('https://benestjs-production.up.railway.app/profile/me', {
+      const response = await fetch('https://benestjs-production-shu.up.railway.app/profile/me', {
         method: 'PUT',
         headers: {
           'accept': '*/*',
@@ -115,24 +115,32 @@ const UserProfile: React.FC = () => {
   };
 
   return (
-    <div className={styles.wrapper}>
-      <div className={`${styles.sidebar} ${isSidebarOpen ? '' : 'hidden'}`}>
-        <div className={styles.sidebarContent}>
-          <h2 className={styles.sidebarTitle}>Menu</h2>
-          <nav className={styles.nav}>
-            <Link 
-              href="/userprofile" 
-              className={`${styles.navLink} ${styles.navLinkActive}`}
-            >
-              Profile
-            </Link>
-            <Link 
-              href="/userprofile/bookinghistory" 
-              className={styles.navLink}
-            >
-              Booking History
-            </Link>
-          </nav>
+    <div className={styles.layoutWrapper}>
+      <div className={styles.sidebarContainer}>
+        <div className={`${styles.sidebar} ${styles.sidebarWrapper}`}>
+          <div className={styles.sidebarContent}>
+            <h2 className={styles.sidebarTitle}>Menu</h2>
+            <nav className={styles.nav}>
+              <Link 
+                href="/userprofile" 
+                className={`${styles.navLink} ${styles.navLinkActive}`}
+              >
+                Profile
+              </Link>
+              <Link 
+                href="/userprofile/bookinghistory" 
+                className={styles.navLink}
+              >
+                Booking History
+              </Link>
+              <Link 
+                href="/userprofile/scorehistory" 
+                className={styles.navLink}
+              >
+                Score History
+              </Link>
+            </nav>
+          </div>
         </div>
       </div>
 

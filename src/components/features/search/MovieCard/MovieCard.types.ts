@@ -1,3 +1,5 @@
+import { ReactNode } from "react";
+
 export interface Movie {
   id: string | number;
   name: string;
@@ -12,6 +14,8 @@ export interface Movie {
   director?: string;
   production_company?: string;
   actors?: Array<{ id: number; name: string }>;
-  gernes?: Array<{ id: number; genre_name: string }>;
+  gernes?: Array<{
+    name: string; id: number; genre_name: string 
+}>;
   versions?: Array<{ id: number; name: string }>;
 }

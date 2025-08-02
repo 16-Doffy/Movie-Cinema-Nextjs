@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "benestjs-production.up.railway.app",
+        hostname: "benestjs-production-shu.up.railway.app",
         pathname: "**",
       },
       // Movie databases
@@ -130,6 +130,11 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "example.com",
+        pathname: "**",
+      },
+      {
+        protocol: "https",
+        hostname: "img.tripi.vn",
         pathname: "**",
       },
     ],
@@ -248,7 +253,7 @@ const nextConfig: NextConfig = {
       {
         key: "Content-Security-Policy",
         value:
-          "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https: wss: https://benestjs-production.up.railway.app wss://benestjs-production.up.railway.app; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://www.youtube.com https://youtube.com;",
+          "default-src 'self'; script-src 'self' 'unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; font-src 'self' data:; connect-src 'self' https: wss: https://benestjs-production-shu.up.railway.app wss://benestjs-production-shu.up.railway.app; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; frame-src 'self' https://www.youtube.com https://youtube.com;",
       },
     ];
 

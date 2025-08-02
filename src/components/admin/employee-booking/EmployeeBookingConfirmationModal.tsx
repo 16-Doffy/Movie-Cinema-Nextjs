@@ -18,51 +18,39 @@ import {
 interface EmployeeBookingConfirmationModalProps {
   isOpen: boolean;
   onClose: () => void;
-  orderData: {
-    id: string;
-    total_prices: string;
-    status: string;
-    created_at: string;
-    payment_method?: {
+  cart: Array<{
+    id: string | number;
+    name: string;
+    type: "ticket" | "product";
+    price: number;
+    quantity: number;
+    audience_type?: string;
+    seat_row?: string;
+    seat_column?: string;
+  }>;
+  selectedSchedule: {
+    id: number;
+    start_movie_time: string;
+    end_movie_time: string;
+    movie: {
       name: string;
-      type: string;
+      duration: number;
     };
-    schedule?: {
-      movie?: {
-        name: string;
-        duration: number;
-      };
-      show_time: string;
-      cinema_room?: {
-        name: string;
-      };
+    cinemaRoom: {
+      name: string;
     };
-    seats?: Array<{
-      seat_row: string;
-      seat_column: string;
-      audience_type: string;
-      ticket_type?: {
-        ticket_name: string;
-        price: number;
-      };
-    }>;
-    orderExtras?: Array<{
-      product?: {
-        name: string;
-        type: string;
-      };
-      quantity: number;
-      unit_price: string;
-    }>;
-    qr_code?: string;
-    customer?: {
-      username?: string;
-      email?: string;
-    };
-    promotion?: {
-      title: string;
-      discount: number;
-    };
+  } | null;
+  selectedMovie: {
+    id: number;
+    name: string;
+    duration: number;
+  } | null;
+  totalPrice: number;
+  customerId?: string;
+  selectedPaymentMethod?: string;
+  selectedPromotion?: {
+    title: string;
+    discount: string | number;
   } | null;
   formatCurrency: (amount: string | number) => string;
   formatDate: (dateString: string) => string;
@@ -71,20 +59,27 @@ interface EmployeeBookingConfirmationModalProps {
 export function EmployeeBookingConfirmationModal({
   isOpen,
   onClose,
-  orderData,
+  cart,
+  selectedSchedule,
+  selectedMovie,
+  totalPrice,
+  customerId,
+  selectedPaymentMethod,
+  selectedPromotion,
   formatCurrency,
   formatDate,
 }: EmployeeBookingConfirmationModalProps) {
   const printRef = useRef<HTMLDivElement>(null);
 
   const handlePrint = () => {
+    console.log({ cart, selectedSchedule, selectedMovie, totalPrice });
     if (printRef.current) {
       const printWindow = window.open("", "_blank");
       if (printWindow) {
         printWindow.document.write(`
           <html>
             <head>
-              <title>Booking Receipt - ${orderData?.id}</title>
+              <title>Booking Receipt - ${new Date().toLocaleDateString()}</title>
               <style>
                 body {
                   font-family: Arial, sans-serif;
@@ -184,10 +179,16 @@ export function EmployeeBookingConfirmationModal({
     }
   };
 
-  if (!isOpen || !orderData) return null;
+  if (!isOpen || !cart) return null;
 
-  const isOnlinePayment = orderData.payment_method?.type !== "cash";
-  const totalAmount = parseFloat(orderData.total_prices || "0");
+  // Extract tickets and products from cart
+  const tickets = cart.filter((item) => item.type === "ticket");
+  const products = cart.filter((item) => item.type === "product");
+
+  // Determine payment method info
+  const isOnlinePayment = selectedPaymentMethod !== "1"; // "1" is typically cash
+  const paymentMethodName =
+    selectedPaymentMethod === "1" ? "Cash" : "Online Payment";
 
   return (
     <div className="fixed inset-0 bg-black/60 backdrop-blur-xl z-50 flex items-center justify-center p-4">
@@ -203,7 +204,8 @@ export function EmployeeBookingConfirmationModal({
                 Booking Confirmed!
               </h2>
               <p className="text-sm text-muted-foreground font-medium">
-                Order #{orderData.id} has been successfully processed
+                Booking completed successfully -{" "}
+                {formatDate(new Date().toISOString())}
               </p>
             </div>
           </div>
@@ -231,8 +233,8 @@ export function EmployeeBookingConfirmationModal({
           <div className="hidden print:block">
             <div className="text-center mb-6">
               <h1 className="text-2xl font-bold">CINEMA BOOKING RECEIPT</h1>
-              <p className="text-sm">Order #{orderData.id}</p>
-              <p className="text-sm">{formatDate(orderData.created_at)}</p>
+              <p className="text-sm">Booking Receipt</p>
+              <p className="text-sm">{formatDate(new Date().toISOString())}</p>
             </div>
           </div>
 
@@ -250,7 +252,9 @@ export function EmployeeBookingConfirmationModal({
                       Movie
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.schedule?.movie?.name || "N/A"}
+                      {selectedMovie?.name ||
+                        selectedSchedule?.movie?.name ||
+                        "N/A"}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -258,7 +262,10 @@ export function EmployeeBookingConfirmationModal({
                       Duration
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.schedule?.movie?.duration || 0} min
+                      {selectedMovie?.duration ||
+                        selectedSchedule?.movie?.duration ||
+                        0}{" "}
+                      min
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -266,8 +273,8 @@ export function EmployeeBookingConfirmationModal({
                       Show Time
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.schedule?.show_time
-                        ? formatDate(orderData.schedule.show_time)
+                      {selectedSchedule?.start_movie_time
+                        ? formatDate(selectedSchedule.start_movie_time)
                         : "N/A"}
                     </span>
                   </div>
@@ -276,92 +283,86 @@ export function EmployeeBookingConfirmationModal({
                       Room
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.schedule?.cinema_room?.name || "N/A"}
+                      {selectedSchedule?.cinemaRoom?.name || "N/A"}
                     </span>
                   </div>
                 </div>
               </div>
 
               {/* Customer Info */}
-              {orderData.customer && (
+              {customerId && (
                 <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
                   <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                     <User className="w-5 h-5 text-primary" /> Customer Info
                   </h3>
                   <div className="space-y-3">
-                    {orderData.customer.username && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground font-medium">
-                          Name
-                        </span>
-                        <span className="text-foreground font-bold">
-                          {orderData.customer.username}
-                        </span>
-                      </div>
-                    )}
-                    {orderData.customer.email && (
-                      <div className="flex justify-between items-center">
-                        <span className="text-muted-foreground font-medium">
-                          Email
-                        </span>
-                        <span className="text-foreground font-bold">
-                          {orderData.customer.email}
-                        </span>
-                      </div>
-                    )}
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground font-medium">
+                        Customer ID
+                      </span>
+                      <span className="text-foreground font-bold">
+                        {customerId}
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}
 
               {/* Seats */}
-              {orderData.seats && orderData.seats.length > 0 && (
+              {tickets && tickets.length > 0 && (
                 <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
                   <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                     <MapPin className="w-5 h-5 text-primary" /> Seats
                   </h3>
                   <div className="flex flex-wrap gap-2">
-                    {orderData.seats.map((seat, index) => (
-                      <div
-                        key={index}
-                        className="px-3 py-1 bg-gradient-to-r from-primary/20 to-primary/10 border border-primary/30 rounded-lg text-sm font-semibold text-primary"
-                      >
-                        {seat.seat_row}
-                        {seat.seat_column} ({seat.audience_type})
-                        {seat.ticket_type && (
+                    {tickets.map((ticket, index) => {
+                      // Parse seat information from name format: "A5 - Standard"
+                      const seatPart = ticket.name.split(" - ")[0]; // Get "A5" part
+                      const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/); // Match letter(s) and number(s)
+                      const seatRow = seatMatch ? seatMatch[1] : "N/A";
+                      const seatColumn = seatMatch ? seatMatch[2] : "N/A";
+
+                      return (
+                        <div
+                          key={index}
+                          className="px-3 py-1 bg-gradient-to-r from-primary/20 to-primary/10 border border-primary/30 rounded-lg text-sm font-semibold text-primary"
+                        >
+                          {seatRow}
+                          {seatColumn} ({ticket.audience_type || "Standard"})
                           <span className="ml-1 text-xs text-muted-foreground">
-                            - {formatCurrency(seat.ticket_type.price)}
+                            - {formatCurrency(ticket.price)}
                           </span>
-                        )}
-                      </div>
-                    ))}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
 
               {/* Products */}
-              {orderData.orderExtras && orderData.orderExtras.length > 0 && (
+              {products && products.length > 0 && (
                 <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
                   <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                     <ShoppingBag className="w-5 h-5 text-primary" /> Products
                   </h3>
                   <div className="space-y-3">
-                    {orderData.orderExtras.map((extra, index) => (
+                    {products.map((product, index) => (
                       <div
                         key={index}
                         className="flex justify-between items-center p-3 bg-muted/50 rounded-lg border border-border/50"
                       >
                         <div>
                           <p className="font-medium text-foreground">
-                            {extra.product?.name || "Unknown Product"}
+                            {product.name || "Unknown Product"}
                           </p>
                           <p className="text-sm text-muted-foreground">
-                            Qty: {extra.quantity} ×{" "}
-                            {formatCurrency(extra.unit_price)}
+                            Qty: {product.quantity || 0} ×{" "}
+                            {formatCurrency(product.price || 0)}
                           </p>
                         </div>
                         <span className="font-bold text-foreground">
                           {formatCurrency(
-                            parseFloat(extra.unit_price || "0") * extra.quantity
+                            (product.price || 0) * (product.quantity || 0)
                           )}
                         </span>
                       </div>
@@ -385,33 +386,28 @@ export function EmployeeBookingConfirmationModal({
                       Payment Method
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.payment_method?.name || "N/A"}
+                      {paymentMethodName}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground font-medium">
                       Status
                     </span>
-                    <span
-                      className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                        orderData.status === "success"
-                          ? "bg-green-500/20 text-green-400"
-                          : orderData.status === "pending"
-                          ? "bg-yellow-500/20 text-yellow-400"
-                          : "bg-red-500/20 text-red-400"
-                      }`}
-                    >
-                      {orderData.status.toUpperCase()}
+                    <span className="px-3 py-1 rounded-full text-sm font-semibold bg-green-500/20 text-green-400">
+                      COMPLETED
                     </span>
                   </div>
-                  {orderData.promotion && (
+                  {selectedPromotion && selectedPromotion.title && (
                     <div className="flex justify-between items-center">
                       <span className="text-muted-foreground font-medium">
                         Promotion Applied
                       </span>
-                      <span className="text-foreground font-bold text-green-400">
-                        {orderData.promotion.title} (-
-                        {orderData.promotion.discount}%)
+                      <span className="font-bold text-green-400">
+                        {selectedPromotion.title || "Discount"} (-
+                        {typeof selectedPromotion.discount === "string"
+                          ? selectedPromotion.discount
+                          : selectedPromotion.discount || 0}
+                        %)
                       </span>
                     </div>
                   )}
@@ -420,34 +416,13 @@ export function EmployeeBookingConfirmationModal({
                       Total Amount
                     </span>
                     <span className="text-2xl font-bold text-primary">
-                      {formatCurrency(totalAmount)}
+                      {formatCurrency(totalPrice)}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* QR Code - Only for online payments */}
-              {isOnlinePayment && orderData.qr_code && (
-                <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
-                  <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                    <QrCode className="w-5 h-5 text-primary" /> QR Code
-                  </h3>
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-40 h-40 flex items-center justify-center bg-background rounded-xl shadow-lg border border-primary/20">
-                      <Image
-                        src={orderData.qr_code}
-                        alt="QR Code"
-                        width={160}
-                        height={160}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <p className="text-sm text-muted-foreground text-center">
-                      Scan this QR code to verify your booking
-                    </p>
-                  </div>
-                </div>
-              )}
+              {/* QR Code section removed for cart-based confirmation */}
 
               {/* Order Summary */}
               <div className="glass-effect border border-primary/10 shadow-md bg-gradient-to-br from-primary/5 to-primary/0 p-6 rounded-2xl">
@@ -457,10 +432,10 @@ export function EmployeeBookingConfirmationModal({
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground font-medium">
-                      Order ID
+                      Booking Reference
                     </span>
                     <span className="text-foreground font-bold">
-                      #{orderData.id}
+                      #{new Date().getTime().toString().slice(-6)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -468,7 +443,7 @@ export function EmployeeBookingConfirmationModal({
                       Booking Date
                     </span>
                     <span className="text-foreground font-bold">
-                      {formatDate(orderData.created_at)}
+                      {formatDate(new Date().toISOString())}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -476,7 +451,7 @@ export function EmployeeBookingConfirmationModal({
                       Tickets
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.seats?.length || 0}
+                      {tickets?.length || 0}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
@@ -484,7 +459,7 @@ export function EmployeeBookingConfirmationModal({
                       Products
                     </span>
                     <span className="text-foreground font-bold">
-                      {orderData.orderExtras?.length || 0}
+                      {products?.length || 0}
                     </span>
                   </div>
                 </div>
@@ -497,9 +472,6 @@ export function EmployeeBookingConfirmationModal({
             <p className="text-center text-sm text-muted-foreground">
               Thank you for your booking! Please arrive 15 minutes before the
               show time.
-              {isOnlinePayment &&
-                orderData.qr_code &&
-                " Don't forget to bring your QR code for verification."}
             </p>
           </div>
         </div>

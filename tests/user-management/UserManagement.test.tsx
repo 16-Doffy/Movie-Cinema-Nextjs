@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import UserManagementClient from "../client";
+import UserManagementClient from "@/app/admin/user-management/client";
 
 // Mock the hooks with simple jest.fn()
 const mockUseUserManagement = jest.fn();
@@ -26,7 +26,7 @@ jest.mock("@/components/admin/user-management/UserManagementHeader", () => {
 });
 
 jest.mock("@/components/admin/user-management/UserManagementStats", () => {
-  return function MockUserManagementStats({ stats, isLoading, meta }: any) {
+  return function MockUserManagementStats({ isLoading, meta }: any) {
     if (isLoading)
       return <div data-testid="stats-loading">Loading stats...</div>;
     return (
@@ -165,7 +165,7 @@ const mockUsers = [
     username: "janesmith",
     roleId: 2,
     isActive: false,
-    avatar: "https://invalid-url.com/broken-image.jpg", // This will trigger error
+    avatar: "https://invalid-url.com/broken-image.jpg",
   },
   {
     id: 3,
@@ -175,7 +175,7 @@ const mockUsers = [
     username: "admin",
     roleId: 3,
     isActive: true,
-    avatar: null, // No avatar provided
+    avatar: null,
   },
 ];
 

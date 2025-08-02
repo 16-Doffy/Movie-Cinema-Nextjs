@@ -11,6 +11,7 @@ import {
   MovieScheduleContainer,
   SeatSelection,
   ProductSelection,
+  UserPromotionSelection,
   BookingConfirmationContainer,
   OrderSummary,
 } from "@/components/features/booking";
@@ -31,6 +32,8 @@ export function UserBookingClient({
 }: UserBookingClientProps) {
   // Customer ID state for member score functionality
   const [customerId, setCustomerId] = useState("");
+  // Selected promotion state
+  const [selectedPromotion, setSelectedPromotion] = useState<any>(null);
   // Payment method state
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
 
@@ -113,7 +116,7 @@ export function UserBookingClient({
         // For other steps, clear selected seats to avoid duplication
         setSelectedSeats([]);
       }
-      setStep(targetStep);
+      setStep(targetStep as any);
     }
   };
 
@@ -126,7 +129,8 @@ export function UserBookingClient({
   };
 
   const handleProductNext = () => {
-    setStep("payment");
+    console.log("🚀 Moving to payment step...");
+    setStep("payment" as any);
   };
 
   const handleSeatBack = () => {
@@ -161,6 +165,8 @@ export function UserBookingClient({
 
       {/* Progress Steps */}
       <UserBookingSteps currentStep={step} />
+
+
 
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
         {/* Main Content */}
@@ -208,16 +214,22 @@ export function UserBookingClient({
             />
           )}
 
-          {/* Step 4: Payment Confirmation */}
+
+
+          {/* Step 5: Payment Confirmation */}
           {step === "payment" && (
-            <BookingConfirmationContainer
-              customerId={customerId}
-              setCustomerId={setCustomerId}
-              selectedPaymentMethod={selectedPaymentMethod}
-              setSelectedPaymentMethod={setSelectedPaymentMethod}
-              onConfirm={() => handlePayment(customerId, selectedPaymentMethod)}
-              onBack={handlePaymentBack}
-            />
+            <div>
+              <BookingConfirmationContainer
+                customerId={customerId}
+                setCustomerId={setCustomerId}
+                selectedPaymentMethod={selectedPaymentMethod}
+                setSelectedPaymentMethod={setSelectedPaymentMethod}
+                onConfirm={() => handlePayment(customerId, selectedPaymentMethod, selectedPromotion)}
+                onBack={handlePaymentBack}
+                selectedPromotion={selectedPromotion}
+                onPromotionSelect={setSelectedPromotion}
+              />
+            </div>
           )}
         </div>
 
@@ -227,6 +239,7 @@ export function UserBookingClient({
             cart={cart.cart}
             updateQuantity={updateCartQuantity}
             getTotalPrice={getTotalPrice}
+            selectedPromotion={selectedPromotion}
           />
         </div>
       </div>
@@ -239,6 +252,7 @@ export function UserBookingClient({
           orphanSeat={orphanWarning.orphanSeat}
           alternatives={orphanWarning.alternatives}
           onClose={closeOrphanWarning}
+          onConfirm={() => {}}
         />
       )}
     </>

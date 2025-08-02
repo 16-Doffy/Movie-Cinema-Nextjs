@@ -7,6 +7,7 @@ import PageLayout from '@/components/common/PageLayout';
 import BackButton from '@/components/common/BackButton';
 import { Button } from '@/components/ui/button';
 import { getOrderByOrderId } from '@/api/modules/order';
+import { useUserRole } from '@/hooks/use-user-role';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,6 +23,7 @@ interface PaymentResultData {
 export default function BookingResultPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { role, isAdmin, isEmployee, isLoading: roleLoading } = useUserRole();
   const [paymentData, setPaymentData] = useState<PaymentResultData | null>(null);
   const [orderDetails, setOrderDetails] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -33,6 +35,7 @@ export default function BookingResultPage() {
     const paymentMethod = searchParams.get('paymentMethod');
     const transactionId = searchParams.get('transactionId');
     const message = searchParams.get('message');
+    const isAdminParam = searchParams.get('isAdmin');
 
     console.log('🔍 Debug URL Parameters:');
     console.log('Status:', status);
@@ -41,6 +44,7 @@ export default function BookingResultPage() {
     console.log('PaymentMethod:', paymentMethod);
     console.log('TransactionId:', transactionId);
     console.log('Message:', message);
+    console.log('IsAdmin:', isAdminParam);
     console.log('Full URL:', window.location.href);
 
     if (status) {
@@ -77,20 +81,57 @@ export default function BookingResultPage() {
         setIsLoading(false);
       }
     } else {
-      router.push('/booking');
+      // Redirect based on role
+      if (isAdmin || isEmployee) {
+        router.push('/admin/employee-booking');
+      } else {
+        router.push('/booking');
+      }
     }
-  }, [searchParams, router]);
+  }, [searchParams, router, isAdmin, isEmployee]);
+
+  // Helper function to get appropriate back URL based on role
+  const getBackUrl = () => {
+    if (isAdmin || isEmployee) {
+      return '/admin/employee-booking';
+    }
+    return '/booking';
+  };
+
+  // Helper function to get appropriate home URL based on role
+  const getHomeUrl = () => {
+    if (isAdmin || isEmployee) {
+      return '/admin/employee-booking';
+    }
+    return '/';
+  };
+
+  // Helper function to get appropriate back label based on role
+  const getBackLabel = () => {
+    if (isAdmin || isEmployee) {
+      return "Về Employee Booking";
+    }
+    return "Về trang chủ";
+  };
+
+  // Helper function to get appropriate home label based on role
+  const getHomeLabel = () => {
+    if (isAdmin || isEmployee) {
+      return "Về Admin Panel";
+    }
+    return "Về Trang Chủ";
+  };
 
   const handleRetry = () => {
-    router.push('/booking');
+    router.push(getBackUrl());
   };
 
   const handleGoHome = () => {
-    router.push('/');
+    router.push(getHomeUrl());
   };
 
   const handleGoBack = () => {
-    router.push('/booking');
+    router.push(getBackUrl());
   };
 
   const handleViewTicket = () => {
@@ -98,6 +139,18 @@ export default function BookingResultPage() {
       router.push(`/tickets/${paymentData.orderId}`);
     }
   };
+
+  // Show loading while checking role
+  if (roleLoading) {
+    return (
+      <PageLayout>
+        <div className="w-full max-w-md mx-auto mt-8 text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-gray-400">Đang kiểm tra quyền truy cập...</p>
+        </div>
+      </PageLayout>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -115,7 +168,7 @@ export default function BookingResultPage() {
     
     return (
       <PageLayout>
-        <BackButton href="/" label="Về trang chủ" className="ml-0 mt-4" />
+        <BackButton href={getBackUrl()} label={getBackLabel()} className="ml-0 mt-4" />
         
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
@@ -199,7 +252,7 @@ export default function BookingResultPage() {
               className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white py-3 transition-all duration-200"
             >
               <Home className="h-4 w-4 mr-2" />
-              Về Trang Chủ
+              {getHomeLabel()}
             </Button>
           </div>
           <div className="mt-8 p-4 bg-gray-700/30 rounded-lg border border-gray-600/30">
@@ -216,7 +269,7 @@ export default function BookingResultPage() {
   if (paymentData?.status === 'failure') {
     return (
       <PageLayout>
-        <BackButton href="/booking" label="Quay lại đặt vé" className="ml-0 mt-4" />
+        <BackButton href={getBackUrl()} label={getBackLabel()} className="ml-0 mt-4" />
         
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
@@ -273,7 +326,7 @@ export default function BookingResultPage() {
               className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white py-3 transition-all duration-200"
             >
               <Home className="h-4 w-4 mr-2" />
-              Về Trang Chủ
+              {getHomeLabel()}
             </Button>
           </div>
           <div className="mt-8 p-4 bg-gray-700/30 rounded-lg border border-gray-600/30">
@@ -292,7 +345,7 @@ export default function BookingResultPage() {
   if (paymentData?.status === 'pending') {
     return (
       <PageLayout>
-        <BackButton href="/booking" label="Quay lại đặt vé" className="ml-0 mt-4" />
+        <BackButton href={getBackUrl()} label={getBackLabel()} className="ml-0 mt-4" />
         
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
@@ -332,7 +385,7 @@ export default function BookingResultPage() {
               className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white py-3 transition-all duration-200"
             >
               <Home className="h-4 w-4 mr-2" />
-              Về Trang Chủ
+              {getHomeLabel()}
             </Button>
           </div>
         </div>
@@ -342,7 +395,7 @@ export default function BookingResultPage() {
 
   if (!paymentData?.status) {
     useEffect(() => {
-      router.push('/booking');
+      router.push(getBackUrl());
     }, [router]);
 
     return (

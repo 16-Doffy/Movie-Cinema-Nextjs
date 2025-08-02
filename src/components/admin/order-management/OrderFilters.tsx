@@ -12,6 +12,9 @@ import {
   CheckCircle,
   Clock,
   XCircle,
+  Grid3X3,
+  List,
+  Eye,
 } from "lucide-react";
 import { OrderStatusWithAll } from "@/api/modules/orders";
 
@@ -21,11 +24,13 @@ interface OrderFiltersProps {
   startDate: string;
   endDate: string;
   paymentMethodFilter: string;
+  viewMode: "grid" | "list";
   onSearchChange: (value: string) => void;
   onStatusChange: (status: OrderStatusWithAll) => void;
   onDateRangeChange: (startDate: string, endDate: string) => void;
   onPaymentMethodChange: (method: string) => void;
   onClearFilters: () => void;
+  onViewModeChange: (mode: "grid" | "list") => void;
 }
 
 const statusOptions = [
@@ -114,11 +119,13 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
   startDate,
   endDate,
   paymentMethodFilter,
+  viewMode,
   onSearchChange,
   onStatusChange,
   onDateRangeChange,
   onPaymentMethodChange,
   onClearFilters,
+  onViewModeChange,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const hasActiveFilters =
@@ -144,21 +151,21 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
   );
 
   return (
-    <div className="relative overflow-hidden rounded-2xl glass-effect-strong border border-gray-700/50 shadow-xl backdrop-blur-xl animate-fade-in">
+    <div className="relative overflow-hidden rounded-2xl glass-effect-strong border border-primary/30 shadow-xl backdrop-blur-xl animate-fade-in">
       {/* Enhanced Background Elements */}
-      <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-purple-500/5 to-teal-500/5 animate-pulse"></div>
-      <div className="absolute inset-0 bg-gradient-to-t from-black/5 via-transparent to-transparent"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-card via-card to-card/95" />
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10  " />
 
       {/* Header */}
-      <div className="relative bg-gradient-to-r from-gray-800/80 via-gray-900/80 to-gray-800/80 backdrop-blur-xl border-b border-gray-700/50 p-6">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-gradient-to-br from-blue-500/20 to-purple-600/20 rounded-xl shadow-lg">
-              <Filter className="w-5 h-5 text-blue-400" />
+      <div className="relative bg-gradient-to-r from-secondary/5 to-primary/15 via-primary/10 backdrop-blur-xl border-b border-primary/30 p-6">
+        <div className="flex items-center justify-between ">
+          <div className="flex items-center gap-3 ">
+            <div className="p-2 bg-primary/15 rounded-xl shadow-lg">
+              <Filter className="w-5 h-5 text-primary" />
             </div>
             <div>
               <h3 className="text-xl font-bold text-white">Advanced Filters</h3>
-              <p className="text-gray-400 text-sm">
+              <p className="text-muted-foreground text-sm">
                 {activeFiltersCount > 0
                   ? `${activeFiltersCount} active filter${
                       activeFiltersCount > 1 ? "s" : ""
@@ -169,12 +176,42 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
           </div>
 
           <div className="flex items-center gap-3">
+            {/* View Mode Toggle */}
+            <div className="flex items-center gap-1 glass-effect rounded-lg border border-gray-600/50 overflow-hidden">
+              <button
+                onClick={() => onViewModeChange("grid")}
+                aria-label="Grid view"
+                aria-pressed={viewMode === "grid"}
+                className={`p-2 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
+                  viewMode === "grid"
+                    ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
+                    : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
+                }`}
+              >
+                <Grid3X3 className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => onViewModeChange("list")}
+                aria-label="List view"
+                aria-pressed={viewMode === "list"}
+                className={`p-2 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary/30 ${
+                  viewMode === "list"
+                    ? "bg-gradient-to-r from-primary to-primary/80 text-white shadow-lg shadow-primary/25"
+                    : "text-gray-300 hover:bg-gray-700/50 hover:text-white"
+                }`}
+              >
+                <List className="h-4 w-4" />
+              </button>
+            </div>
+
             {hasActiveFilters && (
-              <div className="flex items-center gap-2 glass-effect px-3 py-1 rounded-lg border border-orange-500/30">
-                <Sparkles className="h-4 w-4 text-orange-400" />
-                <span className="text-orange-300 text-sm font-medium">
-                  {activeFiltersCount} Active
-                </span>
+              <div className="flex items-end animate-slide-up animation-delay-400">
+                <button
+                  onClick={onClearFilters}
+                  className=" flex items-center px-3 py-3 rounded-xl bg-gradient-to-r from-red-600/20 to-red-700/20 border border-red-500/30 text-red-300 font-medium hover:from-red-600/30 hover:to-red-700/30 hover:border-red-500/50 transition-all duration-300 transform hover:scale-105 glass-effect w-full justify-center enhanced-button"
+                >
+                  <RotateCcw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300" />
+                </button>
               </div>
             )}
             <button
@@ -184,7 +221,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
               className="p-2 hover:bg-blue-500/10 rounded-lg transition-all duration-300 glass-effect border border-gray-600/50"
             >
               <ChevronDown
-                className={`w-5 h-5 text-gray-400 transition-transform duration-300 ${
+                className={`w-5 h-5 text-white transition-transform duration-300 ${
                   isExpanded ? "rotate-180" : ""
                 }`}
               />
@@ -199,19 +236,19 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
           isExpanded ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
         }`}
       >
-        <div className="p-6 bg-gradient-to-br from-gray-900/40 to-gray-800/40 backdrop-blur-sm">
+        <div className="p-6 bg-gradient-to-br from-secondary/80 to-secondary/30  backdrop-blur-sm">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* Enhanced Search */}
             <div className="relative group animate-slide-up">
               <label
                 htmlFor="search-orders"
-                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+                className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
               >
                 <Search className="w-4 h-4 text-blue-400" />
                 Search Orders
               </label>
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400 group-focus-within:text-blue-400 transition-colors duration-300" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-white group-focus-within:text-blue-400 transition-colors duration-300" />
                 <input
                   id="search-orders"
                   type="text"
@@ -219,7 +256,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                   value={searchTerm}
                   onChange={(e) => onSearchChange(e.target.value)}
                   aria-label="Search orders by customer, movie, or order ID"
-                  className="pl-10 pr-4 py-3 rounded-xl glass-effect border border-gray-600/50 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 bg-gray-800/50 text-white placeholder-gray-400 w-full transition-all duration-300 hover:border-gray-500/50 focus-glow text-left"
+                  className="pl-10 pr-4 py-3 rounded-xl glass-effect border border-gray-600/50 focus:border-blue-500/50 focus:ring-2 focus:ring-blue-500/20 bg-gray-800/50 text-white placeholder-white w-full transition-all duration-300 hover:border-gray-500/50 focus-glow text-left"
                 />
                 {searchTerm && (
                   <button
@@ -227,7 +264,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                     aria-label="Clear search"
                     className="absolute right-3 top-1/2 transform -translate-y-1/2 p-1 hover:bg-gray-600/50 rounded-full transition-colors duration-300"
                   >
-                    <X className="w-4 h-4 text-gray-400 hover:text-red-400" />
+                    <X className="w-4 h-4 text-white hover:text-red-400" />
                   </button>
                 )}
               </div>
@@ -237,7 +274,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
             <div className="relative group animate-slide-up animation-delay-100">
               <label
                 htmlFor="status-filter"
-                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+                className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
               >
                 <Badge className="w-4 h-4 text-green-400" />
                 Order Status
@@ -256,14 +293,14 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                     <option
                       key={opt.value}
                       value={opt.value}
-                      className="bg-gray-800 text-white"
+                      className="bg-secondary/90 text-white"
                     >
                       {opt.label}
                     </option>
                   ))}
                 </select>
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-white" />
                 </div>
                 {selectedStatus && statusFilter !== "all" && (
                   <div className="absolute left-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
@@ -279,7 +316,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
             <div className="relative group animate-slide-up animation-delay-200">
               <label
                 htmlFor="payment-method-filter"
-                className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
+                className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2"
               >
                 <CreditCard className="w-4 h-4 text-purple-400" />
                 Payment Method
@@ -296,21 +333,21 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                     <option
                       key={opt.value}
                       value={opt.value}
-                      className="bg-gray-800 text-white"
+                      className="bg-secondary/90 text-white"
                     >
                       {opt.label}
                     </option>
                   ))}
                 </select>
                 <div className="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-white" />
                 </div>
               </div>
             </div>
 
             {/* Enhanced Date Range */}
             <div className="md:col-span-2 lg:col-span-1 animate-slide-up animation-delay-300">
-              <label className="block text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
+              <label className=" text-sm font-medium text-gray-300 mb-2 flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-indigo-400" />
                 Date Range
               </label>
@@ -325,15 +362,15 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                     value={startDate}
                     onChange={(e) => onDateRangeChange(e.target.value, endDate)}
                     aria-label="Start date for order filter"
-                    className={`group flex items-center gap-2 px-3 py-3 rounded-lg text-md font-medium transition-all duration-300 border animate-slide-up ${
+                    className={`group flex items-center gap-2 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-300 border animate-slide-up ${
                       startDate
-                        ? "bg-indigo-500/20 border-indigo-500/30 text-indigo-400 shadow-lg"
-                        : "bg-gray-700/50 border-gray-600/50 text-gray-400 hover:bg-gray-600/50"
+                        ? "bg-secondary/15 border-primary/20 text-primary/50 shadow-lg"
+                        : "bg-gray-700/50  text-white hover:bg-gray-600/50 glass-effect border border-gray-600/50"
                     }`}
                   />
                 </div>
                 <div className="flex items-center justify-center min-w-[40px]">
-                  <span className="text-gray-400 font-medium">to</span>
+                  <span className="text-white font-medium">to</span>
                 </div>
                 <div className="relative flex-1">
                   <label htmlFor="end-date" className="sr-only">
@@ -347,40 +384,23 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
                       onDateRangeChange(startDate, e.target.value)
                     }
                     aria-label="End date for order filter"
-                    className={`group flex items-center gap-2 px-3 py-3 rounded-lg text-md font-medium transition-all duration-300 border animate-slide-up ${
+                    className={`group flex items-center gap-2 px-3 py-3 rounded-lg text-sm font-medium transition-all duration-300 border animate-slide-up ${
                       endDate
-                        ? "bg-indigo-500/20 border-indigo-500/30 text-indigo-400 shadow-lg"
-                        : "bg-gray-700/50 border-gray-600/50 text-gray-400 hover:bg-gray-600/50"
+                        ? "bg-secondary/15 border-primary/20 text-primary/50 shadow-lg"
+                        : "bg-gray-700/50  text-white hover:bg-gray-600/50 glass-effect border border-gray-600/50"
                     }`}
                   />
                 </div>
               </div>
             </div>
-
-            {/* Enhanced Clear Filters Button */}
-            {hasActiveFilters && (
-              <div className="flex items-end animate-slide-up animation-delay-400">
-                <button
-                  onClick={onClearFilters}
-                  className="group flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-red-600/20 to-red-700/20 border border-red-500/30 text-red-300 font-medium hover:from-red-600/30 hover:to-red-700/30 hover:border-red-500/50 transition-all duration-300 transform hover:scale-105 glass-effect w-full justify-center enhanced-button"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
-                  <div className="relative flex items-center gap-2">
-                    <RotateCcw className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300" />
-                    <span>Clear All Filters</span>
-                    <Sparkles className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
 
       {/* Quick Filter Chips (Always Visible) */}
-      <div className="relative bg-gradient-to-r from-gray-800/60 via-gray-900/60 to-gray-800/60 backdrop-blur-xl border-t border-gray-700/50 p-4">
+      <div className="relative bg-gradient-to-r from-secondary/60 via-secondary/80 to-secondary/60 backdrop-blur-xl border-t border-primary/15 p-4">
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-sm text-gray-400 font-medium">
+          <span className="text-sm text-muted-foreground/95 font-medium">
             Quick Filters:
           </span>
 
@@ -398,7 +418,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
               className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 border animate-slide-up ${
                 statusFilter === status.value
                   ? `${status.bgColor} ${status.borderColor} ${status.color} shadow-lg`
-                  : "bg-gray-700/50 border-gray-600/50 text-gray-400 hover:bg-gray-600/50"
+                  : "bg-secondary/70 border-primary/10 text-white hover:bg-secondary/80"
               }`}
               style={{ animationDelay: `${index * 100}ms` }}
             >
@@ -421,7 +441,7 @@ const OrderFilters: React.FC<OrderFiltersProps> = ({
               className={`group flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-300 border animate-slide-up ${
                 paymentMethodFilter === payment.value
                   ? `${payment.bgColor} border-gray-500/50 ${payment.color} shadow-lg`
-                  : "bg-gray-700/50 border-gray-600/50 text-gray-400 hover:bg-gray-600/50"
+                  : "bg-secondary/70 border-primary/10 text-white hover:bg-secondary/80"
               }`}
               style={{ animationDelay: `${(index + 4) * 100}ms` }}
             >

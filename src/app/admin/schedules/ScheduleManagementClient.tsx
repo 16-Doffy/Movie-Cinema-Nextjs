@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Pagination } from "@/components/ui/pagination";
-import Spinner from "@/components/ui/Spinner";
+import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 import {
   Plus,
   Search,
@@ -17,8 +17,6 @@ import {
   Edit,
   Trash2,
   Eye,
-  Filter,
-  ChevronDown,
   Monitor,
   Lock,
   Grid3X3,
@@ -37,6 +35,7 @@ import { movieServerApi } from "@/api/modules/movies-server";
 import { cinemaRoomsApi } from "@/api/modules/cinema-rooms";
 import { Movie } from "@/api/modules/movies";
 import { CinemaRoom } from "@/api/types";
+import toast from "react-hot-toast";
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState(value);
@@ -66,8 +65,26 @@ export default function ScheduleManagementClient() {
   const [viewingSchedule, setViewingSchedule] = useState<Schedule | null>(null);
   const [movies, setMovies] = useState<Movie[]>([]);
   const [cinemaRooms, setCinemaRooms] = useState<CinemaRoom[]>([]);
-  const [showFilters, setShowFilters] = useState(false);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+
+  // Confirmation modal states
+  const [confirmationModal, setConfirmationModal] = useState<{
+    isOpen: boolean;
+    title: string;
+    message: string;
+    onConfirm: () => void | Promise<void>;
+    variant: "danger" | "warning" | "info" | "success";
+    confirmText: string;
+    icon: "delete" | "restore" | "warning" | "info" | "success" | "error";
+  }>({
+    isOpen: false,
+    title: "",
+    message: "",
+    onConfirm: () => {},
+    variant: "warning",
+    confirmText: "Confirm",
+    icon: "warning",
+  });
 
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
@@ -125,14 +142,11 @@ export default function ScheduleManagementClient() {
     schedules,
     pagination,
     loading,
-    error,
-    searchLoading,
     createSchedule,
     updateSchedule,
     softDeleteSchedule,
     restoreSchedule,
     searchSchedules,
-    refreshSchedules,
   } = useAdminSchedules(filters);
 
   const getScheduleStatus = useCallback((schedule: Schedule) => {
@@ -179,20 +193,44 @@ export default function ScheduleManagementClient() {
 
   const handleDelete = useCallback(
     async (id: number) => {
-      if (window.confirm("Are you sure you want to delete this schedule?")) {
-        await softDeleteSchedule(id);
-      }
+      const schedule = filteredSchedules.find((s) => s.id === id);
+      const movieName = schedule?.movie?.name || "this schedule";
+
+      setConfirmationModal({
+        isOpen: true,
+        title: "Delete Schedule",
+        message: `Are you sure you want to delete the schedule for "${movieName}"? This action will move the schedule to the trash and it can be restored later.`,
+        confirmText: "Delete Schedule",
+        variant: "danger",
+        icon: "delete",
+        onConfirm: async () => {
+          await softDeleteSchedule(id);
+          setConfirmationModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
     },
-    [softDeleteSchedule]
+    [softDeleteSchedule, filteredSchedules]
   );
 
   const handleRestore = useCallback(
     async (id: number) => {
-      if (window.confirm("Are you sure you want to restore this schedule?")) {
-        await restoreSchedule(id);
-      }
+      const schedule = filteredSchedules.find((s) => s.id === id);
+      const movieName = schedule?.movie?.name || "this schedule";
+
+      setConfirmationModal({
+        isOpen: true,
+        title: "Restore Schedule",
+        message: `Are you sure you want to restore the schedule for "${movieName}"? This will make the schedule active again and available for booking.`,
+        confirmText: "Restore Schedule",
+        variant: "success",
+        icon: "restore",
+        onConfirm: async () => {
+          await restoreSchedule(id);
+          setConfirmationModal((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
     },
-    [restoreSchedule]
+    [restoreSchedule, filteredSchedules]
   );
 
   const handleFormSubmit = useCallback(
@@ -201,7 +239,7 @@ export default function ScheduleManagementClient() {
         editingSchedule &&
         getScheduleStatus(editingSchedule) === "completed"
       ) {
-        alert(
+        toast.error(
           "Cannot update completed schedules. This movie schedule has already finished."
         );
         setShowForm(false);
@@ -234,17 +272,6 @@ export default function ScheduleManagementClient() {
     setPage(1);
   }, []);
 
-  const handleSearch = useCallback(
-    async (term: string) => {
-      if (term.trim()) {
-        setSearchTerm(term);
-        setPage(1);
-        await searchSchedules(term);
-      }
-    },
-    [searchSchedules]
-  );
-
   // Reset page when filters change
   useEffect(() => {
     setPage(1);
@@ -267,11 +294,6 @@ export default function ScheduleManagementClient() {
     };
     fetchData();
   }, []);
-
-  const getRoomName = (roomId: number) => {
-    const room = cinemaRooms.find((r) => r.id === roomId);
-    return room ? room.cinema_room_name : `Room ${roomId}`;
-  };
 
   const getStatusBadge = (schedule: Schedule) => {
     const status = getScheduleStatus(schedule);
@@ -639,7 +661,7 @@ export default function ScheduleManagementClient() {
                             {schedule.movie.name}
                           </span>
                           <span className="text-muted-foreground ml-2">
-                            {getRoomName(schedule.cinema_room_id)} •{" "}
+                            {schedule.cinemaRoom.name} •{" "}
                             {formatDate(schedule.start_movie_time)}
                           </span>
                         </div>
@@ -705,7 +727,9 @@ export default function ScheduleManagementClient() {
                       ? "bg-red-500/10 text-red-400 border-red-500/30 hover:bg-red-500/20"
                       : "hover:bg-primary/10"
                   }`}
-                  aria-label={`${showDeleted ? "Hide" : "Show"} deleted schedules`}
+                  aria-label={`${
+                    showDeleted ? "Hide" : "Show"
+                  } deleted schedules`}
                   aria-pressed={showDeleted}
                 >
                   {showDeleted ? (
@@ -835,7 +859,7 @@ export default function ScheduleManagementClient() {
                                   <MapPin className="h-3 w-3 text-rose-400" />
                                 </div>
                                 <span className="text-sm font-medium">
-                                  {getRoomName(schedule.cinema_room_id)}
+                                  {schedule.cinemaRoom.name}
                                 </span>
                               </div>
                             </div>
@@ -973,7 +997,7 @@ export default function ScheduleManagementClient() {
                                     <MapPin className="h-4 w-4 text-rose-400" />
                                   </div>
                                   <span className="font-medium">
-                                    {getRoomName(schedule.cinema_room_id)}
+                                    {schedule.cinemaRoom.name}
                                   </span>
                                 </div>
                                 {schedule.version && (
@@ -1054,26 +1078,28 @@ export default function ScheduleManagementClient() {
                 )}
 
                 {/* Pagination - Only show if we have server-side pagination and no client-side filtering */}
-                {(pagination?.total || 0) > itemsPerPage && filterStatus === "all" && (
-                  <div className="mt-8 pt-6 border-t border-border/50">
-                    <Pagination
-                      currentPage={page}
-                      totalPages={pagination?.totalPages || 1}
-                      totalItems={pagination?.total || 0}
-                      itemsPerPage={itemsPerPage}
-                      onPageChange={handlePageChange}
-                      onItemsPerPageChange={handleItemsPerPageChange}
-                      showItemsPerPage={true}
-                      itemsPerPageOptions={[6, 12, 24, 48]}
-                    />
-                  </div>
-                )}
-                
+                {(pagination?.total || 0) > itemsPerPage &&
+                  filterStatus === "all" && (
+                    <div className="mt-8 pt-6 border-t border-border/50">
+                      <Pagination
+                        currentPage={page}
+                        totalPages={pagination?.totalPages || 1}
+                        totalItems={pagination?.total || 0}
+                        itemsPerPage={itemsPerPage}
+                        onPageChange={handlePageChange}
+                        onItemsPerPageChange={handleItemsPerPageChange}
+                        showItemsPerPage={true}
+                        itemsPerPageOptions={[6, 12, 24, 48]}
+                      />
+                    </div>
+                  )}
+
                 {/* Show simplified pagination info when client-side filtering is active */}
                 {filterStatus !== "all" && filteredSchedules.length > 0 && (
                   <div className="mt-8 pt-6 border-t border-border/50 text-center">
                     <p className="text-sm text-muted-foreground">
-                      Showing {filteredSchedules.length} {filterStatus} schedule{filteredSchedules.length === 1 ? '' : 's'} 
+                      Showing {filteredSchedules.length} {filterStatus} schedule
+                      {filteredSchedules.length === 1 ? "" : "s"}
                       {Array.isArray(schedules) && schedules.length > 0 && (
                         <span> out of {schedules.length} total</span>
                       )}
@@ -1180,6 +1206,21 @@ export default function ScheduleManagementClient() {
           onClose={() => setViewingSchedule(null)}
         />
       )}
+
+      {/* Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={confirmationModal.isOpen}
+        onClose={() =>
+          setConfirmationModal((prev) => ({ ...prev, isOpen: false }))
+        }
+        onConfirm={confirmationModal.onConfirm}
+        title={confirmationModal.title}
+        message={confirmationModal.message}
+        confirmText={confirmationModal.confirmText}
+        variant={confirmationModal.variant}
+        icon={confirmationModal.icon}
+        loading={loading}
+      />
     </div>
   );
 }

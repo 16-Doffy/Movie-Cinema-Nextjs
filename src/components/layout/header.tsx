@@ -9,7 +9,6 @@ import UserMenu from "./login";
 import Searchdialog from "../features/search/MovieCard/Searchdialog";
 import { ClientOnly } from "../common/ClientOnly";
 
-
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -17,13 +16,13 @@ export function Header() {
 
   useEffect(() => {
     // Only run on client side
-    if (typeof window === 'undefined') return;
-    
+    if (typeof window === "undefined") return;
+
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
-    
+
     // Set initial state
     handleScroll();
-    
+
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -38,7 +37,7 @@ export function Header() {
       )}
     >
       <div className="container px-6 mx-auto relative">
-        <div className="flex h-24 items-center justify-between relative">
+        <div className="flex h-24 items-center relative">
           {/* Logo */}
           <div className="flex items-center">
             <Link
@@ -58,23 +57,36 @@ export function Header() {
             </Link>
           </div>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center space-x-2 static">
+          {/* Desktop Nav - Centered */}
+          <nav className="hidden md:flex items-center space-x-2 absolute left-1/2 transform -translate-x-1/2">
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
-            <NavItem href="/promotions" label="Promotions" />
+            <NavItem href="/actorwiki" label="Actors" />
+            <NavItem href="/promotion" label="Promotion" />
             <NavItem href="/about" label="About" />
           </nav>
 
           {/* Right actions */}
-          <div>
-            <ClientOnly fallback={
-              <div className="hidden sm:flex items-center space-x-5">
-                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
-                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
-              </div>
-            }>
-              <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
+          <div className="ml-auto flex items-center space-x-4">
+            {/* Mobile Search and User Menu - always visible on mobile */}
+            <div className="md:hidden flex items-center space-x-2">
+              <Searchdialog />
+              <UserMenu />
+            </div>
+
+            {/* Desktop Search and User Menu */}
+            <ClientOnly
+              fallback={
+                <div className="hidden sm:flex items-center space-x-3">
+                  <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+                  <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+                </div>
+              }
+            >
+              <div
+                className="hidden sm:flex items-center space-x-3"
+                suppressHydrationWarning
+              >
                 <Searchdialog />
                 <UserMenu />
               </div>
@@ -82,7 +94,7 @@ export function Header() {
 
             {/* Mobile toggle menu button */}
             <button
-              className="md:hidden focus:outline-none"
+              className="md:hidden focus:outline-none ml-2"
               onClick={() => setIsMobileMenuOpen((prev) => !prev)}
               aria-label="Toggle menu"
             >
@@ -115,8 +127,13 @@ export function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <MobileNavItem
-              href="/booking"
-              label="Booking"
+              href="/search"
+              label="Movies"
+              onClick={() => setIsMobileMenuOpen(false)}
+            />
+            <MobileNavItem
+              href="/actorwiki"
+              label="Actors"
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <MobileNavItem

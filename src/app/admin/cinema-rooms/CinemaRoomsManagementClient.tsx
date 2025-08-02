@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { SeatType, seatTypesApi } from "@/api/modules/cinema-rooms";
 import Spinner from "@/components/ui/Spinner";
 import RoomManagement from "./RoomManagement";
@@ -9,8 +9,17 @@ export default function CinemaRoomsManagementClient() {
   const [seatTypes, setSeatTypes] = useState<SeatType[]>([]);
   const [seatTypesLoading, setSeatTypesLoading] = useState(true);
   const [seatTypesError, setSeatTypesError] = useState<string | null>(null);
+  const [roomStats, setRoomStats] = useState<{
+    activeCount: number;
+    deletedCount: number;
+  } | null>(null);
+  const handleStatsUpdate = useCallback(
+    (stats: { activeCount: number; deletedCount: number }) => {
+      setRoomStats(stats);
+    },
+    []
+  );
 
-  // Fetch seat types once when component mounts
   useEffect(() => {
     const loadSeatTypes = async () => {
       try {
@@ -69,6 +78,33 @@ export default function CinemaRoomsManagementClient() {
                 layout designer
               </p>
             </div>
+
+            {/* Stats Badges */}
+            {roomStats ? (
+              <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up animation-delay-600">
+                <div className="flex items-center gap-2 px-4 py-2 bg-green-500/20 border border-green-500/30 rounded-full backdrop-blur-sm">
+                  <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-green-400">
+                    Active: {roomStats.activeCount}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-2 bg-red-500/20 border border-red-500/30 rounded-full backdrop-blur-sm">
+                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-red-400">
+                    Deleted: {roomStats.deletedCount}
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up animation-delay-600">
+                <div className="flex items-center gap-2 px-4 py-2 bg-muted/20 border border-muted/30 rounded-full backdrop-blur-sm">
+                  <div className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-muted-foreground">
+                    Loading...
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -79,6 +115,7 @@ export default function CinemaRoomsManagementClient() {
           <RoomManagement
             seatTypes={seatTypes}
             seatTypesError={seatTypesError}
+            onStatsUpdate={handleStatsUpdate}
           />
         </div>
       </div>

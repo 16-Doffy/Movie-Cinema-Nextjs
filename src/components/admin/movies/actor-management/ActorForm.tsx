@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { FileUpload } from "@/components/ui/FileUpload";
 import {
   Edit,
   Plus,
@@ -44,6 +45,14 @@ export function ActorForm({
   onCancel,
   loading,
 }: ActorFormProps) {
+  const handleImageUpload = (url: string) => {
+    setFormData({ ...formData, profile_image: url });
+  };
+
+  const handleImageRemove = () => {
+    setFormData({ ...formData, profile_image: "" });
+  };
+
   return (
     <Card className="glass-effect border border-blue-500/30 backdrop-blur-xl shadow-xl shadow-blue-500/10 rounded-2xl overflow-hidden animate-slide-up animation-delay-400">
       <div className="p-8">
@@ -206,37 +215,60 @@ export function ActorForm({
               Profile Media
             </h3>
             <div>
-              <label
-                htmlFor="profile-image"
-                className="block text-sm font-bold text-purple-300 mb-2"
-              >
-                Profile Image URL *
-              </label>
-              <Input
-                id="profile-image"
-                value={formData.profile_image}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    profile_image: e.target.value,
-                  })
-                }
-                placeholder="https://example.com/profile-image.jpg"
-                className="glass-effect bg-gray-900/50 border-purple-500/30 text-white placeholder-gray-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 py-3"
-                required
+              <FileUpload
+                onUpload={handleImageUpload}
+                onRemove={handleImageRemove}
+                currentUrl={formData.profile_image}
+                label="Profile Image *"
+                accept="image/*"
+                maxSize={5}
+                className=""
               />
+
+              {/* Alternative URL Input (Optional) */}
+              <div className="mt-4">
+                <label
+                  htmlFor="profile-image-url"
+                  className="block text-sm font-bold text-purple-300 mb-2"
+                >
+                  Or Enter Image URL (Alternative)
+                </label>
+                <Input
+                  id="profile-image-url"
+                  value={formData.profile_image}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      profile_image: e.target.value,
+                    })
+                  }
+                  placeholder="https://example.com/profile-image.jpg"
+                  className="glass-effect bg-gray-900/50 border-purple-500/30 text-white placeholder-gray-400 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 transition-all duration-300 py-3"
+                />
+                <p className="text-xs text-purple-200 mt-1">
+                  You can also paste an image URL if you prefer not to upload a
+                  file
+                </p>
+              </div>
+
+              {/* Image Preview */}
               {formData.profile_image && (
-                <div className="mt-4 relative w-32 h-32 rounded-xl overflow-hidden glass-effect border border-purple-500/30">
-                  <Image
-                    src={formData.profile_image}
-                    alt="Profile preview"
-                    width={361}
-                    height={269}
-                    className="w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
+                <div className="mt-4">
+                  <label className="block text-sm font-bold text-purple-300 mb-2">
+                    Image Preview
+                  </label>
+                  <div className="relative w-32 h-32 rounded-xl overflow-hidden glass-effect border border-purple-500/30">
+                    <Image
+                      src={formData.profile_image}
+                      alt="Profile preview"
+                      width={361}
+                      height={269}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
+                    />
+                  </div>
                 </div>
               )}
             </div>

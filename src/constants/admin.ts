@@ -2,7 +2,6 @@ import {
   LayoutDashboard,
   Ticket,
   Users,
-  BarChart3,
   Film,
   DollarSign,
   Clock,
@@ -79,13 +78,7 @@ export const ADMIN_NAV_ITEMS = [
     description: "Manage promotions",
     requiredRole: "employee" as const,
   },
-  {
-    title: "Analytics",
-    href: "/admin/analytics",
-    icon: BarChart3,
-    description: "Reports & insights",
-    requiredRole: "admin" as const,
-  },
+
   {
     title: "User Management",
     href: "/admin/user-management",
@@ -160,15 +153,7 @@ export const ADMIN_QUICK_ACTIONS = [
     bgColor: "from-purple-50 to-purple-100",
     badge: "Updated",
   },
-  {
-    title: "Analytics Dashboard",
-    description: "View detailed reports, insights, and performance metrics",
-    href: "/admin/analytics",
-    icon: BarChart3,
-    color: "from-orange-500 to-orange-600",
-    bgColor: "from-orange-50 to-orange-100",
-    badge: "Pro",
-  },
+
 ] as const;
 
 // Recent Activity Sample Data

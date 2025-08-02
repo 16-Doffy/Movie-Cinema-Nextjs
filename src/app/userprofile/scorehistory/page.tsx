@@ -85,6 +85,77 @@ export default function ScoreHistoryPage() {
     fetchOrders();
   }, []);
 
+<<<<<<< HEAD
+=======
+  useEffect(() => {
+    if (!token) return;
+    loadPoints(1);
+  }, [token]);
+
+  const loadPoints = async (page: number = 1) => {
+    try {
+      const res = await fetch(
+        `https://benestjs-production-shu.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+        {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${token}`,
+          },
+        }
+      );
+      const data = await res.json();
+
+      // Update pagination info from API response
+      setCurrentPage(data.meta.page);
+      setTotalPages(data.meta.totalPages);
+
+      const mapped = data.data.map((entry: any) => {
+        const orderDate = entry.order?.order_date;
+        const promotionTitle = entry.order?.promotion?.title || '';
+        const { date: startDate, time: startTime } = splitDateTime(orderDate);
+
+        return {
+          id: entry.id,
+          scoreChange: entry.score_change.toString(),
+          OrderTime: `${startDate} ${startTime}`,
+          rawDate: orderDate,
+          promotion: promotionTitle,
+          exchangePoints: entry.order?.promotion?.exchange,
+        };
+      });
+
+      setPointHistory(mapped);
+    } catch (err) {
+      console.error('Failed to load points', err);
+      toast.error('Failed to load points. Please try again.');
+    }
+  };
+
+  useEffect(() => {
+  if (!token) return;
+
+  const fetchProfile = async () => {
+    try {
+      const res = await fetch(`https://benestjs-production-shu.up.railway.app/profile`, {
+        method: 'GET',
+        headers: {
+          accept: '*/*',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await res.json();
+      setTotalScore(data.score ?? 0);
+    } catch (err) {
+      console.error('Failed to fetch profile', err);
+    }
+  };
+
+  fetchProfile();
+}, [token]);
+
+>>>>>>> 4bfca8f598083e92edca3319fb8bda9e11f04be6
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-primary/8 via-background to-primary/12">
       {/* Enhanced Background Patterns */}
@@ -147,6 +218,7 @@ export default function ScoreHistoryPage() {
                 Booking History
               </h1> */}
 
+<<<<<<< HEAD
           <div className="flex justify-center mb-6 md:mb-8 ">
             <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
               <div className="w-1/2">
@@ -166,6 +238,35 @@ export default function ScoreHistoryPage() {
                 >
                   Expired
                 </Button>
+=======
+        {/* Navigation and Content Layout */}
+        <div className={styles.layoutWrapper}>
+          {/* Sidebar */}
+          <div className={styles.sidebarContainer}>
+            <div className={`${styles.sidebar} ${styles.sidebarWrapper}`}>
+              <div className={styles.sidebarContent}>
+                <h2 className={styles.sidebarTitle}>Menu</h2>
+                <nav className={styles.nav}>
+                  <Link 
+                    href="/userprofile" 
+                    className={styles.navLink}
+                  >
+                    Profile
+                  </Link>
+                  <Link 
+                    href="/userprofile/bookinghistory" 
+                    className={styles.navLink}
+                  >
+                    Booking History
+                  </Link>
+                  <Link 
+                    href="/userprofile/scorehistory"
+                    className={`${styles.navLink} ${styles.navLinkActive}`}
+                  >
+                    Score History
+                  </Link>
+                </nav>
+>>>>>>> 4bfca8f598083e92edca3319fb8bda9e11f04be6
               </div>
             </div>
           </div>

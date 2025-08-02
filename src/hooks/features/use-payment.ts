@@ -18,10 +18,28 @@ export function usePayment() {
     paymentMethodId: string,
     selectedPromotion: Promotion | null,
     onSuccess: (orderData?: any) => void,
-    onError: (error: string) => void
+    onError: (error: string) => void,
+    showCashModal?: (orderData: any) => void // New callback for cash modal
   ) => {
-    if (!selectedSchedule || cart.length === 0) {
+    // Validation
+    if (!selectedSchedule) {
+      onError("Please select a schedule before completing the booking");
+      return;
+    }
+
+    if (cart.length === 0) {
       onError("Please select seats before completing the booking");
+      return;
+    }
+
+    const ticketItems = cart.filter((item) => item.type === "ticket");
+    if (ticketItems.length === 0) {
+      onError("Please select at least one seat before completing the booking");
+      return;
+    }
+
+    if (!paymentMethodId) {
+      onError("Please select a payment method");
       return;
     }
 
@@ -32,10 +50,14 @@ export function usePayment() {
         .filter((item) => item.type === "ticket")
         .map((item) => {
           const nameStr = typeof item.name === "string" ? item.name : "";
+          // Parse seat information from name format: "A5 - Standard"
+          const seatPart = nameStr.split(" - ")[0]; // Get "A5" part
+          const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/); // Match letter(s) and number(s)
+
           return {
             id: item.id as string,
-            seat_row: String(nameStr.split(" - ")[0].slice(0, 1)),
-            seat_column: String(nameStr.split(" - ")[0].slice(1)),
+            seat_row: seatMatch ? seatMatch[1] : "N/A", // Extract letter part (A, B, etc.)
+            seat_column: seatMatch ? seatMatch[2] : "N/A", // Extract number part (1, 2, etc.)
             audience_type: item.audience_type || "adult",
           };
         });
@@ -88,11 +110,24 @@ export function usePayment() {
         ...(customerId && { customer_id: customerId }), // Only include if provided
       };
 
+      console.log("Order data being sent:", orderData); // Debug log
+      console.log("Payment method ID:", paymentMethodId); // Debug log
+      console.log("Schedule ID:", selectedSchedule.id); // Debug log
+
       const orderResponse = await ordersApi.createOrder(orderData);
+      console.log("Order response:", orderResponse); // Debug log
+
+      // Validate order response
+      if (!orderResponse) {
+        onError("No response from server. Please try again.");
+        return;
+      }
 
       // Handle payment URL redirection for online payments
       if (orderResponse.payUrl && paymentMethodId !== "1") {
+        console.log("Redirecting to payment URL:", orderResponse.payUrl);
         window.location.href = orderResponse.payUrl;
+        return; // Don't call onSuccess for redirects
       } else {
         if (paymentMethodId !== "1" && !orderResponse.payUrl) {
           onError(
@@ -100,23 +135,23 @@ export function usePayment() {
           );
           return;
         }
-        
+
         // For cash payments or successful online payments, return order data
         const confirmationData = {
           id: `ORDER_${Date.now()}`,
-          total_prices: String(totalPrice),
+          total_prices: `${totalPrice.toLocaleString("vi-VN")} VND`,
           status: "success",
           created_at: new Date().toISOString(),
           payment_method: {
             name: paymentMethodId === "1" ? "Cash" : "Online Payment",
-            type: paymentMethodId === "1" ? "cash" : "online"
+            type: paymentMethodId === "1" ? "cash" : "online",
           },
           schedule: {
             movie: selectedSchedule.movie,
             show_time: selectedSchedule.start_movie_time,
             cinema_room: {
-              name: `Room ${selectedSchedule.cinema_room_id}`
-            }
+              name: `Room ${selectedSchedule.cinemaRoom.id}`,
+            },
           },
           seats: ticketSeats.map((seat, index) => ({
             seat_row: seat.seat_row,
@@ -124,43 +159,60 @@ export function usePayment() {
             audience_type: seat.audience_type,
             ticket_type: {
               ticket_name: "Standard",
-              price: cart.find(item => item.id === seat.id)?.price || 0
-            }
+              price: cart.find((item) => item.id === seat.id)?.price || 0,
+            },
           })),
           orderExtras: cart
             .filter((item) => item.type === "product")
             .map((item) => ({
               product: {
                 name: item.name,
-                type: "Food & Beverage"
+                type: "Food & Beverage",
               },
               quantity: item.quantity,
-              unit_price: String(item.price)
+              unit_price: String(item.price),
             })),
           qr_code: paymentMethodId !== "1" ? `QR_${Date.now()}` : undefined,
-          customer: customerId ? {
-            username: customerId,
-            email: ""
-          } : undefined,
-          promotion: selectedPromotion ? {
-            title: selectedPromotion.title,
-            discount: selectedPromotion.discount || 0
-          } : undefined
+          customer: customerId
+            ? {
+                username: customerId,
+                email: "",
+              }
+            : undefined,
+          promotion: selectedPromotion
+            ? {
+                title: selectedPromotion.title,
+                discount: selectedPromotion.discount || 0,
+              }
+            : undefined,
         };
-        
-        onSuccess(confirmationData);
+
+        // For cash payments, show modal instead of redirecting
+        if (paymentMethodId === "1" && showCashModal) {
+          showCashModal(confirmationData);
+        } else {
+          onSuccess(confirmationData);
+        }
       }
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Booking failed. Please try again."
-      );
-      onError(
-        error instanceof Error
-          ? error.message
-          : "Booking failed. Please try again."
-      );
+      console.error("Payment error:", error); // Debug log
+
+      let errorMessage = "Booking failed. Please try again.";
+
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === "object" && error !== null) {
+        // Handle API error responses
+        const apiError = error as any;
+        if (apiError.response?.data?.message) {
+          errorMessage = apiError.response.data.message;
+        } else if (apiError.message) {
+          errorMessage = apiError.message;
+        }
+      }
+
+      toast.error(errorMessage);
+      onError(errorMessage);
     } finally {
       setLoading(false);
     }

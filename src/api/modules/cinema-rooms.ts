@@ -37,6 +37,7 @@ export interface CinemaRoomFilters {
   search?: string;
   sortBy?: string;
   sortOrder?: "ASC" | "DESC";
+  is_deleted?: boolean;
 }
 
 export interface CinemaRoomPaginationResponse {
@@ -118,6 +119,7 @@ export const cinemaRoomsApi = {
       if (filters.search) queryParams.append("search", filters.search);
       if (filters.sortBy) queryParams.append("sortBy", filters.sortBy);
       if (filters.sortOrder) queryParams.append("sortOrder", filters.sortOrder);
+      if (filters.is_deleted !== undefined) queryParams.append("is_deleted", filters.is_deleted.toString());
 
       const url = buildUrl(`/cinema-rooms/admin?${queryParams.toString()}`);
       return await fetcher(url, {}, { auth: true });
@@ -200,26 +202,6 @@ export const cinemaRoomsApi = {
         buildUrl(`/cinema-rooms/${id}/soft-delete`),
         {
           method: "PATCH",
-        },
-        { auth: true }
-      );
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  /**
-   * Hard delete một cinema room
-   * @param id ID của cinema room cần xóa
-   * @returns Thông báo kết quả
-   */
-  hardDelete: async (id: number): Promise<{ message: string }> => {
-    try {
-      return await fetcher(
-        buildUrl(`/cinema-rooms/${id}`),
-        {
-          method: "DELETE",
         },
         { auth: true }
       );
@@ -325,24 +307,9 @@ export const seatsApi = {
   softDelete: async (id: string): Promise<{ message: string }> => {
     try {
       return await fetcher(
-        buildUrl(`/seat/${id}`),
+        buildUrl(`/seat/${id}/toggle-status`),
         {
           method: "PATCH",
-        },
-        { auth: true }
-      );
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  hardDelete: async (id: string): Promise<{ message: string }> => {
-    try {
-      return await fetcher(
-        buildUrl(`/seat/${id}`),
-        {
-          method: "DELETE",
         },
         { auth: true }
       );
@@ -376,6 +343,23 @@ export const seatsApi = {
         buildUrl("/seat/bulk-delete"),
         {
           method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  bulkRestore: async (data: BulkSeatIdsDto): Promise<{ message: string }> => {
+    try {
+      return await fetcher(
+        buildUrl("/seat/bulk-restore"),
+        {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         },

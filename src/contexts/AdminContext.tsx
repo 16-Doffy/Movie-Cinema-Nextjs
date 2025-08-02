@@ -34,7 +34,6 @@ export interface AdminContextType {
   isAuthenticated: boolean;
   isLoading: boolean;
   hasPermission: (requiredRole: UserRole) => boolean;
-  canAccessAnalytics: boolean;
   canAccessDashboard: boolean;
   logout: () => void;
   checkAuth: () => void;
@@ -112,9 +111,7 @@ class PermissionService {
     return false;
   }
 
-  static canAccessAnalytics(userRole: UserRole): boolean {
-    return userRole === "admin";
-  }
+
 
   static canAccessDashboard(userRole: UserRole): boolean {
     return userRole === "admin";
@@ -188,9 +185,7 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [user?.role]
   );
 
-  const canAccessAnalytics = PermissionService.canAccessAnalytics(
-    user?.role || null
-  );
+
   const canAccessDashboard = PermissionService.canAccessDashboard(
     user?.role || null
   );
@@ -227,7 +222,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated,
     isLoading,
     hasPermission,
-    canAccessAnalytics,
     canAccessDashboard,
     logout,
     checkAuth,

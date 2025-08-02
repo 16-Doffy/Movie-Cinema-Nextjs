@@ -21,7 +21,6 @@ interface PaymentConfirmationProps {
   customerId: string;
   selectedPaymentMethod: string;
   selectedPromotion: Promotion | null;
-  getCinemaRoomName: (roomId: number) => string;
   onBack: () => void;
   onPayment: (customerId: string | null, paymentMethodId: string) => void;
   onCustomerIdChange: (customerId: string) => void;

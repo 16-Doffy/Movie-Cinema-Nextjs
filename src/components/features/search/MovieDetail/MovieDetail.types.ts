@@ -5,7 +5,7 @@ export interface Actor {
 }
 
 export interface Genre {
-  id: number;
+  id: string;
   genre_name: string;
 }
 

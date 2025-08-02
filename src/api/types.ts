@@ -53,6 +53,10 @@ export interface Schedule {
   start_movie_time: Date;
   end_movie_time: Date;
   is_deleted: boolean;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
   movie: {
     id: number;
     name: string;
@@ -190,7 +194,7 @@ export interface UserFilters {
   dateTo?: string;
   page?: number;
   limit?: number;
-  sortBy?: "lastLoginAt" | "email" | "fullName";
+  sortBy?: "email" | "fullName" | "score";
   sortOrder?: "asc" | "desc";
 }
 
@@ -322,7 +326,10 @@ export interface EmployeeBookingSchedule {
   end_movie_time: string;
   is_deleted?: boolean;
   movie: EmployeeBookingMovie;
-  cinema_room_id: number;
+  cinemaRoom: {
+    id: number;
+    name: string;
+  };
   version?: {
     id: number;
     name: string;

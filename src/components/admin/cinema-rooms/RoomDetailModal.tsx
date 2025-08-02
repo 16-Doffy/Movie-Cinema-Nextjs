@@ -25,6 +25,7 @@ import {
 import { CinemaRoom, SeatType } from "@/api/modules/cinema-rooms";
 import { useSeatManagement } from "@/hooks/features/use-seat-management";
 import { seatsApi } from "@/api/modules/cinema-rooms";
+import { ConfirmationModal } from "@/components/common/ConfirmationModal";
 
 interface RoomDetailModalProps {
   isOpen: boolean;
@@ -56,11 +57,11 @@ export default function RoomDetailModal({
     []
   );
   const [showBulkDeleteModal, setShowBulkDeleteModal] = useState(false);
+  const [showBulkRestoreModal, setShowBulkRestoreModal] = useState(false);
   const [interactionMode, setInteractionMode] = useState<
     "create" | "delete" | "update"
   >("create");
 
-  // Use the seat management hook
   const {
     loading,
     error,
@@ -72,6 +73,8 @@ export default function RoomDetailModal({
 
     selectedSeats,
     existingSeatsCount,
+    deletedSeatsCount,
+    totalSeatsCount,
     coupleSeatWarning,
     setLayoutRows,
     setLayoutCols,
@@ -83,8 +86,9 @@ export default function RoomDetailModal({
     handleCellClick,
     clearLayout,
     handleCreateSeats,
-
+    handleDeleteSeat,
     getCellStyle,
+    refreshSeatsData, // Add the refresh function
   } = useSeatManagement({
     room,
     seatTypes,
@@ -128,6 +132,13 @@ export default function RoomDetailModal({
     setSelectedExistingSeats(existingSeatIds);
   };
 
+  const handleSelectAllDeleted = () => {
+    const deletedSeatIds = seats
+      .filter((seat) => seat.is_deleted)
+      .map((seat) => seat.id);
+    setSelectedExistingSeats(deletedSeatIds);
+  };
+
   const handleClearExistingSelection = () => {
     setSelectedExistingSeats([]);
   };
@@ -145,12 +156,40 @@ export default function RoomDetailModal({
       };
 
       await seatsApi.bulkDelete(deleteData);
-      await onUpdate?.();
+
+      // Use the refresh function to ensure complete data reload
+      await refreshSeatsData();
+
       setShowBulkDeleteModal(false);
       setSelectedExistingSeats([]);
       setError(null);
     } catch (err) {
       setError("Failed to delete seats: " + (err as Error).message);
+    }
+  };
+
+  const handleBulkRestoreExisting = async () => {
+    if (selectedExistingSeats.length === 0) {
+      setError("Please select seats to restore");
+      return;
+    }
+
+    try {
+      const restoreData = {
+        room_id: room?.id.toString() || "",
+        seat_ids: selectedExistingSeats,
+      };
+
+      await seatsApi.bulkRestore(restoreData);
+
+      // Use the refresh function to ensure complete data reload
+      await refreshSeatsData();
+
+      setShowBulkRestoreModal(false);
+      setSelectedExistingSeats([]);
+      setError(null);
+    } catch (err) {
+      setError("Failed to restore  deleted seats: " + (err as Error).message);
     }
   };
 
@@ -169,7 +208,10 @@ export default function RoomDetailModal({
       };
 
       await seatsApi.bulkUpdate(updateData);
-      await onUpdate?.();
+
+      // Use the refresh function to ensure complete data reload
+      await refreshSeatsData();
+
       setSelectedExistingSeats([]);
       setError(null);
     } catch (err) {
@@ -273,6 +315,20 @@ export default function RoomDetailModal({
               </div>
             </div>
             <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={refreshSeatsData}
+                disabled={loading}
+                className="text-muted-foreground hover:text-foreground glass-effect border border-border/30 hover:border-border/50"
+                aria-label="Refresh seat data"
+                title="Refresh seat data to get the latest information"
+              >
+                <RotateCcw
+                  className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                  aria-hidden="true"
+                />
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
@@ -385,7 +441,7 @@ export default function RoomDetailModal({
           )}
 
           {/* Enhanced Stats Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Card className="glass-effect border border-blue-500/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3">
@@ -397,7 +453,7 @@ export default function RoomDetailModal({
                       {existingSeatsCount}
                     </p>
                     <p className="text-xs text-muted-foreground font-medium">
-                      Existing Seats
+                      Active Seats
                     </p>
                   </div>
                 </div>
@@ -430,10 +486,28 @@ export default function RoomDetailModal({
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-purple-400">
-                      {existingSeatsCount + selectedSeats.length}
+                      {totalSeatsCount + selectedSeats.length}
                     </p>
                     <p className="text-xs text-muted-foreground font-medium">
                       Total Capacity
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="glass-effect border border-red-500/20 backdrop-blur-xl hover:glass-effect-strong transition-all duration-300 group">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-red-500/20 to-red-600/20 group-hover:from-red-500/30 group-hover:to-red-600/30 transition-all duration-300">
+                    <Trash2 className="h-5 w-5 text-red-400" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-red-400">
+                      {deletedSeatsCount}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      Deleted Seats
                     </p>
                   </div>
                 </div>
@@ -476,7 +550,7 @@ export default function RoomDetailModal({
                   <div className="space-y-2">
                     <label
                       htmlFor="layout-rows"
-                      className="block text-sm font-medium flex items-center gap-2"
+                      className="text-sm font-medium flex items-center gap-2"
                     >
                       <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                       Rows
@@ -497,7 +571,7 @@ export default function RoomDetailModal({
                   <div className="space-y-2">
                     <label
                       htmlFor="layout-columns"
-                      className="block text-sm font-medium flex items-center gap-2"
+                      className="text-sm font-medium flex items-center gap-2"
                     >
                       <div className="w-2 h-2 rounded-full bg-green-500"></div>
                       Columns
@@ -537,7 +611,7 @@ export default function RoomDetailModal({
                     <div className="space-y-2">
                       <label
                         htmlFor="seat-type-select"
-                        className="block text-sm font-medium flex items-center gap-2"
+                        className="text-sm font-medium flex items-center gap-2"
                       >
                         <div className="w-2 h-2 rounded-full bg-purple-500"></div>
                         Seat Type
@@ -603,7 +677,7 @@ export default function RoomDetailModal({
                 {interactionMode === "delete" && (
                   <>
                     <div className="space-y-2">
-                      <label className="block text-sm font-medium flex items-center gap-2">
+                      <label className="text-sm font-medium flex items-center gap-2">
                         <div className="w-2 h-2 rounded-full bg-red-500"></div>
                         Delete Mode
                       </label>
@@ -620,7 +694,19 @@ export default function RoomDetailModal({
                         className="flex-1 glass-effect border border-border/50 hover:border-red-500/50 hover:text-red-400 transition-all duration-300"
                       >
                         <Trash2 className="h-4 w-4 mr-2" />
-                        Select All
+                        Select All Active
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleSelectAllDeleted}
+                        disabled={
+                          seats.filter((seat) => seat.is_deleted).length === 0
+                        }
+                        className="flex-1 glass-effect border border-border/50 hover:border-gray-500/50 hover:text-gray-400 transition-all duration-300"
+                      >
+                        <Armchair className="h-4 w-4 mr-2" />
+                        Select All Deleted
                       </Button>
                       <Button
                         variant="outline"
@@ -643,12 +729,30 @@ export default function RoomDetailModal({
                         {loading ? (
                           <div className="flex items-center gap-2">
                             <Spinner />
-                            <span>Deleting...</span>
+                            <span> Deleting...</span>
                           </div>
                         ) : (
                           <>
                             <Trash2 className="h-4 w-4 mr-2" />
                             Delete {selectedExistingSeats.length} Seat
+                            {selectedExistingSeats.length !== 1 ? "s" : ""}
+                          </>
+                        )}
+                      </Button>
+                      <Button
+                        onClick={() => setShowBulkRestoreModal(true)}
+                        disabled={loading || selectedExistingSeats.length === 0}
+                        className="flex-1 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-105"
+                      >
+                        {loading ? (
+                          <div className="flex items-center gap-2">
+                            <Spinner />
+                            <span>Restoring...</span>
+                          </div>
+                        ) : (
+                          <>
+                            <Armchair className="h-4 w-4 mr-2" />
+                            Restore {selectedExistingSeats.length} Seat
                             {selectedExistingSeats.length !== 1 ? "s" : ""}
                           </>
                         )}
@@ -662,7 +766,7 @@ export default function RoomDetailModal({
                     <div className="space-y-2">
                       <label
                         htmlFor="update-seat-type-select"
-                        className="block text-sm font-medium flex items-center gap-2"
+                        className="text-sm font-medium flex items-center gap-2"
                       >
                         <div className="w-2 h-2 rounded-full bg-blue-500"></div>
                         New Seat Type
@@ -816,15 +920,37 @@ export default function RoomDetailModal({
                       >
                         {cell.type === "seat" && (
                           <>
-                            <span className="text-[10px] font-bold z-10 relative">
+                            <span
+                              className={`text-[10px] font-bold z-10 relative ${
+                                cell.exists &&
+                                cell.databaseId &&
+                                seats.find((s) => s.id === cell.databaseId)
+                                  ?.is_deleted
+                                  ? "text-gray-600"
+                                  : ""
+                              }`}
+                            >
                               {cell.isCoupleSeat ? "♥" : cell.id}
                             </span>
                             {cell.exists && cell.databaseId && (
                               <div
                                 className={`absolute inset-0 rounded-sm border-2 transition-all duration-150 cursor-pointer ${
-                                  selectedExistingSeats.includes(
-                                    cell.databaseId
-                                  )
+                                  seats.find((s) => s.id === cell.databaseId)
+                                    ?.is_deleted
+                                    ? // Deleted seat styling
+                                      selectedExistingSeats.includes(
+                                        cell.databaseId
+                                      )
+                                      ? interactionMode === "delete"
+                                        ? "border-gray-500 bg-gray-500/40 shadow-lg shadow-gray-500/30"
+                                        : interactionMode === "update"
+                                        ? "border-gray-500 bg-gray-500/40 shadow-lg shadow-gray-500/30"
+                                        : "border-transparent"
+                                      : "border-transparent hover:border-gray-400/50 bg-gray-400/10"
+                                    : // Active seat styling
+                                    selectedExistingSeats.includes(
+                                        cell.databaseId
+                                      )
                                     ? interactionMode === "delete"
                                       ? "border-red-500 bg-red-500/40 shadow-lg shadow-red-500/30"
                                       : interactionMode === "update"
@@ -853,7 +979,22 @@ export default function RoomDetailModal({
                                       : "none",
                                 }}
                                 title={
-                                  interactionMode === "delete"
+                                  seats.find((s) => s.id === cell.databaseId)
+                                    ?.is_deleted
+                                    ? interactionMode === "delete"
+                                      ? selectedExistingSeats.includes(
+                                          cell.databaseId
+                                        )
+                                        ? `Selected deleted seat for deletion - ${cell.id}`
+                                        : `Click to select deleted seat - ${cell.id} (Already Deleted)`
+                                      : interactionMode === "update"
+                                      ? selectedExistingSeats.includes(
+                                          cell.databaseId
+                                        )
+                                        ? `Selected deleted seat for restore - ${cell.id}`
+                                        : `Click to select deleted seat for restore - ${cell.id} (Deleted)`
+                                      : `Deleted seat - ${cell.id}`
+                                    : interactionMode === "delete"
                                     ? selectedExistingSeats.includes(
                                         cell.databaseId
                                       )
@@ -877,9 +1018,17 @@ export default function RoomDetailModal({
                                         selectedExistingSeats.includes(
                                           cell.databaseId
                                         )
-                                          ? interactionMode === "delete"
+                                          ? seats.find(
+                                              (s) => s.id === cell.databaseId
+                                            )?.is_deleted
+                                            ? "bg-gray-500 border-gray-500"
+                                            : interactionMode === "delete"
                                             ? "bg-red-500 border-red-500"
                                             : "bg-purple-500 border-purple-500"
+                                          : seats.find(
+                                              (s) => s.id === cell.databaseId
+                                            )?.is_deleted
+                                          ? "bg-gray-100 border-gray-400"
                                           : "bg-white/90 border-gray-400"
                                       }`}
                                     >
@@ -891,6 +1040,16 @@ export default function RoomDetailModal({
                                     </div>
                                   </div>
                                 )}
+
+                                {/* Deleted seat indicator */}
+                                {cell.exists &&
+                                  cell.databaseId &&
+                                  seats.find((s) => s.id === cell.databaseId)
+                                    ?.is_deleted && (
+                                    <div className="absolute -top-1 -left-1 z-10 pointer-events-none">
+                                      <div className="w-2 h-2 bg-gray-500 rounded-full opacity-70"></div>
+                                    </div>
+                                  )}
                               </div>
                             )}
                           </>
@@ -919,6 +1078,11 @@ export default function RoomDetailModal({
               <p className="text-xs text-amber-400 mt-1">
                 💡 For Couple Seats: Select 2 adjacent horizontal seats or drag
                 to create pairs
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                🗑️ Deleted seats appear in gray with reduced opacity and a small
+                dot indicator • They can be restored in Update mode or managed
+                in Delete/Restore mode
               </p>
             </div>
           </CardContent>
@@ -1002,61 +1166,40 @@ export default function RoomDetailModal({
       </Card>
 
       {/* Bulk Delete Confirmation Modal */}
-      {showBulkDeleteModal && (
-        <div className="fixed inset-0 bg-background/80 backdrop-blur-xl z-[60] flex items-center justify-center p-4 animate-fade-in">
-          <Card className="w-full max-w-md mx-auto relative overflow-hidden glass-effect border border-red-500/30 shadow-2xl shadow-red-500/10">
-            <CardHeader className="bg-gradient-to-r from-red-500/10 via-transparent to-red-500/10">
-              <CardTitle className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-red-500/20">
-                  <AlertCircle className="h-5 w-5 text-red-400" />
-                </div>
-                Delete Existing Seats
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-red-50 border border-red-200">
-                <AlertCircle className="h-5 w-5 text-red-600" />
-                <div>
-                  <p className="font-medium text-red-800">
-                    Delete Multiple Seats
-                  </p>
-                  <p className="text-sm text-red-700">
-                    This will soft delete {selectedExistingSeats.length}{" "}
-                    selected seat{selectedExistingSeats.length !== 1 ? "s" : ""}{" "}
-                    and they can be restored later.
-                  </p>
-                </div>
-              </div>
+      <ConfirmationModal
+        isOpen={showBulkDeleteModal}
+        onClose={() => setShowBulkDeleteModal(false)}
+        onConfirm={handleBulkDeleteExisting}
+        title=" Delete Existing Seats"
+        message={`This will  delete ${
+          selectedExistingSeats.length
+        } selected seat${
+          selectedExistingSeats.length !== 1 ? "s" : ""
+        } and they can be restored later. They will be hidden but can be restored later. Please make sure this is what you want to do.`}
+        confirmText=" Delete Seats"
+        cancelText="Cancel"
+        variant="danger"
+        loading={loading}
+        icon="delete"
+      />
 
-              <div className="bg-muted/50 p-4 rounded-lg">
-                <p className="text-sm text-muted-foreground">
-                  <strong>Warning:</strong> This action will affect{" "}
-                  {selectedExistingSeats.length} seat
-                  {selectedExistingSeats.length !== 1 ? "s" : ""}. Please make
-                  sure this is what you want to do.
-                </p>
-              </div>
-
-              <div className="flex gap-3">
-                <Button
-                  onClick={handleBulkDeleteExisting}
-                  disabled={loading}
-                  className="flex-1 bg-red-600 hover:bg-red-700 text-white"
-                >
-                  {loading ? <Spinner /> : "Delete Seats"}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowBulkDeleteModal(false)}
-                  disabled={loading}
-                >
-                  Cancel
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
+      {/* Bulk Restore Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={showBulkRestoreModal}
+        onClose={() => setShowBulkRestoreModal(false)}
+        onConfirm={handleBulkRestoreExisting}
+        title="Restore  Deleted Seats"
+        message={`This will restore ${
+          selectedExistingSeats.length
+        }  deleted seat${
+          selectedExistingSeats.length !== 1 ? "s" : ""
+        } to active status. They will be available for booking again.`}
+        confirmText="Restore  Deleted Seats"
+        cancelText="Cancel"
+        variant="success"
+        loading={loading}
+        icon="restore"
+      />
     </div>
   );
 }

@@ -138,8 +138,8 @@ export function useDashboard() {
   const popularMovies =
     nowShowingMovies?.slice(0, 4).map((movie, index) => ({
       title: movie.name,
+      thumbnail: movie.thumbnail,
       bookings: Math.floor(Math.random() * 200) + 50, // Mock data for now
-      rating: (Math.random() * 1 + 4).toFixed(1), // Mock rating
       duration: movie.duration,
       director: movie.director,
     })) || [];
@@ -158,14 +158,10 @@ export function useDashboard() {
     overviewLoading,
     nowShowingLoading,
     topMoviesLoading,
-
-    // Errors
     error: overviewError || nowShowingError || topMoviesError,
     overviewError,
     nowShowingError,
     topMoviesError,
-
-    // Actions
     refetchOverview,
   };
 }
