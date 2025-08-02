@@ -114,7 +114,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
               onClick={toggleDetail} 
               className={styles.detailButton}
             >
-              <span className={styles.buttonTextDesktop}>Chi tiết</span>
+              <span className={styles.buttonTextDesktop}>Details</span>
               <span className={styles.buttonTextMobile}>Info</span>
             </button>
           </div>

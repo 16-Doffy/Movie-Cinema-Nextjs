@@ -13,7 +13,16 @@ export default function Searchdialog() {
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
-  useHotkeys("cmd+k, ctrl+k", () => setOpen((prev) => !prev));
+  
+  // Thêm phím tắt Escape để đóng dialog
+  useHotkeys("cmd+k, ctrl+shift+k", () => {
+    setOpen((prev) => !prev);
+    return false; // Ngăn chặn hành vi mặc định
+  });
+  useHotkeys("esc", () => {
+    setOpen(false);
+    return false;
+  });
 
   useEffect(() => {
     const fetchMovies = async () => {
@@ -31,7 +40,6 @@ export default function Searchdialog() {
     fetchMovies();
   }, []);
 
-  /* focus khi open */
   useEffect(() => {
     if (open) inputRef.current?.focus();
     else setQuery("");
@@ -54,17 +62,18 @@ export default function Searchdialog() {
 
   return (
     <div className="relative flex items-center">
-      {/* Nút kính lúp – ẩn đi khi ô input mở */}
+      {/* Nút kính lúp */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
           className="p-2 text-muted-foreground hover:text-primary transition"
+          aria-label="Search movies"
         >
           <Search className="w-5 h-5" />
         </button>
       )}
 
-      {/* Khung input trượt ra bên trái */}
+      {/* Khung search */}
       <form
         onSubmit={handleSubmit}
         className={`flex items-center gap-2 border bg-background rounded-full pl-3 pr-1 transition-all duration-300 overflow-hidden
@@ -75,6 +84,7 @@ export default function Searchdialog() {
           }
         `}
       >
+        <Search className="w-4 h-4 text-muted-foreground" />
         <input
           ref={inputRef}
           type="text"
@@ -84,20 +94,15 @@ export default function Searchdialog() {
           className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground text-sm"
         />
 
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="p-1 text-muted-foreground hover:text-destructive"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
-
+        {/* Chỉ hiển thị 1 nút X:
+           - Khi có query: hiển thị nút clear
+           - Khi không có query: hiển thị nút đóng dialog
+        */}
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          onClick={() => query ? setQuery("") : setOpen(false)}
           className="p-1 text-muted-foreground hover:text-destructive"
+          aria-label={query ? "Clear search" : "Close search"}
         >
           <X className="w-4 h-4" />
         </button>
