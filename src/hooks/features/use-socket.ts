@@ -1,25 +1,36 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { socketService } from "@/lib/socket";
 
 export function useSocket() {
   const [socketConnected, setSocketConnected] = useState(false);
+  const [isInitializing, setIsInitializing] = useState(true);
 
   useEffect(() => {
     console.log("🚀 Initializing socket hook...");
+    setIsInitializing(true);
 
     // Initialize Socket.IO connection with error handling
     try {
-      socketService.connect();
-      const initialStatus = socketService.getConnectionStatus();
-      setSocketConnected(initialStatus);
+      const socket = socketService.connect();
+      if (socket) {
+        const initialStatus = socketService.getConnectionStatus();
+        setSocketConnected(initialStatus);
+        console.log("✅ Socket initialized successfully");
+      } else {
+        console.warn("⚠️ Socket initialization failed");
+        setSocketConnected(false);
+      }
     } catch (error) {
       console.error("Failed to initialize socket connection:", error);
       setSocketConnected(false);
+    } finally {
+      setIsInitializing(false);
     }
 
     // Listen for socket connection status changes
     const handleSocketStatusChange = (event: CustomEvent) => {
       const connected = event.detail.connected;
+      console.log("🔄 Socket status changed:", connected);
       setSocketConnected(connected);
     };
 
@@ -30,14 +41,14 @@ export function useSocket() {
       );
     }
 
-    // Periodic connection status check
+    // Periodic connection status check (less frequent)
     const statusCheckInterval = setInterval(() => {
       const currentStatus = socketService.getConnectionStatus();
       if (currentStatus !== socketConnected) {
         console.log("🔄 Connection status mismatch detected, updating...");
         setSocketConnected(currentStatus);
       }
-    }, 2000); // Check every 2 seconds
+    }, 5000); // Check every 5 seconds instead of 2
 
     // Cleanup on unmount
     return () => {
@@ -56,23 +67,27 @@ export function useSocket() {
     };
   }, []);
 
-  const holdSeats = (scheduleId: number, seatIds: string[]) => {
+  const holdSeats = useCallback((scheduleId: number, seatIds: string[]) => {
     if (!socketConnected) {
       console.warn("⚠️ Socket not connected - seat hold operation skipped");
       return false;
     }
+    
+    console.log("🎯 Holding seats:", { scheduleId, seatIds });
     return socketService.holdSeats(scheduleId, seatIds);
-  };
+  }, [socketConnected]);
 
-  const releaseSeats = (scheduleId: number, seatIds: string[]) => {
+  const releaseSeats = useCallback((scheduleId: number, seatIds: string[]) => {
     if (!socketConnected) {
       console.warn("⚠️ Socket not connected - seat release operation skipped");
       return false;
     }
+    
+    console.log("🎯 Releasing seats:", { scheduleId, seatIds });
     return socketService.releaseSeats(scheduleId, seatIds);
-  };
+  }, [socketConnected]);
 
-  const joinSchedule = (scheduleId: number) => {
+  const joinSchedule = useCallback((scheduleId: number) => {
     console.log("🎯 Hook: Attempting to join schedule:", {
       scheduleId,
       socketConnected,
@@ -90,13 +105,12 @@ export function useSocket() {
       return false;
     }
     return socketService.joinSchedule(scheduleId);
-  };
+  }, [socketConnected]);
 
-  const setupSeatListeners = (
+  const setupSeatListeners = useCallback((
     onSeatHoldUpdate: (data: {
       seatIds: string[];
       schedule_id: number;
-
       status: number;
     }) => void,
     onSeatCancelHoldUpdate: (data: {
@@ -123,6 +137,8 @@ export function useSocket() {
     onError?: (data: { msg: string }) => void,
     onErrorMessage?: (data: { msg: string }) => void
   ) => {
+    console.log("🎯 Setting up seat listeners");
+    
     socketService.onSeatHoldUpdate(onSeatHoldUpdate);
     socketService.onSeatCancelHoldUpdate(onSeatCancelHoldUpdate);
     socketService.onSeatBookedUpdate(onSeatBookedUpdate);
@@ -145,6 +161,7 @@ export function useSocket() {
 
     // Return cleanup function
     return () => {
+      console.log("🧹 Cleaning up seat listeners");
       socketService.off("seat_hold_update", onSeatHoldUpdate);
       socketService.off("seat_cancel_hold_update", onSeatCancelHoldUpdate);
       socketService.off("seat_booked_update", onSeatBookedUpdate);
@@ -167,13 +184,25 @@ export function useSocket() {
         socketService.off("error_message", onErrorMessage);
       }
     };
-  };
+  }, []);
+
+  const reconnect = useCallback(() => {
+    console.log("🔄 Manual reconnection requested");
+    socketService.reconnectWithToken();
+  }, []);
+
+  const getConnectionInfo = useCallback(() => {
+    return socketService.testConnection();
+  }, []);
 
   return {
     socketConnected,
+    isInitializing,
     holdSeats,
     releaseSeats,
     joinSchedule,
     setupSeatListeners,
+    reconnect,
+    getConnectionInfo,
   };
 }
