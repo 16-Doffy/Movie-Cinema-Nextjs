@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import UserManagementClient from "../client";
+import UserManagementClient from "@/app/admin/user-management/client";
 
 // Mock the hooks with simple jest.fn()
 const mockUseUserManagement = jest.fn();

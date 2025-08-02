@@ -15,6 +15,8 @@ module.exports = {
   setupFilesAfterEnv: ["<rootDir>/setupTests.ts"],
   testMatch: [
     "<rootDir>/tests/**/*.(spec|test).[jt]s?(x)",
+      "<rootDir>/src/**/__tests__/**/*.(spec|test).[jt]s?(x)",
+
     "<rootDir>/src/**/*.test.[jt]s?(x)",
   ],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],

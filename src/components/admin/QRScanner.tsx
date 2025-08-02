@@ -40,9 +40,8 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
     try {
       setIsProcessing(true);
       setScanResult(null);
-
       // Make API call to mark ticket as used
-      const response = await fetcher(buildUrl(`/order/scan-qr`), {
+      const response = await fetcher(buildUrl("/order/scan-qr"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -51,23 +50,12 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
           qrCode: qrCodeData,
         }),
       });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        setScanResult({
-          success: true,
-          message: "Ticket successfully marked as used!",
-          data: result,
-        });
-        onScanSuccess?.(result);
-      } else {
-        setScanResult({
-          success: false,
-          message: result.message || "Failed to process ticket",
-          data: result,
-        });
-      }
+      setScanResult({
+        success: true,
+        message: "Ticket successfully marked as used!",
+        data: response,
+      });
+      onScanSuccess?.(response);
     } catch (error) {
       console.error("Error processing QR code:", error);
       setScanResult({

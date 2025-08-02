@@ -63,12 +63,6 @@ export const MovieScheduleContainer = (props: MovieScheduleContainerProps) => {
     fetchRooms();
   }, []);
 
-  // Helper function to get cinema room name
-  const getCinemaRoomName = (roomId: number): string => {
-    const room = cinemaRoomMap[roomId];
-    return room?.cinema_room_name || `Room ${roomId}`;
-  };
-
   // Transform Movie objects to EmployeeBookingMovie format
   const transformedMovies: EmployeeBookingMovie[] = movies.map((movie) => ({
     id: movie.id,
@@ -138,7 +132,6 @@ export const MovieScheduleContainer = (props: MovieScheduleContainerProps) => {
         availableDates={props.availableDates}
         selectedMovie={props.selectedMovie}
         selectedSchedule={props.selectedSchedule}
-        getCinemaRoomName={getCinemaRoomName}
         onDateSelection={props.onDateSelection}
         onMovieSelect={props.onMovieSelect}
         onScheduleSelect={props.onScheduleSelect}

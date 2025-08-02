@@ -25,18 +25,18 @@ export function usePayment() {
       onError("Please select a schedule before completing the booking");
       return;
     }
-    
+
     if (cart.length === 0) {
       onError("Please select seats before completing the booking");
       return;
     }
-    
+
     const ticketItems = cart.filter((item) => item.type === "ticket");
     if (ticketItems.length === 0) {
       onError("Please select at least one seat before completing the booking");
       return;
     }
-    
+
     if (!paymentMethodId) {
       onError("Please select a payment method");
       return;
@@ -53,7 +53,7 @@ export function usePayment() {
           const seatPart = nameStr.split(" - ")[0];
           let seatRow = "";
           let seatColumn = "";
-          
+
           if (seatPart.length >= 2) {
             seatRow = seatPart.slice(0, 1); // First character is row (A, B, C, etc.)
             seatColumn = seatPart.slice(1); // Rest is column (1, 2, 3, etc.)
@@ -62,7 +62,7 @@ export function usePayment() {
             seatRow = "A";
             seatColumn = "1";
           }
-          
+
           return {
             id: item.id as string,
             seat_row: seatRow,
@@ -144,23 +144,23 @@ export function usePayment() {
           );
           return;
         }
-        
+
         // For cash payments or successful online payments, return order data
         const confirmationData = {
           id: `ORDER_${Date.now()}`,
-          total_prices: String(totalPrice),
+          total_prices: `${totalPrice.toLocaleString("vi-VN")} VND`,
           status: "success",
           created_at: new Date().toISOString(),
           payment_method: {
             name: paymentMethodId === "1" ? "Cash" : "Online Payment",
-            type: paymentMethodId === "1" ? "cash" : "online"
+            type: paymentMethodId === "1" ? "cash" : "online",
           },
           schedule: {
             movie: selectedSchedule.movie,
             show_time: selectedSchedule.start_movie_time,
             cinema_room: {
-              name: `Room ${selectedSchedule.cinema_room_id}`
-            }
+              name: `Room ${selectedSchedule.cinemaRoom.id}`,
+            },
           },
           seats: ticketSeats.map((seat, index) => ({
             seat_row: seat.seat_row,
@@ -168,41 +168,48 @@ export function usePayment() {
             audience_type: seat.audience_type,
             ticket_type: {
               ticket_name: "Standard",
-              price: cart.find(item => item.id === seat.id)?.price || 0
-            }
+              price: cart.find((item) => item.id === seat.id)?.price || 0,
+            },
           })),
           orderExtras: cart
             .filter((item) => item.type === "product")
             .map((item) => ({
               product: {
                 name: item.name,
-                type: "Food & Beverage"
+                type: "Food & Beverage",
               },
               quantity: item.quantity,
-              unit_price: String(item.price)
+              unit_price: String(item.price),
             })),
           qr_code: paymentMethodId !== "1" ? `QR_${Date.now()}` : undefined,
-          customer: customerId ? {
-            username: customerId,
-            email: ""
-          } : undefined,
-          promotion: selectedPromotion ? {
-            title: selectedPromotion.title,
-            discount: selectedPromotion.discount || 0
-          } : undefined
+          customer: customerId
+            ? {
+                username: customerId,
+                email: "",
+              }
+            : undefined,
+          promotion: selectedPromotion
+            ? {
+                title: selectedPromotion.title,
+                discount: selectedPromotion.discount || 0,
+              }
+            : undefined,
         };
-        
-        console.log("Payment successful, calling onSuccess with:", confirmationData);
+
+        console.log(
+          "Payment successful, calling onSuccess with:",
+          confirmationData
+        );
         onSuccess(confirmationData);
       }
     } catch (error) {
       console.error("Payment error:", error); // Debug log
-      
+
       let errorMessage = "Booking failed. Please try again.";
-      
+
       if (error instanceof Error) {
         errorMessage = error.message;
-      } else if (typeof error === 'object' && error !== null) {
+      } else if (typeof error === "object" && error !== null) {
         // Handle API error responses
         const apiError = error as any;
         if (apiError.response?.data?.message) {
@@ -211,7 +218,7 @@ export function usePayment() {
           errorMessage = apiError.message;
         }
       }
-      
+
       toast.error(errorMessage);
       onError(errorMessage);
     } finally {
