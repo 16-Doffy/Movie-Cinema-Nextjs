@@ -43,20 +43,22 @@ export function useUserBooking(
 
   // Setup socket listeners for real-time seat updates
   useEffect(() => {
+    console.log('=== Setting up socket listeners ===');
+    console.log('Schedule:', schedules.selectedSchedule?.id);
+    console.log('Socket connected:', socket.socketConnected);
+    
     const cleanup = socket.setupSeatListeners(
       // Seat hold update
       (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-          // console.log("Socket seat hold update:", {
-          //   seatIds: data.seatIds,
-          //   currentUserHeldSeats: seats.userHeldSeats,
-          // });
+        console.log("=== Socket seat hold update ===");
+        console.log("Seat IDs:", data.seatIds);
+        console.log("Schedule ID:", data.schedule_id);
+        console.log("Current schedule:", schedules.selectedSchedule?.id);
+        console.log("Current userHeldSeats:", seats.userHeldSeats);
 
         // Check if this event is for the current schedule
         if (data.schedule_id !== schedules.selectedSchedule?.id) {
-          // console.log(
-          //   "Ignoring seat hold update for different schedule:",
-          //   data.schedule_id
-          // );
+          console.log("Ignoring seat hold update for different schedule:", data.schedule_id);
           return;
         }
 
@@ -69,24 +71,22 @@ export function useUserBooking(
           !seats.userHeldSeats.includes(seatId)
         );
         if (seatsToAdd.length > 0) {
-          // console.log("Adding seats to user held seats:", seatsToAdd);
+          console.log("Adding seats to user held seats:", seatsToAdd);
           seats.updateUserHeldSeats(seatsToAdd, "add");
         }
       },
       // Seat cancel hold update
       (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-        // console.log("Socket seat cancel hold update:", {
-        //   seatIds: data.seatIds,
-        //   currentUserHeldSeats: seats.userHeldSeats,
-        // });
+        console.log("=== Socket seat cancel hold update ===");
+        console.log("Seat IDs:", data.seatIds);
+        console.log("Schedule ID:", data.schedule_id);
+        console.log("Current schedule:", schedules.selectedSchedule?.id);
+        console.log("Current userHeldSeats:", seats.userHeldSeats);
 
         // Check if this event is for the current schedule
         if (data.schedule_id !== schedules.selectedSchedule?.id) {
-          // console.log(
-          //   "Ignoring seat cancel hold update for different schedule:",
-          //   data.schedule_id
-          // );
-          
+          console.log("Ignoring seat cancel hold update for different schedule:", data.schedule_id);
+          return;
         }
 
         // Update seat status to available
@@ -97,7 +97,7 @@ export function useUserBooking(
         const seatsToRemoveFromUser = data.seatIds.filter((seatId) =>
           seats.userHeldSeats.includes(seatId)
         );
-        // console.log("Seats to remove from user:", seatsToRemoveFromUser);
+        console.log("Seats to remove from user:", seatsToRemoveFromUser);
 
         if (seatsToRemoveFromUser.length > 0) {
           seats.updateUserHeldSeats(seatsToRemoveFromUser, "remove");
@@ -105,6 +105,8 @@ export function useUserBooking(
       },
       // Seat booked update
       (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+        console.log("=== Socket seat booked update ===");
+        console.log("Seat IDs:", data.seatIds);
         seats.updateSeatStatus(data.seatIds, "occupied");
         seats.updateHeldSeats(data.seatIds, "remove");
         seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -112,28 +114,37 @@ export function useUserBooking(
       // Optional callbacks
       undefined, // onSeatCancelBookUpdate
       undefined, // onSeatCancelBookUpdateCron
-      (data: { room: string }) => {
-        // console.log("Joined room:", data.room);
-      },
-      (data: { msg: string }) => {
-        // console.error("Socket error:", data.msg);
-        alert(`Socket error: ${data.msg}`);
-        // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
-        if (data.msg && data.msg.includes("No held seats found for this schedule")) {
-          if (schedules.selectedSchedule && seats.fetchSeats) {
-            seats.fetchSeats(schedules.selectedSchedule.id);
+             (data: { room: string }) => {
+         console.log("=== Joined room successfully ===");
+         console.log("Room:", data.room);
+         console.log("Current schedule:", schedules.selectedSchedule?.id);
+       },
+                     (data: { msg: string }) => {
+          // Ẩn lỗi socket khỏi user
+          console.log("=== Socket error (hidden from user) ===");
+          console.log("Error message:", data.msg);
+          
+          // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
+          if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+            if (schedules.selectedSchedule && seats.fetchSeats) {
+              seats.fetchSeats(schedules.selectedSchedule.id);
+            }
+          }
+        },
+                     (data: { msg: string }) => {
+          // Ẩn lỗi socket khỏi user
+          console.log("=== Socket error message (hidden from user) ===");
+          console.log("Error message:", data.msg);
+          
+          // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
+          if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+            console.log('=== Refetching seats due to "No held seats" error ===');
+            if (schedules.selectedSchedule && seats.fetchSeats) {
+              console.log('Refetching seats for schedule:', schedules.selectedSchedule.id);
+              seats.fetchSeats(schedules.selectedSchedule.id);
+            }
           }
         }
-      },
-      (data: { msg: string }) => {
-        // console.error("Socket error message:", data.msg);
-        // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
-        if (data.msg && data.msg.includes("No held seats found for this schedule")) {
-          if (schedules.selectedSchedule && seats.fetchSeats) {
-            seats.fetchSeats(schedules.selectedSchedule.id);
-          }
-        }
-      }
     );
 
     return cleanup;
@@ -142,58 +153,157 @@ export function useUserBooking(
   // Join schedule room when schedule changes
   useEffect(() => {
     if (schedules.selectedSchedule) {
-      socket.joinSchedule(schedules.selectedSchedule.id);
+      console.log('=== Auto-joining schedule room ===');
+      console.log('Schedule ID:', schedules.selectedSchedule.id);
+      console.log('Socket connected:', socket.socketConnected);
+      
+      // Đảm bảo socket connected trước khi join
+      if (socket.socketConnected) {
+        const joinResult = socket.joinSchedule(schedules.selectedSchedule.id);
+        console.log('Join result:', joinResult);
+             } else {
+         console.log('Socket not connected, will join when connected');
+        // Retry join when socket connects
+        const checkConnection = setInterval(() => {
+          if (socket.socketConnected && schedules.selectedSchedule) {
+            console.log('Socket now connected, joining room');
+            const joinResult = socket.joinSchedule(schedules.selectedSchedule.id);
+            console.log('Join result:', joinResult);
+            clearInterval(checkConnection);
+          }
+        }, 500);
+        
+        // Clear interval after 10 seconds
+        setTimeout(() => {
+          clearInterval(checkConnection);
+          console.log('Join timeout reached');
+        }, 10000);
+      }
     }
-  }, [schedules.selectedSchedule]);
+  }, [schedules.selectedSchedule, socket.socketConnected]);
+
+  // Auto-join room when entering seat selection step
+  useEffect(() => {
+    if (flow.step === 'seats' && schedules.selectedSchedule) {
+      console.log('=== Auto-joining room for seat selection ===');
+      console.log('Step:', flow.step);
+      console.log('Schedule ID:', schedules.selectedSchedule.id);
+      console.log('Socket connected:', socket.socketConnected);
+      
+      // Luôn thử join room, ngay cả khi socket chưa connected
+      const joinResult = socket.joinSchedule(schedules.selectedSchedule.id);
+      console.log('Join result:', joinResult);
+      
+             // Nếu socket chưa connected, retry sau khi connected
+       if (!socket.socketConnected) {
+         console.log('Socket not connected, will retry join when connected');
+        const retryInterval = setInterval(() => {
+          if (socket.socketConnected && schedules.selectedSchedule) {
+            console.log('Retrying join room after socket connected');
+            const retryResult = socket.joinSchedule(schedules.selectedSchedule.id);
+            console.log('Retry join result:', retryResult);
+            clearInterval(retryInterval);
+          }
+        }, 1000);
+        
+        // Clear interval after 10 seconds to avoid infinite retry
+        setTimeout(() => {
+          clearInterval(retryInterval);
+          console.log('Join retry timeout reached');
+        }, 10000);
+      }
+    }
+  }, [flow.step, schedules.selectedSchedule, socket.socketConnected]);
 
   // Seat selection logic with orphan checking
   const handleSeatClick = async (seat: EmployeeBookingSeat) => {
-    if (seat.status === "occupied") return;
+    console.log('=== handleSeatClick START ===');
+    console.log('Seat:', seat.id, 'Status:', seat.status);
+    console.log('Current selectedSeats:', seats.selectedSeats.map(s => s.id));
+    console.log('Current userHeldSeats:', seats.userHeldSeats);
+    console.log('Current heldSeats:', seats.heldSeats);
+    console.log('Socket connected:', socket.socketConnected);
+    console.log('Selected schedule:', schedules.selectedSchedule?.id);
+
+         // Đảm bảo user đã join room trước khi thực hiện seat actions
+     if (schedules.selectedSchedule && !socket.socketConnected) {
+       console.log('Socket not connected, attempting to connect and join room');
+      socket.joinSchedule(schedules.selectedSchedule.id);
+      
+      // Wait a bit for connection
+      setTimeout(() => {
+        if (socket.socketConnected) {
+          console.log('Socket connected, retrying seat action');
+          handleSeatClick(seat);
+                 } else {
+           console.log('Socket still not connected after timeout');
+           // Ẩn alert lỗi khỏi user
+         }
+      }, 1000);
+      return;
+    }
+
+         // Kiểm tra ghế đã bán - không cho phép chọn
+     if (seat.status === "occupied") {
+       console.log("Cannot select occupied seat:", seat.id);
+       return;
+     }
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
-    // console.log('handleSeatClick - Seat ID:', seat.id, 'Is selected:', !!isSelected, 'Selected seats:', seats.selectedSeats.map(s => s.id));
     
-    const isHeld =
-      seat.status === "reserved" || seats.heldSeats.includes(seat.id);
+         // Kiểm tra ghế người khác đang giữ - không cho phép chọn
+     const isHeldByOthers = seats.heldSeats.includes(seat.id) && !seats.userHeldSeats.includes(seat.id);
+     
+     if (isHeldByOthers) {
+       console.log("Cannot select seat held by others:", seat.id);
+       return;
+     }
 
     if (isSelected) {
       // Deselect seat
-      // console.log('Deselecting seat:', seat.id);
-      seats.setSelectedSeats(
-        seats.selectedSeats.filter((s) => s.id !== seat.id)
-      );
+      console.log('=== DESELECTING SEAT ===');
+      console.log('Deselecting seat:', seat.id);
+      
+      // 1. Xóa khỏi selectedSeats
+      const newSelectedSeats = seats.selectedSeats.filter((s) => s.id !== seat.id);
+      seats.setSelectedSeats(newSelectedSeats);
+      
+      // 2. Xóa khỏi cart
       cart.removeFromCart(seat.id);
 
-      // Release seat via socket
-      if (schedules.selectedSchedule) {
-        socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
-      }
-    } else if (isHeld) {
-      // Handle held seat - allow selection
-      if (
-        !seat.seat_type ||
-        typeof seat.seat_type.seat_type_price === "undefined"
-      ) {
-        // console.error("Seat is missing pricing information:", seat);
-        return;
-      }
+      // 3. Cập nhật userHeldSeats ngay lập tức
+      seats.updateUserHeldSeats([seat.id], "remove");
 
-      const newSeat = {
-        id: seat.id,
-        row: seat.row,
-        column: seat.column,
-        audience_type: "adult" as const,
-        price: parseInt(seat.seat_type.seat_type_price, 10),
-        seat_type_id: seat.seat_type.id,
-      };
-      seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
+      // 4. Release seat via socket
+      if (schedules.selectedSchedule) {
+        console.log('Releasing seat via socket:', seat.id);
+        
+                 // Đảm bảo user đã join room trước khi release seats
+         if (!socket.socketConnected) {
+           console.log('Socket not connected, attempting to connect...');
+          socket.joinSchedule(schedules.selectedSchedule.id);
+          
+          // Retry release after join
+          setTimeout(() => {
+            if (socket.socketConnected) {
+              socket.releaseSeats(schedules.selectedSchedule!.id, [seat.id]);
+            }
+          }, 500);
+        } else {
+          // Release seat immediately
+          socket.releaseSeats(schedules.selectedSchedule.id, [seat.id]);
+        }
+      }
+      
+      console.log('=== DESELECTION COMPLETE ===');
+      console.log('New selectedSeats:', newSelectedSeats.map(s => s.id));
     } else {
       // Check same row rule - người dùng chỉ được chọn ghế trong cùng một hàng
       if (
         !seat.seat_type ||
         typeof seat.seat_type.seat_type_price === "undefined"
       ) {
-        // console.error("Seat is missing pricing information:", seat);
+        console.error("Seat is missing pricing information:", seat);
         return;
       }
 
@@ -231,6 +341,10 @@ export function useUserBooking(
       }
 
       // Cho phép chọn ghế nếu cùng hàng
+      console.log('=== SELECTING SEAT ===');
+      console.log('Selecting seat:', seat.id);
+      
+      // 1. Tạo seat object mới
       const newSeat = {
         id: seat.id,
         row: seat.row,
@@ -239,13 +353,40 @@ export function useUserBooking(
         price: parseInt(seat.seat_type.seat_type_price, 10),
         seat_type_id: seat.seat_type.id,
       };
-      seats.setSelectedSeats([...seats.selectedSeats, newSeat]);
       
-      // Hold seat via socket
+      // 2. Thêm vào selectedSeats
+      const newSelectedSeats = [...seats.selectedSeats, newSeat];
+      seats.setSelectedSeats(newSelectedSeats);
+      
+      // 3. Cập nhật userHeldSeats ngay lập tức
+      seats.updateUserHeldSeats([seat.id], "add");
+      
+      // 4. Hold seat via socket
       if (schedules.selectedSchedule) {
-        socket.holdSeats(schedules.selectedSchedule.id, [seat.id]);
+        console.log('Holding seat via socket:', seat.id);
+        
+                 // Đảm bảo user đã join room trước khi hold seats
+         if (!socket.socketConnected) {
+           console.log('Socket not connected, attempting to connect...');
+          socket.joinSchedule(schedules.selectedSchedule.id);
+          
+          // Retry hold after join
+          setTimeout(() => {
+            if (socket.socketConnected) {
+              socket.holdSeats(schedules.selectedSchedule!.id, [seat.id]);
+            }
+          }, 500);
+        } else {
+          // Hold seat immediately
+          socket.holdSeats(schedules.selectedSchedule.id, [seat.id]);
+        }
       }
+      
+      console.log('=== SELECTION COMPLETE ===');
+      console.log('New selectedSeats:', newSelectedSeats.map(s => s.id));
     }
+    
+    console.log('=== handleSeatClick END ===');
   };
 
   // Add seats to cart and proceed to next step
@@ -295,7 +436,7 @@ export function useUserBooking(
             ticketId: orderData?.id || `ORDER_${Date.now()}`,
             movieName: movies.selectedMovie?.name || "Unknown Movie",
             showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
-            theater: `Room ${schedules.selectedSchedule?.cinema_room_id || "Unknown"}`,
+            theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"}`,
             seats: cart.cart
               .filter((item) => item.type === "ticket")
               .map((item) => item.name),
@@ -412,6 +553,7 @@ export function useUserBooking(
     selectedSeats: seats.selectedSeats,
     setSelectedSeats: seats.setSelectedSeats,
     heldSeats: seats.heldSeats,
+    userHeldSeats: seats.userHeldSeats,
     socketConnected: socket.socketConnected,
     orphanWarning: flow.orphanWarning,
     closeOrphanWarning: flow.closeOrphanWarning,
