@@ -256,4 +256,16 @@ export const promotionsApi = {
       throw error;
     }
   },
+
+  // Get all promotions for users (no authentication required)
+  getAllForUsers: async (): Promise<Promotion[]> => {
+    try {
+      const response = await fetcher(buildUrl("/promotion/user"));
+      return Array.isArray(response) ? response : [];
+    } catch (error) {
+      console.warn("Failed to fetch promotions for users:", error);
+      // Return empty array instead of throwing error
+      return [];
+    }
+  },
 };

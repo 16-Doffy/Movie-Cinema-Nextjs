@@ -20,8 +20,25 @@ export function usePayment() {
     onSuccess: (orderData?: any) => void,
     onError: (error: string) => void
   ) => {
-    if (!selectedSchedule || cart.length === 0) {
+    // Validation
+    if (!selectedSchedule) {
+      onError("Please select a schedule before completing the booking");
+      return;
+    }
+    
+    if (cart.length === 0) {
       onError("Please select seats before completing the booking");
+      return;
+    }
+    
+    const ticketItems = cart.filter((item) => item.type === "ticket");
+    if (ticketItems.length === 0) {
+      onError("Please select at least one seat before completing the booking");
+      return;
+    }
+    
+    if (!paymentMethodId) {
+      onError("Please select a payment method");
       return;
     }
 
@@ -92,11 +109,24 @@ export function usePayment() {
         ...(customerId && { customer_id: customerId }), // Only include if provided
       };
 
+      console.log("Order data being sent:", orderData); // Debug log
+      console.log("Payment method ID:", paymentMethodId); // Debug log
+      console.log("Schedule ID:", selectedSchedule.id); // Debug log
+
       const orderResponse = await ordersApi.createOrder(orderData);
+      console.log("Order response:", orderResponse); // Debug log
+
+      // Validate order response
+      if (!orderResponse) {
+        onError("No response from server. Please try again.");
+        return;
+      }
 
       // Handle payment URL redirection for online payments
       if (orderResponse.payUrl && paymentMethodId !== "1") {
+        console.log("Redirecting to payment URL:", orderResponse.payUrl);
         window.location.href = orderResponse.payUrl;
+        return; // Don't call onSuccess for redirects
       } else {
         if (paymentMethodId !== "1" && !orderResponse.payUrl) {
           onError(
@@ -155,20 +185,27 @@ export function usePayment() {
               }
             : undefined,
         };
-
         onSuccess(confirmationData);
       }
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : "Booking failed. Please try again."
-      );
-      onError(
-        error instanceof Error
-          ? error.message
-          : "Booking failed. Please try again."
-      );
+      console.error("Payment error:", error); // Debug log
+      
+      let errorMessage = "Booking failed. Please try again.";
+      
+      if (error instanceof Error) {
+        errorMessage = error.message;
+      } else if (typeof error === 'object' && error !== null) {
+        // Handle API error responses
+        const apiError = error as any;
+        if (apiError.response?.data?.message) {
+          errorMessage = apiError.response.data.message;
+        } else if (apiError.message) {
+          errorMessage = apiError.message;
+        }
+      }
+      
+      toast.error(errorMessage);
+      onError(errorMessage);
     } finally {
       setLoading(false);
     }
