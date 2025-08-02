@@ -389,16 +389,16 @@ useEffect(() => {
   </div>
 
   {/* Navigation and Content Layout */}
-  <div className="flex flex-col md:flex-row gap-6">
+  <div className={styles.layoutWrapper}>
     {/* Sidebar */}
-    <div className="md:w-64">
-      <div className={`${styles.sidebar} bg-black/40 backdrop-blur-sm rounded-3xl p-6`}>
+    <div className={styles.sidebarContainer}>
+      <div className={`${styles.sidebar} ${styles.sidebarWrapper}`}>
         <div className={styles.sidebarContent}>
-          <h2 className="text-xl font-semibold text-white mb-4">Menu</h2>
-          <nav className="flex flex-col gap-2">
+          <h2 className={styles.sidebarTitle}>Menu</h2>
+          <nav className={styles.nav}>
             <Link 
               href="/userprofile" 
-              className={`${styles.navLink}`}
+              className={styles.navLink}
             >
               Profile
             </Link>            
@@ -410,7 +410,7 @@ useEffect(() => {
             </Link>
             <Link 
               href="/userprofile/scorehistory" 
-              className={`${styles.navLink}`}
+              className={styles.navLink}
             >
               Score History
             </Link> 

@@ -1,12 +1,17 @@
 export const userProfileStyles = {
   container: "min-h-screen relative overflow-hidden bg-gradient-to-br from-background/8 via-background to-background/12",
   wrapper: "flex flex-col md:flex-row relative min-h-[calc(100vh-400px)]",
+  // Updated sidebar styles to match the booking history page
   sidebar: "glass-effect-ultra border-b md:border-r border-white/20 w-full md:w-64 flex-shrink-0 md:min-h-full",
+  sidebarContainer: "md:w-64",
+  sidebarWrapper: "bg-black/40 backdrop-blur-sm rounded-3xl p-6",
   sidebarContent: "p-4 h-full",
-  sidebarTitle: "text-xl font-semibold mb-6 text-foreground",
-  nav: "space-y-4",
+  sidebarTitle: "text-xl font-semibold mb-4 text-white",
+  nav: "flex flex-col gap-2",
   navLink: "block py-2.5 px-4 rounded transition duration-200 hover:bg-white/10 text-foreground",
   navLinkActive: "bg-primary/20",
+  // Layout styles for consistent structure
+  layoutWrapper: "flex flex-col md:flex-row gap-6",
   mainContent: "flex-1 p-4 md:p-6",
   form: "p-6 md:p-8 rounded-2xl glass-effect-ultra border border-white/20 shadow-2xl shadow-white/10 max-w-4xl mx-auto",
   grid: "grid grid-cols-1 md:grid-cols-2 gap-8",
