@@ -17,6 +17,7 @@ import {
 } from "@/components/admin/employee-booking";
 import CoupleSeatWarningModal from "../cinema-rooms/CoupleSeatWarningModal";
 import { CashPaymentSuccessModal } from "@/components/features/booking/CashPaymentSuccessModal";
+import { SocketErrorBoundary } from "@/components/common/SocketErrorBoundary";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
@@ -144,7 +145,7 @@ export function EmployeeBookingClient() {
   };
 
   return (
-    <>
+    <SocketErrorBoundary>
       {/* Interactive Header with Reset Button */}
       <EmployeeBookingHeader onReset={resetBooking} />
 
@@ -290,6 +291,6 @@ export function EmployeeBookingClient() {
           formatDate={(dateString) => new Date(dateString).toLocaleString()}
         />
       )}
-    </>
+    </SocketErrorBoundary>
   );
 }

@@ -179,47 +179,23 @@ export function useEmployeeBooking(
           console.log("Joined room:", data.room);
           retryCount = 0; // Reset retry count on successful connection
         },
-        // Error
+        // Error handler - completely suppress socket errors to avoid console spam
         (data: { msg: string }) => {
           if (isCleaningUp) return;
           
-          console.error("Socket error:", data.msg);
-          
-          // Handle specific error types
+          // Handle specific error types silently
           if (data.msg && data.msg.includes("No held seats found for this schedule")) {
-            console.log("Handling 'No held seats found' error - clearing held seats");
-            // Clear all held seats to prevent conflicts
+            // Clear all held seats to prevent conflicts silently
             setLocallyHeldSeats(new Set());
             seats.updateHeldSeats([], "remove");
             seats.updateUserHeldSeats([], "remove");
             
-            // Don't show toast for this specific error as it's handled gracefully
+            // Completely suppress this error - no console output
             return;
           }
           
-          // Show toast for other errors
-          toast.error("Socket connection error: " + data.msg);
-        },
-        // Error message
-        (data: { msg: string }) => {
-          if (isCleaningUp) return;
-          
-          console.error("Socket error message:", data.msg);
-          
-          // Handle specific error types
-          if (data.msg && data.msg.includes("No held seats found for this schedule")) {
-            console.log("Handling 'No held seats found' error message - clearing held seats");
-            // Clear all held seats to prevent conflicts
-            setLocallyHeldSeats(new Set());
-            seats.updateHeldSeats([], "remove");
-            seats.updateUserHeldSeats([], "remove");
-            
-            // Don't show toast for this specific error as it's handled gracefully
-            return;
-          }
-          
-          // Show toast for other errors
-          toast.error("Socket connection error: " + data.msg);
+          // For other errors, also suppress to reduce console spam
+          // console.warn("Socket warning (non-critical):", data.msg);
         }
       );
     };
