@@ -26,18 +26,18 @@ export function usePayment() {
       onError("Please select a schedule before completing the booking");
       return;
     }
-    
+
     if (cart.length === 0) {
       onError("Please select seats before completing the booking");
       return;
     }
-    
+
     const ticketItems = cart.filter((item) => item.type === "ticket");
     if (ticketItems.length === 0) {
       onError("Please select at least one seat before completing the booking");
       return;
     }
-    
+
     if (!paymentMethodId) {
       onError("Please select a payment method");
       return;
@@ -196,12 +196,12 @@ export function usePayment() {
       }
     } catch (error) {
       console.error("Payment error:", error); // Debug log
-      
+
       let errorMessage = "Booking failed. Please try again.";
-      
+
       if (error instanceof Error) {
         errorMessage = error.message;
-      } else if (typeof error === 'object' && error !== null) {
+      } else if (typeof error === "object" && error !== null) {
         // Handle API error responses
         const apiError = error as any;
         if (apiError.response?.data?.message) {
@@ -210,7 +210,7 @@ export function usePayment() {
           errorMessage = apiError.message;
         }
       }
-      
+
       toast.error(errorMessage);
       onError(errorMessage);
     } finally {
