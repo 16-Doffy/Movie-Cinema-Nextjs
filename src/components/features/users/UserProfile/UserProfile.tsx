@@ -115,24 +115,32 @@ const UserProfile: React.FC = () => {
   };
 
   return (
-    <div className={styles.wrapper}>
-      <div className={`${styles.sidebar} ${isSidebarOpen ? '' : 'hidden'}`}>
-        <div className={styles.sidebarContent}>
-          <h2 className={styles.sidebarTitle}>Menu</h2>
-          <nav className={styles.nav}>
-            <Link 
-              href="/userprofile" 
-              className={`${styles.navLink} ${styles.navLinkActive}`}
-            >
-              Profile
-            </Link>
-            <Link 
-              href="/userprofile/bookinghistory" 
-              className={styles.navLink}
-            >
-              Booking History
-            </Link>
-          </nav>
+    <div className={styles.layoutWrapper}>
+      <div className={styles.sidebarContainer}>
+        <div className={`${styles.sidebar} ${styles.sidebarWrapper}`}>
+          <div className={styles.sidebarContent}>
+            <h2 className={styles.sidebarTitle}>Menu</h2>
+            <nav className={styles.nav}>
+              <Link 
+                href="/userprofile" 
+                className={`${styles.navLink} ${styles.navLinkActive}`}
+              >
+                Profile
+              </Link>
+              <Link 
+                href="/userprofile/bookinghistory" 
+                className={styles.navLink}
+              >
+                Booking History
+              </Link>
+              <Link 
+                href="/userprofile/scorehistory" 
+                className={styles.navLink}
+              >
+                Score History
+              </Link>
+            </nav>
+          </div>
         </div>
       </div>
 
