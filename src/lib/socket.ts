@@ -20,7 +20,7 @@ class SocketService {
     }
 
     // Get the backend URL from environment or use default
-    const socketUrl = "https://benestjs-production.up.railway.app";
+    const socketUrl = "https://benestjs-production-shu.up.railway.app";
 
     // Get JWT token from cookies (standardized authentication)
     const token = Cookies.get("accessToken");

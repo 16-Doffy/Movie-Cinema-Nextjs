@@ -233,14 +233,28 @@ export const promotionsApi = {
 
   getActive: async (token: string): Promise<Promotion[]> => {
     try {
-      return await fetcher(buildUrl("/promotion/active"), {
+      const result = await fetcher(buildUrl("/promotion/active"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
+      
+      // Đảm bảo kết quả trả về là một mảng
+      if (!result) {
+        console.warn("API returned undefined or null for active promotions");
+        return [];
+      }
+      
+      if (!Array.isArray(result)) {
+        console.error("API did not return an array for active promotions:", result);
+        return [];
+      }
+      
+      return result;
     } catch (error) {
+      console.error("Error fetching active promotions:", error);
       handleApiError(error);
-      throw error;
+      return []; // Trả về mảng rỗng thay vì throw error
     }
   },
 
@@ -254,6 +268,18 @@ export const promotionsApi = {
     } catch (error) {
       handleApiError(error);
       throw error;
+    }
+  },
+
+  // Get all promotions for users (no authentication required)
+  getAllForUsers: async (): Promise<Promotion[]> => {
+    try {
+      const response = await fetcher(buildUrl("/promotion/user"));
+      return Array.isArray(response) ? response : [];
+    } catch (error) {
+      console.warn("Failed to fetch promotions for users:", error);
+      // Return empty array instead of throwing error
+      return [];
     }
   },
 };

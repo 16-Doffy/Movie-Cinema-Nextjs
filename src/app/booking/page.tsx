@@ -54,12 +54,22 @@ export default async function BookingPage() {
 
     if (moviesResponse.status === 'fulfilled' && Array.isArray(moviesResponse.value)) {
       initialMovies = moviesResponse.value;
+    } else {
+      console.warn('Failed to fetch movies:', moviesResponse.status === 'rejected' ? moviesResponse.reason : 'Unknown error');
     }
+    
     if (productsResponse.status === 'fulfilled' && Array.isArray(productsResponse.value)) {
       initialProducts = productsResponse.value;
+    } else {
+      console.warn('Failed to fetch products from server, will use client-side fallback');
+      // Set empty products array as fallback - client will fetch them
+      initialProducts = [];
     }
   } catch (error) {
     console.error('Error fetching initial data:', error);
+    // Set empty arrays as fallback
+    initialMovies = [];
+    initialProducts = [];
   }
 
   // Map Movie[] to EmployeeBookingMovie[]

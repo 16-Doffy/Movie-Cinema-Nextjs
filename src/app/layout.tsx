@@ -7,6 +7,7 @@ import { Toaster } from "react-hot-toast";
 import { AuthProviderWrapper } from "./auth-provider";
 import AuthHandler from "./AuthHandler";
 import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
+import RedirectHandler from "@/components/features/search/RedirectHandler/RedirectHandler";
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -443,6 +444,7 @@ export default function RootLayout({
         <ReactQueryProvider>
           <AuthProviderWrapper>
             <AuthHandler />
+            <RedirectHandler />
             <ConditionalLayout>{children}</ConditionalLayout>
           </AuthProviderWrapper>
         </ReactQueryProvider>
