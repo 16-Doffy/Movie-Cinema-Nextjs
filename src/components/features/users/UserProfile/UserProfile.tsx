@@ -14,47 +14,47 @@ const UserProfile: React.FC = () => {
     avatar: '', // Thêm avatar field
   });
 
-  useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        if (!auth.isAuthenticated) {
-          toast.error('Please login to view information');
-          return;
-        }
-
-        const accessToken = Cookies.get('accessToken');
-        if (!accessToken) {
-          toast.error('Invalid login session');
-          return;
-        }
-
-        const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
-          method: 'GET',
-          headers: {
-            'accept': '*/*',
-            'Authorization': `Bearer ${accessToken}`
-          }
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to fetch profile');
-        }
-
-        const data = await response.json();
-        setProfile(prev => ({
-          ...prev,
-          email: data.email,
-          username: data.username,
-          qr_code: data.qr_code,
-          avatar: data.avatar || '', // Thêm avatar từ API
-        }));
-        
-      } catch (error) {
-        console.error('Error fetching profile:', error);
-        toast.error('Unable to load user information');
+  const fetchProfile = async () => {
+    try {
+      if (!auth.isAuthenticated) {
+        toast.error('Please login to view information');
+        return;
       }
-    };
 
+      const accessToken = Cookies.get('accessToken');
+      if (!accessToken) {
+        toast.error('Invalid login session');
+        return;
+      }
+
+      const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
+        method: 'GET',
+        headers: {
+          'accept': '*/*',
+          'Authorization': `Bearer ${accessToken}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to fetch profile');
+      }
+
+      const data = await response.json();
+      setProfile(prev => ({
+        ...prev,
+        email: data.email,
+        username: data.username,
+        qr_code: data.qr_code,
+        avatar: data.avatar || '', // Thêm avatar từ API
+      }));
+      
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+      toast.error('Unable to load user information');
+    }
+  };
+
+  useEffect(() => {
     fetchProfile();
   }, [auth.isAuthenticated]);
 
@@ -96,9 +96,24 @@ const UserProfile: React.FC = () => {
       }
 
       const updatedProfile = await response.json();
-      setProfile(prev => ({ ...prev, ...updatedProfile }));
+      
+      // Update local state với data từ server
+      setProfile(prev => ({ 
+        ...prev, 
+        username: updatedProfile.username || profile.username,
+        email: updatedProfile.email || prev.email,
+        qr_code: updatedProfile.qr_code || prev.qr_code,
+        avatar: updatedProfile.avatar || prev.avatar,
+      }));
+      
       toast.success('Information updated successfully');
       setIsEditing(false);
+      
+      // Refresh data từ server để đảm bảo sync
+      setTimeout(() => {
+        fetchProfile();
+      }, 500);
+      
     } catch (error) {
       console.error('Error updating profile:', error);
       toast.error(error instanceof Error ? error.message : 'Unable to update user information');
@@ -212,6 +227,10 @@ const UserProfile: React.FC = () => {
           {/* QR Code Section */}
           {profile.qr_code && (
             <div className="space-y-4">
+              <div className="flex items-center space-x-2">
+                <QrCode className="w-5 h-5 text-red-400" />
+                <h3 className="text-white font-semibold text-lg sm:text-xl">QR Code</h3>
+              </div>
               <div className="flex justify-center">
                 <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-red-500/30">
                   <img 
