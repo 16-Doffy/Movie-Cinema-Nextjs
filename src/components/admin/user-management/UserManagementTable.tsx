@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Edit2, MoreHorizontal, Shield, ShieldOff } from "lucide-react";
+import { Edit2, MoreHorizontal, Shield, ShieldOff, Star } from "lucide-react";
 import { UserManagement, Role } from "@/api/types";
 import { useToggleUserStatus } from "@/hooks/features/use-user-management";
 import { Pagination } from "@/components/ui/pagination";
 import EditUserModal from "./EditUserModal";
+import { UserManagementEmptyState } from "./UserManagementEmptyState";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 
@@ -17,8 +18,10 @@ interface UserManagementTableProps {
   currentPage: number;
   totalPages: number;
   pageSize: number;
+  searchTerm?: string;
   onPageChange: (page: number) => void;
   onSortChange: (sortBy: string, sortOrder: string) => void;
+  onClearSearch?: () => void;
 }
 
 // PortalDropdown component
@@ -114,6 +117,23 @@ function UserAvatar({ avatar, alt }: { avatar?: string; alt?: string }) {
   );
 }
 
+// UserScore component
+function UserScore({ score }: { score?: number }) {
+  const scoreValue = score || 0;
+
+  return (
+    <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1">
+        <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+        <span className="text-sm font-medium text-foreground">
+          {scoreValue.toLocaleString()}
+        </span>
+      </div>
+      <span className="text-xs text-muted-foreground">points</span>
+    </div>
+  );
+}
+
 export default function UserManagementTable({
   users,
   roles,
@@ -122,8 +142,10 @@ export default function UserManagementTable({
   currentPage,
   totalPages,
   pageSize,
+  searchTerm,
   onPageChange,
   onSortChange,
+  onClearSearch,
 }: UserManagementTableProps) {
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [editingUser, setEditingUser] = useState<UserManagement | null>(null);
@@ -164,17 +186,10 @@ export default function UserManagementTable({
 
   if (users.length === 0) {
     return (
-      <div className="bg-gradient-to-br from-gray-800/40 to-gray-900/40 backdrop-blur-sm border border-gray-700/30 rounded-xl p-8">
-        <div className="text-center">
-          <div className="text-6xl mb-4">👥</div>
-          <h3 className="text-lg font-semibold text-white mb-2">
-            No users found
-          </h3>
-          <p className="text-gray-400">
-            No users match the current filter criteria.
-          </p>
-        </div>
-      </div>
+      <UserManagementEmptyState
+        searchTerm={searchTerm}
+        onClearSearch={onClearSearch}
+      />
     );
   }
 
@@ -190,6 +205,9 @@ export default function UserManagementTable({
               </th>
               <th className="px-6 py-4 text-left text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Role
+              </th>
+              <th className="px-6 py-4 text-left text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                Score
               </th>
               <th className="px-6 py-4 text-left text-sm font-medium text-muted-foreground uppercase tracking-wider">
                 Status
@@ -233,6 +251,9 @@ export default function UserManagementTable({
                     >
                       {user.role.name.toUpperCase()}
                     </span>
+                  </td>
+                  <td className="px-6 py-4">
+                    <UserScore score={user.score} />
                   </td>
                   <td className="px-6 py-4">
                     <span

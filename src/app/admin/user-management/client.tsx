@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   useUserManagement,
   useRoles,
@@ -79,21 +79,29 @@ export default function UserManagementClient() {
     [totalUsers, filters.limit]
   );
 
-  // Handler functions
-  const handleFilterChange = (newFilters: Partial<UserFilters>) => {
+  // Handler functions - memoized to prevent infinite loops
+  const handleFilterChange = useCallback((newFilters: Partial<UserFilters>) => {
     setFilters((prev) => ({
       ...prev,
       ...newFilters,
       page: newFilters.page || 1,
     }));
-  };
+  }, []);
 
-  const handlePageChange = (page: number) => {
+  const handlePageChange = useCallback((page: number) => {
     setFilters((prev) => ({
       ...prev,
       page,
     }));
-  };
+  }, []);
+
+  const handleClearSearch = useCallback(() => {
+    setFilters((prev) => ({
+      ...prev,
+      search: "",
+      page: 1,
+    }));
+  }, []);
 
   if (isLoadingUsers && !usersData) {
     return <UserManagementSkeleton />;
@@ -143,10 +151,12 @@ export default function UserManagementClient() {
         currentPage={filters.page || 1}
         totalPages={totalPages}
         pageSize={filters.limit || 20}
+        searchTerm={filters.search}
         onPageChange={handlePageChange}
         onSortChange={(sortBy: any, sortOrder: any) =>
           handleFilterChange({ sortBy, sortOrder })
         }
+        onClearSearch={handleClearSearch}
       />
     </div>
   );

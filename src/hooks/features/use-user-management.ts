@@ -17,13 +17,18 @@ export const USER_MANAGEMENT_QUERY_KEYS = {
   ],
 } as const;
 
-// Main hook for user management
+// Main hook for user management with search pagination delay
 export const useUserManagement = (filters?: UserFilters) => {
   return useQuery({
     queryKey: USER_MANAGEMENT_QUERY_KEYS.users(filters),
     queryFn: () => userManagementApi.getUsers(filters),
     staleTime: 5 * 60 * 1000, // 5 minutes
     gcTime: 10 * 60 * 1000, // 10 minutes
+    // Add delay for search pagination mutations
+    ...(filters?.search && {
+      refetchOnWindowFocus: false,
+      refetchOnMount: false,
+    }),
   });
 };
 
@@ -102,6 +107,7 @@ export const useExportUsers = () => {
     },
   });
 };
+
 // Hook for toggling user status (active/inactive)
 export const useToggleUserStatus = () => {
   const queryClient = useQueryClient();
