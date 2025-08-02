@@ -81,7 +81,10 @@ describe('PaymentConfirmationClient Component', () => {
       from_date: new Date('2024-01-01'),
       to_date: new Date('2024-01-31'),
     },
-    cinema_room_id: 1,
+    cinemaRoom: {
+      id: 1,
+      name: 'Room A',
+    },
   };
 
   const mockPromotion: Promotion = {
