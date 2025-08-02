@@ -119,20 +119,22 @@ export function useUserBooking(
          console.log("Room:", data.room);
          console.log("Current schedule:", schedules.selectedSchedule?.id);
        },
-             (data: { msg: string }) => {
-         console.error("=== Socket error ===");
-         console.error("Error message:", data.msg);
-         alert(`Socket error: ${data.msg}`);
-         // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
-         if (data.msg && data.msg.includes("No held seats found for this schedule")) {
-           if (schedules.selectedSchedule && seats.fetchSeats) {
-             seats.fetchSeats(schedules.selectedSchedule.id);
-           }
-         }
-       },
                      (data: { msg: string }) => {
-          console.error("=== Socket error message ===");
-          console.error("Error message:", data.msg);
+          // Ẩn lỗi socket khỏi user
+          console.log("=== Socket error (hidden from user) ===");
+          console.log("Error message:", data.msg);
+          
+          // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
+          if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+            if (schedules.selectedSchedule && seats.fetchSeats) {
+              seats.fetchSeats(schedules.selectedSchedule.id);
+            }
+          }
+        },
+                     (data: { msg: string }) => {
+          // Ẩn lỗi socket khỏi user
+          console.log("=== Socket error message (hidden from user) ===");
+          console.log("Error message:", data.msg);
           
           // Nếu lỗi là 'No held seats found for this schedule' thì refetch seat map
           if (data.msg && data.msg.includes("No held seats found for this schedule")) {
@@ -159,8 +161,8 @@ export function useUserBooking(
       if (socket.socketConnected) {
         const joinResult = socket.joinSchedule(schedules.selectedSchedule.id);
         console.log('Join result:', joinResult);
-      } else {
-        console.warn('Socket not connected, will join when connected');
+             } else {
+         console.log('Socket not connected, will join when connected');
         // Retry join when socket connects
         const checkConnection = setInterval(() => {
           if (socket.socketConnected && schedules.selectedSchedule) {
@@ -192,9 +194,9 @@ export function useUserBooking(
       const joinResult = socket.joinSchedule(schedules.selectedSchedule.id);
       console.log('Join result:', joinResult);
       
-      // Nếu socket chưa connected, retry sau khi connected
-      if (!socket.socketConnected) {
-        console.warn('Socket not connected, will retry join when connected');
+             // Nếu socket chưa connected, retry sau khi connected
+       if (!socket.socketConnected) {
+         console.log('Socket not connected, will retry join when connected');
         const retryInterval = setInterval(() => {
           if (socket.socketConnected && schedules.selectedSchedule) {
             console.log('Retrying join room after socket connected');
@@ -223,9 +225,9 @@ export function useUserBooking(
     console.log('Socket connected:', socket.socketConnected);
     console.log('Selected schedule:', schedules.selectedSchedule?.id);
 
-    // Đảm bảo user đã join room trước khi thực hiện seat actions
-    if (schedules.selectedSchedule && !socket.socketConnected) {
-      console.warn('Socket not connected, attempting to connect and join room');
+         // Đảm bảo user đã join room trước khi thực hiện seat actions
+     if (schedules.selectedSchedule && !socket.socketConnected) {
+       console.log('Socket not connected, attempting to connect and join room');
       socket.joinSchedule(schedules.selectedSchedule.id);
       
       // Wait a bit for connection
@@ -233,29 +235,29 @@ export function useUserBooking(
         if (socket.socketConnected) {
           console.log('Socket connected, retrying seat action');
           handleSeatClick(seat);
-        } else {
-          console.error('Socket still not connected after timeout');
-          alert('Không thể kết nối với server. Vui lòng thử lại.');
-        }
+                 } else {
+           console.log('Socket still not connected after timeout');
+           // Ẩn alert lỗi khỏi user
+         }
       }, 1000);
       return;
     }
 
-    // Kiểm tra ghế đã bán - không cho phép chọn
-    if (seat.status === "occupied") {
-      console.warn("Cannot select occupied seat:", seat.id);
-      return;
-    }
+         // Kiểm tra ghế đã bán - không cho phép chọn
+     if (seat.status === "occupied") {
+       console.log("Cannot select occupied seat:", seat.id);
+       return;
+     }
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
     
-    // Kiểm tra ghế người khác đang giữ - không cho phép chọn
-    const isHeldByOthers = seats.heldSeats.includes(seat.id) && !seats.userHeldSeats.includes(seat.id);
-    
-    if (isHeldByOthers) {
-      console.warn("Cannot select seat held by others:", seat.id);
-      return;
-    }
+         // Kiểm tra ghế người khác đang giữ - không cho phép chọn
+     const isHeldByOthers = seats.heldSeats.includes(seat.id) && !seats.userHeldSeats.includes(seat.id);
+     
+     if (isHeldByOthers) {
+       console.log("Cannot select seat held by others:", seat.id);
+       return;
+     }
 
     if (isSelected) {
       // Deselect seat
@@ -276,9 +278,9 @@ export function useUserBooking(
       if (schedules.selectedSchedule) {
         console.log('Releasing seat via socket:', seat.id);
         
-        // Đảm bảo user đã join room trước khi release seats
-        if (!socket.socketConnected) {
-          console.warn('Socket not connected, attempting to connect...');
+                 // Đảm bảo user đã join room trước khi release seats
+         if (!socket.socketConnected) {
+           console.log('Socket not connected, attempting to connect...');
           socket.joinSchedule(schedules.selectedSchedule.id);
           
           // Retry release after join
@@ -363,9 +365,9 @@ export function useUserBooking(
       if (schedules.selectedSchedule) {
         console.log('Holding seat via socket:', seat.id);
         
-        // Đảm bảo user đã join room trước khi hold seats
-        if (!socket.socketConnected) {
-          console.warn('Socket not connected, attempting to connect...');
+                 // Đảm bảo user đã join room trước khi hold seats
+         if (!socket.socketConnected) {
+           console.log('Socket not connected, attempting to connect...');
           socket.joinSchedule(schedules.selectedSchedule.id);
           
           // Retry hold after join
