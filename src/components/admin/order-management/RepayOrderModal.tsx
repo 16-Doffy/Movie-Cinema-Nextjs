@@ -1,21 +1,16 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import {
-  X,
-  CreditCard,
-  AlertCircle,
-  CheckCircle,
-  ShoppingCart,
-} from "lucide-react";
+import { X, CreditCard, AlertCircle, CheckCircle } from "lucide-react";
 import { EnhancedOrder, CreateOrderDto, ordersApi } from "@/api/modules/orders";
 import { useEmployeeBooking } from "@/hooks/features/use-employee-booking";
 import {
-  ProductSelection,
   PaymentMethodSelect,
   OrderSummary,
   EmployeeBookingConfirmationModal,
+  MemberBenefits,
 } from "@/components/admin/employee-booking";
+import { Promotion } from "@/api/types";
 
 interface RepayOrderModalProps {
   isOpen: boolean;
@@ -32,7 +27,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
   onSuccess,
   onError,
 }) => {
-  const [step, setStep] = useState<"products" | "payment">("products");
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1");
   const [isUpdating, setIsUpdating] = useState(false);
   const [customerId, setCustomerId] = useState("");
@@ -41,17 +35,12 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
   const [showCashConfirmation, setShowCashConfirmation] = useState(false);
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [orderData, setOrderData] = useState<any>(null);
+  const [selectedPromotion, setSelectedPromotion] = useState<Promotion | null>(
+    null
+  );
 
-  // Get employee booking hook - only for products and payment
-  const {
-    products,
-    cart,
-    setCart,
-    loading,
-    addProductToCart,
-    updateCartQuantity,
-    getTotalPrice,
-  } = useEmployeeBooking();
+  // Get employee booking hook - only for cart and total price calculation
+  const { cart, setCart, getTotalPrice } = useEmployeeBooking();
 
   // Pre-populate data when order changes
   useEffect(() => {
@@ -70,9 +59,12 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         setCashPaymentConfirmed(true);
       }
 
-      // Pre-populate cart with existing products
+      // Pre-populate cart with existing products and tickets
+      const cartItems: any[] = [];
+
+      // Add existing products to cart
       if (order.orderExtras && order.orderExtras.length > 0) {
-        console.log("Pre-populating cart for order:", order.id);
+        console.log("Pre-populating products for order:", order.id);
         const productItems = order.orderExtras.map((extra) => ({
           type: "product" as const,
           id: extra.product.id,
@@ -80,14 +72,12 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           quantity: extra.quantity,
           price: parseFloat(extra.product.price),
         }));
-
-        setCart(productItems);
-      } else {
-        setCart([]);
+        cartItems.push(...productItems);
       }
 
-      // Pre-populate selected seats for display only (not editable)
+      // Add existing tickets to cart for display purposes only
       if (order.orderDetails && order.orderDetails.length > 0) {
+        console.log("Pre-populating tickets for order:", order.id);
         const existingSeats = order.orderDetails.map((detail) => ({
           id: detail.seat.id,
           row: detail.seat.seat_row,
@@ -106,12 +96,10 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           price: seat.price,
           audience_type: seat.audience_type,
         }));
-
-        const existingProductItems = cart.filter(
-          (item) => item.type === "product"
-        );
-        setCart([...ticketItems, ...existingProductItems]);
+        cartItems.push(...ticketItems);
       }
+
+      setCart(cartItems);
     }
   }, [order, isOpen, setCart, selectedPaymentMethod]);
 
@@ -125,8 +113,8 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
       // Build order data - matching backend CreateOrderBillDto structure
       const orderData: CreateOrderDto = {
         payment_method_id: parseInt(selectedPaymentMethod),
-        total_prices: getTotalPrice().toString(),
-        promotion_id: 1, // Required promotion - using default
+        total_prices: getTotalPrice(selectedPromotion).toString(),
+        promotion_id: selectedPromotion?.id || 1, // Use selected promotion or default to 1
         schedule_id: order.schedule.id,
         customer_id: customerId || order.user?.id || "", // Ensure it's not undefined
         seats:
@@ -210,7 +198,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
       // Show confirmation modal instead of immediately closing
       setOrderData({
         id: order.id,
-        total_prices: getTotalPrice().toString(),
+        total_prices: getTotalPrice(selectedPromotion).toString(),
         status: "success",
         created_at: new Date().toISOString(),
         payment_method: {
@@ -242,15 +230,12 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         customer: order.user
           ? { username: order.user.username, email: order.user.email }
           : undefined,
-        promotion:
-          order.promotion && "discount" in order.promotion
-            ? {
-                title: order.promotion.title,
-                discount: (order.promotion as any).discount ?? 0,
-              }
-            : order.promotion
-            ? { title: order.promotion.title, discount: 0 }
-            : undefined,
+        promotion: selectedPromotion
+          ? {
+              title: selectedPromotion.title,
+              discount: selectedPromotion.discount ?? 0,
+            }
+          : undefined,
       });
       setShowConfirmationModal(true);
     } catch (error) {
@@ -273,48 +258,16 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
 
   const canProceedToNext = () => {
     console.log("canProceedToNext check:", {
-      step,
       selectedPaymentMethod,
       cartLength: cart.length,
       cashPaymentConfirmed,
     });
 
-    switch (step) {
-      case "products":
-        return true; // Always allow proceeding from products
-      case "payment":
-        // For cash payment, require confirmation
-        if (selectedPaymentMethod === "1") {
-          return cashPaymentConfirmed;
-        }
-        return selectedPaymentMethod !== "";
-      default:
-        return false;
+    // For cash payment, require confirmation
+    if (selectedPaymentMethod === "1") {
+      return cashPaymentConfirmed;
     }
-  };
-
-  const nextStep = () => {
-    console.log("nextStep called:", {
-      currentStep: step,
-      canProceed: canProceedToNext(),
-    });
-
-    switch (step) {
-      case "products":
-        setStep("payment");
-        break;
-      case "payment":
-        handleUpdateOrder();
-        break;
-    }
-  };
-
-  const previousStep = () => {
-    switch (step) {
-      case "payment":
-        setStep("products");
-        break;
-    }
+    return selectedPaymentMethod !== "";
   };
 
   const handleRemoveFromCart = (itemId: string | number) => {
@@ -362,167 +315,15 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
     setSelectedPaymentMethod("2"); // Default to MoMo
   };
 
+  const handleCustomerIdChange = (newCustomerId: string) => {
+    setCustomerId(newCustomerId);
+  };
+
+  const handlePromotionSelect = (promotion: Promotion | null) => {
+    setSelectedPromotion(promotion);
+  };
+
   if (!isOpen || !order) return null;
-
-  const renderStepContent = () => {
-    const scheduleId = order.schedule.id;
-
-    switch (step) {
-      case "products":
-        return (
-          <div className="space-y-6">
-            {/* Seat Information Display (Read-only) */}
-            {/* <div className="bg-muted/20 rounded-lg p-4">
-              <h3 className="text-lg font-semibold mb-3 text-foreground">
-                Current Seat Selection
-              </h3>
-              <p className="text-sm text-muted-foreground mb-3">
-                Seat selection cannot be changed during repayment. You can only
-                modify products and payment method.
-              </p>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-                {order.orderDetails?.map((detail) => (
-                  <div
-                    key={detail.seat.id}
-                    className="bg-primary/10 border border-primary/20 rounded-lg p-3 text-center"
-                  >
-                    <div className="font-semibold text-primary">
-                      {detail.seat.seat_row}
-                      {detail.seat.seat_column}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {detail.ticketType.audience_type}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div> */}
-
-            <div className="space-y-4">
-              <ProductSelection
-                products={products}
-                onProductAdd={addProductToCart}
-                onBack={() => {}}
-                onNext={() => setStep("payment")}
-              />
-            </div>
-          </div>
-        );
-      case "payment":
-        return (
-          <div className="space-y-6">
-            <PaymentMethodSelect
-              selectedPaymentMethod={selectedPaymentMethod}
-              onPaymentMethodChange={handlePaymentMethodChange}
-            />
-
-            {/* Cash Payment Status Indicator */}
-            {selectedPaymentMethod === "1" && (
-              <div
-                className={`rounded-lg p-4 border ${
-                  cashPaymentConfirmed
-                    ? "bg-green-50 border-green-200"
-                    : "bg-amber-50 border-amber-200"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {cashPaymentConfirmed ? (
-                      <CheckCircle className="w-5 h-5 text-green-600" />
-                    ) : (
-                      <AlertCircle className="w-5 h-5 text-amber-600" />
-                    )}
-                    <div>
-                      <p
-                        className={`font-medium ${
-                          cashPaymentConfirmed
-                            ? "text-green-800"
-                            : "text-amber-800"
-                        }`}
-                      >
-                        {cashPaymentConfirmed
-                          ? "Cash Payment Confirmed ✓"
-                          : "Cash Payment Confirmation Required"}
-                      </p>
-                      <p
-                        className={`text-sm ${
-                          cashPaymentConfirmed
-                            ? "text-green-700"
-                            : "text-amber-700"
-                        }`}
-                      >
-                        {cashPaymentConfirmed
-                          ? "Customer payment has been verified and confirmed."
-                          : "Please confirm that the customer has paid the full amount before proceeding."}
-                      </p>
-                    </div>
-                  </div>
-
-                  {!cashPaymentConfirmed && (
-                    <button
-                      onClick={() => setShowCashConfirmation(true)}
-                      className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors font-medium"
-                    >
-                      Confirm Payment
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <OrderSummary
-              selectedMovie={{
-                id: order.movie.id,
-                name: order.movie.name,
-                duration: 120,
-                thumbnail: "",
-                from_date: new Date(),
-                to_date: new Date(),
-              }}
-              selectedSeats={
-                order.orderDetails?.map((detail) => ({
-                  id: detail.seat.id,
-                  row: detail.seat.seat_row,
-                  column: detail.seat.seat_column,
-                  audience_type: detail.ticketType.audience_type as any,
-                  price: parseInt(detail.total_each_ticket, 10),
-                  seat_type_id: 1,
-                })) || []
-              }
-              cart={cart}
-              selectedSchedule={{
-                id: scheduleId,
-                start_movie_time: order.schedule.start_time,
-                end_movie_time: order.schedule.end_time,
-                movie: {
-                  id: order.movie.id,
-                  name: order.movie.name,
-                  duration: 120,
-                  thumbnail: "",
-                  from_date: new Date(),
-                  to_date: new Date(),
-                },
-                cinema_room_id: order.cinemaroom.id,
-              }}
-              step="payment"
-              updateCartQuantity={handleUpdateCartQuantity}
-              isRepaymentMode={true}
-            />
-          </div>
-        );
-    }
-  };
-
-  const getStepTitle = () => {
-    switch (step) {
-      case "products":
-        return "Update Products";
-      case "payment":
-        return "Payment & Confirmation";
-      default:
-        return "Update Order";
-    }
-  };
 
   return (
     <>
@@ -537,7 +338,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                   Repay Order #{order.id}
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  {getStepTitle()} • {order.movie.name} at{" "}
+                  Payment & Confirmation • {order.movie.name} at{" "}
                   {order.cinemaroom.name}
                 </p>
               </div>
@@ -551,33 +352,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
             </button>
           </div>
 
-          {/* Progress Steps */}
-          <div className="px-6 py-4 border-b border-border flex-shrink-0">
-            <div className="flex items-center justify-center space-x-8">
-              {["products", "payment"].map((stepName, index) => (
-                <div
-                  key={stepName}
-                  className={`flex items-center space-x-2 ${
-                    step === stepName
-                      ? "text-blue-500"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  <div
-                    className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${
-                      step === stepName
-                        ? "bg-blue-500 text-white"
-                        : "bg-muted text-muted-foreground"
-                    }`}
-                  >
-                    {index + 1}
-                  </div>
-                  <span className="font-medium capitalize">{stepName}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
           {/* Content */}
           <div className="p-6 overflow-y-auto flex-1 min-h-0">
             {errorMessage && (
@@ -587,23 +361,118 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
               </div>
             )}
 
-            {renderStepContent()}
+            <div className="space-y-6">
+              {/* Member Benefits Section */}
+              <MemberBenefits
+                customerId={customerId}
+                onCustomerIdChange={handleCustomerIdChange}
+                onPromotionSelect={handlePromotionSelect}
+                selectedPromotion={selectedPromotion}
+              />
+
+              <PaymentMethodSelect
+                selectedPaymentMethod={selectedPaymentMethod}
+                onPaymentMethodChange={handlePaymentMethodChange}
+              />
+
+              {/* Cash Payment Status Indicator */}
+              {selectedPaymentMethod === "1" && (
+                <div
+                  className={`rounded-lg p-4 border ${
+                    cashPaymentConfirmed
+                      ? "bg-green-50 border-green-200"
+                      : "bg-amber-50 border-amber-200"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      {cashPaymentConfirmed ? (
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                      ) : (
+                        <AlertCircle className="w-5 h-5 text-amber-600" />
+                      )}
+                      <div>
+                        <p
+                          className={`font-medium ${
+                            cashPaymentConfirmed
+                              ? "text-green-800"
+                              : "text-amber-800"
+                          }`}
+                        >
+                          {cashPaymentConfirmed
+                            ? "Cash Payment Confirmed ✓"
+                            : "Cash Payment Confirmation Required"}
+                        </p>
+                        <p
+                          className={`text-sm ${
+                            cashPaymentConfirmed
+                              ? "text-green-700"
+                              : "text-amber-700"
+                          }`}
+                        >
+                          {cashPaymentConfirmed
+                            ? "Customer payment has been verified and confirmed."
+                            : "Please confirm that the customer has paid the full amount before proceeding."}
+                        </p>
+                      </div>
+                    </div>
+
+                    {!cashPaymentConfirmed && (
+                      <button
+                        onClick={() => setShowCashConfirmation(true)}
+                        className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-sm rounded-lg transition-colors font-medium"
+                      >
+                        Confirm Payment
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <OrderSummary
+                selectedMovie={{
+                  id: order.movie.id,
+                  name: order.movie.name,
+                  duration: 120,
+                  thumbnail: "",
+                  from_date: new Date(),
+                  to_date: new Date(),
+                }}
+                selectedSeats={
+                  order.orderDetails?.map((detail) => ({
+                    id: detail.seat.id,
+                    row: detail.seat.seat_row,
+                    column: detail.seat.seat_column,
+                    audience_type: detail.ticketType.audience_type as any,
+                    price: parseInt(detail.total_each_ticket, 10),
+                    seat_type_id: 1,
+                  })) || []
+                }
+                cart={cart}
+                selectedSchedule={{
+                  id: order.schedule.id,
+                  start_movie_time: order.schedule.start_time,
+                  end_movie_time: order.schedule.end_time,
+                  movie: {
+                    id: order.movie.id,
+                    name: order.movie.name,
+                    duration: 120,
+                    thumbnail: "",
+                    from_date: new Date(),
+                    to_date: new Date(),
+                  },
+                  cinemaRoom: order.cinemaroom,
+                }}
+                step="payment"
+                updateCartQuantity={handleUpdateCartQuantity}
+                isRepaymentMode={true}
+                selectedPromotion={selectedPromotion}
+              />
+            </div>
           </div>
 
           {/* Footer */}
           <div className="flex justify-between items-center gap-3 p-6 border-t border-border bg-gradient-to-t from-primary/5 to-transparent flex-shrink-0">
-            <div className="flex gap-3">
-              {step !== "products" && (
-                <button
-                  onClick={previousStep}
-                  disabled={isUpdating}
-                  className="px-4 py-2 text-muted-foreground hover:text-primary font-semibold rounded-lg transition-colors bg-primary/10 hover:bg-primary/20 disabled:opacity-50"
-                >
-                  Previous
-                </button>
-              )}
-            </div>
-
             <div className="flex gap-3">
               <button
                 onClick={onClose}
@@ -612,8 +481,11 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
               >
                 Cancel
               </button>
+            </div>
+
+            <div className="flex gap-3">
               <button
-                onClick={nextStep}
+                onClick={handleUpdateOrder}
                 disabled={!canProceedToNext() || isUpdating}
                 className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:hover:scale-100"
               >
@@ -622,13 +494,11 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     Updating...
                   </>
-                ) : step === "payment" ? (
+                ) : (
                   <>
                     <CheckCircle className="w-4 h-4" />
                     Update Order
                   </>
-                ) : (
-                  "Next"
                 )}
               </button>
             </div>
@@ -680,7 +550,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                     {new Intl.NumberFormat("vi-VN", {
                       style: "currency",
                       currency: "VND",
-                    }).format(getTotalPrice())}
+                    }).format(getTotalPrice(selectedPromotion))}
                   </span>
                 </div>
               </div>
@@ -709,7 +579,35 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         <EmployeeBookingConfirmationModal
           isOpen={showConfirmationModal}
           onClose={handleCloseConfirmation}
-          orderData={orderData}
+          cart={cart}
+          selectedSchedule={{
+            id: order.schedule.id,
+            start_movie_time: order.schedule.start_time,
+            end_movie_time: order.schedule.end_time,
+            movie: {
+              name: order.movie.name,
+              duration: 120,
+            },
+            cinemaRoom: {
+              name: order.cinemaroom.name,
+            },
+          }}
+          selectedMovie={{
+            id: order.movie.id,
+            name: order.movie.name,
+            duration: 120,
+          }}
+          totalPrice={getTotalPrice(selectedPromotion)}
+          customerId={customerId}
+          selectedPaymentMethod={selectedPaymentMethod}
+          selectedPromotion={
+            selectedPromotion
+              ? {
+                  title: selectedPromotion.title,
+                  discount: selectedPromotion.discount || 0,
+                }
+              : null
+          }
           formatCurrency={(amount) =>
             new Intl.NumberFormat("vi-VN", {
               style: "currency",

@@ -51,6 +51,9 @@ interface EmployeeBookingConfirmationModalProps {
   selectedPromotion?: {
     title: string;
     discount: string | number;
+    promotionType?: {
+      type: string;
+    } | null;
   } | null;
   formatCurrency: (amount: string | number) => string;
   formatDate: (dateString: string) => string;
@@ -404,10 +407,10 @@ export function EmployeeBookingConfirmationModal({
                       </span>
                       <span className="font-bold text-green-400">
                         {selectedPromotion.title || "Discount"} (-
-                        {typeof selectedPromotion.discount === "string"
-                          ? selectedPromotion.discount
-                          : selectedPromotion.discount || 0}
-                        %)
+                        {selectedPromotion.discount && selectedPromotion.promotionType?.type === "percentage" && `${selectedPromotion.discount}%`}
+                        {selectedPromotion.discount && selectedPromotion.promotionType?.type === "amount" && `${selectedPromotion.discount} VND`}
+                        {selectedPromotion.discount && !selectedPromotion.promotionType?.type && selectedPromotion.discount}
+                        )
                       </span>
                     </div>
                   )}
