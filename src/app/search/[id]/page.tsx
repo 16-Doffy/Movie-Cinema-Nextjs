@@ -8,7 +8,7 @@ export default function MovieDetailPage() {
   const router = useRouter();
 
   if (typeof id !== 'string') {
-    return <div>ID phim không hợp lệ</div>;
+    return <div>Invalid movie ID</div>;
   }
 
   const handleBack = () => {
@@ -25,7 +25,7 @@ export default function MovieDetailPage() {
             className="flex items-center gap-2 text-slate-300 hover:text-white transition-colors duration-200 group"
           >
             <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-200" />
-            <span className="font-medium">Quay lại</span>
+            <span className="font-medium">Back</span>
           </button>
         </div>
       </div>

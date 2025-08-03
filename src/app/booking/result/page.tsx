@@ -126,17 +126,17 @@ export default function BookingResultPage() {
   // Helper function to get appropriate back label based on role
   const getBackLabel = () => {
     if (isAdmin || isEmployee) {
-      return "Về Employee Booking";
+      return "Back to Employee Booking";
     }
-    return "Về trang chủ";
+    return "Back to Homepage";
   };
 
   // Helper function to get appropriate home label based on role
   const getHomeLabel = () => {
     if (isAdmin || isEmployee) {
-      return "Về Admin Panel";
+      return "Back to Admin Panel";
     }
-    return "Về Trang Chủ";
+    return "Go to Homepage";
   };
 
   const handleRetry = () => {
@@ -165,7 +165,7 @@ export default function BookingResultPage() {
       <PageLayout>
         <div className="w-full max-w-md mx-auto mt-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Đang kiểm tra quyền truy cập...</p>
+          <p className="text-gray-400">Checking access permissions...</p>
         </div>
       </PageLayout>
     );
@@ -176,7 +176,7 @@ export default function BookingResultPage() {
       <PageLayout>
         <div className="w-full max-w-md mx-auto mt-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Đang xử lý kết quả thanh toán...</p>
+          <p className="text-gray-400">Processing payment result...</p>
         </div>
       </PageLayout>
     );
@@ -201,12 +201,11 @@ export default function BookingResultPage() {
             </div>
 
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-green-400 to-green-600 bg-clip-text text-transparent">
-              Thanh Toán Thành Công!
+              Payment Successful!
             </h1>
 
             <p className="text-gray-400 text-center leading-relaxed">
-              Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi. Vé của bạn đã được
-              xác nhận và gửi qua email.
+              Thank you for using our service. Your ticket has been confirmed and sent via email.
             </p>
           </div>
 
@@ -215,12 +214,12 @@ export default function BookingResultPage() {
               <CreditCard className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
                 <h3 className="text-red-300 font-semibold mb-3">
-                  Chi tiết thanh toán:
+                  Payment Details:
                 </h3>
                 <div className="space-y-2 text-sm">
                   {paymentData.paymentMethod && (
                     <div className="flex justify-between">
-                      <span className="text-gray-300">Phương thức:</span>
+                      <span className="text-gray-300">Method:</span>
                       <span className="text-black-300 font-medium">
                         {paymentData.paymentMethod}
                       </span>
@@ -228,16 +227,16 @@ export default function BookingResultPage() {
                   )}
                   {paymentData.transactionId && (
                     <div className="flex justify-between">
-                      <span className="text-gray-300">Mã giao dịch:</span>
+                      <span className="text-gray-300">Transaction ID:</span>
                       <span className="text-green-300 font-medium">
                         {paymentData.transactionId}
                       </span>
                     </div>
                   )}
                   <div className="flex justify-between">
-                    <span className="text-gray-300">Số tiền:</span>
+                    <span className="text-gray-300">Amount:</span>
                     <span className="text-green-300 font-medium">
-                      {price.toLocaleString()} VNĐ
+                      {price.toLocaleString()} VND
                     </span>
                   </div>
                 </div>
@@ -247,22 +246,22 @@ export default function BookingResultPage() {
 
           {orderDetails && (
             <div className="bg-gray-700/30 border border-gray-600/30 rounded-xl p-6 mb-8">
-              <h3 className="text-white font-semibold mb-3">Thông tin vé:</h3>
+              <h3 className="text-white font-semibold mb-3">Ticket Information:</h3>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-gray-300">Phim:</span>
+                  <span className="text-gray-300">Movie:</span>
                   <span className="text-white">{orderDetails.movieName}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-300">Suất chiếu:</span>
+                  <span className="text-gray-300">Showtime:</span>
                   <span className="text-white">{orderDetails.showTime}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-300">Rạp:</span>
+                  <span className="text-gray-300">Theater:</span>
                   <span className="text-white">{orderDetails.theater}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-300">Ghế:</span>
+                  <span className="text-gray-300">Seats:</span>
                   <span className="text-white">
                     {orderDetails.seats.join(", ")}
                   </span>
@@ -276,7 +275,7 @@ export default function BookingResultPage() {
               className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 transition-all duration-200 transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
-              Xem Chi Tiết Vé
+              View Ticket Details
             </Button>
 
             <Button
@@ -290,8 +289,7 @@ export default function BookingResultPage() {
           </div>
           <div className="mt-8 p-4 bg-gray-700/30 rounded-lg border border-gray-600/30">
             <p className="text-xs text-gray-400 text-center">
-              Một email xác nhận đã được gửi đến địa chỉ email của bạn. Vui lòng
-              kiểm tra hộp thư và thư mục spam.
+              A confirmation email has been sent to your email address. Please check your inbox and spam folder.
             </p>
           </div>
         </div>
@@ -316,12 +314,12 @@ export default function BookingResultPage() {
             </div>
 
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
-              Thanh Toán Thất Bại
+              Payment Failed
             </h1>
 
             <p className="text-gray-400 text-center leading-relaxed">
               {paymentData.message ||
-                "Rất tiếc, quá trình thanh toán của bạn không thể hoàn tất. Vui lòng thử lại hoặc chọn phương thức thanh toán khác."}
+                "Sorry, your payment process could not be completed. Please try again or choose another payment method."}
             </p>
           </div>
 
@@ -330,36 +328,19 @@ export default function BookingResultPage() {
               <AlertTriangle className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
               <div>
                 <h3 className="text-red-300 font-semibold mb-2">
-                  Nguyên nhân có thể:
+                  Possible reasons:
                 </h3>
                 <ul className="text-sm text-gray-300 space-y-1">
-                  <li>• Thông tin thẻ không chính xác</li>
-                  <li>• Số dư tài khoản không đủ</li>
-                  <li>• Kết nối mạng không ổn định</li>
-                  <li>• Hệ thống thanh toán tạm thời bị lỗi</li>
-                  <li>• Giao dịch bị hủy bởi người dùng</li>
+                  <li>• Incorrect card information</li>
+                  <li>• Insufficient account balance</li>
+                  <li>• Unstable network connection</li>
+                  <li>• Payment system temporarily faulty</li>
+                  <li>• Transaction canceled by user</li>
                 </ul>
               </div>
             </div>
           </div>
           <div className="space-y-4">
-            <Button
-              onClick={handleRetry}
-              className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 transition-all duration-200 transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
-            >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Thử Lại Thanh Toán
-            </Button>
-
-            <Button
-              onClick={handleGoBack}
-              variant="outline"
-              className="w-full border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white py-3 transition-all duration-200"
-            >
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Quay Lại Xác Nhận
-            </Button>
-
             <Button
               onClick={handleGoHome}
               variant="outline"
@@ -371,9 +352,9 @@ export default function BookingResultPage() {
           </div>
           <div className="mt-8 p-4 bg-gray-700/30 rounded-lg border border-gray-600/30">
             <p className="text-xs text-gray-400 text-center">
-              Nếu vấn đề vẫn tiếp tục, vui lòng liên hệ hỗ trợ khách hàng:
+              If the problem persists, please contact customer support:
               <br />
-              <span className="text-blue-400">support@cinema.com</span> hoặc
+              <span className="text-blue-400">support@cinema.com</span> or
               <span className="text-blue-400"> 1900-1234</span>
             </p>
           </div>
@@ -399,11 +380,11 @@ export default function BookingResultPage() {
             </div>
 
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
-              Đang Xử Lý Thanh Toán
+              Processing Payment
             </h1>
 
             <p className="text-gray-400 text-center leading-relaxed">
-              Giao dịch của bạn đang được xử lý. Vui lòng chờ trong giây lát...
+              Your transaction is being processed. Please wait a moment...
             </p>
           </div>
 
@@ -411,12 +392,12 @@ export default function BookingResultPage() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
               <div>
-                <h3 className="text-yellow-300 font-semibold mb-2">Lưu ý:</h3>
+                <h3 className="text-yellow-300 font-semibold mb-2">Note:</h3>
                 <ul className="text-sm text-gray-300 space-y-1">
-                  <li>• Giao dịch có thể mất vài phút để hoàn tất</li>
-                  <li>• Vui lòng không đóng trình duyệt</li>
-                  <li>• Kiểm tra email để biết kết quả cuối cùng</li>
-                  <li>• Liên hệ hỗ trợ nếu chờ quá lâu</li>
+                  <li>• Transaction may take a few minutes to complete</li>
+                  <li>• Please do not close the browser</li>
+                  <li>• Check email for final result</li>
+                  <li>• Contact support if waiting too long</li>
                 </ul>
               </div>
             </div>
@@ -442,7 +423,7 @@ export default function BookingResultPage() {
       <PageLayout>
         <div className="w-full max-w-md mx-auto mt-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-          <p className="text-gray-400">Đang chuyển hướng...</p>
+          <p className="text-gray-400">Redirecting...</p>
         </div>
       </PageLayout>
     );
@@ -452,7 +433,7 @@ export default function BookingResultPage() {
     <PageLayout>
       <div className="w-full max-w-md mx-auto mt-8 text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-        <p className="text-gray-400">Đang chuyển hướng...</p>
+        <p className="text-gray-400">Redirecting...</p>
       </div>
     </PageLayout>
   );

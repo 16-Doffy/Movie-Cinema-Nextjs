@@ -50,7 +50,7 @@ export default function SearchPage() {
     return filtered.slice(startIndex, startIndex + itemsPerPage);
   }, [filtered, currentPage, itemsPerPage]);
 
-  // Fetch danh sách phim
+  // Fetch movie list
   useEffect(() => {
     const fetchMovies = async () => {
       try {
@@ -77,7 +77,7 @@ export default function SearchPage() {
     fetchMovies();
   }, [query, filterMovies]);
 
-  // Cập nhật URL khi search thay đổi
+  // Update URL when search changes
   useEffect(() => {
     if (debouncedSearch !== query) {
       setCurrentPage(1);
@@ -162,7 +162,7 @@ export default function SearchPage() {
 
       {filtered.length > itemsPerPage && (
         <div className="mt-3 sm:mt-4 text-center text-gray-600 text-sm sm:text-base px-2">
-          Hiển thị {paginatedMovies.length} trong tổng số {filtered.length} phim
+          Showing {paginatedMovies.length} of {filtered.length} movies
         </div>
       )}
 

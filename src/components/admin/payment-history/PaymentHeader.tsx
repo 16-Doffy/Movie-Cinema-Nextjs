@@ -111,7 +111,7 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
         const methods = await paymentMethodsApi.getAll();
         console.log("Payment methods response:", methods);
 
-        // Lấy tất cả methods (không filter is_active và is_deleted)
+        // Get all methods (no filter for is_active and is_deleted)
         const totalMethods = methods.length;
         const methodsList = methods.map((m) => ({ id: m.id, name: m.name }));
 
@@ -130,7 +130,7 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
         setPaymentMethodsData((prev) => ({
           ...prev,
           loading: false,
-          error: "Không thể tải dữ liệu phương thức thanh toán",
+          error: "Unable to load payment method data",
         }));
       }
     }, []);
@@ -139,7 +139,7 @@ const PaymentHeader: React.FC<OrderHeaderProps> = memo(
       fetchPaymentData();
     }, [fetchPaymentData]);
 
-    // Tính toán thống kê từ gateway status
+    // Calculate statistics from gateway status
     const enhancedStatistics = {
       ...statistics,
       totalPaymentMethods: paymentMethodsData.totalMethods,

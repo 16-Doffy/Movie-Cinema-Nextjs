@@ -30,7 +30,7 @@ export function formatDate(date: Date | string | number): string {
 }
 
 export function formatVND(amount: number): string {
-  return amount.toLocaleString("vi-VN") + " đ";
+  return amount.toLocaleString("en-US") + " VND";
 }
 
 export function formatTime(date: Date | string | number): string {
@@ -106,8 +106,8 @@ export function isValidDate(date: any): boolean {
   return date instanceof Date && !isNaN(date.getTime());
 }
 
-// Vietnamese date/time formatting functions
-export const formatVietnameseDate = (dateTime: string) => {
+// English date/time formatting functions
+export const formatEnglishDate = (dateTime: string) => {
   try {
     if (!dateTime) return "--/--/----";
     const date = new Date(dateTime);
@@ -115,14 +115,14 @@ export const formatVietnameseDate = (dateTime: string) => {
     const day = date.getDate().toString().padStart(2, "0");
     const month = (date.getMonth() + 1).toString().padStart(2, "0");
     const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
+    return `${month}/${day}/${year}`;
   } catch (error) {
     console.error("Error formatting date:", error);
     return "--/--/----";
   }
 };
 
-export const formatVietnameseTime = (dateTime: string) => {
+export const formatEnglishTime = (dateTime: string) => {
   try {
     if (!dateTime) return "--:--";
     const date = new Date(dateTime);

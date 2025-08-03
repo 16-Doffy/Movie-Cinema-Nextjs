@@ -1,4 +1,4 @@
-// Icon ghế SVG đẹp, nhận props màu
+// Beautiful seat SVG icon, accepts color props
 function SeatIcon({ color, selected, ...props }: { color: string; selected?: boolean; [key: string]: any }) {
   return (
     <svg
@@ -31,13 +31,13 @@ interface SeatLegendProps {
   seatTypes?: SeatTypeData[];
 }
 
-// Vietnamese Seat Legend for User Booking
+// English Seat Legend for User Booking
 export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
   // Default seat types with pricing if none provided
   const defaultSeatTypes = [
     { id: "vip", seat_type_name: "VIP/Premium", seat_type_price: "120000" },
-    { id: "child", seat_type_name: "Trẻ em", seat_type_price: "35000" },
-    { id: "standard", seat_type_name: "Tiêu chuẩn", seat_type_price: "45000" }
+    { id: "child", seat_type_name: "Child", seat_type_price: "35000" },
+    { id: "standard", seat_type_name: "Standard", seat_type_price: "45000" }
   ];
 
   const displaySeatTypes = seatTypes.length > 0 ? seatTypes : defaultSeatTypes;
@@ -57,30 +57,30 @@ export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
     <div className="mb-6 space-y-4">
       {/* Seat Status */}
       <div className="bg-gray-800/80 rounded-xl px-6 py-4 shadow-lg">
-        <h3 className="text-sm font-medium text-gray-300 mb-3 text-center">Trạng Thái Ghế</h3>
+        <h3 className="text-sm font-medium text-gray-300 mb-3 text-center">Seat Status</h3>
         <div className="flex flex-wrap justify-center gap-4 text-sm">
           <div className="flex items-center gap-2">
             <SeatIcon color="#22c55e" />
-            <span className="text-gray-200">Có sẵn</span>
+            <span className="text-gray-200">Available</span>
           </div>
           <div className="flex items-center gap-2">
             <SeatIcon color="#2563eb" />
-            <span className="text-gray-200">Lựa chọn của bạn</span>
+            <span className="text-gray-200">Your Selection</span>
           </div>
           <div className="flex items-center gap-2">
             <SeatIcon color="#d97706" />
-            <span className="text-gray-200">Người khác giữ</span>
+            <span className="text-gray-200">Held by Others</span>
           </div>
           <div className="flex items-center gap-2">
             <SeatIcon color="#ef4444" />
-            <span className="text-gray-200">Đã bán</span>
+            <span className="text-gray-200">Sold</span>
           </div>
         </div>
       </div>
 
       {/* Seat Types with Pricing */}
       <div className="bg-gray-800/80 rounded-xl px-6 py-4 shadow-lg">
-        <h3 className="text-sm font-medium text-gray-300 mb-3 text-center">Loại Ghế</h3>
+        <h3 className="text-sm font-medium text-gray-300 mb-3 text-center">Seat Types</h3>
         <div className="flex flex-wrap justify-center gap-4 text-sm">
           {displaySeatTypes.map((seatType) => {
             const color = getSeatTypeColor(seatType.seat_type_name);
@@ -94,7 +94,7 @@ export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
                 />
                 <div className="text-left">
                   <div className="text-gray-200 font-medium">{seatType.seat_type_name}</div>
-                  <div className="text-gray-400 text-xs">{price} VNĐ</div>
+                  <div className="text-gray-400 text-xs">{price} VND</div>
                 </div>
               </div>
             );
