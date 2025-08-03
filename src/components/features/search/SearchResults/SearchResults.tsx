@@ -41,8 +41,9 @@ const SearchResults = ({
       </h2>
       <Link href="/booking">
         <span className="text-lg sm:text-xl md:text-2xl text-white font-bold hover:scale-110 inline-flex items-center ease-in-out duration-300 mb-4 sm:mb-6">
+         
+         
         
-          <span className="sm:hidden">Book Now</span>
         </span>
       </Link>
 
