@@ -1,8 +1,8 @@
 // src/api/utils.ts
 import Cookies from "js-cookie";
 import { toast } from "react-hot-toast";
-export const BASE_URL = "https://benestjs-production-shu.up.railway.app";
-export const buildUrl = (endpoint: string) => `${BASE_URL}${endpoint}`;
+export const buildUrl = (endpoint: string) =>
+  `${process.env.NEXT_PUBLIC_API_BASE_URL}${endpoint}`;
 
 const refreshTokenInternal = async (): Promise<string | undefined> => {
   const storedRefreshToken = Cookies.get("refreshToken");
@@ -99,19 +99,19 @@ export const fetcher = async (
       // if (!response.ok) {
       //   throw new Error(`❌ API Error ${response.status}`);
       // }
-      //new 
+      //new
       if (!response.ok) {
-      const errorBody = await response.json().catch(() => null);
-      const errorMessage =
-        errorBody?.message || `❌ API Error ${response.status}`;
-      throw new Error(errorMessage);
-    }
+        const errorBody = await response.json().catch(() => null);
+        const errorMessage =
+          errorBody?.message || `❌ API Error ${response.status}`;
+        throw new Error(errorMessage);
+      }
 
       try {
         return await response.json();
       } catch (jsonError) {
-        console.error('Failed to parse JSON response:', jsonError);
-        throw new Error('Invalid response format from server');
+        console.error("Failed to parse JSON response:", jsonError);
+        throw new Error("Invalid response format from server");
       }
     }
 
@@ -119,7 +119,7 @@ export const fetcher = async (
     const response = await fetch(url, config);
 
     if (!response.ok) {
-      const errorText = await response.text().catch(() => 'No error details');
+      const errorText = await response.text().catch(() => "No error details");
       console.error(`Public API Error ${response.status}:`, errorText);
       throw new Error(`❌ Public API Error ${response.status}`);
     }
@@ -127,8 +127,8 @@ export const fetcher = async (
     try {
       return await response.json();
     } catch (jsonError) {
-      console.error('Failed to parse JSON response:', jsonError);
-      throw new Error('Invalid response format from server');
+      console.error("Failed to parse JSON response:", jsonError);
+      throw new Error("Invalid response format from server");
     }
   } catch (err) {
     console.error("API Error:", err);
