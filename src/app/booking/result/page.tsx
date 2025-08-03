@@ -50,7 +50,7 @@ export default function BookingResultPage() {
         total: total ? Number(total) : undefined,
         paymentMethod: paymentMethod || undefined,
         transactionId: transactionId || undefined,
-        message: message || undefined,
+        message: message ? decodeURIComponent(message) : undefined,
       });
 
       if (orderId && status === 'success') {
@@ -82,6 +82,8 @@ export default function BookingResultPage() {
   }, [searchParams, router]);
 
   const handleRetry = () => {
+    // Clear any stored booking data and go back to booking
+    localStorage.removeItem("latest_ticket");
     router.push('/booking');
   };
 
