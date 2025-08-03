@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import {
   CheckCircle,
   X,
@@ -11,10 +11,12 @@ import {
   ShoppingBag,
   Home,
   ArrowLeft,
+  Printer,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useUserRole } from "@/hooks/use-user-role";
 import { useRouter } from "next/navigation";
+import { printTwoVersions, BillPrintData } from "@/utils/printUtils";
 
 interface CashPaymentSuccessModalProps {
   isOpen: boolean;
@@ -77,6 +79,40 @@ export function CashPaymentSuccessModal({
   const { isAdmin, isEmployee } = useUserRole();
   const router = useRouter();
 
+  // Auto-print 2 versions of the bill when modal opens (for employee booking)
+  useEffect(() => {
+    if (isOpen && orderData && (isAdmin || isEmployee)) {
+      const billData: BillPrintData = {
+        orderId: orderData.id,
+        totalPrice: orderData.total_prices,
+        paymentMethod: orderData.payment_method.name,
+        customerId: orderData.customer?.username,
+        movieName: orderData.schedule.movie.name,
+        showTime: orderData.schedule.show_time,
+        theater: orderData.schedule.cinema_room.name,
+        seats: orderData.seats.map(seat => ({
+          seatRow: seat.seat_row,
+          seatColumn: seat.seat_column,
+          audienceType: seat.audience_type,
+          price: seat.ticket_type.price,
+        })),
+        products: orderData.orderExtras?.map(item => ({
+          name: item.product.name,
+          quantity: item.quantity,
+          unitPrice: parseInt(item.unit_price),
+        })),
+        promotion: orderData.promotion ? {
+          title: orderData.promotion.title,
+          discount: orderData.promotion.discount,
+        } : undefined,
+        bookingDate: orderData.created_at,
+      };
+
+      // Trigger auto-print of 2 versions
+      printTwoVersions(billData);
+    }
+  }, [isOpen, orderData, isAdmin, isEmployee]);
+
   if (!isOpen || !orderData) return null;
 
   // Helper function to get appropriate back URL based on role
@@ -121,6 +157,38 @@ export function CashPaymentSuccessModal({
   const handleGoHome = () => {
     onClose();
     router.push(getHomeUrl());
+  };
+
+  const handlePrintAgain = () => {
+    if (orderData) {
+      const billData: BillPrintData = {
+        orderId: orderData.id,
+        totalPrice: orderData.total_prices,
+        paymentMethod: orderData.payment_method.name,
+        customerId: orderData.customer?.username,
+        movieName: orderData.schedule.movie.name,
+        showTime: orderData.schedule.show_time,
+        theater: orderData.schedule.cinema_room.name,
+        seats: orderData.seats.map(seat => ({
+          seatRow: seat.seat_row,
+          seatColumn: seat.seat_column,
+          audienceType: seat.audience_type,
+          price: seat.ticket_type.price,
+        })),
+        products: orderData.orderExtras?.map(item => ({
+          name: item.product.name,
+          quantity: item.quantity,
+          unitPrice: parseInt(item.unit_price),
+        })),
+        promotion: orderData.promotion ? {
+          title: orderData.promotion.title,
+          discount: orderData.promotion.discount,
+        } : undefined,
+        bookingDate: orderData.created_at,
+      };
+
+      printTwoVersions(billData);
+    }
   };
 
 
@@ -282,6 +350,16 @@ export function CashPaymentSuccessModal({
             <ArrowLeft className="h-4 w-4 mr-2" />
             {getBackLabel()}
           </Button>
+
+          {(isAdmin || isEmployee) && (
+            <Button
+              onClick={handlePrintAgain}
+              className="flex-1 bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+            >
+              <Printer className="h-4 w-4 mr-2" />
+              Print Bill Again
+            </Button>
+          )}
 
           <Button
             onClick={handleGoHome}
