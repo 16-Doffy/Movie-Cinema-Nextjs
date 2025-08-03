@@ -42,9 +42,9 @@ const styles = {
   tagVersion: "bg-accent/20 text-accent-foreground px-1.5 py-0.5 sm:px-2 sm:py-0.5 lg:px-3 lg:py-1 rounded-full text-xs border border-accent/30",
   
   // Mobile action buttons - Always visible on mobile
-  mobileButtonsContainer: "flex gap-1.5 sm:gap-2 sm:hidden",
-  mobileTrailerButton: "flex-1 bg-primary/20 hover:bg-primary/30 text-primary px-2 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border border-primary/30",
-  mobileDetailButton: "flex-1 bg-muted/50 hover:bg-muted text-foreground px-2 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border border-border/30",
+  mobileButtonsContainer: "flex gap-1.5 sm:gap-2 sm:hidden !cursor-pointer",
+  mobileTrailerButton: "flex-1 bg-primary/70 hover:bg-primary/10 text-primary px-2 py-1.5 rounded-lg text-white text-xs font-medium transition-all duration-200 border border-primary/30 !cursor-pointer",
+  mobileDetailButton: " flex-1 bg-muted/70 hover:bg-muted text-foreground px-2 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 border border-border/30 !cursor-pointer",
   
   // Main action button - Responsive sizing
   mainActionButton: "w-full bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-primary-foreground py-2 sm:py-2.5 lg:py-3 px-3 sm:px-4 lg:px-6 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm lg:text-base transition-all duration-300 shadow-lg hover:shadow-xl hover:shadow-primary/25 transform hover:scale-[1.01] sm:hover:scale-[1.02] border border-primary/30 backdrop-blur-sm",
@@ -52,12 +52,11 @@ const styles = {
   // Modals - Mobile optimized
   modalOverlay: "fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-1 sm:p-2 lg:p-4",
   modalContainer: "bg-card/95 backdrop-blur-xl rounded-lg sm:rounded-xl lg:rounded-2xl max-w-full sm:max-w-4xl w-full max-h-[95vh] sm:max-h-[90vh] lg:max-h-[70vh] overflow-y-auto relative border border-border/50 shadow-2xl mx-1 sm:mx-2 lg:mx-0",
-  modalCloseButton: "absolute top-1 right-1 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-muted-foreground hover:text-primary text-lg sm:text-xl lg:text-2xl z-[9999] w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center rounded-full hover:bg-muted/20 transition-all duration-200 bg-black/70 backdrop-blur-sm border border-border/30 hover:bg-black/90 hover:scale-110 cursor-pointer",
   
   // Trailer modal - Mobile optimized
   trailerModalOverlay: "fixed inset-0 bg-black/90 backdrop-blur-sm z-50 flex items-center justify-center p-1 sm:p-2 lg:p-4",
   trailerModalContainer: "relative w-full max-w-full sm:max-w-4xl aspect-video bg-black rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden border border-border/30 shadow-2xl mx-1 sm:mx-2 lg:mx-0",
-  trailerCloseButton: "absolute top-1 right-1 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-white hover:text-primary text-lg sm:text-xl lg:text-2xl z-[9999] w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center rounded-full hover:bg-black/50 transition-all duration-200 bg-black/70 backdrop-blur-sm border border-border/30 hover:bg-black/90 hover:scale-110 cursor-pointer",
+  trailerCloseButton:"fixed z-[9999] flex items-center justify-center  backdrop-blur-sm  text-white hover:text-pink-500  transition-all duration-300   hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointerw-10 h-10 top-3 right-3 sm:w-10 sm:h-10 sm:top-4 sm:right-4 lg:w-10 lg:h-10 lg:top-2 lg:right-2",
   trailerIframe: "absolute inset-0 w-full h-full",
   
   // Play icon

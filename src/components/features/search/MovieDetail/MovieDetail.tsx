@@ -42,8 +42,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
       {showCloseButton && onClose && (
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-[9999] text-muted-foreground hover:text-primary text-2xl w-12 h-12 flex items-center justify-center rounded-full hover:bg-muted/20 transition-all duration-200 bg-black/70 backdrop-blur-sm border border-border/30 hover:bg-black/90 hover:scale-110 cursor-pointer"
-          aria-label="Đóng chi tiết phim"
+         className={styles.modalCloseButton} 
         >
           <X className="w-6 h-6" />
         </button>

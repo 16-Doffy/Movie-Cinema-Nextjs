@@ -6,6 +6,7 @@ import type { Movie } from "../MovieCard/MovieCard.types";
 import { useAuth } from "react-oidc-context";
 import { useRouter } from "next/navigation";
 import styles from "./MovieCard.styles";
+import { X } from "lucide-react";
 
 interface MovieCardProps {
   movie?: Movie;
@@ -88,10 +89,10 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             sizes={styles.posterImageSizes}
             priority={false}
           />
-          
+
           {/* Gradient Overlay */}
           <div className={styles.gradientOverlay} />
-          
+
           {/* Age Rating Badge */}
           {movie.limited_age && (
             <div className={styles.ageRatingContainer}>
@@ -104,18 +105,12 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           {/* Action Buttons Overlay - Hidden on mobile, shown on hover for desktop */}
           <div className={styles.actionButtonsOverlay}>
             {movie.trailer && (
-              <button 
-                onClick={toggleTrailer} 
-                className={styles.trailerButton}
-              >
+              <button onClick={toggleTrailer} className={styles.trailerButton}>
                 <PlayIcon />
                 <span className={styles.buttonTextDesktop}>Trailer</span>
               </button>
             )}
-            <button 
-              onClick={toggleDetail} 
-              className={styles.detailButton}
-            >
+            <button onClick={toggleDetail} className={styles.detailButton}>
               <span className={styles.buttonTextDesktop}>Details</span>
               <span className={styles.buttonTextMobile}>Info</span>
             </button>
@@ -125,29 +120,28 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         {/* Content Section */}
         <div className={styles.contentContainer}>
           {/* Movie Title */}
-          <h3 className={styles.movieTitle}>
-            {movie.name}
-          </h3>
+          <h3 className={styles.movieTitle}>{movie.name}</h3>
 
           {/* Movie Info */}
           <div className={styles.movieInfoContainer}>
             <div className={styles.movieInfoRow}>
-              <span className={styles.movieInfoLabel}>Gernes:</span> 
+              <span className={styles.movieInfoLabel}>Gernes:</span>
               <span className={styles.movieInfoValuePrimary}>{genresText}</span>
             </div>
-            
+
             <div className={styles.movieInfoRow}>
-              <span className={styles.movieInfoLabel}>Duration:</span> 
-              <span className={styles.movieInfoValue}>{movie.duration ? `${movie.duration}m` : "N/A"}</span>
-            </div>
-            
-            <div className={styles.movieInfoRow}>
-              <span className={styles.movieInfoLabel}>Movie day:</span> 
+              <span className={styles.movieInfoLabel}>Duration:</span>
               <span className={styles.movieInfoValue}>
-                {movie.from_date 
-                  ? new Date(movie.from_date).toLocaleDateString('vi-VN')
-                  : "N/A"
-                }
+                {movie.duration ? `${movie.duration}m` : "N/A"}
+              </span>
+            </div>
+
+            <div className={styles.movieInfoRow}>
+              <span className={styles.movieInfoLabel}>Movie day:</span>
+              <span className={styles.movieInfoValue}>
+                {movie.from_date
+                  ? new Date(movie.from_date).toLocaleDateString("vi-VN")
+                  : "N/A"}
               </span>
             </div>
           </div>
@@ -155,35 +149,31 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           {/* Tags */}
           <div className={styles.tagsContainer}>
             {movie.nation && (
-              <span className={styles.tagNation}>
-                {movie.nation}
-              </span>
+              <span className={styles.tagNation}>{movie.nation}</span>
             )}
             {versionsText !== "N/A" && (
-              <span className={styles.tagVersion}>
-                {versionsText}
-              </span>
+              <span className={styles.tagVersion}>{versionsText}</span>
             )}
           </div>
-          
+
           {/* Mobile Action Buttons - Visible on mobile */}
           <div className={styles.mobileButtonsContainer}>
             {movie.trailer && (
-              <button 
-                onClick={toggleTrailer} 
+              <button
+                onClick={toggleTrailer}
                 className={styles.mobileTrailerButton}
               >
                 Trailer
               </button>
             )}
-            <button 
-              onClick={toggleDetail} 
+            <button
+              onClick={toggleDetail}
               className={styles.mobileDetailButton}
             >
               Details
             </button>
           </div>
-          
+
           {/* Main Action Button */}
           <button
             onClick={handleBookingClick}
@@ -198,11 +188,21 @@ const MovieCard = ({ movie }: MovieCardProps) => {
       {showDetail && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContainer}>
-            <button 
-              onClick={toggleDetail} 
-              className={styles.modalCloseButton}
+            <button
+              onClick={toggleDetail}
+              className="fixed z-[9999] flex items-center justify-center  backdrop-blur-sm  text-white hover:text-pink-500  transition-all duration-300   hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointer
+    w-10 h-10 top-2 right-1
+    sm:w-30 sm:h-30 sm:top-1 sm:right-1 
+    lg:w-10 lg:h-10 lg:top-1 lg:right-1"
+              aria-label="Close movie details"
             >
-              ×
+              <X
+                className="
+                
+    w-5 h-5
+    sm:w-30 sm:h-30 
+    lg:w-4 lg:h-4"
+              />
             </button>
             <MovieDetail movieId={movie.id.toString()} />
           </div>
@@ -215,9 +215,18 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           <div className={styles.trailerModalContainer}>
             <button
               onClick={() => setShowTrailer(false)}
-              className={styles.trailerCloseButton}
+              className="fixed z-[9999] flex items-center justify-center  backdrop-blur-sm  text-white hover:text-pink-500  transition-all duration-300   hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointer
+    w-10 h-10 top-3 right-3
+    sm:w-10 sm:h-10 sm:top-4 sm:right-4 sm:hover:text-pink-600
+    lg:w-10 lg:h-10 lg:top-2 lg:right-2 hover:animate-spin"
+              aria-label="Close movie details"
             >
-              ×
+              <X
+                className="
+      w-14 h-14 
+   sm:w-14 sm:h-14 sm:hover:text-pink-600
+    lg:w-14 lg:h-14"
+              />
             </button>
             <iframe
               src={getEmbedUrl(movie.trailer)}
@@ -231,10 +240,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
 
       {/* Movie Schedule Modal */}
       {showSchedule && (
-        <MovieSchedule
-          movie={movie}
-          onClose={() => setShowSchedule(false)}
-        />
+        <MovieSchedule movie={movie} onClose={() => setShowSchedule(false)} />
       )}
     </>
   );
