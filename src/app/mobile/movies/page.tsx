@@ -166,7 +166,7 @@ export default function MobileMoviesPage() {
     if (currentIndex < displayMovies.length - 1 && !isTransitioning) {
       setIsTransitioning(true);
       setCurrentIndex(prev => prev + 1);
-      setTimeout(() => setIsTransitioning(false), 300);
+      setTimeout(() => setIsTransitioning(false), 800);
     }
   };
 
@@ -174,7 +174,7 @@ export default function MobileMoviesPage() {
     if (currentIndex > 0 && !isTransitioning) {
       setIsTransitioning(true);
       setCurrentIndex(prev => prev - 1);
-      setTimeout(() => setIsTransitioning(false), 300);
+      setTimeout(() => setIsTransitioning(false), 800);
     }
   };
 
@@ -313,7 +313,7 @@ export default function MobileMoviesPage() {
                 return (
                   <div
                     key={movie.id}
-                    className={`absolute transition-all duration-500 ease-out ${
+                    className={`absolute transition-all duration-800 ease-in-out transform-gpu ${
                       isActive 
                         ? 'z-20 scale-100 opacity-100' 
                         : isLeft 
@@ -327,11 +327,12 @@ export default function MobileMoviesPage() {
                           ? 'translateX(-120%) scale(0.75)' 
                           : 'translateX(120%) scale(0.75)',
                       filter: isActive ? 'none' : 'blur(2px)',
-                      pointerEvents: isActive ? 'auto' : 'none'
+                      pointerEvents: isActive ? 'auto' : 'none',
+                      willChange: 'transform, opacity, filter'
                     }}
                   >
                     {/* Movie Card */}
-                    <div className={`w-64 bg-red-900 rounded-xl overflow-hidden shadow-xl transition-transform duration-300 ${isActive ? 'shadow-2xl shadow-red-600/20 hover:scale-105' : ''}`}>
+                    <div className={`w-64 bg-red-900 rounded-xl overflow-hidden shadow-xl transition-all duration-500 ease-in-out transform-gpu ${isActive ? 'shadow-2xl shadow-red-600/20 hover:scale-105' : ''}`}>
                       {/* Header */}
                       <div className="py-3 px-4 bg-red-800">
                         <h3 className="text-base font-bold text-white">{movie.name}</h3>
@@ -409,12 +410,12 @@ export default function MobileMoviesPage() {
                 onClick={() => {
                   setIsTransitioning(true);
                   setCurrentIndex(index);
-                  setTimeout(() => setIsTransitioning(false), 300);
+                  setTimeout(() => setIsTransitioning(false), 800);
                 }}
-                className={`h-2 rounded-full transition-all duration-300 ${
+                className={`h-2 rounded-full transition-all duration-500 ease-in-out transform-gpu ${
                   index === currentIndex 
-                    ? 'bg-red-600 w-6' 
-                    : 'bg-gray-600 hover:bg-gray-500 w-2'
+                    ? 'bg-red-600 w-6 scale-110' 
+                    : 'bg-gray-600 hover:bg-gray-500 w-2 hover:scale-125'
                 }`}
               />
             ))}
@@ -423,4 +424,4 @@ export default function MobileMoviesPage() {
       </div>
     </div>
   );
-} 
+}

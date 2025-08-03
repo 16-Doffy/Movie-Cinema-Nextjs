@@ -296,7 +296,7 @@ export function FeaturedMoviesSection() {
       setCurrentIndex((prevIndex) => 
         prevIndex + moviesPerPage >= movies.length ? 0 : prevIndex + moviesPerPage
       );
-    }, 10000); // Change slide every 10 seconds
+    }, 5000); // Change slide every 5 seconds
 
     return () => clearInterval(interval);
   }, [isAutoPlaying, loading, movies.length, moviesPerPage, hasOpenModal]);
@@ -410,7 +410,7 @@ export function FeaturedMoviesSection() {
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 transition-transform duration-500 ease-in-out">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 transition-transform duration-800 ease-in-out transform-gpu">
                   {visibleMovies.map((movie) => (
                     <SearchMovieCard key={movie.id} movie={movie} onModalChange={setHasOpenModal} />
                   ))}
