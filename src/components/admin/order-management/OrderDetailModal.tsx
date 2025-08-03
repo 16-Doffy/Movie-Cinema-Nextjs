@@ -165,7 +165,7 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                 </h3>
                 <div className="mb-4 p-3 bg-muted rounded-md">
                   <p className="font-medium text-foreground">
-                    {order.orderDetails[0]?.movie?.name || "Unknown Movie"}
+                    {order.movie?.name || "Unknown Movie"}
                   </p>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
                     <MapPin className="w-4 h-4" />
@@ -173,11 +173,11 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                   </div>
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="w-4 h-4" />
-                    {order.orderDetails[0]?.start_movie_time &&
-                      formatDate(order.orderDetails[0].start_movie_time)}{" "}
+                    {order.schedule?.start_time &&
+                      formatDate(order.schedule?.start_time)}{" "}
                     -{" "}
-                    {order.orderDetails[0]?.end_movie_time &&
-                      formatDate(order.orderDetails[0].end_movie_time)}
+                    {order.schedule?.end_time &&
+                      formatDate(order.schedule?.end_time)}
                   </div>
                 </div>
                 {/* Seats */}
