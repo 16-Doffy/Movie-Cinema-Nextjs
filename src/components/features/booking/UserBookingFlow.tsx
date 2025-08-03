@@ -22,11 +22,13 @@ type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
 interface UserBookingFlowProps {
   initialMovies?: EmployeeBookingMovie[];
   initialProducts?: EmployeeBookingProduct[];
+  preSelectedMovieId?: string;
 }
 
 export function UserBookingFlow({ 
   initialMovies = [], 
-  initialProducts = [] 
+  initialProducts = [],
+  preSelectedMovieId
 }: UserBookingFlowProps) {
   // Sử dụng logic mới (giống admin)
   const booking = useUserBooking(initialMovies, initialProducts);
@@ -48,6 +50,18 @@ export function UserBookingFlow({
     
     loadUserPaymentMethods();
   }, [booking.selectedPaymentMethod]);
+
+  // Tự động chọn phim khi có preSelectedMovieId
+  useEffect(() => {
+    if (preSelectedMovieId && booking.movies.filteredMovies.length > 0) {
+      const movieToSelect = booking.movies.filteredMovies.find(
+        movie => movie.id.toString() === preSelectedMovieId
+      );
+      if (movieToSelect && !booking.movies.selectedMovie) {
+        booking.movies.setSelectedMovie(movieToSelect);
+      }
+    }
+  }, [preSelectedMovieId, booking.movies.filteredMovies, booking.movies.selectedMovie, booking.movies.setSelectedMovie]);
 
   if (!booking || !USER_BOOKING_STEPS) {
     return <div>Loading...</div>;
@@ -157,4 +171,4 @@ export function UserBookingFlow({
       </div>
     </div>
   );
-} 
+}

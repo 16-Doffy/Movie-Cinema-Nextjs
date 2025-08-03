@@ -7,11 +7,15 @@ import { getAllMovies } from "@/api/modules/search";
 import type { MovieSearchResult } from "@/components/features/search/SearchMovie/SearchMovie.types";
 import { ClientOnly } from "@/components/common/ClientOnly";
 import MovieDetail from "@/components/features/search/MovieDetail";
+import MovieSchedule from "@/components/features/search/MovieSchedule/MovieSchedule";
+import { useAuth } from "react-oidc-context";
 
 // Enhanced movie card with trailer, details, and booking buttons
-function SearchMovieCard({ movie }: { movie: MovieSearchResult }) {
+function SearchMovieCard({ movie, onModalChange }: { movie: MovieSearchResult; onModalChange?: (isOpen: boolean) => void }) {
   const [showDetail, setShowDetail] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
+  const [showSchedule, setShowSchedule] = useState(false);
+  const { user } = useAuth();
   
   const validThumbnail = movie.thumbnail?.startsWith("http") || movie.thumbnail?.startsWith("/")
     ? movie.thumbnail
@@ -19,19 +23,33 @@ function SearchMovieCard({ movie }: { movie: MovieSearchResult }) {
 
   const toggleDetail = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setShowDetail(!showDetail);
+    const newShowDetail = !showDetail;
+    setShowDetail(newShowDetail);
     setShowTrailer(false);
+    onModalChange?.(newShowDetail);
   };
 
   const toggleTrailer = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!movie.trailer) return;
-    setShowTrailer(!showTrailer);
+    const newShowTrailer = !showTrailer;
+    setShowTrailer(newShowTrailer);
     setShowDetail(false);
+    onModalChange?.(newShowTrailer);
   };
 
   const handleBookingClick = () => {
-    window.location.href = "/booking";
+    if (!user) {
+      window.location.href = "/register";
+      return;
+    }
+    setShowSchedule(true);
+    onModalChange?.(true);
+  };
+
+  const handleScheduleClose = () => {
+    setShowSchedule(false);
+    onModalChange?.(false);
   };
 
   const getEmbedUrl = (url: string) => {
@@ -216,6 +234,14 @@ function SearchMovieCard({ movie }: { movie: MovieSearchResult }) {
           </div>
         </div>
       )}
+
+      {/* Movie Schedule Modal */}
+      {showSchedule && (
+        <MovieSchedule
+          movie={movie as any}
+          onClose={handleScheduleClose}
+        />
+      )}
     </>
   );
 }
@@ -225,7 +251,10 @@ export function FeaturedMoviesSection() {
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [moviesPerPage, setMoviesPerPage] = useState(4);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [isAutoPlaying] = useState(true);
+  const [hasOpenModal, setHasOpenModal] = useState(false);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
 
   // Responsive movies per page
   useEffect(() => {
@@ -266,16 +295,16 @@ export function FeaturedMoviesSection() {
 
   // Auto-play functionality
   useEffect(() => {
-    if (!isAutoPlaying || loading || movies.length <= moviesPerPage) return;
+    if (!isAutoPlaying || loading || movies.length <= moviesPerPage || hasOpenModal) return;
 
     const interval = setInterval(() => {
       setCurrentIndex((prevIndex) => 
         prevIndex + moviesPerPage >= movies.length ? 0 : prevIndex + moviesPerPage
       );
-    }, 4000); // Change slide every 4 seconds
+    }, 10000); // Change slide every 10 seconds
 
     return () => clearInterval(interval);
-  }, [isAutoPlaying, loading, movies.length, moviesPerPage]);
+  }, [isAutoPlaying, loading, movies.length, moviesPerPage, hasOpenModal]);
 
   const nextSlide = () => {
     setCurrentIndex((prevIndex) => 
@@ -288,6 +317,48 @@ export function FeaturedMoviesSection() {
       prevIndex - moviesPerPage < 0 ? Math.max(0, movies.length - moviesPerPage) : prevIndex - moviesPerPage
     );
   };
+
+  const goToSlide = (slideIndex: number) => {
+    setCurrentIndex(slideIndex * moviesPerPage);
+  };
+
+  // Touch handlers for mobile swipe
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const handleTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > 50;
+    const isRightSwipe = distance < -50;
+
+    if (isLeftSwipe && movies.length > moviesPerPage) {
+      nextSlide();
+    }
+    if (isRightSwipe && movies.length > moviesPerPage) {
+      prevSlide();
+    }
+  };
+
+  // Keyboard navigation
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        prevSlide();
+      } else if (e.key === 'ArrowRight') {
+        nextSlide();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [movies.length, moviesPerPage]);
 
   const visibleMovies = movies.slice(currentIndex, currentIndex + moviesPerPage);
 
@@ -337,31 +408,55 @@ export function FeaturedMoviesSection() {
               ))}
             </div>
           ) : (
-            <div 
-              className="relative"
-              onMouseEnter={() => setIsAutoPlaying(false)}
-              onMouseLeave={() => setIsAutoPlaying(true)}
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                {visibleMovies.map((movie) => (
-                  <SearchMovieCard key={movie.id} movie={movie} />
-                ))}
+            <div className="relative">
+              <div 
+                className="overflow-hidden"
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 transition-transform duration-500 ease-in-out">
+                  {visibleMovies.map((movie) => (
+                    <SearchMovieCard key={movie.id} movie={movie} onModalChange={setHasOpenModal} />
+                  ))}
+                </div>
               </div>
 
               {movies.length > moviesPerPage && (
                 <>
+                  {/* Navigation Buttons */}
                   <button
                     onClick={prevSlide}
-                    className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-2 sm:-translate-x-4 bg-primary/20 hover:bg-primary/30 text-primary rounded-full p-1.5 sm:p-2 transition-all duration-300 backdrop-blur-sm"
+                    className="absolute left-0 top-1/2 transform -translate-y-1/2 -translate-x-2 sm:-translate-x-4 bg-primary/20 hover:bg-primary/30 text-primary rounded-full p-2 sm:p-3 transition-all duration-300 backdrop-blur-sm border border-primary/20 shadow-lg hover:shadow-xl hover:scale-110 z-10"
+                    aria-label="Previous movies"
                   >
                     <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
                   </button>
                   <button
                     onClick={nextSlide}
-                    className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-2 sm:translate-x-4 bg-primary/20 hover:bg-primary/30 text-primary rounded-full p-1.5 sm:p-2 transition-all duration-300 backdrop-blur-sm"
+                    className="absolute right-0 top-1/2 transform -translate-y-1/2 translate-x-2 sm:translate-x-4 bg-primary/20 hover:bg-primary/30 text-primary rounded-full p-2 sm:p-3 transition-all duration-300 backdrop-blur-sm border border-primary/20 shadow-lg hover:shadow-xl hover:scale-110 z-10"
+                    aria-label="Next movies"
                   >
                     <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
                   </button>
+
+                  {/* Slide Indicators */}
+                  <div className="flex justify-center mt-6 sm:mt-8 space-x-2">
+                    {Array.from({ length: Math.ceil(movies.length / moviesPerPage) }).map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => goToSlide(index)}
+                        className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${
+                          Math.floor(currentIndex / moviesPerPage) === index
+                            ? 'bg-primary scale-125 shadow-lg'
+                            : 'bg-primary/30 hover:bg-primary/50'
+                        }`}
+                        aria-label={`Go to slide ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+
+
                 </>
               )}
             </div>

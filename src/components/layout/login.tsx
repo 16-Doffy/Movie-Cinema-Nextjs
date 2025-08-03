@@ -16,6 +16,53 @@ import Spinner from "../common/Spinner";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
 import Image from "next/image";
 
+// Mobile User Avatar - chỉ chuyển hướng đến profile
+export function MobileUserAvatar() {
+  const auth = useAuth();
+  const profile = auth.user?.profile;
+  const picture = profile?.picture ?? "/icon.svg";
+
+  if (auth.isLoading) {
+    return (
+      <div className="flex items-center justify-center w-8 h-8">
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (!auth.isAuthenticated || !profile) {
+    return (
+      <button
+        onClick={() => auth.signinRedirect()}
+        className="rounded-xl px-3 py-1.5 text-sm bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 relative overflow-hidden group"
+      >
+        <span className="relative z-10">Sign in</span>
+        <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+      </button>
+    );
+  }
+
+  return (
+    <Link href="/userprofile">
+      <Button
+        variant="ghost"
+        className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
+      >
+        <Image
+          src={picture || "/icon.svg"}
+          onError={(e) => {
+            (e.currentTarget as HTMLImageElement).src = "/icon.svg";
+          }}
+          alt={profile.name || "User"}
+          width={32}
+          height={32}
+          className="rounded-full object-cover"
+        />
+      </Button>
+    </Link>
+  );
+}
+
 export default function UserMenu() {
   const auth = useAuth();
   const profile = auth.user?.profile;
@@ -86,10 +133,6 @@ export default function UserMenu() {
         align="end"
         className="w-52 glass-effect-strong border border-border/30 shadow-xl"
       >
-        <div className="px-3 py-2 font-semibold text-sm text-muted-foreground truncate max-w-[180px]">
-          {profile.name || "User"}
-        </div>
-
         {role === 2 || role === 3 ? (
           <DropdownMenuItem asChild>
             <Link
