@@ -134,11 +134,10 @@ const getSeatTypeStyle = (seatType?: any) => {
 
 function getSeatColor(status: string) {
   switch (status) {
-    case "selected": 
-    case "user-held": return "#2563eb";
-    case "held": return "#d97706";
-    case "occupied": return "#ef4444";
-    default: return "#22c55e";
+    case "selected": return "#2563eb"; // Blue for selected seats
+    case "held": return "#d97706"; // Orange for held by others
+    case "occupied": return "#ef4444"; // Red for sold seats
+    default: return "#22c55e"; // Green for available
   }
 }
 
@@ -153,11 +152,39 @@ export function SeatSelection({
   onBack,
   onNext,
 }: SeatSelectionProps) {
+  // Debug props
+  console.log('SeatSelection props:', {
+    selectedSeats: selectedSeats.map(s => s.id),
+    userHeldSeats,
+    heldSeats
+  });
   const getSeatStatus = (seat: any) => {
-    if (selectedSeats.some(s => s.id === seat.id)) return 'selected';
-    if (userHeldSeats?.includes(seat.id)) return 'user-held';
-    if (heldSeats.includes(seat.id)) return 'held';
-    if (seat.is_occupied) return 'occupied';
+    console.log('=== getSeatStatus for seat', seat.id, '===');
+    console.log('Seat status from API:', seat.status);
+    console.log('Is in selectedSeats:', selectedSeats.some(s => s.id === seat.id));
+    console.log('Is in userHeldSeats:', userHeldSeats?.includes(seat.id));
+    console.log('Is in heldSeats:', heldSeats.includes(seat.id));
+    
+    // Kiểm tra occupied trước tiên - không thể chọn ghế đã bán
+    if (seat.status === 'occupied' || seat.is_occupied) {
+      console.log('Seat', seat.id, 'is occupied');
+      return 'occupied';
+    }
+    
+    // Kiểm tra selected - ghế user đã chọn (ưu tiên cao nhất)
+    if (selectedSeats.some(s => s.id === seat.id)) {
+      console.log('Seat', seat.id, 'is selected - found in selectedSeats');
+      return 'selected';
+    }
+    
+    // Kiểm tra held - ghế người khác đang giữ
+    if (heldSeats.includes(seat.id) && !userHeldSeats?.includes(seat.id)) {
+      console.log('Seat', seat.id, 'is held by others');
+      return 'held';
+    }
+    
+    // Còn lại là available
+    console.log('Seat', seat.id, 'is available');
     return 'available';
   };
 
@@ -175,53 +202,55 @@ export function SeatSelection({
   const cols = Array.from(colSet).sort((a, b) => a - b);
 
   return (
-    <div className="flex flex-col items-center w-full h-full max-h-screen overflow-hidden bg-background">
-      {/* Header */}
-      <div className="flex items-center justify-between w-full max-w-3xl mb-4 sm:mb-6 px-4">
-        <h2 className="text-lg sm:text-2xl font-bold text-foreground">Chọn Ghế</h2>
-        <div className="flex gap-1 sm:gap-2">
-          <Button variant="outline" onClick={onBack} className="text-xs sm:text-sm px-2 sm:px-4">
-            <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-            Quay lại
-          </Button>
-          {canProceed && (
-            <Button onClick={onAddToCart} className="text-xs sm:text-sm px-2 sm:px-4">
-              Thêm vào giỏ
-              <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2" />
+    <div className="flex flex-col lg:flex-row w-full h-full max-h-screen overflow-hidden bg-background">
+      {/* Left Side - Seat Selection */}
+      <div className="flex-1 flex flex-col items-center lg:pr-4">
+        {/* Header */}
+        <div className="flex items-center justify-between w-full max-w-3xl mb-4 sm:mb-6 px-4">
+          <h2 className="text-lg sm:text-2xl font-bold text-foreground">Chọn Ghế</h2>
+          <div className="flex gap-1 sm:gap-2">
+            <Button variant="outline" onClick={onBack} className="text-xs sm:text-sm px-2 sm:px-4">
+              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              Quay lại
             </Button>
-          )}
+            {canProceed && (
+              <Button onClick={onAddToCart} className="text-xs sm:text-sm px-2 sm:px-4">
+                Thêm vào giỏ
+                <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2" />
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Seat Legend */}
-      <div className="w-full px-4 mb-3 sm:mb-4">
-        <SeatLegend seatTypes={Array.from(
-          new Set(seats.map(seat => seat.seat_type?.seat_type_name).filter(Boolean))
-        ).map(typeName => {
-          const seatWithType = seats.find(seat => seat.seat_type?.seat_type_name === typeName);
-          return {
-            id: (seatWithType?.seat_type?.id || typeName || 'unknown').toString(),
-            seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Tiêu chuẩn',
-            seat_type_price: seatWithType?.seat_type?.seat_type_price || "45000"
-          };
-        })} />
-      </div>
-
-      {/* Screen */}
-      <div className="w-full flex flex-col items-center mb-4 sm:mb-6">
-        <div className="w-2/3 md:w-1/2 h-2 sm:h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-1 sm:mb-2"></div>
-        <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">MÀN HÌNH</div>
-      </div>
-
-      {/* Seat Grid Container */}
-      <div className="flex flex-col items-center w-full max-w-4xl px-4 flex-1 overflow-hidden">
-        {/* Scroll indicator for mobile only */}
-        <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
-          ← Kéo ngang/dọc để xem thêm ghế →
+        {/* Seat Legend */}
+        <div className="w-full px-4 mb-3 sm:mb-4">
+          <SeatLegend seatTypes={Array.from(
+            new Set(seats.map(seat => seat.seat_type?.seat_type_name).filter(Boolean))
+          ).map(typeName => {
+            const seatWithType = seats.find(seat => seat.seat_type?.seat_type_name === typeName);
+            return {
+              id: (seatWithType?.seat_type?.id || typeName || 'unknown').toString(),
+              seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Tiêu chuẩn',
+              seat_type_price: seatWithType?.seat_type?.seat_type_price || "45000"
+            };
+          })} />
         </div>
-        
-        {/* Main seat grid with scroll - Mobile only */}
-        <div className="w-full h-96 sm:h-auto max-h-96 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
+
+        {/* Screen */}
+        <div className="w-full flex flex-col items-center mb-4 sm:mb-6">
+          <div className="w-2/3 md:w-1/2 h-2 sm:h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-1 sm:mb-2"></div>
+          <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">MÀN HÌNH</div>
+        </div>
+
+        {/* Seat Grid Container */}
+        <div className="flex flex-col items-center w-full max-w-4xl px-4 flex-1 overflow-hidden">
+          {/* Scroll indicator for mobile only */}
+          <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
+            ← Kéo ngang/dọc để xem thêm ghế →
+          </div>
+          
+          {/* Main seat grid with scroll - Mobile only */}
+          <div className="w-full h-96 sm:h-auto max-h-96 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
           <div className="flex flex-col items-center gap-1 sm:gap-2 min-w-max py-4 px-2">
             {/* Row legends */}
             <div className="flex items-center gap-1 sm:gap-4 w-full justify-center">
@@ -266,11 +295,25 @@ export function SeatSelection({
                           key={seat.id}
                           className="focus:outline-none relative group"
                           onClick={() => {
-                            if (seatStatus === 'occupied') return;
+                            console.log('=== Seat Click ===');
+                            console.log('Seat ID:', seat.id);
+                            console.log('Seat Status:', seatStatus);
+                            console.log('Is Selected:', selectedSeats.some(s => s.id === seat.id));
+                            
+                            // Không cho phép click ghế đã bán
+                            if (seatStatus === 'occupied') {
+                              alert('Ghế này đã được bán và không thể chọn.');
+                              return;
+                            }
+                            
+                            // Không cho phép click ghế người khác đang giữ
                             if (seatStatus === 'held') {
                               alert('Ghế này đang được người khác giữ và không thể chọn.');
                               return;
                             }
+                            
+                            // Cho phép click ghế available hoặc selected (để bỏ chọn)
+                            console.log('Calling onSeatClick for seat:', seat.id);
                             onSeatClick(seat);
                           }}
                           title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
@@ -337,9 +380,12 @@ export function SeatSelection({
           </div>
         </div>
       </div>
+    </div>
 
-              {/* Selected Seats Summary - Improved Design */}
-        <div className="mt-4 sm:mt-8 w-full max-w-2xl">
+    {/* Right Side - Selected Seats Summary */}
+    <div className="w-full lg:w-80 xl:w-96 lg:border-l lg:border-border/50 lg:pl-4 lg:pr-4">
+      {/* Selected Seats Summary - Improved Design */}
+      <div className="w-full">
           {selectedSeats.length > 0 ? (
             <Card className="border-2 border-primary/20 shadow-lg">
               <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 to-primary/10">
@@ -436,6 +482,7 @@ export function SeatSelection({
             </Card>
           )}
         </div>
+      </div>
     </div>
   );
 } 

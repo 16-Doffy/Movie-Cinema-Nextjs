@@ -194,7 +194,7 @@ export interface UserFilters {
   dateTo?: string;
   page?: number;
   limit?: number;
-  sortBy?: "lastLoginAt" | "email" | "fullName";
+  sortBy?: "email" | "fullName" | "score";
   sortOrder?: "asc" | "desc";
 }
 

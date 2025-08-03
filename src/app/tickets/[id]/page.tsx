@@ -15,7 +15,7 @@ type Ticket = {
 };
 
 type TicketPageProps = {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 };
 
 function mapOrderToTicket(order: OrderResponse): Ticket {
@@ -33,8 +33,8 @@ function mapOrderToTicket(order: OrderResponse): Ticket {
 }
 
 export default function TicketPage({ params }: TicketPageProps) {
-  const { id } = params;
-  const [ticket, setTicket] = useState < Ticket | null > (null);
+  const { id } = React.use(params);
+  const [ticket, setTicket] = useState<Ticket | null>(null);
 
   useEffect(() => {
     getOrderByOrderId(id).then((data) => {
@@ -53,10 +53,10 @@ export default function TicketPage({ params }: TicketPageProps) {
   return (
     <div className="min-h-screen bg-background py-8 md:py-12">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-bold text-center mb-2 text-foreground">
+      <h1 className="text-2xl md:text-4xl font-extrabold text-center mb-2 text-[#ff1667] drop-shadow-lg tracking-wide">
           Your Order Details
         </h1>
-        <p className="text-muted-foreground text-center mb-8">
+      <p className="text-muted-foreground text-center mb-8 text-sm md:text-base">
           Please keep this ticket for your reference
         </p>
         <TicketCard ticket={ticket} />

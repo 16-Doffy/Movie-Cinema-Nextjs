@@ -49,6 +49,11 @@ export const authApi = {
         secure: true,
       });
 
+      Cookies.set("userId", profile.sub, {
+        path: "/",
+        secure: true,
+      });
+
       Cookies.set(TOKEN_KEYS.REFRESH, data.token.refresh_token, {
         path: "/",
         secure: true,
@@ -66,10 +71,10 @@ export const authApi = {
         sessionStorage.setItem("hasRedirected", "true");
       }
 
-      console.log("✅ User data:", userData);
-      console.log("✅ Access token:", data.token.access_token);
-      console.log("✅ Refresh token:", data.token.refresh_token);
-      console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
+      // console.log("✅ User data:", userData);
+      // console.log("✅ Access token:", data.token.access_token);
+      // console.log("✅ Refresh token:", data.token.refresh_token);
+      // console.log("✅ Bearer set:", `Bearer ${data.token.access_token}`);
       return data;
     } catch (error: any) {
       console.error("❌", AUTH_ERRORS.LOGIN_FAILED, error);

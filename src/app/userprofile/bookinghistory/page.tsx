@@ -1,124 +1,130 @@
-// import BookingHistoryClient from './BookingHistoryClient';
-
-// Force dynamic rendering to avoid NextRouter error
-// export const dynamic = 'force-dynamic';
 "use client";
 
 import Image from 'next/image';
-import {  Film, Sparkles, Star } from 'lucide-react';
+import { Film, Sparkles, Star, Clock, Calendar, DollarSign, Ticket, CreditCard } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Sidebar } from '@/components/layout/Sidebar'; 
-import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard"; // Import TicketCard component
-// import { FilterDropdown } from "@/components/ui/Dropdown";
-import BackButton from "@/components/common/BackButton"; // Import BackButtonProps type
-import Button from "@/components/common/Button"; // Import Button component
+import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard";
+import BackButton from "@/components/common/BackButton";
+import Button from "@/components/common/Button";
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
 import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
-import { date } from 'zod';
-import { useRef } from 'react';
 import Link from 'next/link';
-import { userProfileStyles as styles } from '../../../components/features/users/UserProfile/UserProfile.styles';
-
-
+import RepaymentModal from '@/components/features/booking/RepaymentModal';
+import RepaymentNotAllowedModal from '@/components/features/booking/RepaymentNotAllowedModal';
 
 const splitDateTime = (isoString: string): { date: string; time: string } => {
   if (!isoString || typeof isoString !== 'string' || !isoString.includes("T")) {
     return { date: "Invalid Date", time: "" };
   }
 
-  const [datePart, timePart] = isoString.split("T"); // e.g., "2025-07-08", "09:13:00.000Z"
-  const [year, month, day] = datePart.split("-");     // "2025", "07", "08"
-  const formattedDate = `${day}/${month}/${year}`;    // "08/07/2025"
-  const time = timePart?.substring(0, 5) ?? "";        // "09:13"
+  const [datePart, timePart] = isoString.split("T");
+  const [year, month, day] = datePart.split("-");
+  const formattedDate = `${day}/${month}/${year}`;
+  const time = timePart?.substring(0, 5) ?? "";
 
   return { date: formattedDate, time };
 };
+
 export { splitDateTime };
 
 export default function BookingHistoryPage() {
-  // const [isSidebarOpen, setIsSidebarOpen] = useState(false);// for side bar use
   const router = useRouter();
   const [ticketHistory, setTicketHistory] = useState<OrderHistory[]>([]);
   const [userScore, setTotalScore] = useState<number | null>(null);
-  // const [activeTab, setActiveTab] = useState<'upcoming' | 'expired'>('upcoming');
-  // const [activeView, setActiveView] = useState<'ticket' | 'point'>('ticket');
-  type TabOption = 'history';
-  type HistorySubTab = 'upcoming' | 'expired';
+  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
+  const itemsPerPage = 6;
+  const [repaymentModal, setRepaymentModal] = useState<{ isOpen: boolean; order: any }>({
+    isOpen: false,
+    order: null
+  });
+  const [notAllowedModal, setNotAllowedModal] = useState<{ isOpen: boolean; orderStatus: string }>({
+    isOpen: false,
+    orderStatus: ''
+  });
 
-  const [activeTab, setActiveTab] = useState<TabOption>('history');
-  
-  const [isSidebarOpen,] = useState(true);
-  
+  const handleClick = (id: string) => {
+    router.push(`/tickets/${id}`);
+  };
 
+  const handleRepayment = (order: any) => {
+    console.log('=== REPAYMENT ORDER DEBUG ===');
+    console.log('Order being passed to modal:', order);
+    console.log('Order schedule_id:', order.schedule_id);
+    console.log('Order schedule:', order.schedule);
+    
+    if (order.status.toLowerCase() === 'pending') {
+      setRepaymentModal({ isOpen: true, order });
+    } else {
+      setNotAllowedModal({ isOpen: true, orderStatus: order.status });
+    }
+  };
 
-//   const sidebarLinks = [
-//   { name: 'Profile', href: '/userprofile', isActive: activePath === '/userprofile' },
-//   { name: 'Booking History', href: '/userprofile/bookinghistory', isActive: activePath === '/userprofile/bookinghistory' },
-//   { name: 'Score History', href: '/userprofile/scorehistory', isActive: activePath === '/userprofile/scorehistory' },// for later use
-// ];
+  const closeRepaymentModal = () => {
+    setRepaymentModal({ isOpen: false, order: null });
+  };
 
+  const closeNotAllowedModal = () => {
+    setNotAllowedModal({ isOpen: false, orderStatus: '' });
+  };
 
-//for api bug fix
-// interface DecodedToken {
-//   account_id: string;
-//   username: string;
-//   role_id: number;
-//   iat: number;
-//   exp: number;
-// }
-  
-const handleClick = (id: string) => {
-  // console.log('Navigating to:', `/tickets/${id}`); // for debugging
-  router.push(`/tickets/${id}`);
-}; 
+  const handleRepaymentSuccess = () => {
+    // Refresh the current tab data
+    fetchTickets(historyTab, currentPage);
+    closeRepaymentModal();
+    toast.success('Thanh toán thành công!');
+  };
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
 
-const now = new Date(); // Current date and time
+    const t = Cookies.get('accessToken');
+    if (!t) {
+      toast.error('Vui lòng đăng nhập để xem thông tin');
+      return;
+    }
 
-const [token, setToken] = useState<string | null>(null);
-const [isLoading, setIsLoading] = useState(false);
+    setToken(t);
+  }, []);
 
-const [currentPage, setCurrentPage] = useState(1);
-const [totalPages, setTotalPages] = useState(1);
-const itemsPerPage = 3; // Changed to 7 to match your API example
+  useEffect(() => {
+    if (!token) return;
 
-const [ticketPage, setTicketPage] = useState(1); // for score history API
-const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
+    const fetchProfile = async () => {
+      try {
+        const res = await fetch(`https://benestjs-production-shu.up.railway.app/profile`, {
+          method: 'GET',
+          headers: {
+            accept: '*/*',
+            Authorization: `Bearer ${token}`,
+          },
+        });
 
-// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
+        const data = await res.json();
+        setTotalScore(data.score ?? 0);
+      } catch (err) {
+        console.error('Failed to fetch profile', err);
+      }
+    };
 
+    fetchProfile();
+  }, [token]);
 
-// const upcomingTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) > now);
-// const expiredTickets = ticketHistory.filter(ticket => new Date(ticket.rawDate) <= now);
+  const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number = 1) => {
+    if (!token) return;
 
-// const isUpcomingEmpty = upcomingTickets.length === 0;
-// const isExpiredEmpty = expiredTickets.length === 0;
-
-// const filteredTickets = historyTab === 'upcoming' ? upcomingTickets : expiredTickets;
-
-
-
-useEffect(() => {
-  if (typeof window === 'undefined') return;
-
-  const t = Cookies.get('accessToken');
-  if (!t) {
-    toast.error('Vui lòng đăng nhập để xem thông tin');
-    return;
-  }
-
-  setToken(t);
-}, []);
-
-useEffect(() => {
-  if (!token) return;
-
-  const fetchProfile = async () => {
     try {
-      const res = await fetch(`https://benestjs-production.up.railway.app/profile`, {
+      setIsLoading(true);
+
+      const url = `https://benestjs-production-shu.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
+
+      const res = await fetch(url, {
         method: 'GET',
         headers: {
           accept: '*/*',
@@ -126,336 +132,337 @@ useEffect(() => {
         },
       });
 
+      if (!res.ok) {
+        throw new Error(`HTTP error! status: ${res.status}`);
+      }
+
       const data = await res.json();
-      setTotalScore(data.score ?? 0);
+      
+      setCurrentPage(data.meta.page);
+      setTotalPages(data.meta.totalPages);
+
+      const pointRes = await fetch(
+        `https://benestjs-production-shu.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+        {
+          method: 'GET',
+          headers: {
+            accept: '*/*',
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const pointData = await pointRes.json();
+      const pointMap = new Map(
+        pointData.data.map((point: any) => [
+          point.order?.id, 
+          {
+            scoreChange: point.score_change,
+            exchangePoints: point.order?.promotion?.exchange
+          }
+        ])
+      );
+
+      const mapped = data.data.map((order: any) => {
+        const pointInfo = pointMap.get(order.id) as { scoreChange?: number; exchangePoints?: number } | undefined;
+        return {
+          id: order.id,
+          date: splitDateTime(order.schedule?.start_time).date,
+          startTime: splitDateTime(order.schedule?.start_time).time,
+          endTime: splitDateTime(order.schedule?.end_time).time,
+          rawDate: order.schedule?.start_time,
+          price: parseFloat(order.total_prices),
+          promotion: order.promotion?.title ?? '',
+          movieName: order.movie?.name ?? 'Unknown',
+          status: order.status,
+          score: pointInfo?.scoreChange?.toString() ?? '0',
+          exchangePoints: pointInfo?.exchangePoints ?? 0,
+          // Add schedule information for repayment
+          schedule_id: order.schedule?.id,
+          schedule: order.schedule,
+          total_prices: order.total_prices,
+          promotion_id: order.promotion?.id,
+          customer_id: order.customer_id,
+          seats: order.seats || [],
+          products: order.products || [],
+        };
+      });
+
+      setTicketHistory(mapped);
     } catch (err) {
-      console.error('Failed to fetch profile', err);
+      console.error(`Failed to load ${type} tickets:`, err);
+      toast.error('Failed to load tickets. Please try again.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  fetchProfile();
-}, [token]);
+  useEffect(() => {
+    if (!token) return;
+    fetchTickets(historyTab, 1);
+  }, [token, historyTab]);
 
-
-const fetchTickets = async (type: 'pending' | 'success' | 'failed', page: number = 1) => {
-  if (!token) return;
-
-  try {
-    setIsLoading(true);
-
-    const url = `https://benestjs-production.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
-
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: {
-        accept: '*/*',
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.ok) {
-      throw new Error(`HTTP error! status: ${res.status}`);
+  const getStatusIcon = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return <Clock className="w-4 h-4" />;
+      case 'success':
+        return <Ticket className="w-4 h-4" />;
+      case 'failed':
+        return <Star className="w-4 h-4" />;
+      default:
+        return <Calendar className="w-4 h-4" />;
     }
+  };
 
-    const data = await res.json();
-    
-    // Update pagination info
-    setCurrentPage(data.meta.page);
-    setTotalPages(data.meta.totalPages);
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+      case 'success':
+        return 'bg-green-500/20 text-green-400 border-green-500/30';
+      case 'failed':
+        return 'bg-red-500/20 text-red-400 border-red-500/30';
+      default:
+        return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+    }
+  };
 
-    // Fetch point history
-    const pointRes = await fetch(
-      `https://benestjs-production.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
-      {
-        method: 'GET',
-        headers: {
-          accept: '*/*',
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    const pointData = await pointRes.json();
-    const pointMap = new Map(
-      pointData.data.map((point: any) => [
-        point.order?.id, 
-        {
-          scoreChange: point.score_change,
-          exchangePoints: point.order?.promotion?.exchange
-        }
-      ])
-    );
-
-    // const mapped = data.data.map((order: any) => ({
-    //   id: order.id,
-    //   date: splitDateTime(order.schedule?.start_time).date,
-    //   startTime: splitDateTime(order.schedule?.start_time).time,
-    //   endTime: splitDateTime(order.schedule?.end_time).time,
-    //   rawDate: order.schedule?.start_time,
-    //   price: parseFloat(order.total_prices),
-    //   score: Math.floor(parseFloat(order.total_prices) / 1000),
-    //   promotion: order.promotion?.title ?? '',
-    //   movieName: order.movie?.name ?? 'Unknown',
-    //   status: order.status,
-    //   scoreChange: pointMap.get(order.id),
-    // }));
-    const mapped = data.data.map((order: any) => {
-    const pointInfo = pointMap.get(order.id) as { scoreChange?: number; exchangePoints?: number } | undefined;
-    return {
-      id: order.id,
-      date: splitDateTime(order.schedule?.start_time).date,
-      startTime: splitDateTime(order.schedule?.start_time).time,
-      endTime: splitDateTime(order.schedule?.end_time).time,
-      rawDate: order.schedule?.start_time,
-      price: parseFloat(order.total_prices),
-      // score: Math.floor(parseFloat(order.total_prices) / 1000),
-      promotion: order.promotion?.title ?? '',
-      movieName: order.movie?.name ?? 'Unknown',
-      status: order.status,
-      score: pointInfo?.scoreChange?.toString() ?? '0',
-      exchangePoints: pointInfo?.exchangePoints ?? 0,
-    };
-  });
-
-    setTicketHistory(mapped);
-  } catch (err) {
-    console.error(`Failed to load ${type} tickets:`, err);
-    toast.error('Failed to load tickets. Please try again.');
-  } finally {
-    setIsLoading(false);
-  }
-};
-
-
-
-useEffect(() => {
-  if (!token) return;
-  fetchTickets(historyTab, 1); // Reset to page 1 when tab changes
-}, [token, historyTab]); // Add historyTab as dependency
-    
   return (
-    
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-red-900 to-black">
+      {/* Background Effects */}
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.1)_1px,transparent_0)] bg-[length:20px_20px]"></div>
+      <div className="absolute inset-0 bg-gradient-to-r from-transparent via-red-500/5 to-transparent"></div>
 
-    
-    <div className="min-h-screen relative overflow-hidden center bg-gradient-to-br from-primary/8 via-background to-primary/12">
-      {/* Enhanced Background Patterns */}
-      <div className="absolute inset-0 bg-cinema-pattern opacity-60 animate-bubble-shift"></div>
-      <div className="absolute inset-0 bg-constellation-pattern opacity-10"></div>
+      <div className="relative container mx-auto px-4 py-4 sm:py-8">
+        {/* Header Section */}
+        <div className="text-center mb-8 sm:mb-12">
+          <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-red-600 to-red-800 rounded-full mb-4 sm:mb-6 shadow-2xl">
+            <Image
+              src="/Logo.png"
+              alt="TixCiné"
+              width={32}
+              height={32}
+              className="object-contain sm:w-12 sm:h-12"
+            />
+          </div>
+          
+          <h1 className="text-2xl sm:text-4xl font-bold text-white mb-4 bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
+            Booking History
+          </h1>
+          
+          <div className="flex items-center justify-center space-x-4 mb-6 sm:mb-8">
+            <div className="flex items-center space-x-2 bg-black/40 backdrop-blur-sm rounded-full px-3 py-2 sm:px-4 sm:py-2 border border-red-500/30">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-red-400" />
+              <span className="text-white font-semibold text-sm sm:text-base">Score: {userScore || 0}</span>
+            </div>
+          </div>
+        </div>
 
-      {/* Floating Elements - Hidden on mobile */}
-      <div className="hidden md:block">
-        <div className="absolute top-20 right-20 glass-effect rounded-full p-4 text-primary/30 animate-bubble-float">
-          <Film className="h-16 w-16" />
-        </div>
-        <div className="absolute bottom-32 left-16 glass-effect rounded-full p-3 text-muted-foreground/30 animate-bubble-float animation-delay-300">
-          <Star className="h-12 w-12" />
-        </div>
-        <div className="absolute top-1/3 left-10 glass-effect rounded-full p-2 text-primary/25 animate-bubble-pulse animation-delay-500">
-          <Sparkles className="h-10 w-10" />
-        </div>
-      </div>
-
-      <div className="container mx-auto px-4 py-4 md:py-8 relative">
-  {/* Logo Section */}
-  <div className="text-center mb-6 md:mb-8">
-    <div className="inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 glass-effect-ultra rounded-full mb-4 md:mb-6 border border-primary/30 animate-bubble-pulse shadow-xl">
-      <Image
-        src="/Logo.png"
-        alt="TixCiné"
-        width={48}
-        height={48}
-        className="object-contain md:w-[60px] md:h-[60px]"
-      />
-    </div>
-    <h4 className="text-2xl md:text-3xl font-bold text-foreground mb-8 md:mb-8">
-      User Score: {userScore}
-    </h4>
-    <div className="flex flex-col gap-4 mb-6">      
-        {activeTab === 'history' && (
-          <div className="flex justify-center">
-            <div className="w-full max-w-md flex rounded-full overflow-hidden shadow-md">
-              <div className="w-1/3">
-                <Button
-                  onClick={() => setHistoryTab('pending')}
-                  highlighted={historyTab === 'pending'}
-                  size="order"
+        {/* Navigation Tabs */}
+        <div className="flex justify-center mb-6 sm:mb-8">
+          <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-1 border border-red-500/30 w-full max-w-md">
+            <div className="flex space-x-1">
+              {[
+                { key: 'success', label: 'Success', icon: Ticket },
+                { key: 'pending', label: 'Pending', icon: Clock },
+                { key: 'failed', label: 'Failed', icon: Star }
+              ].map(({ key, label, icon: Icon }) => (
+                <button
+                  key={key}
+                  onClick={() => setHistoryTab(key as any)}
+                  className={`flex items-center space-x-1 sm:space-x-2 px-2 py-2 sm:px-6 sm:py-3 rounded-xl transition-all duration-300 flex-1 text-xs sm:text-sm ${
+                    historyTab === key
+                      ? 'bg-gradient-to-r from-red-600 to-red-800 text-white shadow-lg'
+                      : 'text-white/70 hover:text-white hover:bg-black/20'
+                  }`}
                 >
-                  Pending
-                </Button>
+                  <Icon className="w-3 h-3 sm:w-4 sm:h-4" />
+                  <span className="font-medium hidden sm:inline">{label}</span>
+                  <span className="font-medium sm:hidden">{label.charAt(0)}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Content Grid */}
+        <div className="max-w-7xl mx-auto">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12 sm:py-20">
+              <div className="relative">
+                <div className="w-8 h-8 sm:w-12 sm:h-12 border-4 border-red-500/20 border-t-red-500 rounded-full animate-spin"></div>
+                <div className="absolute inset-0 w-8 h-8 sm:w-12 sm:h-12 border-4 border-red-600/20 border-t-red-600 rounded-full animate-spin animation-delay-150"></div>
               </div>
-              <div className="w-1/3">
-                <Button
-                  onClick={() => setHistoryTab('success')}
-                  highlighted={historyTab === 'success'}
-                  size="order"
-                >
-                  Success
-                </Button>
+              <span className="ml-3 sm:ml-4 text-white text-sm sm:text-lg">Loading tickets...</span>
+            </div>
+          ) : ticketHistory.length === 0 ? (
+            <div className="text-center py-12 sm:py-20">
+              <div className="w-16 h-16 sm:w-24 sm:h-24 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-red-500/20 to-red-800/20 rounded-full flex items-center justify-center">
+                <Film className="w-8 h-8 sm:w-12 sm:h-12 text-red-400" />
               </div>
-              <div className="w-1/3">
-                <Button
-                  onClick={() => setHistoryTab('failed')}
-                  highlighted={historyTab === 'failed'}
-                  size="order"
+              <h3 className="text-xl sm:text-2xl font-semibold text-white mb-2">No {historyTab} tickets</h3>
+              <p className="text-white/60 text-sm sm:text-base">You don't have any {historyTab} bookings yet.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {ticketHistory.map((ticket) => (
+                <div
+                  key={ticket.id}
+                  onClick={() => handleClick(ticket.id.toString())}
+                  className="group cursor-pointer"
                 >
-                  Failed
-                </Button>
+                  <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-red-500/20 hover:border-red-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-red-500/20 hover:-translate-y-1">
+                    <div className="flex items-start justify-between mb-3 sm:mb-4">
+                      <div className="flex items-center space-x-2">
+                        {getStatusIcon(ticket.status)}
+                        <span className={`px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs font-medium border ${getStatusColor(ticket.status)}`}>
+                          {ticket.status}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-lg sm:text-2xl font-bold text-white">${ticket.price}</div>
+                        <div className="text-xs sm:text-sm text-white/60">Total</div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 sm:space-y-3">
+                      <div>
+                        <h3 className="text-base sm:text-lg font-semibold text-white mb-1">{ticket.movieName}</h3>
+                        <p className="text-white/60 text-xs sm:text-sm">{ticket.promotion}</p>
+                      </div>
+
+                      <div className="space-y-1 sm:space-y-2">
+                        <div className="flex items-center space-x-2 text-xs sm:text-sm">
+                          <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-red-400" />
+                          <span className="text-white/80">{ticket.date}</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-xs sm:text-sm">
+                          <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-red-500" />
+                          <span className="text-white/80">{ticket.startTime} - {ticket.endTime}</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-xs sm:text-sm">
+                          <DollarSign className="w-3 h-3 sm:w-4 sm:h-4 text-green-400" />
+                          <span className="text-white/80">Score: {ticket.score}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                                         <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-white/10">
+                       <div className="flex items-center justify-between">
+                         <span className="text-xs text-white/60">Click to view details</span>
+                         <div className="flex items-center space-x-2">
+                           <button
+                             onClick={(e) => {
+                               e.stopPropagation();
+                               handleRepayment(ticket);
+                             }}
+                             className="flex items-center space-x-1 px-2 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg transition-colors"
+                           >
+                             <CreditCard className="w-3 h-3" />
+                             <span>Repay</span>
+                           </button>
+                           <div className="w-2 h-2 bg-red-500 rounded-full group-hover:scale-150 transition-transform"></div>
+                         </div>
+                       </div>
+                     </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex justify-center mt-8 sm:mt-12">
+            <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-2 border border-red-500/30">
+              <div className="flex items-center space-x-1 sm:space-x-2">
+                <button
+                  onClick={() => fetchTickets(historyTab, currentPage - 1)}
+                  disabled={currentPage === 1}
+                  className={`px-2 py-1 sm:px-4 sm:py-2 rounded-xl transition-all duration-300 text-xs sm:text-sm ${
+                    currentPage === 1
+                      ? 'text-white/40 cursor-not-allowed'
+                      : 'text-white hover:bg-black/20'
+                  }`}
+                >
+                  Prev
+                </button>
+
+                <div className="flex space-x-1">
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => fetchTickets(historyTab, page)}
+                      className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl transition-all duration-300 text-xs sm:text-sm ${
+                        currentPage === page
+                          ? 'bg-gradient-to-r from-red-600 to-red-800 text-white'
+                          : 'text-white/70 hover:text-white hover:bg-black/20'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => fetchTickets(historyTab, currentPage + 1)}
+                  disabled={currentPage === totalPages}
+                  className={`px-2 py-1 sm:px-4 sm:py-2 rounded-xl transition-all duration-300 text-xs sm:text-sm ${
+                    currentPage === totalPages
+                      ? 'text-white/40 cursor-not-allowed'
+                      : 'text-white hover:bg-black/20'
+                  }`}
+                >
+                  Next
+                </button>
               </div>
             </div>
           </div>
         )}
-      </div>
-      {/* Pagination Controls */}
-      {activeTab === 'history' && totalPages > 1 && (
-        <div className="flex justify-center gap-2 mt-6">
-          {/* Previous Page Button */}
-          <button
-            onClick={() => fetchTickets(historyTab, currentPage - 1)}
-            disabled={currentPage === 1}
-            className={`px-3 py-1 rounded-lg ${
-              currentPage === 1 
-                ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                : 'bg-primary text-white hover:bg-primary/80'
-            }`}
-          >
-            Previous
-          </button>
 
-          {/* Page Numbers */}
-          <div className="flex gap-2">
-            {(() => {
-              const pages = [];
-              if (totalPages <= 5) {
-                // If 5 or fewer pages, show all
-                for (let i = 1; i <= totalPages; i++) {
-                  pages.push(i);
-                }
-              } else {
-                // Always show first page
-                pages.push(1);
-                
-                if (currentPage > 3) {
-                  pages.push('...');
-                }
-                
-                // Show current page and neighbors
-                for (let i = Math.max(2, currentPage - 1); i <= Math.min(currentPage + 1, totalPages - 1); i++) {
-                  pages.push(i);
-                }
-                
-                if (currentPage < totalPages - 2) {
-                  pages.push('...');
-                }
-                
-                // Always show last page
-                pages.push(totalPages);
-              }
-
-              return pages.map((page, index) => 
-                page === '...' ? (
-                  <span key={`ellipsis-${index}`} className="px-2 text-white">...</span>
-                ) : (
-                  <button
-                    key={page}
-                    onClick={() => fetchTickets(historyTab, page as number)}
-                    className={`w-8 h-8 rounded-lg ${
-                      currentPage === page
-                        ? 'bg-primary text-white'
-                        : 'bg-black/40 text-white hover:bg-primary/60'
-                    }`}
-                  >
-                    {page}
-                  </button>
-                )
-              );
-            })()}
+        {/* Navigation Menu */}
+        <div className="fixed bottom-4 sm:bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+          <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-1 sm:p-2 border border-red-500/30">
+            <div className="flex space-x-1 sm:space-x-2">
+              <Link
+                href="/userprofile"
+                className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-white/70 hover:text-white hover:bg-black/20 transition-all duration-300 text-xs sm:text-sm"
+              >
+                Profile
+              </Link>
+              <Link
+                href="/userprofile/bookinghistory"
+                className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-red-600 to-red-800 text-white text-xs sm:text-sm"
+              >
+                History
+              </Link>
+              <Link
+                href="/userprofile/scorehistory"
+                className="px-3 py-2 sm:px-4 sm:py-2 rounded-xl text-white/70 hover:text-white hover:bg-black/20 transition-all duration-300 text-xs sm:text-sm"
+              >
+                Scores
+              </Link>
+            </div>
           </div>
+                 </div>
+       </div>
 
-          {/* Next Page Button */}
-          <button
-            onClick={() => fetchTickets(historyTab, currentPage + 1)}
-            disabled={currentPage === totalPages}
-            className={`px-3 py-1 rounded-lg ${
-              currentPage === totalPages
-                ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-                : 'bg-primary text-white hover:bg-primary/80'
-            }`}
-          >
-            Next
-          </button>
-        </div>
-      )}
-      {/* End of Pagination Controls */}
-  </div>
+       {/* Repayment Modal */}
+       <RepaymentModal
+         isOpen={repaymentModal.isOpen}
+         onClose={closeRepaymentModal}
+         order={repaymentModal.order}
+         onSuccess={handleRepaymentSuccess}
+       />
 
-  {/* Navigation and Content Layout */}
-  <div className="flex flex-col md:flex-row gap-6">
-    {/* Sidebar */}
-    <div className="md:w-64">
-      <div className={`${styles.sidebar} bg-black/40 backdrop-blur-sm rounded-3xl p-6`}>
-        <div className={styles.sidebarContent}>
-          <h2 className="text-xl font-semibold text-white mb-4">Menu</h2>
-          <nav className="flex flex-col gap-2">
-            <Link 
-              href="/userprofile" 
-              className={`${styles.navLink}`}
-            >
-              Profile
-            </Link>            
-            <Link 
-              href="/userprofile/bookinghistory" 
-              className={`${styles.navLink} ${styles.navLinkActive}`}
-            >
-              Booking History
-            </Link>
-            <Link 
-              href="/userprofile/scorehistory" 
-              className={`${styles.navLink}`}
-            >
-              Score History
-            </Link> 
-          </nav>
-        </div>  
-      </div>
-    </div>
-
-    {/* Main Content Area */}
-    <div className="flex-1">
-      {/* Tab Buttons */}
-      
-
-      {/* Content Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {activeTab === 'history' && (
-          <>
-            {ticketHistory.length === 0 ? (
-              <div className="col-span-full text-center text-muted-foreground text-white">
-                You have no {
-                  historyTab === 'pending' ? 'pending' : 
-                  historyTab === 'success' ? 'successful' : 
-                  'failed'
-                } tickets.
-              </div>
-            ) : (
-              ticketHistory.map((ticket) => (
-                <OrderCard
-                  key={ticket.id}
-                  ticket={ticket}
-                  onClick={() => handleClick(ticket.id.toString())}
-                />
-              ))
-            )}
-          </>
-        )}
-      </div>
-
-      
-    </div>
-    
-  </div>
-  
-</div>
-      </div>
-    
-  );
-}
+       {/* Repayment Not Allowed Modal */}
+       <RepaymentNotAllowedModal
+         isOpen={notAllowedModal.isOpen}
+         onClose={closeNotAllowedModal}
+         orderStatus={notAllowedModal.orderStatus}
+       />
+     </div>
+   );
+ }

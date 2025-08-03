@@ -22,41 +22,6 @@ export interface UpdatePaymentMethodDto {
   is_active?: boolean;
 }
 
-export interface PaymentGatewayStatus {
-  totalSuccess: number;
-  totalFailed: number;
-  totalRevenue: number;
-}
-
-export interface AllPaymentGatewayStatus {
-  [method: string]: PaymentGatewayStatus;
-}
-
-export interface DailyOrderReport {
-  paymentMethod: string;
-  totalOrders: number;
-  totalRevenue: string;
-  totalFail: number;
-  reportDate: string;
-}
-
-export interface DailyOrderReportResponse {
-  data: DailyOrderReport[];
-  meta: {
-    total: number;
-    page: number;
-    pageSize: number;
-    totalPages: number;
-  };
-}
-
-export interface GetDailyOrderReportsParams {
-  page?: number;
-  take?: number;
-  search?: string;
-  reportDate: string;
-}
-
 export const paymentMethodsApi = {
   async getAll(): Promise<PaymentMethodEntity[]> {
     try {
@@ -137,57 +102,6 @@ export const paymentMethodsApi = {
       });
     } catch (error) {
       handleApiError(error);
-      throw error;
-    }
-  },
-
-  async getAllStatus(): Promise<AllPaymentGatewayStatus> {
-    try {
-      return await fetcher(
-        buildUrl("/order/admin/check-all-gateway-status"),
-        undefined,
-        { auth: true }
-      );
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  async getDailyOrderReport(
-    reportDate: string
-  ): Promise<DailyOrderReportResponse> {
-    try {
-      const query = new URLSearchParams({
-        page: "1",
-        take: "10",
-        reportDate,
-      });
-
-      const url = `/overview/reports/daily-orders?${query.toString()}`;
-      return await fetcher(url, undefined, { auth: true });
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  getDailyOrderReports: async (
-    params: GetDailyOrderReportsParams
-  ): Promise<DailyOrderReportResponse> => {
-    try {
-      const query = new URLSearchParams();
-
-      if (params.page) query.append("page", params.page.toString());
-      if (params.take) query.append("take", params.take.toString());
-      if (params.search) query.append("search", params.search);
-      if (params.reportDate) query.append("reportDate", params.reportDate);
-
-      const url = `/overview/reports/daily-orders?${query.toString()}`;
-      return await fetcher(url, undefined, { auth: true });
-    } catch (error) {
-      handleApiError(error);
-
       throw error;
     }
   },

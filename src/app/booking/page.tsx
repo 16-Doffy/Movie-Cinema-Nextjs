@@ -4,9 +4,10 @@ import { movieServerApi } from "@/api/modules/movies-server";
 import { productsServerApi } from "@/api/modules/products-server";
 import { UserBookingFlow } from "@/components/features/booking";
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
+import LoginRequiredPage from "@/components/common/LoginRequiredPage";
 
 // Force dynamic rendering
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 // Helper: Map Movie (API) -> EmployeeBookingMovie (logic booking)
 function mapMovieToEmployeeBookingMovie(movie: any): EmployeeBookingMovie {
@@ -22,7 +23,9 @@ function mapMovieToEmployeeBookingMovie(movie: any): EmployeeBookingMovie {
 }
 
 // Helper: Map Product (API) -> EmployeeBookingProduct (logic booking)
-function mapProductToEmployeeBookingProduct(product: any): EmployeeBookingProduct {
+function mapProductToEmployeeBookingProduct(
+  product: any
+): EmployeeBookingProduct {
   return {
     id: product.id,
     name: product.name,
@@ -39,7 +42,7 @@ export default async function BookingPage() {
   const cookieStore = await cookies();
   const token = cookieStore.get("accessToken")?.value;
   if (!token) {
-    redirect("/login");
+    return <LoginRequiredPage />;
   }
   // Server-side data fetching for initial movies and products
   let initialMovies: any[] = [];
@@ -52,21 +55,34 @@ export default async function BookingPage() {
       productsServerApi.getAllUser(token), // Use server-side API with token
     ]);
 
-    if (moviesResponse.status === 'fulfilled' && Array.isArray(moviesResponse.value)) {
+    if (
+      moviesResponse.status === "fulfilled" &&
+      Array.isArray(moviesResponse.value)
+    ) {
       initialMovies = moviesResponse.value;
     } else {
-      console.warn('Failed to fetch movies:', moviesResponse.status === 'rejected' ? moviesResponse.reason : 'Unknown error');
+      console.warn(
+        "Failed to fetch movies:",
+        moviesResponse.status === "rejected"
+          ? moviesResponse.reason
+          : "Unknown error"
+      );
     }
-    
-    if (productsResponse.status === 'fulfilled' && Array.isArray(productsResponse.value)) {
+
+    if (
+      productsResponse.status === "fulfilled" &&
+      Array.isArray(productsResponse.value)
+    ) {
       initialProducts = productsResponse.value;
     } else {
-      console.warn('Failed to fetch products from server, will use client-side fallback');
+      console.warn(
+        "Failed to fetch products from server, will use client-side fallback"
+      );
       // Set empty products array as fallback - client will fetch them
       initialProducts = [];
     }
   } catch (error) {
-    console.error('Error fetching initial data:', error);
+    console.error("Error fetching initial data:", error);
     // Set empty arrays as fallback
     initialMovies = [];
     initialProducts = [];
@@ -78,12 +94,17 @@ export default async function BookingPage() {
     : [];
 
   // Map Product[] to EmployeeBookingProduct[]
-  const mappedProducts: EmployeeBookingProduct[] = Array.isArray(initialProducts)
+  const mappedProducts: EmployeeBookingProduct[] = Array.isArray(
+    initialProducts
+  )
     ? initialProducts.map(mapProductToEmployeeBookingProduct)
     : [];
 
   return (
-    <UserBookingFlow initialMovies={mappedMovies} initialProducts={mappedProducts} />
+    <UserBookingFlow
+      initialMovies={mappedMovies}
+      initialProducts={mappedProducts}
+    />
   );
 }
 

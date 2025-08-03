@@ -1,7 +1,7 @@
-import React, { useState, useRef } from 'react';
-import { Button } from './button';
-import { Upload, X, Image as ImageIcon } from 'lucide-react';
-import { uploadToCloudinary } from '@/lib/cloudinary';
+import React, { useState, useRef, useEffect } from "react";
+import { Button } from "./button";
+import { Upload, X, Image as ImageIcon } from "lucide-react";
+import { uploadToCloudinary } from "@/lib/cloudinary";
 
 interface FileUploadProps {
   onUpload: (url: string) => void;
@@ -20,20 +20,34 @@ export function FileUpload({
   label = "Upload Image",
   accept = "image/*",
   maxSize = 5, // 5MB default
-  className = ""
+  className = "",
 }: FileUploadProps) {
   const [isUploading, setIsUploading] = useState(false);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(currentUrl || null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(
+    currentUrl || null
+  );
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  // Watch for changes in currentUrl prop and update previewUrl accordingly
+  useEffect(() => {
+    setPreviewUrl(currentUrl || null);
+    setError(null);
+    // Reset file input when currentUrl changes
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }, [currentUrl]);
+
+  const handleFileSelect = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
     if (!file) return;
 
     // Validate file type
-    if (!file.type.startsWith('image/')) {
-      setError('Please select an image file');
+    if (!file.type.startsWith("image/")) {
+      setError("Please select an image file");
       return;
     }
 
@@ -53,15 +67,15 @@ export function FileUpload({
 
       // Upload to Cloudinary
       const uploadedUrl = await uploadToCloudinary(file);
-      
+
       // Clean up preview URL
       URL.revokeObjectURL(preview);
-      
+
       // Set the uploaded URL
       setPreviewUrl(uploadedUrl);
       onUpload(uploadedUrl);
     } catch (err) {
-      setError('Upload failed. Please try again.');
+      setError("Upload failed. Please try again.");
       setPreviewUrl(null);
     } finally {
       setIsUploading(false);
@@ -72,7 +86,7 @@ export function FileUpload({
     setPreviewUrl(null);
     setError(null);
     if (fileInputRef.current) {
-      fileInputRef.current.value = '';
+      fileInputRef.current.value = "";
     }
     onRemove?.();
   };
@@ -84,10 +98,8 @@ export function FileUpload({
   return (
     <div className={`space-y-4 ${className}`}>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-foreground">
-          {label}
-        </label>
-        
+        <label className="text-sm font-medium text-foreground">{label}</label>
+
         {/* File Input */}
         <input
           ref={fileInputRef}
@@ -105,14 +117,14 @@ export function FileUpload({
             className={`
               border-2 border-dashed border-border rounded-lg p-6 text-center cursor-pointer
               hover:border-primary/50 hover:bg-muted/20 transition-colors
-              ${isUploading ? 'opacity-50 cursor-not-allowed' : ''}
+              ${isUploading ? "opacity-50 cursor-not-allowed" : ""}
             `}
           >
             <div className="space-y-2">
               <Upload className="h-8 w-8 mx-auto text-muted-foreground" />
               <div>
                 <p className="text-sm font-medium text-foreground">
-                  {isUploading ? 'Uploading...' : 'Click to upload'}
+                  {isUploading ? "Uploading..." : "Click to upload"}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   PNG, JPG, GIF up to {maxSize}MB
@@ -160,9 +172,7 @@ export function FileUpload({
         )}
 
         {/* Error Message */}
-        {error && (
-          <p className="text-sm text-red-600">{error}</p>
-        )}
+        {error && <p className="text-sm text-red-600">{error}</p>}
 
         {/* Upload Progress */}
         {isUploading && (
@@ -174,4 +184,4 @@ export function FileUpload({
       </div>
     </div>
   );
-} 
+}

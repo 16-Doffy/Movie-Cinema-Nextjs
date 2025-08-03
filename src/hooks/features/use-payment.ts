@@ -18,7 +18,8 @@ export function usePayment() {
     paymentMethodId: string,
     selectedPromotion: Promotion | null,
     onSuccess: (orderData?: any) => void,
-    onError: (error: string) => void
+    onError: (error: string) => void,
+    showCashModal?: (orderData: any) => void // New callback for cash modal
   ) => {
     // Validation
     if (!selectedSchedule) {
@@ -49,24 +50,14 @@ export function usePayment() {
         .filter((item) => item.type === "ticket")
         .map((item) => {
           const nameStr = typeof item.name === "string" ? item.name : "";
-          // Improved seat parsing - handle different formats like "B7 - Standard" or "A1"
-          const seatPart = nameStr.split(" - ")[0];
-          let seatRow = "";
-          let seatColumn = "";
-
-          if (seatPart.length >= 2) {
-            seatRow = seatPart.slice(0, 1); // First character is row (A, B, C, etc.)
-            seatColumn = seatPart.slice(1); // Rest is column (1, 2, 3, etc.)
-          } else {
-            // Fallback if parsing fails
-            seatRow = "A";
-            seatColumn = "1";
-          }
+          // Parse seat information from name format: "A5 - Standard"
+          const seatPart = nameStr.split(" - ")[0]; // Get "A5" part
+          const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/); // Match letter(s) and number(s)
 
           return {
             id: item.id as string,
-            seat_row: seatRow,
-            seat_column: seatColumn,
+            seat_row: seatMatch ? seatMatch[1] : "N/A", // Extract letter part (A, B, etc.)
+            seat_column: seatMatch ? seatMatch[2] : "N/A", // Extract number part (1, 2, etc.)
             audience_type: item.audience_type || "adult",
           };
         });
@@ -196,11 +187,12 @@ export function usePayment() {
             : undefined,
         };
 
-        console.log(
-          "Payment successful, calling onSuccess with:",
-          confirmationData
-        );
-        onSuccess(confirmationData);
+        // For cash payments, show modal instead of redirecting
+        if (paymentMethodId === "1" && showCashModal) {
+          showCashModal(confirmationData);
+        } else {
+          onSuccess(confirmationData);
+        }
       }
     } catch (error) {
       console.error("Payment error:", error); // Debug log

@@ -53,7 +53,6 @@ export function Footer() {
             <ul className="space-y-3">
               <FooterLink href="/">Home</FooterLink>
               <FooterLink href="/search">Movies</FooterLink>
-              <FooterLink href="/promotions">Promotions</FooterLink>
               <FooterLink href="/about">About Us</FooterLink>
               <FooterLink href="/contact">Contact Us</FooterLink>
             </ul>

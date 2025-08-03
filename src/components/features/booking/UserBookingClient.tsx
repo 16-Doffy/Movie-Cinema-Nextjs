@@ -82,6 +82,7 @@ export function UserBookingClient({
     step,
     setStep,
     heldSeats,
+    userHeldSeats,
     socketConnected,
     orphanWarning,
     closeOrphanWarning,
@@ -194,6 +195,7 @@ export function UserBookingClient({
               seats={seats.seats}
               selectedSeats={selectedSeats}
               heldSeats={heldSeats}
+              userHeldSeats={userHeldSeats}
               cart={cart.cart}
               onSeatClick={handleSeatClick}
               onAddToCart={addToCart}

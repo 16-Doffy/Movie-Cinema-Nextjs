@@ -16,6 +16,8 @@ import {
   EmployeeBookingConfirmationModal,
 } from "@/components/admin/employee-booking";
 import CoupleSeatWarningModal from "../cinema-rooms/CoupleSeatWarningModal";
+import { CashPaymentSuccessModal } from "@/components/features/booking/CashPaymentSuccessModal";
+import { SocketErrorBoundary } from "@/components/common/SocketErrorBoundary";
 
 type EmployeeBookingStep = (typeof EMPLOYEE_BOOKING_STEPS)[number];
 
@@ -63,6 +65,10 @@ export function EmployeeBookingClient() {
     showConfirmationModal,
     orderData,
     setShowConfirmationModal,
+    showCashSuccessModal,
+    setShowCashSuccessModal,
+    cashOrderData,
+    setCashOrderData,
   } = useEmployeeBooking([], []);
 
   const handleBack = (targetStep: EmployeeBookingStep) => {
@@ -127,16 +133,19 @@ export function EmployeeBookingClient() {
     handleBack("products");
   };
 
-  // Remove the custom handlePayment function from this file
-  // Use the handlePayment from useEmployeeBooking everywhere
-
   const handleCloseConfirmation = () => {
     setShowConfirmationModal(false);
     resetBooking();
   };
 
+  const handleCloseCashSuccessModal = () => {
+    setShowCashSuccessModal(false);
+    setCashOrderData(null);
+    resetBooking();
+  };
+
   return (
-    <>
+    <SocketErrorBoundary>
       {/* Interactive Header with Reset Button */}
       <EmployeeBookingHeader onReset={resetBooking} />
 
@@ -209,7 +218,7 @@ export function EmployeeBookingClient() {
           )}
         </div>
 
-        <div className="space-y-6">
+        <div className="xl:col-span-1 space-y-6">
           <OrderSummary
             selectedMovie={selectedMovie}
             selectedSchedule={selectedSchedule}
@@ -269,6 +278,19 @@ export function EmployeeBookingClient() {
           formatDate={(dateString) => new Date(dateString).toLocaleString()}
         />
       )}
-    </>
+
+      {/* Cash Payment Success Modal */}
+      {showCashSuccessModal && cashOrderData && (
+        <CashPaymentSuccessModal
+          isOpen={showCashSuccessModal}
+          onClose={handleCloseCashSuccessModal}
+          orderData={cashOrderData}
+          formatCurrency={(amount) =>
+            `${parseFloat(String(amount)).toLocaleString('vi-VN')} VND`
+          }
+          formatDate={(dateString) => new Date(dateString).toLocaleString()}
+        />
+      )}
+    </SocketErrorBoundary>
   );
 }

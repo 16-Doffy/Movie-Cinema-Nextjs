@@ -80,7 +80,7 @@ export function CarouselSection() {
   };
 
   return (
-    <section className="relative w-full h-[90vh] overflow-hidden bg-black">
+    <section className="relative w-full h-[60vh] sm:h-[70vh] md:h-[80vh] lg:h-[90vh] overflow-hidden bg-black">
       {/* Carousel Slides */}
       <div className="relative w-full h-full">
         {carouselSlides.map((slide, index) => (
@@ -105,27 +105,27 @@ export function CarouselSection() {
 
             {/* Content */}
             <div className="absolute inset-0 flex items-center">
-              <div className="container mx-auto px-4">
-                <div className="max-w-2xl space-y-6 text-white">
+              <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-2xl space-y-4 sm:space-y-6 text-white text-center sm:text-left">
                   <div className="space-y-2">
-                    <p className="text-primary font-semibold text-lg tracking-wide uppercase">
+                    <p className="text-primary font-semibold text-sm sm:text-base lg:text-lg tracking-wide uppercase">
                       {slide.subtitle}
                     </p>
-                    <h1 className="text-4xl md:text-6xl font-bold leading-tight">
+                    <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
                       {slide.title}
                     </h1>
                   </div>
-                  <p className="text-xl text-gray-200 leading-relaxed max-w-xl">
+                  <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-200 leading-relaxed max-w-xl mx-auto sm:mx-0">
                     {slide.description}
                   </p>
-                  <div className="flex gap-4 pt-4 relative z-20">
+                  <div className="flex justify-center sm:justify-start gap-4 pt-4 relative z-20">
                     <Button
                       asChild
                       size="lg"
-                      className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-full font-semibold transition-all duration-300 hover:scale-105 relative z-20"
+                      className="bg-primary hover:bg-primary/90 text-white px-6 sm:px-8 py-2 sm:py-3 rounded-full font-semibold transition-all duration-300 hover:scale-105 relative z-20 text-sm sm:text-base"
                     >
                       <Link href={slide.buttonLink} className="relative z-20">
-                        <Play className="w-5 h-5 mr-2" />
+                        <Play className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
                         {slide.buttonText}
                       </Link>
                     </Button>
@@ -137,29 +137,29 @@ export function CarouselSection() {
         ))}
       </div>
 
-      {/* Navigation Arrows */}
+      {/* Navigation Arrows - Responsive */}
       <button
         onClick={goToPrevious}
-        className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-all duration-300 hover:scale-110 z-10"
+        className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 sm:p-3 rounded-full transition-all duration-300 hover:scale-110 z-10"
         aria-label="Previous slide"
       >
-        <ChevronLeft className="w-6 h-6" />
+        <ChevronLeft className="w-4 h-4 sm:w-6 sm:h-6" />
       </button>
       <button
         onClick={goToNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-3 rounded-full transition-all duration-300 hover:scale-110 z-10"
+        className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 bg-black/50 hover:bg-black/70 text-white p-2 sm:p-3 rounded-full transition-all duration-300 hover:scale-110 z-10"
         aria-label="Next slide"
       >
-        <ChevronRight className="w-6 h-6" />
+        <ChevronRight className="w-4 h-4 sm:w-6 sm:h-6" />
       </button>
 
-      {/* Slide Indicators */}
-      <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex space-x-3 z-10">
+      {/* Slide Indicators - Responsive */}
+      <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 flex space-x-2 sm:space-x-3 z-10">
         {carouselSlides.map((_, index) => (
           <button
             key={index}
             onClick={() => goToSlide(index)}
-            className={`w-3 h-3 rounded-full transition-all duration-300 ${
+            className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-300 ${
               index === currentSlide
                 ? "bg-primary scale-125"
                 : "bg-white/50 hover:bg-white/70"

@@ -212,26 +212,6 @@ export const cinemaRoomsApi = {
   },
 
   /**
-   * Hard delete một cinema room
-   * @param id ID của cinema room cần xóa
-   * @returns Thông báo kết quả
-   */
-  hardDelete: async (id: number): Promise<{ message: string }> => {
-    try {
-      return await fetcher(
-        buildUrl(`/cinema-rooms/${id}`),
-        {
-          method: "DELETE",
-        },
-        { auth: true }
-      );
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  /**
    * Restore một cinema room đã bị soft delete
    * @param id ID của cinema room cần khôi phục
    * @returns Thông báo kết quả
@@ -327,24 +307,9 @@ export const seatsApi = {
   softDelete: async (id: string): Promise<{ message: string }> => {
     try {
       return await fetcher(
-        buildUrl(`/seat/${id}`),
+        buildUrl(`/seat/${id}/toggle-status`),
         {
           method: "PATCH",
-        },
-        { auth: true }
-      );
-    } catch (error) {
-      handleApiError(error);
-      throw error;
-    }
-  },
-
-  hardDelete: async (id: string): Promise<{ message: string }> => {
-    try {
-      return await fetcher(
-        buildUrl(`/seat/${id}`),
-        {
-          method: "DELETE",
         },
         { auth: true }
       );
@@ -378,6 +343,23 @@ export const seatsApi = {
         buildUrl("/seat/bulk-delete"),
         {
           method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        },
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  bulkRestore: async (data: BulkSeatIdsDto): Promise<{ message: string }> => {
+    try {
+      return await fetcher(
+        buildUrl("/seat/bulk-restore"),
+        {
+          method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
         },

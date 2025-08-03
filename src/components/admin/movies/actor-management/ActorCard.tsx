@@ -137,7 +137,7 @@ export function ActorCard({
               {age && (
                 <div className="flex items-center gap-1 text-gray-400">
                   <Calendar className="h-3 w-3" />
-                  <span>{age} years</span>
+                  <span>{age} years old</span>
                 </div>
               )}
               {actor.date_of_birth && (

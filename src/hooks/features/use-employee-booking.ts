@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useMovies } from "./use-movies";
 import { useSchedules } from "./use-schedules";
-import { useSeatss } from "./use-seatss";
+import { useSeats } from "./use-seats";
 import { useProducts } from "./use-products";
 import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
@@ -12,6 +12,7 @@ import {
   EmployeeBookingSeat,
   EmployeeBookingMovie,
   EmployeeBookingProduct,
+  EMPLOYEE_BOOKING_STEPS,
 } from "@/constants/employee-booking";
 import { Promotion } from "@/api/types";
 import toast from "react-hot-toast";
@@ -27,7 +28,7 @@ export function useEmployeeBooking(
   // Individual domain hooks
   const movies = useMovies(initialMovies, { disableFetch: true });
   const schedules = useSchedules(movies.selectedMovie?.id || null);
-  const seats = useSeatss(schedules.selectedSchedule?.id || null);
+  const seats = useSeats(schedules.selectedSchedule?.id || null);
   const products = useProducts(initialProducts);
   const cart = useCart();
   const socket = useSocket();
@@ -43,140 +44,211 @@ export function useEmployeeBooking(
   // Confirmation modal state
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [orderData, setOrderData] = useState<any>(null);
+  const [showCashSuccessModal, setShowCashSuccessModal] = useState(false);
+  const [cashOrderData, setCashOrderData] = useState<any>(null);
 
   // Socket event listeners for real-time seat updates
   useEffect(() => {
     if (!socket.socketConnected || !schedules.selectedSchedule) return;
 
-    const cleanup = socket.setupSeatListeners(
-      // Seat hold update
-      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-        console.log("Socket seat hold update:", {
-          seatIds: data.seatIds,
-          currentUserHeldSeats: seats.userHeldSeats,
-        });
+    let retryCount = 0;
+    const maxRetries = 3;
+    let isCleaningUp = false;
 
-        // Check if this event is for the current schedule
-        if (data.schedule_id !== schedules.selectedSchedule?.id) {
-          console.log(
-            "Ignoring seat hold update for different schedule:",
-            data.schedule_id
+    const setupListeners = () => {
+      return socket.setupSeatListeners(
+        // Seat hold update
+        (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+          if (isCleaningUp) return;
+          
+          console.log("Socket seat hold update:", {
+            seatIds: data.seatIds,
+            currentUserHeldSeats: seats.userHeldSeats,
+          });
+
+          // Check if this event is for the current schedule
+          if (data.schedule_id !== schedules.selectedSchedule?.id) {
+            console.log(
+              "Ignoring seat hold update for different schedule:",
+              data.schedule_id
+            );
+            return;
+          }
+
+          // Update seat status to reserved
+          seats.updateSeatStatus(data.seatIds, "reserved");
+          seats.updateHeldSeats(data.seatIds, "add");
+
+          // Add seats to userHeldSeats if they are not already held
+          const seatsToAdd = data.seatIds.filter(
+            (seatId) => !seats.userHeldSeats.includes(seatId)
           );
-          return;
-        }
+          if (seatsToAdd.length > 0) {
+            console.log("Adding seats to user held seats:", seatsToAdd);
+            seats.updateUserHeldSeats(seatsToAdd, "add");
+          }
+        },
+        // Seat cancel hold update
+        (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+          if (isCleaningUp) return;
+          
+          console.log("Socket seat cancel hold update:", {
+            seatIds: data.seatIds,
+            currentUserHeldSeats: seats.userHeldSeats,
+          });
 
-        // Update seat status to reserved
-        seats.updateSeatStatus(data.seatIds, "reserved");
-        seats.updateHeldSeats(data.seatIds, "add");
+          // Check if this event is for the current schedule
+          if (data.schedule_id !== schedules.selectedSchedule?.id) {
+            console.log(
+              "Ignoring seat cancel hold update for different schedule:",
+              data.schedule_id
+            );
+            return;
+          }
 
-        // Add seats to userHeldSeats if they are not already held
-        const seatsToAdd = data.seatIds.filter(
-          (seatId) => !seats.userHeldSeats.includes(seatId)
-        );
-        if (seatsToAdd.length > 0) {
-          console.log("Adding seats to user held seats:", seatsToAdd);
-          seats.updateUserHeldSeats(seatsToAdd, "add");
-        }
-      },
-      // Seat cancel hold update
-      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-        console.log("Socket seat cancel hold update:", {
-          seatIds: data.seatIds,
-          currentUserHeldSeats: seats.userHeldSeats,
-        });
+          // Update seat status to available
+          seats.updateSeatStatus(data.seatIds, "available");
+          seats.updateHeldSeats(data.seatIds, "remove");
 
-        // Check if this event is for the current schedule
-        if (data.schedule_id !== schedules.selectedSchedule?.id) {
-          console.log(
-            "Ignoring seat cancel hold update for different schedule:",
-            data.schedule_id
+          // Remove seats from userHeldSeats if they are in the current user's held seats
+          const seatsToRemoveFromUser = data.seatIds.filter((seatId) =>
+            seats.userHeldSeats.includes(seatId)
           );
-          return;
+          console.log("Seats to remove from user:", seatsToRemoveFromUser);
+
+          if (seatsToRemoveFromUser.length > 0) {
+            seats.updateUserHeldSeats(seatsToRemoveFromUser, "remove");
+          }
+
+          // Remove from locally held seats
+          setLocallyHeldSeats((prev: Set<string>) => {
+            const newSet = new Set(prev);
+            data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
+            return newSet;
+          });
+        },
+        // Seat booked update
+        (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+          if (isCleaningUp) return;
+          
+          seats.updateSeatStatus(data.seatIds, "occupied");
+          seats.updateHeldSeats(data.seatIds, "remove");
+          seats.updateUserHeldSeats(data.seatIds, "remove");
+
+          // Remove from locally held seats
+          setLocallyHeldSeats((prev: Set<string>) => {
+            const newSet = new Set(prev);
+            data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
+            return newSet;
+          });
+        },
+        // Seat cancel book update
+        (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+          if (isCleaningUp) return;
+          
+          seats.updateSeatStatus(data.seatIds, "available");
+          seats.updateHeldSeats(data.seatIds, "remove");
+          seats.updateUserHeldSeats(data.seatIds, "remove");
+
+          // Remove from locally held seats
+          setLocallyHeldSeats((prev: Set<string>) => {
+            const newSet = new Set(prev);
+            data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
+            return newSet;
+          });
+        },
+        // Seat cancel book update from cron (order expiration)
+        (data: { seatIds: string[]; schedule_id: number; status: number }) => {
+          if (isCleaningUp) return;
+          
+          seats.updateSeatStatus(data.seatIds, "available");
+          seats.updateHeldSeats(data.seatIds, "remove");
+          seats.updateUserHeldSeats(data.seatIds, "remove");
+
+          // Remove from locally held seats
+          setLocallyHeldSeats((prev: Set<string>) => {
+            const newSet = new Set(prev);
+            data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
+            return newSet;
+          });
+        },
+        // Joined room
+        (data: { room: string }) => {
+          if (isCleaningUp) return;
+          
+          console.log("Joined room:", data.room);
+          retryCount = 0; // Reset retry count on successful connection
+        },
+        // Error handler - completely suppress socket errors to avoid console spam
+        (data: { msg: string }) => {
+          if (isCleaningUp) return;
+          
+          // Handle specific error types silently
+          if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+            // Clear all held seats to prevent conflicts silently
+            setLocallyHeldSeats(new Set());
+            seats.updateHeldSeats([], "remove");
+            seats.updateUserHeldSeats([], "remove");
+            
+            // Completely suppress this error - no console output
+            return;
+          }
+          
+          // For other errors, also suppress to reduce console spam
+          // console.warn("Socket warning (non-critical):", data.msg);
         }
+      );
+    };
 
-        // Update seat status to available
-        seats.updateSeatStatus(data.seatIds, "available");
-        seats.updateHeldSeats(data.seatIds, "remove");
-
-        // Remove seats from userHeldSeats if they are in the current user's held seats
-        const seatsToRemoveFromUser = data.seatIds.filter((seatId) =>
-          seats.userHeldSeats.includes(seatId)
-        );
-        console.log("Seats to remove from user:", seatsToRemoveFromUser);
-
-        if (seatsToRemoveFromUser.length > 0) {
-          seats.updateUserHeldSeats(seatsToRemoveFromUser, "remove");
-        }
-
-        // Remove from locally held seats
-        setLocallyHeldSeats((prev: Set<string>) => {
-          const newSet = new Set(prev);
-          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
-          return newSet;
-        });
-      },
-      // Seat booked update
-      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-        seats.updateSeatStatus(data.seatIds, "occupied");
-        seats.updateHeldSeats(data.seatIds, "remove");
-        seats.updateUserHeldSeats(data.seatIds, "remove");
-
-        // Remove from locally held seats
-        setLocallyHeldSeats((prev: Set<string>) => {
-          const newSet = new Set(prev);
-          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
-          return newSet;
-        });
-      },
-      // Seat cancel book update
-      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-        seats.updateSeatStatus(data.seatIds, "available");
-        seats.updateHeldSeats(data.seatIds, "remove");
-        seats.updateUserHeldSeats(data.seatIds, "remove");
-
-        // Remove from locally held seats
-        setLocallyHeldSeats((prev: Set<string>) => {
-          const newSet = new Set(prev);
-          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
-          return newSet;
-        });
-      },
-      // Seat cancel book update from cron (order expiration)
-      (data: { seatIds: string[]; schedule_id: number; status: number }) => {
-        seats.updateSeatStatus(data.seatIds, "available");
-        seats.updateHeldSeats(data.seatIds, "remove");
-        seats.updateUserHeldSeats(data.seatIds, "remove");
-
-        // Remove from locally held seats
-        setLocallyHeldSeats((prev: Set<string>) => {
-          const newSet = new Set(prev);
-          data.seatIds.forEach((seatId: string) => newSet.delete(seatId));
-          return newSet;
-        });
-      },
-      // Joined room
-      (data: { room: string }) => {
-        console.log("Joined room:", data.room);
-      },
-      // Error
-      (data: { msg: string }) => {
-        console.error("Socket error:", data.msg);
-      },
-      // Error message
-      (data: { msg: string }) => {
-        console.error("Socket error message:", data.msg);
+    const cleanup = setupListeners();
+    
+    return () => {
+      isCleaningUp = true;
+      if (cleanup) {
+        cleanup();
       }
-    );
-
-    return cleanup;
-  }, [locallyHeldSeats, userId]);
+    };
+  }, [schedules.selectedSchedule, socket.socketConnected]);
 
   // Join schedule room when schedule changes
   useEffect(() => {
     if (schedules.selectedSchedule && socket.socketConnected) {
+      console.log("Joining schedule room:", schedules.selectedSchedule.id);
       socket.joinSchedule(schedules.selectedSchedule.id);
     }
   }, [schedules.selectedSchedule, socket.socketConnected]);
+
+  // Auto refetch seats when locallyHeldSeats is cleared (due to socket error)
+  useEffect(() => {
+    if (locallyHeldSeats.size === 0 && schedules.selectedSchedule) {
+      console.log("Socket error recovery - clearing held seats");
+      // Clear any held seats to prevent conflicts
+      seats.updateHeldSeats([], "remove");
+      seats.updateUserHeldSeats([], "remove");
+    }
+  }, [locallyHeldSeats.size, schedules.selectedSchedule]);
+
+  // Auto reconnect when socket is disconnected
+  useEffect(() => {
+    if (!socket.socketConnected && schedules.selectedSchedule) {
+      console.log("Socket disconnected, attempting to reconnect...");
+      
+      // Clear any held seats to prevent conflicts
+      setLocallyHeldSeats(new Set());
+      seats.updateHeldSeats([], "remove");
+      seats.updateUserHeldSeats([], "remove");
+      
+      // Try to reconnect after a short delay
+      const reconnectTimer = setTimeout(() => {
+        if (schedules.selectedSchedule) {
+          console.log("Attempting to rejoin schedule room after disconnect");
+          socket.joinSchedule(schedules.selectedSchedule.id);
+        }
+      }, 2000);
+      
+      return () => clearTimeout(reconnectTimer);
+    }
+  }, [socket.socketConnected, schedules.selectedSchedule]);
 
   // Helper function to find adjacent seat for couple seats
   const findAdjacentSeat = (
@@ -451,10 +523,12 @@ export function useEmployeeBooking(
           flow.showOrphanWarning({
             seatId: `${seat.row}${seat.column}`,
             orphanSeat:
-              orphanCheck1.orphanSeat || orphanCheck2.orphanSeat || "",
+              (orphanCheck1.orphanSeat ? `${orphanCheck1.orphanSeat.row}${orphanCheck1.orphanSeat.column}` : "") ||
+              (orphanCheck2.orphanSeat ? `${orphanCheck2.orphanSeat.row}${orphanCheck2.orphanSeat.column}` : "") ||
+              "",
             alternatives: [
-              ...(orphanCheck1.alternatives || []),
-              ...(orphanCheck2.alternatives || []),
+              ...(orphanCheck1.alternatives || []).map(seat => `${seat.row}${seat.column}`),
+              ...(orphanCheck2.alternatives || []).map(seat => `${seat.row}${seat.column}`),
             ],
             isNearSoldOut:
               orphanCheck1.isNearSoldOut || orphanCheck2.isNearSoldOut,
@@ -512,8 +586,8 @@ export function useEmployeeBooking(
       if (orphanCheck.hasOrphan && !orphanCheck.isNearSoldOut) {
         flow.showOrphanWarning({
           seatId: `${seat.row}${seat.column}`,
-          orphanSeat: orphanCheck.orphanSeat || "",
-          alternatives: orphanCheck.alternatives,
+          orphanSeat: orphanCheck.orphanSeat ? `${orphanCheck.orphanSeat.row}${orphanCheck.orphanSeat.column}` : "",
+          alternatives: orphanCheck.alternatives.map(seat => `${seat.row}${seat.column}`),
           isNearSoldOut: orphanCheck.isNearSoldOut,
           onConfirm: () => {
             const newSeat = {
@@ -651,20 +725,61 @@ export function useEmployeeBooking(
           seats.updateUserHeldSeats(seats.heldSeats, "remove");
           setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
         }
-        // const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
-        // const message = customerId
-        //   ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
-        //   : `Booking successful! ${paymentMethodName} payment completed.`;
 
-        // toast.success(message);
-        // resetBooking();
-        // Set order data and show confirmation modal
-        setOrderData(orderData);
-        setShowConfirmationModal(true);
+        // Save ticket info to localStorage for success page
+        const ticketInfo = {
+          ticketId: orderData?.id || "success",
+          movieName: movies.selectedMovie?.name || "Unknown Movie",
+          showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
+          theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"}`,
+          seats: cart.cart
+            .filter((item) => item.type === "ticket")
+            .map((item) => item.name),
+          price: cart.getTotalPrice(),
+        };
+        localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
+
+        // For cash payments, show modal instead of redirecting
+        if (paymentMethodId === "1") {
+          setCashOrderData(orderData);
+          setShowCashSuccessModal(true);
+        } else {
+          // Redirect to success page with order details for online payments
+          const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
+          const redirectUrl = `/booking/result?status=success&orderId=${orderData?.id || ""}&total=${cart.getTotalPrice()}&paymentMethod=${paymentMethodName}&transactionId=${orderData?.transaction_id || ""}&isAdmin=true`;
+          window.location.href = redirectUrl;
+        }
       },
       (error) => {
-        // Error callback
-        toast.error(error);
+        // Error callback - redirect to failure page
+        const redirectUrl = `/booking/result?status=failure&message=${encodeURIComponent(error)}&isAdmin=true`;
+        window.location.href = redirectUrl;
+      },
+      // Cash modal callback
+      (cashOrderData) => {
+        // Success callback for cash payments
+        if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
+          socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
+          seats.updateHeldSeats(seats.heldSeats, "remove");
+          seats.updateUserHeldSeats(seats.heldSeats, "remove");
+          setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
+        }
+
+        // Save ticket info to localStorage for success page
+        const ticketInfo = {
+          ticketId: cashOrderData?.id || "success",
+          movieName: movies.selectedMovie?.name || "Unknown Movie",
+          showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
+          theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"}`,
+          seats: cart.cart
+            .filter((item) => item.type === "ticket")
+            .map((item) => item.name),
+          price: cart.getTotalPrice(),
+        };
+        localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
+
+        setCashOrderData(cashOrderData);
+        setShowCashSuccessModal(true);
       }
     );
   };
@@ -799,6 +914,10 @@ export function useEmployeeBooking(
     showConfirmationModal,
     orderData,
     setShowConfirmationModal,
+    showCashSuccessModal,
+    setShowCashSuccessModal,
+    cashOrderData,
+    setCashOrderData,
 
     // Actions
     handleSeatClick,

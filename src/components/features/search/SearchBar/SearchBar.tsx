@@ -52,7 +52,7 @@ export default function SearchBar({
           type="text"
           value={query}
           onChange={handleChange} // Sử dụng handleChange mới
-          placeholder="Tìm kiếm phim..."
+          placeholder="Search movie..."
           className={styles.input}
         />
 

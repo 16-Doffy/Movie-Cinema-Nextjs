@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useAuth } from "react-oidc-context";
 import { authApi } from "@/api";
 import AlertModal from "@/components/ui/AlertModal";
 
-// Tạo global function để logout từ header
 declare global {
   interface Window {
     logoutUser: () => Promise<void>;
@@ -15,6 +14,8 @@ declare global {
 export default function AuthHandler() {
   const auth = useAuth();
   const [showBannedDialog, setShowBannedDialog] = useState(false);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const lastCheckRef = useRef<number>(0);
 
   // Tạo global logout function
   useEffect(() => {
@@ -33,18 +34,84 @@ export default function AuthHandler() {
     };
   }, []);
 
-  // Kiểm tra xem có cần hiển thị popup banned không
+  // Function để check banned status
+  const checkBannedStatus = useCallback(async () => {
+    if (!auth.isAuthenticated || !auth.user?.profile) return;
+
+    const now = Date.now();
+    // Tránh check quá thường xuyên (tối thiểu 30 giây)
+    if (now - lastCheckRef.current < 30000) return;
+
+    lastCheckRef.current = now;
+
+    try {
+      // Thử gọi một API để check status (có thể là getProfile hoặc validateToken)
+      await authApi.loginWithOidc(auth.user.profile);
+    } catch (error: any) {
+      console.error("Status check failed:", error);
+
+      const isBanned =
+        error?.status === 403 ||
+        error?.response?.status === 403 ||
+        error?.message?.includes("403") ||
+        error?.message?.includes("Forbidden") ||
+        error?.message?.includes("Invalid response: No token received");
+
+      if (isBanned) {
+        console.warn("Account is banned during active session. Logging out...");
+
+        // Hiện dialog ngay lập tức
+        setShowBannedDialog(true);
+
+        // Logout sau 3 giây
+        setTimeout(async () => {
+          if (window.logoutUser) {
+            await window.logoutUser();
+          }
+        }, 3000);
+      }
+    }
+  }, [auth.isAuthenticated, auth.user]);
+
   useEffect(() => {
-    // Chỉ check khi user chưa đăng nhập hoặc đang loading
     if (auth.isLoading || !auth.isAuthenticated) {
       const shouldShowBannedDialog = sessionStorage.getItem("showBannedDialog");
       if (shouldShowBannedDialog === "true") {
-        // Chỉ hiện dialog, không gọi logout (tránh duplicate)
         setShowBannedDialog(true);
         sessionStorage.removeItem("showBannedDialog");
       }
     }
   }, [auth.isLoading, auth.isAuthenticated]);
+
+  useEffect(() => {
+    if (auth.isAuthenticated && auth.user?.profile) {
+      intervalRef.current = setInterval(checkBannedStatus, 120000);
+
+      const handleUserActivity = () => {
+        checkBannedStatus();
+      };
+
+      window.addEventListener("click", handleUserActivity);
+      window.addEventListener("keydown", handleUserActivity);
+      window.addEventListener("scroll", handleUserActivity);
+      window.addEventListener("focus", handleUserActivity);
+
+      return () => {
+        if (intervalRef.current) {
+          clearInterval(intervalRef.current);
+        }
+        window.removeEventListener("click", handleUserActivity);
+        window.removeEventListener("keydown", handleUserActivity);
+        window.removeEventListener("scroll", handleUserActivity);
+        window.removeEventListener("focus", handleUserActivity);
+      };
+    } else {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    }
+  }, [auth.isAuthenticated, auth.user, checkBannedStatus]);
 
   useEffect(() => {
     const syncWithBackend = async () => {
@@ -70,8 +137,6 @@ export default function AuthHandler() {
           fullError: error,
         });
 
-        // Kiểm tra error để detect banned account
-        // Có thể là HTTP 403 hoặc "Invalid response: No token received" từ banned account
         const isBanned =
           error?.status === 403 ||
           error?.response?.status === 403 ||
@@ -84,7 +149,7 @@ export default function AuthHandler() {
             "Account is banned or inactive. Logging out and showing dialog..."
           );
 
-          // Lưu vào sessionStorage để đảm bảo popup hiện sau khi redirect
+          // Lưu vào sessionStorage
           sessionStorage.setItem("showBannedDialog", "true");
 
           // Hiện dialog trước
@@ -95,7 +160,7 @@ export default function AuthHandler() {
             if (window.logoutUser) {
               await window.logoutUser();
             }
-          }, 3000); // Delay 2 giây để user đọc dialog
+          }, 3000);
         }
       }
     };
@@ -105,15 +170,6 @@ export default function AuthHandler() {
 
   return (
     <>
-      {/* {process.env.NODE_ENV === "development" && (
-        <button
-          onClick={() => setShowBannedDialog(true)}
-          className="fixed top-4 right-4 z-50 bg-red-600 text-white px-4 py-2 rounded"
-        >
-          Tin nóng tin nóng !!!!!!!!!!!!!
-        </button>
-      )} */}
-
       <AlertModal
         isOpen={showBannedDialog}
         onClose={() => {
