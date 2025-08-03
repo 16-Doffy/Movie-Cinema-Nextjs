@@ -418,189 +418,181 @@ export default function ScheduleManagementClient() {
           </div>
         </div>
         {/* Enhanced Status Filter Tabs */}
-        <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-400">
-          <div className="bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
-            <div className="flex flex-wrap">
-              <button
-                onClick={() => setFilterStatus("nowplaying")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
+        {/* <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-400"> */}
+        <div className="flex">
+          <button
+            onClick={() => setFilterStatus("nowplaying")}
+            className={`flex items-center gap-3 p-10 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
+              filterStatus === "nowplaying"
+                ? "bg-gradient-to-r from-emerald-600/15 via-emerald-500/10 to-transparent text-emerald-300 glass-effect-strong"
+                : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+            }`}
+            aria-label="Filter by now playing schedules"
+            aria-pressed={filterStatus === "nowplaying"}
+          >
+            <div
+              className={`p-2 rounded-lg ${
+                filterStatus === "nowplaying"
+                  ? "bg-emerald-500/20"
+                  : "bg-accent/50"
+              }`}
+            >
+              <Film
+                className={`h-5 w-5 ${
                   filterStatus === "nowplaying"
-                    ? "bg-gradient-to-r from-emerald-600/15 via-emerald-500/10 to-transparent text-emerald-300 glass-effect-strong"
-                    : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+                    ? "text-emerald-400"
+                    : "text-muted-foreground"
                 }`}
-                aria-label="Filter by now playing schedules"
-                aria-pressed={filterStatus === "nowplaying"}
-              >
-                <div
-                  className={`p-2 rounded-lg ${
-                    filterStatus === "nowplaying"
-                      ? "bg-emerald-500/20"
-                      : "bg-accent/50"
-                  }`}
-                >
-                  <Film
-                    className={`h-5 w-5 ${
-                      filterStatus === "nowplaying"
-                        ? "text-emerald-400"
-                        : "text-muted-foreground"
-                    }`}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">Now Playing</span>
-                    <Badge
-                      className={`text-xs font-medium border ${
-                        filterStatus === "nowplaying"
-                          ? "bg-emerald-500/20 text-emerald-100 border-emerald-400/30"
-                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
-                      }`}
-                      aria-label={`${statusCounts.nowplaying} now playing schedules`}
-                    >
-                      {statusCounts.nowplaying}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Currently running
-                  </p>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setFilterStatus("upcoming")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
-                  filterStatus === "upcoming"
-                    ? "bg-gradient-to-r from-blue-600/15 via-blue-500/10 to-transparent text-blue-300 glass-effect-strong"
-                    : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
-                }`}
-                aria-label="Filter by upcoming schedules"
-                aria-pressed={filterStatus === "upcoming"}
-              >
-                <div
-                  className={`p-2 rounded-lg ${
-                    filterStatus === "upcoming"
-                      ? "bg-blue-500/20"
-                      : "bg-accent/50"
-                  }`}
-                >
-                  <Clock
-                    className={`h-5 w-5 ${
-                      filterStatus === "upcoming"
-                        ? "text-blue-400"
-                        : "text-muted-foreground"
-                    }`}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">Upcoming</span>
-                    <Badge
-                      className={`text-xs font-medium border ${
-                        filterStatus === "upcoming"
-                          ? "bg-blue-500/20 text-blue-100 border-blue-400/30"
-                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
-                      }`}
-                      aria-label={`${statusCounts.upcoming} upcoming schedules`}
-                    >
-                      {statusCounts.upcoming}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Future schedules
-                  </p>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setFilterStatus("completed")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
-                  filterStatus === "completed"
-                    ? "bg-gradient-to-r from-purple-600/15 via-purple-500/10 to-transparent text-purple-300 glass-effect-strong"
-                    : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
-                }`}
-                aria-label="Filter by completed schedules"
-                aria-pressed={filterStatus === "completed"}
-              >
-                <div
-                  className={`p-2 rounded-lg ${
-                    filterStatus === "completed"
-                      ? "bg-purple-500/20"
-                      : "bg-accent/50"
-                  }`}
-                >
-                  <Lock
-                    className={`h-5 w-5 ${
-                      filterStatus === "completed"
-                        ? "text-purple-400"
-                        : "text-muted-foreground"
-                    }`}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">Completed</span>
-                    <Badge
-                      className={`text-xs font-medium border ${
-                        filterStatus === "completed"
-                          ? "bg-purple-500/20 text-purple-100 border-purple-400/30"
-                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
-                      }`}
-                      aria-label={`${statusCounts.completed} completed schedules`}
-                    >
-                      {statusCounts.completed}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Finished schedules
-                  </p>
-                </div>
-              </button>
-
-              <button
-                onClick={() => setFilterStatus("all")}
-                className={`flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
-                  filterStatus === "all"
-                    ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
-                    : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
-                }`}
-                aria-label="Show all schedules"
-                aria-pressed={filterStatus === "all"}
-              >
-                <div
-                  className={`p-2 rounded-lg ${
-                    filterStatus === "all" ? "bg-primary/20" : "bg-accent/50"
-                  }`}
-                >
-                  <Calendar
-                    className={`h-5 w-5 ${
-                      filterStatus === "all"
-                        ? "text-primary"
-                        : "text-muted-foreground"
-                    }`}
-                  />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold">All Schedules</span>
-                    <Badge
-                      className={`text-xs font-medium border ${
-                        filterStatus === "all"
-                          ? "bg-primary/20 text-primary border-primary/30"
-                          : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
-                      }`}
-                      aria-label={`${schedules.length} total schedules`}
-                    >
-                      {schedules.length}
-                    </Badge>
-                  </div>
-                  <p className="text-sm text-muted-foreground">
-                    Manage all schedules
-                  </p>
-                </div>
-              </button>
+              />
             </div>
-          </div>
-        </Card>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold">Now Playing</span>
+                <Badge
+                  className={`text-xs font-medium border ${
+                    filterStatus === "nowplaying"
+                      ? "bg-emerald-500/20 text-emerald-100 border-emerald-400/30"
+                      : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
+                  }`}
+                  aria-label={`${statusCounts.nowplaying} now playing schedules`}
+                >
+                  {statusCounts.nowplaying}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">Currently running</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setFilterStatus("upcoming")}
+            className={`flex items-center gap-3 p-10 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
+              filterStatus === "upcoming"
+                ? "bg-gradient-to-r from-blue-600/15 via-blue-500/10 to-transparent text-blue-300 glass-effect-strong"
+                : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+            }`}
+            aria-label="Filter by upcoming schedules"
+            aria-pressed={filterStatus === "upcoming"}
+          >
+            <div
+              className={`p-2 rounded-lg ${
+                filterStatus === "upcoming" ? "bg-blue-500/20" : "bg-accent/50"
+              }`}
+            >
+              <Clock
+                className={`h-5 w-5 ${
+                  filterStatus === "upcoming"
+                    ? "text-blue-400"
+                    : "text-muted-foreground"
+                }`}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold">Upcoming</span>
+                <Badge
+                  className={`text-xs font-medium border ${
+                    filterStatus === "upcoming"
+                      ? "bg-blue-500/20 text-blue-100 border-blue-400/30"
+                      : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
+                  }`}
+                  aria-label={`${statusCounts.upcoming} upcoming schedules`}
+                >
+                  {statusCounts.upcoming}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">Future schedules</p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setFilterStatus("completed")}
+            className={`flex items-center gap-3 p-10 text-left transition-all duration-300 border-r border-border/20 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
+              filterStatus === "completed"
+                ? "bg-gradient-to-r from-purple-600/15 via-purple-500/10 to-transparent text-purple-300 glass-effect-strong"
+                : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+            }`}
+            aria-label="Filter by completed schedules"
+            aria-pressed={filterStatus === "completed"}
+          >
+            <div
+              className={`p-2 rounded-lg ${
+                filterStatus === "completed"
+                  ? "bg-purple-500/20"
+                  : "bg-accent/50"
+              }`}
+            >
+              <Lock
+                className={`h-5 w-5 ${
+                  filterStatus === "completed"
+                    ? "text-purple-400"
+                    : "text-muted-foreground"
+                }`}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold">Completed</span>
+                <Badge
+                  className={`text-xs font-medium border ${
+                    filterStatus === "completed"
+                      ? "bg-purple-500/20 text-purple-100 border-purple-400/30"
+                      : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
+                  }`}
+                  aria-label={`${statusCounts.completed} completed schedules`}
+                >
+                  {statusCounts.completed}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Finished schedules
+              </p>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setFilterStatus("all")}
+            className={`flex items-center gap-3 p-10 text-left transition-all duration-300 flex-1 min-w-0 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
+              filterStatus === "all"
+                ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
+                : "text-muted-foreground hover:bg-primary/5 hover:text-foreground"
+            }`}
+            aria-label="Show all schedules"
+            aria-pressed={filterStatus === "all"}
+          >
+            <div
+              className={`p-2 rounded-lg ${
+                filterStatus === "all" ? "bg-primary/20" : "bg-accent/50"
+              }`}
+            >
+              <Calendar
+                className={`h-5 w-5 ${
+                  filterStatus === "all"
+                    ? "text-primary"
+                    : "text-muted-foreground"
+                }`}
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold">All Schedules</span>
+                <Badge
+                  className={`text-xs font-medium border ${
+                    filterStatus === "all"
+                      ? "bg-primary/20 text-primary border-primary/30"
+                      : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
+                  }`}
+                  aria-label={`${schedules.length} total schedules`}
+                >
+                  {schedules.length}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Manage all schedules
+              </p>
+            </div>
+          </button>
+        </div>
+        {/* </Card> */}
 
         {/* Enhanced Search and Filters */}
         <Card className="glass-effect border border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-600">
