@@ -140,6 +140,8 @@ export default function BookingResultPage() {
   };
 
   const handleRetry = () => {
+    // Clear any stored booking data and go back to booking
+    localStorage.removeItem("latest_ticket");
     router.push(getBackUrl());
   };
 
@@ -436,10 +438,6 @@ export default function BookingResultPage() {
   }
 
   if (!paymentData?.status) {
-    useEffect(() => {
-      router.push(getBackUrl());
-    }, [router]);
-
     return (
       <PageLayout>
         <div className="w-full max-w-md mx-auto mt-8 text-center">

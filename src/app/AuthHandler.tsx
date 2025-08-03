@@ -4,6 +4,7 @@ import { useEffect, useState, useRef, useCallback } from "react";
 import { useAuth } from "react-oidc-context";
 import { authApi } from "@/api";
 import AlertModal from "@/components/ui/AlertModal";
+import { getRoleFromToken } from "@/lib/getRoleFromToken";
 
 declare global {
   interface Window {
@@ -34,28 +35,23 @@ export default function AuthHandler() {
     };
   }, []);
 
-  // Function để check banned status
+  // Function để check banned status từ JWT token (không gọi API)
   const checkBannedStatus = useCallback(async () => {
     if (!auth.isAuthenticated || !auth.user?.profile) return;
 
     const now = Date.now();
     // Tránh check quá thường xuyên (tối thiểu 30 giây)
-    if (now - lastCheckRef.current < 30000) return;
+    if (now - lastCheckRef.current < 300000) return;
 
     lastCheckRef.current = now;
 
     try {
-      // Thử gọi một API để check status (có thể là getProfile hoặc validateToken)
-      await authApi.loginWithOidc(auth.user.profile);
-    } catch (error: any) {
-      console.error("Status check failed:", error);
+      const role = getRoleFromToken();
 
-      const isBanned =
-        error?.status === 403 ||
-        error?.response?.status === 403 ||
-        error?.message?.includes("403") ||
-        error?.message?.includes("Forbidden") ||
-        error?.message?.includes("Invalid response: No token received");
+      // Check nếu role_id không phải 1, 2, 3 (user, employee, admin)
+      // role = 1: user, 2: employee, 3: admin
+      // role = 0 hoặc undefined: banned/inactive
+      const isBanned = role === 0 || role === undefined || role === null;
 
       if (isBanned) {
         console.warn("Account is banned during active session. Logging out...");
@@ -70,6 +66,10 @@ export default function AuthHandler() {
           }
         }, 3000);
       }
+    } catch (error: any) {
+      console.error("Token check failed:", error);
+      // Nếu không decode được token, có thể token đã expired
+      // Không cần làm gì vì user sẽ tự logout khi token hết hạn
     }
   }, [auth.isAuthenticated, auth.user]);
 
@@ -85,7 +85,7 @@ export default function AuthHandler() {
 
   useEffect(() => {
     if (auth.isAuthenticated && auth.user?.profile) {
-      intervalRef.current = setInterval(checkBannedStatus, 120000);
+      intervalRef.current = setInterval(checkBannedStatus, 300000);
 
       const handleUserActivity = () => {
         checkBannedStatus();

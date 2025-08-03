@@ -30,19 +30,19 @@ export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
             <AlertTriangle className="h-6 w-6 text-blue-400" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-white">Quy tắc chọn ghế</h3>
-            <p className="text-sm text-gray-400">Bạn chỉ được chọn ghế trong cùng một hàng.</p>
+            <h3 className="text-xl font-bold text-white">Seat Selection Rules</h3>
+            <p className="text-sm text-gray-400">You can only select seats in the same row.</p>
           </div>
         </div>
         {/* Content */}
         <div className="p-4 bg-blue-500/10 border border-blue-500/20 rounded-xl m-4">
           <p className="text-gray-300 leading-relaxed">
-            Bạn đã chọn ghế ở hàng <span className="font-bold text-blue-400">{orphanSeat}</span>. 
-            Ghế <span className="font-bold text-blue-400">{seatId}</span> ở hàng khác không thể được chọn trong cùng một đơn hàng.
+            You have selected seats in row <span className="font-bold text-blue-400">{orphanSeat}</span>. 
+            Seat <span className="font-bold text-blue-400">{seatId}</span> in a different row cannot be selected in the same order.
           </p>
           {alternatives.length > 0 && (
             <div className="mt-4">
-              <div className="font-semibold text-blue-300 mb-2">Bạn có thể:</div>
+              <div className="font-semibold text-blue-300 mb-2">You can:</div>
               <div className="flex flex-wrap gap-2">
                 {alternatives.map((alt, idx) => (
                   <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-300 text-sm rounded-full border border-blue-500/30">{alt}</span>
@@ -59,13 +59,13 @@ export const UserOrphanSeatWarning: React.FC<UserOrphanSeatWarningProps> = ({
             variant="outline"
             className="flex-1 border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white"
           >
-            Chọn ghế khác
+            Choose Different Seats
           </Button>
           <Button
             onClick={onConfirm}
             className="flex-1 bg-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold"
           >
-            Chọn ghế mới
+            Select New Seats
           </Button>
         </div>
       </div>

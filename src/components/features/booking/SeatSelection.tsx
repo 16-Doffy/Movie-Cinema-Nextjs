@@ -73,14 +73,14 @@ function SeatIcon({ color, selected, isCouple = false, ...props }: { color: stri
 const getSeatTypeStyle = (seatType?: any) => {
   if (!seatType) return {
     color: "#22c55e",
-    typeName: "Tiêu chuẩn",
+    typeName: "Standard",
     price: "0",
     bgColor: "#dcfce7",
     borderColor: "#22c55e"
   };
 
   const typeName = seatType.seat_type_name?.toLowerCase() || "";
-  // Lấy giá từ API, không hardcode
+  // Get price from API, don't hardcode
   const price = seatType.seat_type_price ? parseInt(seatType.seat_type_price).toLocaleString() : "0";
   
   if (typeName.includes("vip") || typeName.includes("premium")) {
@@ -207,15 +207,15 @@ export function SeatSelection({
       <div className="flex-1 flex flex-col items-center lg:pr-4 min-h-0 overflow-hidden lg:max-h-screen">
         {/* Header */}
         <div className="flex items-center justify-between w-full max-w-3xl mb-3 sm:mb-4 md:mb-6 px-2 sm:px-4">
-          <h2 className="text-base sm:text-lg md:text-2xl font-bold text-foreground">Chọn Ghế</h2>
+          <h2 className="text-base sm:text-lg md:text-2xl font-bold text-foreground">Choose Seats</h2>
           <div className="flex gap-1 sm:gap-2">
             <Button variant="outline" onClick={onBack} className="text-xs sm:text-sm px-2 sm:px-4">
               <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-              Quay lại
+              Back
             </Button>
             {canProceed && (
               <Button onClick={onAddToCart} className="text-xs sm:text-sm px-2 sm:px-4">
-                Thêm vào giỏ
+                Add to Cart
                 <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 ml-1 sm:ml-2" />
               </Button>
             )}
@@ -230,7 +230,7 @@ export function SeatSelection({
             const seatWithType = seats.find(seat => seat.seat_type?.seat_type_name === typeName);
             return {
               id: (seatWithType?.seat_type?.id || typeName || 'unknown').toString(),
-              seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Tiêu chuẩn',
+              seat_type_name: seatWithType?.seat_type?.seat_type_name || typeName || 'Standard',
               seat_type_price: seatWithType?.seat_type?.seat_type_price || "45000"
             };
           })} />
@@ -239,14 +239,14 @@ export function SeatSelection({
         {/* Screen */}
         <div className="w-full flex flex-col items-center mb-3 sm:mb-4 md:mb-6">
           <div className="w-2/3 md:w-1/2 h-1.5 sm:h-2 md:h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-1 sm:mb-2"></div>
-          <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">MÀN HÌNH</div>
+          <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">SCREEN</div>
         </div>
 
         {/* Seat Grid Container */}
         <div className="flex flex-col items-center w-full max-w-4xl px-2 sm:px-4 flex-1 overflow-hidden min-h-0">
           {/* Scroll indicator for mobile only */}
           <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
-            ← Kéo ngang/dọc để xem thêm ghế →
+            ← Scroll horizontally/vertically to see more seats →
           </div>
           
           {/* Main seat grid with scroll - Mobile only */}
@@ -300,25 +300,25 @@ export function SeatSelection({
                               console.log('Seat Status:', seatStatus);
                               console.log('Is Selected:', selectedSeats.some(s => s.id === seat.id));
                               
-                              // Không cho phép click ghế đã bán
+                              // Don't allow clicking sold seats
                               if (seatStatus === 'occupied') {
-                                alert('Ghế này đã được bán và không thể chọn.');
+                                alert('This seat has been sold and cannot be selected.');
                                 return;
                               }
                               
-                              // Không cho phép click ghế người khác đang giữ
+                              // Don't allow clicking seats held by others
                               if (seatStatus === 'held') {
-                                alert('Ghế này đang được người khác giữ và không thể chọn.');
+                                alert('This seat is being held by someone else and cannot be selected.');
                                 return;
                               }
                               
-                              // Cho phép click ghế available hoặc selected (để bỏ chọn)
+                              // Allow clicking available or selected (to unselect)
                               console.log('Calling onSeatClick for seat:', seat.id);
                               onSeatClick(seat);
                             }}
-                            title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
-                              seatStatus === 'held' ? ' (Người khác giữ)' : 
-                              userHeldSeats?.includes(seat.id) ? ' (Ghế của bạn)' : ''
+                            title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VND)${
+                              seatStatus === 'held' ? ' (Held by others)' : 
+                              userHeldSeats?.includes(seat.id) ? ' (Your seat)' : ''
                             }`}
                             style={{ 
                               cursor: seatStatus === 'occupied' || seatStatus === 'held' 
@@ -340,7 +340,7 @@ export function SeatSelection({
                           
                           {/* Price tooltip */}
                           <div className="absolute -top-6 sm:-top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
-                            {seatTypeStyle.price} VNĐ
+                            {seatTypeStyle.price} VND
                           </div>
                         </button>
                       );
@@ -391,7 +391,7 @@ export function SeatSelection({
               <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 to-primary/10">
                 <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2">
                   <div className="w-2 h-2 bg-primary rounded-full"></div>
-                  Ghế đã chọn ({selectedSeats.length})
+                  Selected Seats ({selectedSeats.length})
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4">
@@ -434,8 +434,8 @@ export function SeatSelection({
                                 seatTypeStyle.typeName.toLowerCase().includes("double")) && (
                                 <span className="inline-flex items-center gap-1 text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full flex-shrink-0 font-medium">
                                   <span className="w-1.5 h-1.5 bg-yellow-500 rounded-full"></span>
-                                  <span className="hidden sm:inline">Ghế đôi</span>
-                                  <span className="sm:hidden">Đôi</span>
+                                  <span className="hidden sm:inline">Couple Seat</span>
+                                  <span className="sm:hidden">Couple</span>
                                 </span>
                               )}
                             </div>
@@ -449,7 +449,7 @@ export function SeatSelection({
                               color: 'white'
                             }}
                           >
-                            {seat.price.toLocaleString()} VNĐ
+                            {seat.price.toLocaleString()} VND
                           </Badge>
                         </div>
                       </div>
@@ -457,9 +457,9 @@ export function SeatSelection({
                   })}
                   <div className="border-t-2 border-primary/20 pt-4 mt-4">
                     <div className="flex items-center justify-between bg-gradient-to-r from-primary/5 to-primary/10 p-3 rounded-lg">
-                      <span className="text-foreground font-bold text-base sm:text-lg">Tổng cộng:</span>
+                      <span className="text-foreground font-bold text-base sm:text-lg">Total:</span>
                       <span className="text-foreground font-bold text-lg sm:text-xl text-primary">
-                        {selectedSeats.reduce((total: number, seat: any) => total + seat.price, 0).toLocaleString()} VNĐ
+                        {selectedSeats.reduce((total: number, seat: any) => total + seat.price, 0).toLocaleString()} VND
                       </span>
                     </div>
                   </div>
@@ -475,8 +475,8 @@ export function SeatSelection({
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                       </svg>
                     </div>
-                    <div className="text-sm sm:text-base md:text-lg font-medium mb-2">Chưa chọn ghế nào</div>
-                    <div className="text-xs sm:text-sm">Vui lòng chọn ghế từ bản đồ phía trên</div>
+                    <div className="text-sm sm:text-base md:text-lg font-medium mb-2">No seats selected</div>
+                    <div className="text-xs sm:text-sm">Please select seats from the map above</div>
                   </div>
               </CardContent>
             </Card>

@@ -11,7 +11,6 @@ import {
   MovieScheduleContainer,
   SeatSelection,
   ProductSelection,
-  UserPromotionSelection,
   BookingConfirmationContainer,
   OrderSummary,
 } from "@/components/features/booking";

@@ -7,12 +7,14 @@ interface OrderSummaryProps {
   cart: any[];
   updateQuantity: (productId: string | number, quantity: number) => void;
   getTotalPrice: () => number;
+  selectedPromotion?: any;
 }
 
 export function OrderSummary({
   cart,
   updateQuantity,
   getTotalPrice,
+  selectedPromotion,
 }: OrderSummaryProps) {
   const tickets = cart.filter((item) => item.type === "ticket");
   const products = cart.filter((item) => item.type === "product");
@@ -28,13 +30,13 @@ export function OrderSummary({
   return (
     <Card className="bg-gray-800/50 sticky top-4">
       <CardHeader>
-        <CardTitle className="text-white">Tóm Tắt Đơn Hàng</CardTitle>
+        <CardTitle className="text-white">Order Summary</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Tickets */}
         {tickets.length > 0 && (
           <div className="space-y-3">
-            <h4 className="font-semibold text-white">Vé xem phim</h4>
+            <h4 className="font-semibold text-white">Movie Tickets</h4>
             {tickets.map((ticket) => (
               <div key={ticket.id} className="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg">
                 <div className="flex-1">
@@ -43,7 +45,7 @@ export function OrderSummary({
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-white font-semibold">
-                    {ticket.price.toLocaleString()} VNĐ
+                    {ticket.price.toLocaleString()} VND
                   </span>
                 </div>
               </div>
@@ -54,7 +56,7 @@ export function OrderSummary({
         {/* Products */}
         {products.length > 0 && (
           <div className="space-y-3">
-            <h4 className="font-semibold text-white">Thức ăn & Đồ uống</h4>
+            <h4 className="font-semibold text-white">Food & Beverages</h4>
             {products.map((product) => (
               <div key={product.id} className="p-3 bg-gray-700/50 rounded-lg">
                 <div className="flex items-center justify-between mb-2">
@@ -90,7 +92,7 @@ export function OrderSummary({
                     </Button>
                   </div>
                   <span className="text-white font-semibold">
-                    {(product.price * product.quantity).toLocaleString()} VNĐ
+                    {(product.price * product.quantity).toLocaleString()} VND
                   </span>
                 </div>
               </div>
@@ -101,17 +103,31 @@ export function OrderSummary({
         {/* Empty State */}
         {cart.length === 0 && (
           <div className="text-center py-8">
-            <p className="text-gray-400">Chưa có sản phẩm nào</p>
+            <p className="text-gray-400">No items in cart</p>
           </div>
         )}
 
         {/* Total */}
         {cart.length > 0 && (
           <div className="border-t border-gray-600 pt-4">
+            {selectedPromotion && (
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center">
+                  <span className="text-white">Promotion:</span>
+                  <Badge variant="outline" className="ml-2 bg-red-900/30 text-red-400">
+                    {selectedPromotion.title} ({selectedPromotion.discount}%)
+                  </Badge>
+                </div>
+                <span className="text-red-400">-{(getTotalPrice() * (selectedPromotion.discount / 100)).toLocaleString()} VND</span>
+              </div>
+            )}
             <div className="flex items-center justify-between">
-              <span className="text-white font-semibold text-lg">Tổng cộng:</span>
+              <span className="text-white font-semibold text-lg">Total:</span>
               <span className="text-white font-bold text-xl">
-                {getTotalPrice().toLocaleString()} VNĐ
+                {(selectedPromotion 
+                  ? getTotalPrice() * (1 - selectedPromotion.discount / 100)
+                  : getTotalPrice()
+                ).toLocaleString()} VND
               </span>
             </div>
           </div>
