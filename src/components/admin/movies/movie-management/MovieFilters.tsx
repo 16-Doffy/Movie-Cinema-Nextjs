@@ -51,9 +51,10 @@ export const MovieFilters = memo(
     return (
       <Card className="glass-effect border mb-8 border-primary/20 shadow-xl shadow-primary/5 backdrop-blur-xl animate-fade-in animation-delay-400">
         <div className="p-6">
-          <h2 className="text-2xl font-bold mb-6 text-foreground">
-            Movie Collection
+          <h2 className="text-lg font-semibold mb-2 text-muted-foreground flex-1">
+            Filter & Search
           </h2>
+
           {/* Main Controls Row */}
           <div className="flex flex-col lg:flex-row gap-4 mb-4">
             <div className="flex-1">

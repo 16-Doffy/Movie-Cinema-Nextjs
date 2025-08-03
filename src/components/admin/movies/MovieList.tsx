@@ -562,84 +562,82 @@ export function MovieList({
           </div>
 
           {/* Enhanced Tab Navigation with proper ARIA accessibility */}
-          <Card className="glass-effect-strong shadow-2xl shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200">
-            <div className="bg-gradient-to-r from-primary/5 via-transparent to-primary/5">
-              <div
-                className="flex"
-                role="tablist"
-                aria-label="Movie management sections"
-                aria-orientation="horizontal"
-              >
-                {tabs.map((tab, index) => {
-                  const Icon = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      id={`tab-${tab.id}`}
-                      onClick={() => handleTabChange(tab.id)}
-                      onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
-                      className={`flex-1 flex items-center gap-3 px-6 py-4 text-left transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
-                        isActive
-                          ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
-                          : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+          {/* <Card className="glass-effect-strong shadow-2xl p-6 shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200"> */}
+          <div
+            className="flex border-b border-border/50"
+            role="tablist"
+            aria-label="Movie management sections"
+            aria-orientation="horizontal"
+          >
+            {tabs.map((tab, index) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  id={`tab-${tab.id}`}
+                  onClick={() => handleTabChange(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, tab.id)}
+                  className={`flex-1 flex items-center gap-3 p-10 text-left transition-all duration-300 relative focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${
+                    isActive
+                      ? "bg-gradient-to-r from-primary/15 via-primary/10 to-transparent text-foreground glass-effect-strong"
+                      : "text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                  }`}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`${tab.id}-panel`}
+                  aria-describedby={`${tab.id}-desc`}
+                  tabIndex={isActive ? 0 : -1}
+                  type="button"
+                >
+                  <div
+                    className={`p-2 rounded-lg transition-colors duration-300 ${
+                      isActive ? "bg-primary/20" : "bg-accent/50"
+                    }`}
+                  >
+                    <Icon
+                      className={`h-5 w-5 transition-colors duration-300 ${
+                        isActive ? "text-primary" : "text-muted-foreground"
                       }`}
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-controls={`${tab.id}-panel`}
-                      aria-describedby={`${tab.id}-desc`}
-                      tabIndex={isActive ? 0 : -1}
-                      type="button"
-                    >
-                      <div
-                        className={`p-2 rounded-lg transition-colors duration-300 ${
-                          isActive ? "bg-primary/20" : "bg-accent/50"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">{tab.label}</span>
+                      <Badge
+                        className={`text-xs font-medium border transition-colors duration-300 ${
+                          isActive
+                            ? "bg-primary/20 text-primary border-primary/30"
+                            : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
                         }`}
+                        aria-label={`${
+                          tab.loading ? "Loading" : tab.count
+                        } ${tab.label.toLowerCase()}`}
                       >
-                        <Icon
-                          className={`h-5 w-5 transition-colors duration-300 ${
-                            isActive ? "text-primary" : "text-muted-foreground"
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold">{tab.label}</span>
-                          <Badge
-                            className={`text-xs font-medium border transition-colors duration-300 ${
-                              isActive
-                                ? "bg-primary/20 text-primary border-primary/30"
-                                : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
-                            }`}
-                            aria-label={`${
-                              tab.loading ? "Loading" : tab.count
-                            } ${tab.label.toLowerCase()}`}
-                          >
-                            {tab.loading ? (
-                              <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
-                            ) : (
-                              tab.count
-                            )}
-                          </Badge>
-                        </div>
-                        <p
-                          id={`${tab.id}-desc`}
-                          className="text-sm text-muted-foreground"
-                        >
-                          {tab.description}
-                        </p>
-                      </div>
-                      {/* Visual indicator for active tab */}
-                      {isActive && (
-                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </Card>
+                        {tab.loading ? (
+                          <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          tab.count
+                        )}
+                      </Badge>
+                    </div>
+                    <p
+                      id={`${tab.id}-desc`}
+                      className="text-sm text-muted-foreground"
+                    >
+                      {tab.description}
+                    </p>
+                  </div>
+                  {/* Visual indicator for active tab */}
+                  {isActive && (
+                    <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          {/* </Card> */}
 
           {/* Error Alert */}
           {error && (

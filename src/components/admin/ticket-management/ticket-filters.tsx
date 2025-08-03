@@ -49,124 +49,122 @@ export function TicketFilters({
   };
 
   return (
-    <Card className="overflow-hidden bg-gradient-to-br from-card via-card to-card/95 border border-border/50 hover:shadow-xl transition-all duration-500">
-      <div className="bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10 p-6 border-b border-border/50">
-        {/* Enhanced Header */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
-              <SlidersHorizontal className="h-6 w-6 text-primary" />
-            </div>
-            <div>
-              <h3 className="font-bold text-xl text-foreground flex items-center gap-2">
-                Advanced Filters
-                {activeFilterCount > 0 && (
-                  <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-primary rounded-full animate-pulse">
-                    {activeFilterCount}
-                  </span>
-                )}
-              </h3>
-              <p className="text-sm text-muted-foreground">
-                {hasActiveFilters
-                  ? `${activeFilterCount} filter${
-                      activeFilterCount !== 1 ? "s" : ""
-                    } applied`
-                  : "Search and filter tickets by multiple criteria"}
-              </p>
-            </div>
+    <Card className="overflow-hidden bg-gradient-to-r from-primary/10 via-secondary/10 to-primary/10 border border-border/50 hover:shadow-xl p-6 transition-all duration-500">
+      {/* Enhanced Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="p-3 rounded-xl bg-gradient-to-br from-primary/20 to-secondary/20 shadow-lg">
+            <SlidersHorizontal className="h-6 w-6 text-primary" />
           </div>
-
-          <div className="flex items-center gap-2">
-            {hasActiveFilters && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={onClearFilters}
-                aria-label="Clear all filters"
-                className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100 hover:border-red-300 transition-all duration-300 hover:scale-105"
-              >
-                <X className="h-4 w-4 mr-2" />
-                Clear All
-              </Button>
-            )}
-
-            {/* Minimize/Expand Button */}
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={toggleExpanded}
-              aria-label={isExpanded ? "Minimize filters" : "Expand filters"}
-              aria-expanded={isExpanded}
-              className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-all duration-300 hover:scale-105"
-              title={isExpanded ? "Minimize filters" : "Expand filters"}
-            >
-              {isExpanded ? (
-                <>
-                  <Minimize2 className="h-4 w-4 mr-2" />
-                  Minimize
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="h-4 w-4 mr-2" />
-                  Expand
-                </>
+          <div>
+            <h3 className="font-bold text-xl text-foreground flex items-center gap-2">
+              Advanced Filters
+              {activeFilterCount > 0 && (
+                <span className="inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-primary rounded-full animate-pulse">
+                  {activeFilterCount}
+                </span>
               )}
-            </Button>
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              {hasActiveFilters
+                ? `${activeFilterCount} filter${
+                    activeFilterCount !== 1 ? "s" : ""
+                  } applied`
+                : "Search and filter tickets by multiple criteria"}
+            </p>
           </div>
         </div>
 
-        {/* Compact Filter Summary when minimized */}
-        {!isExpanded && hasActiveFilters && (
-          <div className="mt-4 pt-4 border-t border-border/30">
-            <div className="flex flex-wrap gap-2">
-              {filters.status && (
-                <div className="flex items-center gap-1 bg-gradient-to-r from-green-100 to-green-200 text-green-800 px-3 py-1 rounded-full text-xs font-medium border border-green-300">
-                  <span>Status: {filters.status}</span>
-                  <button
-                    onClick={() => handleFilterChange("status", undefined)}
-                    aria-label="Remove status filter"
-                    className="ml-1 hover:bg-green-300 rounded-full p-0.5 transition-colors duration-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
+        <div className="flex items-center gap-2">
+          {hasActiveFilters && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onClearFilters}
+              aria-label="Clear all filters"
+              className="bg-red-50 border-red-200 text-red-700 hover:bg-red-100 hover:border-red-300 transition-all duration-300 hover:scale-105"
+            >
+              <X className="h-4 w-4 mr-2" />
+              Clear All
+            </Button>
+          )}
 
-              {filters.searchTerm && (
-                <div className="flex items-center gap-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 px-3 py-1 rounded-full text-xs font-medium border border-gray-300">
-                  <span>
-                    Search: "{filters.searchTerm.substring(0, 10)}
-                    {filters.searchTerm.length > 10 ? "..." : ""}"
-                  </span>
-                  <button
-                    onClick={() => handleFilterChange("searchTerm", undefined)}
-                    aria-label="Remove search filter"
-                    className="ml-1 hover:bg-gray-300 rounded-full p-0.5 transition-colors duration-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
-
-              {(filters.dateFrom || filters.dateTo) && (
-                <div className="flex items-center gap-1 bg-gradient-to-r from-orange-100 to-orange-200 text-orange-800 px-3 py-1 rounded-full text-xs font-medium border border-orange-300">
-                  <span>Date Range</span>
-                  <button
-                    onClick={() => {
-                      handleFilterChange("dateFrom", undefined);
-                      handleFilterChange("dateTo", undefined);
-                    }}
-                    aria-label="Remove date range filter"
-                    className="ml-1 hover:bg-orange-300 rounded-full p-0.5 transition-colors duration-200"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+          {/* Minimize/Expand Button */}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleExpanded}
+            aria-label={isExpanded ? "Minimize filters" : "Expand filters"}
+            aria-expanded={isExpanded}
+            className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 hover:border-blue-300 transition-all duration-300 hover:scale-105"
+            title={isExpanded ? "Minimize filters" : "Expand filters"}
+          >
+            {isExpanded ? (
+              <>
+                <Minimize2 className="h-4 w-4 mr-2" />
+                Minimize
+              </>
+            ) : (
+              <>
+                <Maximize2 className="h-4 w-4 mr-2" />
+                Expand
+              </>
+            )}
+          </Button>
+        </div>
       </div>
+
+      {/* Compact Filter Summary when minimized */}
+      {!isExpanded && hasActiveFilters && (
+        <div className="mt-4 pt-4 border-t border-border/30">
+          <div className="flex flex-wrap gap-2">
+            {filters.status && (
+              <div className="flex items-center gap-1 bg-gradient-to-r from-green-100 to-green-200 text-green-800 px-3 py-1 rounded-full text-xs font-medium border border-green-300">
+                <span>Status: {filters.status}</span>
+                <button
+                  onClick={() => handleFilterChange("status", undefined)}
+                  aria-label="Remove status filter"
+                  className="ml-1 hover:bg-green-300 rounded-full p-0.5 transition-colors duration-200"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
+            {filters.searchTerm && (
+              <div className="flex items-center gap-1 bg-gradient-to-r from-gray-100 to-gray-200 text-gray-800 px-3 py-1 rounded-full text-xs font-medium border border-gray-300">
+                <span>
+                  Search: "{filters.searchTerm.substring(0, 10)}
+                  {filters.searchTerm.length > 10 ? "..." : ""}"
+                </span>
+                <button
+                  onClick={() => handleFilterChange("searchTerm", undefined)}
+                  aria-label="Remove search filter"
+                  className="ml-1 hover:bg-gray-300 rounded-full p-0.5 transition-colors duration-200"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+
+            {(filters.dateFrom || filters.dateTo) && (
+              <div className="flex items-center gap-1 bg-gradient-to-r from-orange-100 to-orange-200 text-orange-800 px-3 py-1 rounded-full text-xs font-medium border border-orange-300">
+                <span>Date Range</span>
+                <button
+                  onClick={() => {
+                    handleFilterChange("dateFrom", undefined);
+                    handleFilterChange("dateTo", undefined);
+                  }}
+                  aria-label="Remove date range filter"
+                  className="ml-1 hover:bg-orange-300 rounded-full p-0.5 transition-colors duration-200"
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Expandable Filter Content */}
       <div
