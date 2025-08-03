@@ -87,11 +87,10 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   }, [orderState.order]);
 
   const handleDownload = () => {
-    // Lấy link QR code từ orderState
+
     const qrUrl = orderState.order?.qr_code;
     if (!qrUrl) return;
 
-    // Tạo thẻ a để tải ảnh
     const link = document.createElement("a");
     link.href = qrUrl;
     link.download = `qr-ticket-${ticket.id}.png`;

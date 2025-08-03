@@ -1,4 +1,3 @@
-// Biến màu
 // const primaryColor = "#ff1667"; // đỏ tươi
 // const secondaryColor = "#ff1667";
 // const bgDark = "#18171c";
@@ -20,7 +19,7 @@ export const ticketCardStyles = {
     "text-xl md:text-2xl font-extrabold text-[#ff1667] tracking-wide drop-shadow-[0_0_12px_#ff166799,0_0_32px_#ff5eae99]",
   infoItem:
     "flex items-center gap-3 md:gap-4 mb-2 hover:bg-[#ff1667]/10 hover:scale-105 rounded-xl px-3 py-2 transition-all w-full",
-  infoItemMobile: "gap-2 mb-1 px-1 py-1 w-full", 
+  infoItemMobile: "gap-2 mb-1 px-1 py-1 w-full",
   label:
     "font-semibold text-zinc-200 text-sm md:text-base tracking-wide",
   value:
@@ -47,7 +46,7 @@ export const ticketCardStyles = {
   extraPrice:
     "font-bold text-[#ff1667]",
   footer:
-    "w-full flex justify-center mb-8 px-2", 
+    "w-full flex justify-center mb-8 px-2",
   footerButton: "flex items-center justify-center gap-2 px-6 py-4 bg-gradient-to-br from-[#ff1667] via-[#ff5eae] to-white hover:from-[#ff5eae] hover:to-[#ff1667] active:scale-95 text-white rounded-full font-bold text-lg shadow-[0_2px_24px_#ff1667aa] transition-all duration-200 border-none outline-none focus:ring-2 focus:ring-[#ff1667]/50 w-full max-w-xs",
   price:
     "font-extrabold text-lg md:text-xl ml-2 text-[#ff1667]",
@@ -61,8 +60,6 @@ export const ticketCardStyles = {
   OrderDate:
     "text-xs sm:text-xl md:text-2xl font-medium text-zinc-100",
 
-  // Responsive nâng cao
-  // Card co lại đẹp trên mobile, padding lớn hơn, các section cách đều
   cardMobile: "rounded-3xl p-3 shadow-2xl bg-gradient-to-br from-[#18171c] via-[#232136] to-[#18171c] transition-all duration-300",
   sectionMobile: "px-3 py-5",
 };
