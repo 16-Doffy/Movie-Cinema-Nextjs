@@ -14,4 +14,6 @@ export default {
   book: "w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-700 hover:via-purple-700 hover:to-pink-700 text-white font-bold rounded-xl transition-all duration-500 transform hover:scale-110 hover:-translate-y-1 shadow-2xl hover:shadow-blue-500/25 text-sm sm:text-base text-center border border-white/10 backdrop-blur-sm",
   loading: "text-white text-center py-20",
   error: "text-white text-center py-20",
+    modalCloseButton: " top-1 right-12 sm:top-2 sm:right-2 lg:top-4 lg:right-4 text-white hover:text-primary text-lg sm:text-xl lg:text-2xl z-[9999] w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 flex items-center justify-center rounded-full hover:bg-black/50 transition-all duration-200 bg-black/70 backdrop-blur-sm border border-border/30 hover:bg-black/90 hover:scale-110 cursor-pointer",
+
 };
