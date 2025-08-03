@@ -14,7 +14,7 @@ import {
   BookingSummary,
 } from "@/components/features/booking";
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
-import { PAYMENT_METHODS } from '@/api/modules/orders';
+import { ordersApi } from '@/api/modules/orders';
 import { UserPromotionSelection } from "./UserPromotionSelection";
 
 type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
@@ -33,10 +33,20 @@ export function UserBookingFlow({
 
   // Nếu selectedPaymentMethod là cash, tự động chuyển sang online đầu tiên
   useEffect(() => {
-    if (booking.selectedPaymentMethod === "1") {
-      const firstOnline = PAYMENT_METHODS.find((m) => m.type !== "cash");
-      if (firstOnline) booking.setSelectedPaymentMethod(firstOnline.id);
-    }
+    const loadUserPaymentMethods = async () => {
+      if (booking.selectedPaymentMethod === "1") {
+        try {
+          const userPaymentMethods = await ordersApi.getUserPaymentMethods();
+          if (userPaymentMethods.length > 0) {
+            booking.setSelectedPaymentMethod(userPaymentMethods[0].id);
+          }
+        } catch (error) {
+          console.error('Failed to load user payment methods:', error);
+        }
+      }
+    };
+    
+    loadUserPaymentMethods();
   }, [booking.selectedPaymentMethod]);
 
   if (!booking || !USER_BOOKING_STEPS) {
@@ -84,6 +94,8 @@ export function UserBookingFlow({
                 products={booking.products.products}
                 cart={booking.cart.cart}
                 onProductAdd={booking.addProductToCart}
+                onProductRemove={booking.removeProductFromCart}
+                onQuantityChange={booking.updateProductQuantity}
                 onNext={booking.handleProductNext}
                 onBack={booking.handleProductBack}
                 totalPrice={booking.getTotalPrice()}

@@ -35,7 +35,7 @@ export function UserBookingClient({
   // Selected promotion state
   const [selectedPromotion, setSelectedPromotion] = useState<any>(null);
   // Payment method state
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("1"); // Default to Cash
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("2"); // Default to MoMo (first online payment)
 
   // Filter movies to only show currently active ones (from_date <= now <= to_date)
   const activeMovies = initialMovies.filter(

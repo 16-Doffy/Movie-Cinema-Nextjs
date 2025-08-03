@@ -205,6 +205,18 @@ export const ordersApi = {
     }
   },
 
+  // Get payment methods for user (excludes cash payment)
+  async getUserPaymentMethods(): Promise<PaymentMethod[]> {
+    try {
+      // Filter out cash payment for users
+      const userPaymentMethods = PAYMENT_METHODS.filter(method => method.type !== "cash");
+      return Promise.resolve(userPaymentMethods);
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
   // Create a new order/booking - POST /order
   async createOrder(orderData: CreateOrderDto): Promise<{ payUrl: string }> {
     try {

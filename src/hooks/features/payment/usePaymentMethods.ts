@@ -6,4 +6,12 @@ export function usePaymentMethods() {
     queryKey: ['payment-methods'],
     queryFn: ordersApi.getPaymentMethods
   });
+}
+
+// Hook for user payment methods (excludes cash payment)
+export function useUserPaymentMethods() {
+  return useQuery({
+    queryKey: ['user-payment-methods'],
+    queryFn: ordersApi.getUserPaymentMethods
+  });
 } 

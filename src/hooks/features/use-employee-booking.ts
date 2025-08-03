@@ -739,47 +739,15 @@ export function useEmployeeBooking(
         };
         localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
 
-        // For cash payments, show modal instead of redirecting
-        if (paymentMethodId === "1") {
-          setCashOrderData(orderData);
-          setShowCashSuccessModal(true);
-        } else {
-          // Redirect to success page with order details for online payments
-          const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
-          const redirectUrl = `/booking/result?status=success&orderId=${orderData?.id || ""}&total=${cart.getTotalPrice()}&paymentMethod=${paymentMethodName}&transactionId=${orderData?.transaction_id || ""}&isAdmin=true`;
-          window.location.href = redirectUrl;
-        }
+        // Redirect to success page with order details for online payments
+        const paymentMethodName = "Online";
+        const redirectUrl = `/booking/result?status=success&orderId=${orderData?.id || ""}&total=${cart.getTotalPrice()}&paymentMethod=${paymentMethodName}&transactionId=${orderData?.transaction_id || ""}&isAdmin=true`;
+        window.location.href = redirectUrl;
       },
       (error) => {
         // Error callback - redirect to failure page
         const redirectUrl = `/booking/result?status=failure&message=${encodeURIComponent(error)}&isAdmin=true`;
         window.location.href = redirectUrl;
-      },
-      // Cash modal callback
-      (cashOrderData) => {
-        // Success callback for cash payments
-        if (schedules.selectedSchedule && seats.heldSeats.length > 0) {
-          socket.releaseSeats(schedules.selectedSchedule.id, seats.heldSeats);
-          seats.updateHeldSeats(seats.heldSeats, "remove");
-          seats.updateUserHeldSeats(seats.heldSeats, "remove");
-          setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
-        }
-
-        // Save ticket info to localStorage for success page
-        const ticketInfo = {
-          ticketId: cashOrderData?.id || "success",
-          movieName: movies.selectedMovie?.name || "Unknown Movie",
-          showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
-          theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"}`,
-          seats: cart.cart
-            .filter((item) => item.type === "ticket")
-            .map((item) => item.name),
-          price: cart.getTotalPrice(),
-        };
-        localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
-
-        setCashOrderData(cashOrderData);
-        setShowCashSuccessModal(true);
       }
     );
   };
