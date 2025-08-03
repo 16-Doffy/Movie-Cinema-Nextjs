@@ -124,12 +124,6 @@ export function Footer() {
               >
                 Privacy
               </Link>
-              <Link
-                href="/cookies"
-                className="text-sm text-muted-foreground hover:text-primary transition-colors"
-              >
-                Cookies
-              </Link>
             </div>
           </div>
         </div>
