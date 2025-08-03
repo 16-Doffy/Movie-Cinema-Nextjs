@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useUserBooking } from "@/hooks/features/use-user-booking";
+
 import { USER_BOOKING_STEPS } from "@/constants/user-booking";
 import { UserOrphanSeatWarning } from "@/components/features/booking/UserOrphanSeatWarning";
 import {
@@ -16,6 +16,7 @@ import {
 import { EmployeeBookingMovie, EmployeeBookingProduct } from "@/api/types";
 import { PAYMENT_METHODS } from '@/api/modules/orders';
 import { UserPromotionSelection } from "./UserPromotionSelection";
+import { useUserBooking } from "@/hooks/features/use-user-booking";
 
 type UserBookingStep = (typeof USER_BOOKING_STEPS)[number];
 

@@ -436,11 +436,7 @@ export function useUserBooking(
             ticketId: orderData?.id || `ORDER_${Date.now()}`,
             movieName: movies.selectedMovie?.name || "Unknown Movie",
             showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
-<<<<<<< HEAD
             theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.name || "Unknown"}`,
-=======
-            theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"}`,
->>>>>>> 47afc32cab8405b11ae219eea7f0033775a015f1
             seats: cart.cart
               .filter((item) => item.type === "ticket")
               .map((item) => item.name),
