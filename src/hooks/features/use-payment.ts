@@ -43,12 +43,6 @@ export function usePayment() {
       return;
     }
 
-    // Users cannot use cash payment
-    if (paymentMethodId === "1") {
-      onError("Cash payment is not available for online bookings. Please select an online payment method.");
-      return;
-    }
-
     setLoading(true);
     try {
       // Get ticket items from cart
@@ -202,21 +196,23 @@ export function usePayment() {
           movieName: confirmationData.schedule.movie.name,
           showTime: confirmationData.schedule.show_time,
           theater: confirmationData.schedule.cinema_room.name,
-          seats: confirmationData.seats.map(seat => ({
+          seats: confirmationData.seats.map((seat) => ({
             seatRow: seat.seat_row,
             seatColumn: seat.seat_column,
             audienceType: seat.audience_type,
             price: seat.ticket_type.price,
           })),
-          products: confirmationData.orderExtras?.map(item => ({
+          products: confirmationData.orderExtras?.map((item) => ({
             name: item.product.name,
             quantity: item.quantity,
             unitPrice: parseInt(item.unit_price),
           })),
-          promotion: confirmationData.promotion ? {
-            title: confirmationData.promotion.title,
-            discount: confirmationData.promotion.discount,
-          } : undefined,
+          promotion: confirmationData.promotion
+            ? {
+                title: confirmationData.promotion.title,
+                discount: Number(confirmationData.promotion.discount),
+              }
+            : undefined,
           bookingDate: confirmationData.created_at,
         };
 
