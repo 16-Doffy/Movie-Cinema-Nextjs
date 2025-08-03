@@ -1,6 +1,6 @@
 const styles = {
   // Main container - Mobile First
-  movieCard: "group relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden shadow-md sm:shadow-lg lg:shadow-xl hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 hover:scale-[1.01] sm:hover:scale-[1.02] animate-fade-in",
+  movieCard: "group relative bg-card/80 backdrop-blur-sm border border-border/50 rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden shadow-md sm:shadow-lg lg:shadow-xl hover:shadow-xl lg:hover:shadow-2xl hover:shadow-primary/10 transition-all duration-300 hover:scale-[1.01] sm:hover:scale-[1.02] ",
   
   // Poster section - Optimized for mobile
   posterContainer: "relative aspect-[2/3] overflow-hidden",
