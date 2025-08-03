@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { useState } from "react";
 import MovieDetail from "../MovieDetail";
-import MovieSchedule from "../MovieSchedule";
 import type { Movie } from "../MovieCard/MovieCard.types";
 import { useAuth } from "react-oidc-context";
 import { useRouter } from "next/navigation";
@@ -15,9 +14,7 @@ interface MovieCardProps {
 const MovieCard = ({ movie }: MovieCardProps) => {
   const [showDetail, setShowDetail] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
-  const [showSchedule, setShowSchedule] = useState(false);
-
-  const auth = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
 
   if (!movie) return null;
@@ -51,6 +48,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     } else {
       router.push(redirectPath);
     }
+    router.push(`/booking?movieId=${movie.id}`);
   };
 
 
@@ -198,8 +196,6 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         </div>
       )}
 
-      {/* Schedule */}
-      {showSchedule && <MovieSchedule movie={movie} onClose={() => setShowSchedule(false)} />}
     </>
   );
 };
