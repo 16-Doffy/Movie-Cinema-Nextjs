@@ -54,7 +54,7 @@ export default function BookingResultPage() {
         total: total ? Number(total) : undefined,
         paymentMethod: paymentMethod || undefined,
         transactionId: transactionId || undefined,
-        message: message || undefined,
+        message: message ? decodeURIComponent(message) : undefined,
       });
 
       if (orderId && status === 'success') {
@@ -123,7 +123,13 @@ export default function BookingResultPage() {
   };
 
   const handleRetry = () => {
+<<<<<<< HEAD
+    // Clear any stored booking data and go back to booking
+    localStorage.removeItem("latest_ticket");
+    router.push('/booking');
+=======
     router.push(getBackUrl());
+>>>>>>> 47afc32cab8405b11ae219eea7f0033775a015f1
   };
 
   const handleGoHome = () => {
