@@ -284,16 +284,9 @@ export default function RoomDetailModal({
       >
         {/* Enhanced Header */}
         <CardHeader className="bg-gradient-to-r from-red-600/10 via-rose-600/10 to-red-600/10 border-b border-border/50 relative overflow-hidden">
-          {/* Header Background Pattern */}
-          <div className="absolute inset-0 opacity-5">
-            {/* <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml,%3Csvg width=\"20\" height=\"20\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cdefs%3E%3Cpattern id=\"grid\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\"%3E%3Cpath d=\"M 20 0 L 0 0 0 20\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"0.5\"/%3E%3C/pattern%3E%3C/defs%3E%3Crect width=\"100%25\" height=\"100%25\" fill=\"url(%23grid)\"/%3E%3C/svg%3E')]" /> */}
-          </div>
-
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-red-600/20 to-rose-600/20 backdrop-blur-sm border border-red-500/30">
-                <Building2 className="h-7 w-7 text-red-400" />
-              </div>
+            <div className="flex items-center gap-4 ">
+              <Building2 className="h-7 w-7 text-red-400" />
               <div>
                 <CardTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">
                   {room.cinema_room_name}
@@ -304,12 +297,6 @@ export default function RoomDetailModal({
                     className="bg-background/50 border-border/50"
                   >
                     Room ID: {room.id}
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className="bg-background/50 border-border/50"
-                  >
-                    Seat Management & Layout Designer
                   </Badge>
                 </div>
               </div>

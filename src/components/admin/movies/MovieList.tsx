@@ -479,9 +479,12 @@ export function MovieList({
         label: "Movies",
         icon: Film,
         description: "Manage movie catalog",
-        count:
+        activeCount:
           metadata?.movies?.active ??
           movies.filter((m) => !m.is_deleted).length,
+        archivedCount:
+          metadata?.movies?.deleted ??
+          movies.filter((m) => m.is_deleted).length,
         loading: metadataLoading,
       },
       {
@@ -489,9 +492,12 @@ export function MovieList({
         label: "Genres",
         icon: Tag,
         description: "Manage movie categories",
-        count:
+        activeCount:
           metadata?.genres?.active ??
           genres.filter((g) => !g.is_deleted).length,
+        archivedCount:
+          metadata?.genres?.deleted ??
+          genres.filter((g) => g.is_deleted).length,
         loading: metadataLoading,
       },
       {
@@ -499,9 +505,12 @@ export function MovieList({
         label: "Actors",
         icon: Users,
         description: "Manage movie actors",
-        count:
+        activeCount:
           metadata?.actors?.active ??
           actors.filter((a) => !a.is_deleted).length,
+        archivedCount:
+          metadata?.actors?.deleted ??
+          actors.filter((a) => a.is_deleted).length,
         loading: metadataLoading,
       },
       {
@@ -509,9 +518,12 @@ export function MovieList({
         label: "Versions",
         icon: Monitor,
         description: "Manage movie formats",
-        count:
+        activeCount:
           metadata?.versions?.active ??
           versions.filter((v) => !v.is_deleted).length,
+        archivedCount:
+          metadata?.versions?.deleted ??
+          versions.filter((v) => v.is_deleted).length,
         loading: metadataLoading,
       },
     ],
@@ -605,22 +617,38 @@ export function MovieList({
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
                       <span className="font-semibold">{tab.label}</span>
-                      <Badge
-                        className={`text-xs font-medium border transition-colors duration-300 ${
-                          isActive
-                            ? "bg-primary/20 text-primary border-primary/30"
-                            : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
-                        }`}
-                        aria-label={`${
-                          tab.loading ? "Loading" : tab.count
-                        } ${tab.label.toLowerCase()}`}
-                      >
-                        {tab.loading ? (
-                          <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                          tab.count
+                      <div className="flex gap-1">
+                        <Badge
+                          className={`text-xs font-medium border transition-colors duration-300 ${
+                            isActive
+                              ? "bg-green-500/20 text-green-600 border-green-500/30"
+                              : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
+                          }`}
+                          aria-label={`${
+                            tab.loading ? "Loading" : tab.activeCount
+                          } active ${tab.label.toLowerCase()}`}
+                        >
+                          {tab.loading ? (
+                            <div className="w-3 h-3 border border-current border-t-transparent rounded-full animate-spin" />
+                          ) : (
+                            tab.activeCount
+                          )}
+                        </Badge>
+                        {tab.archivedCount > 0 && (
+                          <Badge
+                            className={`text-xs font-medium border transition-colors duration-300 ${
+                              isActive
+                                ? "bg-orange-500/20 text-orange-600 border-orange-500/30"
+                                : "bg-muted/60 text-muted-foreground border-muted-foreground/20"
+                            }`}
+                            aria-label={`${
+                              tab.archivedCount
+                            } archived ${tab.label.toLowerCase()}`}
+                          >
+                            {tab.archivedCount}
+                          </Badge>
                         )}
-                      </Badge>
+                      </div>
                     </div>
                     <p
                       id={`${tab.id}-desc`}

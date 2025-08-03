@@ -761,17 +761,6 @@ export const movieApi = {
     actorsResponse?: { data: Actor[]; meta: any },
     versionsResponse?: { data: Version[]; meta: any }
   ): MetadataResponse {
-    // Safely filter arrays with proper null checks
-    const genresData = Array.isArray(genresResponse?.data)
-      ? genresResponse.data
-      : [];
-    const actorsData = Array.isArray(actorsResponse?.data)
-      ? actorsResponse.data
-      : [];
-    const versionsData = Array.isArray(versionsResponse?.data)
-      ? versionsResponse.data
-      : [];
-
     return {
       movies: {
         total: moviesResponse?.meta?.total || 0,
@@ -780,18 +769,18 @@ export const movieApi = {
       },
       genres: {
         total: genresResponse?.meta?.total || 0,
-        active: genresData.filter((g) => g && !g.is_deleted).length,
-        deleted: genresData.filter((g) => g && g.is_deleted).length,
+        active: genresResponse?.meta?.activeCount || 0,
+        deleted: genresResponse?.meta?.deletedCount || 0,
       },
       actors: {
         total: actorsResponse?.meta?.total || 0,
-        active: actorsData.filter((a) => a && !a.is_deleted).length,
-        deleted: actorsData.filter((a) => a && a.is_deleted).length,
+        active: actorsResponse?.meta?.activeCount || 0,
+        deleted: actorsResponse?.meta?.deletedCount || 0,
       },
       versions: {
         total: versionsResponse?.meta?.total || 0,
-        active: versionsData.filter((v) => v && !v.is_deleted).length,
-        deleted: versionsData.filter((v) => v && v.is_deleted).length,
+        active: versionsResponse?.meta?.activeCount || 0,
+        deleted: versionsResponse?.meta?.deletedCount || 0,
       },
     };
   },
