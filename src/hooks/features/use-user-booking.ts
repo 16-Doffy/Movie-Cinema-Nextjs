@@ -456,24 +456,18 @@ export function useUserBooking(
           };
           localStorage.setItem("latest_ticket", JSON.stringify(ticketInfo));
 
-          // Redirect to success page with order details
-          const orderDetails = {
-            movie: movies.selectedMovie?.name || "Unknown Movie",
-            showtime: schedules.selectedSchedule?.start_movie_time ? new Date(schedules.selectedSchedule.start_movie_time).toLocaleString('vi-VN') : "Unknown Time",
-            seats: cart.cart.filter((item) => item.type === "ticket").map((item) => item.name).join(", "),
-            total: cart.getTotalPrice(selectedPromotion).toLocaleString() + " VNĐ",
-            paymentMethod: paymentMethodId === "1" ? "Cash" : "Online",
-            promotion: selectedPromotion?.title || null,
-            discount: selectedPromotion ? cart.getDiscountAmount(selectedPromotion) : 0
-          };
-          const encodedDetails = encodeURIComponent(JSON.stringify(orderDetails));
-          window.location.href = `/booking/success?orderId=${orderData?.id || Date.now()}&details=${encodedDetails}`;
+          // Redirect to result page with success status
+          const totalPrice = cart.getTotalPrice(selectedPromotion);
+          const paymentMethod = paymentMethodId === "1" ? "Cash" : "Online";
+          const transactionId = orderData?.id || `TXN_${Date.now()}`;
+          
+          window.location.href = `/booking/result?status=success&orderId=${orderData?.id || Date.now()}&total=${totalPrice}&paymentMethod=${paymentMethod}&transactionId=${transactionId}`;
         },
         (error: string) => {
           console.error("Payment failed:", error);
-          // Redirect to failure page with error details
+          // Redirect to result page with failure status
           const encodedError = encodeURIComponent(error);
-          window.location.href = `/booking/failure?error=${encodedError}`;
+          window.location.href = `/booking/result?status=failure&message=${encodedError}`;
         }
       );
     } catch (error) {
@@ -481,7 +475,7 @@ export function useUserBooking(
       // Fallback error handling
       const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
       const encodedError = encodeURIComponent(errorMessage);
-      window.location.href = `/booking/failure?error=${encodedError}`;
+      window.location.href = `/booking/result?status=failure&message=${encodedError}`;
     }
   };
 

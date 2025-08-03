@@ -1,7 +1,6 @@
 import Image from "next/image";
 import { useState } from "react";
 import MovieDetail from "../MovieDetail";
-import MovieSchedule from "../MovieSchedule";
 import type { Movie } from "../MovieCard/MovieCard.types";
 import { useAuth } from "react-oidc-context";
 import { useRouter } from "next/navigation";
@@ -15,7 +14,6 @@ interface MovieCardProps {
 const MovieCard = ({ movie }: MovieCardProps) => {
   const [showDetail, setShowDetail] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
-  const [showSchedule, setShowSchedule] = useState(false);
   const { user } = useAuth();
   const router = useRouter();
 
@@ -40,12 +38,20 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   };
 
   const handleBookingClick = () => {
-    if (!user) {
-      router.push("/login");
-      return;
+    const redirectPath = `/booking`;
+    
+    if (!auth.isAuthenticated) {
+      // Lưu thông tin vào sessionStorage
+      sessionStorage.setItem('login_redirect', redirectPath);
+      sessionStorage.setItem('login_message', 'Bạn cần đăng nhập để đặt vé');
+      router.push('/booking');
+    } else {
+      router.push(redirectPath);
     }
-    setShowSchedule(true);
+    router.push(`/booking?movieId=${movie.id}`);
   };
+
+
 
   const getEmbedUrl = (url: string) => {
     if (!url) return "";
@@ -60,13 +66,10 @@ const MovieCard = ({ movie }: MovieCardProps) => {
     maxItems: number
   ) => {
     if (!items || items.length === 0) return "N/A";
-
     return (
       items
         .slice(0, maxItems)
-        .map((item) => {
-          return item.name || item.genre_name || "";
-        })
+        .map((item) => item.name || item.genre_name || "")
         .filter(Boolean)
         .join(", ") + (items.length > maxItems ? "..." : "")
     );
@@ -79,7 +82,7 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   return (
     <>
       <div className={styles.movieCard}>
-        {/* Poster Section */}
+        {/* Poster */}
         <div className={styles.posterContainer}>
           <Image
             src={validThumbnail}
@@ -89,20 +92,12 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             sizes={styles.posterImageSizes}
             priority={false}
           />
-
-          {/* Gradient Overlay */}
           <div className={styles.gradientOverlay} />
-
-          {/* Age Rating Badge */}
           {movie.limited_age && (
             <div className={styles.ageRatingContainer}>
-              <span className={styles.ageRatingBadge}>
-                {movie.limited_age}+
-              </span>
+              <span className={styles.ageRatingBadge}>{movie.limited_age}+</span>
             </div>
           )}
-
-          {/* Action Buttons Overlay - Hidden on mobile, shown on hover for desktop */}
           <div className={styles.actionButtonsOverlay}>
             {movie.trailer && (
               <button onClick={toggleTrailer} className={styles.trailerButton}>
@@ -117,25 +112,21 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           </div>
         </div>
 
-        {/* Content Section */}
+        {/* Movie info */}
         <div className={styles.contentContainer}>
-          {/* Movie Title */}
           <h3 className={styles.movieTitle}>{movie.name}</h3>
 
-          {/* Movie Info */}
           <div className={styles.movieInfoContainer}>
             <div className={styles.movieInfoRow}>
               <span className={styles.movieInfoLabel}>Gernes:</span>
               <span className={styles.movieInfoValuePrimary}>{genresText}</span>
             </div>
-
             <div className={styles.movieInfoRow}>
               <span className={styles.movieInfoLabel}>Duration:</span>
               <span className={styles.movieInfoValue}>
                 {movie.duration ? `${movie.duration}m` : "N/A"}
               </span>
             </div>
-
             <div className={styles.movieInfoRow}>
               <span className={styles.movieInfoLabel}>Movie day:</span>
               <span className={styles.movieInfoValue}>
@@ -146,87 +137,54 @@ const MovieCard = ({ movie }: MovieCardProps) => {
             </div>
           </div>
 
-          {/* Tags */}
           <div className={styles.tagsContainer}>
-            {movie.nation && (
-              <span className={styles.tagNation}>{movie.nation}</span>
-            )}
-            {versionsText !== "N/A" && (
-              <span className={styles.tagVersion}>{versionsText}</span>
-            )}
+            {movie.nation && <span className={styles.tagNation}>{movie.nation}</span>}
+            {versionsText !== "N/A" && <span className={styles.tagVersion}>{versionsText}</span>}
           </div>
 
-          {/* Mobile Action Buttons - Visible on mobile */}
           <div className={styles.mobileButtonsContainer}>
             {movie.trailer && (
-              <button
-                onClick={toggleTrailer}
-                className={styles.mobileTrailerButton}
-              >
+              <button onClick={toggleTrailer} className={styles.mobileTrailerButton}>
                 Trailer
               </button>
             )}
-            <button
-              onClick={toggleDetail}
-              className={styles.mobileDetailButton}
-            >
+            <button onClick={toggleDetail} className={styles.mobileDetailButton}>
               Details
             </button>
           </div>
 
-          {/* Main Action Button */}
-          <button
-            onClick={handleBookingClick}
-            className={styles.mainActionButton}
-          >
+          <button onClick={handleBookingClick} className={styles.mainActionButton}>
             Booking Now
           </button>
         </div>
       </div>
 
-      {/* Movie Detail Modal */}
+      {/* Movie Detail */}
       {showDetail && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContainer}>
             <button
               onClick={toggleDetail}
-              className="fixed z-[9999] flex items-center justify-center  backdrop-blur-sm  text-white hover:text-pink-500  transition-all duration-300   hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointer
-    w-10 h-10 top-2 right-1
-    sm:w-30 sm:h-30 sm:top-1 sm:right-1 
-    lg:w-10 lg:h-10 lg:top-1 lg:right-1"
+              className="fixed top-2 right-1 w-10 h-10 text-white hover:text-pink-500 transition-all hover:scale-110"
               aria-label="Close movie details"
             >
-              <X
-                className="
-                
-    w-5 h-5
-    sm:w-30 sm:h-30 
-    lg:w-4 lg:h-4"
-              />
+              <X className="w-5 h-5" />
             </button>
             <MovieDetail movieId={movie.id.toString()} />
           </div>
         </div>
       )}
 
-      {/* Trailer Modal */}
+      {/* Trailer */}
       {showTrailer && movie.trailer && (
         <div className={styles.trailerModalOverlay}>
           <div className={styles.trailerModalContainer}>
             <button
               onClick={() => setShowTrailer(false)}
-              className="fixed z-[9999] flex items-center justify-center  backdrop-blur-sm  text-white hover:text-pink-500  transition-all duration-300   hover:scale-110 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointer
-    w-10 h-10 top-3 right-3
-    sm:w-10 sm:h-10 sm:top-4 sm:right-4 sm:hover:text-pink-600
-    lg:w-10 lg:h-10 lg:top-2 lg:right-2 hover:animate-spin"
-              aria-label="Close movie details"
+              className="fixed top-3 right-3 w-10 h-10 text-white hover:text-pink-500 hover:animate-spin"
+              aria-label="Close trailer"
             >
-              <X
-                className="
-      w-14 h-14 
-   sm:w-14 sm:h-14 sm:hover:text-pink-600
-    lg:w-14 lg:h-14"
-              />
+              <X className="w-14 h-14" />
             </button>
             <iframe
               src={getEmbedUrl(movie.trailer)}
@@ -238,10 +196,6 @@ const MovieCard = ({ movie }: MovieCardProps) => {
         </div>
       )}
 
-      {/* Movie Schedule Modal */}
-      {showSchedule && (
-        <MovieSchedule movie={movie} onClose={() => setShowSchedule(false)} />
-      )}
     </>
   );
 };

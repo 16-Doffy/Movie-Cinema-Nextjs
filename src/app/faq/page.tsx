@@ -25,75 +25,75 @@ interface FAQItem {
 const faqData: FAQItem[] = [
   {
     id: 1,
-    question: "Làm thế nào để đặt vé xem phim?",
-    answer: "Bạn có thể đặt vé trực tuyến thông qua website của chúng tôi bằng cách chọn phim, suất chiếu, ghế ngồi và thanh toán. Bạn cũng có thể đặt vé trực tiếp tại quầy vé của rạp.",
+    question: "How do I book movie tickets?",
+    answer: "You can book tickets online through our website by selecting the movie, showtime, seats, and making payment. You can also book tickets directly at the cinema box office.",
     category: "booking"
   },
   {
     id: 2,
-    question: "Tôi có thể hủy hoặc đổi vé đã đặt không?",
-    answer: "Bạn có thể hủy hoặc đổi vé trước giờ chiếu ít nhất 2 tiếng. Phí hủy vé là 10% giá trị vé. Việc đổi vé có thể áp dụng phí chênh lệch nếu có.",
+    question: "Can I cancel or change my booked tickets?",
+    answer: "You can cancel or change tickets at least 2 hours before showtime. Cancellation fee is 10% of ticket value. Ticket changes may apply price difference if applicable.",
     category: "booking"
   },
   {
     id: 3,
-    question: "Các phương thức thanh toán nào được chấp nhận?",
-    answer: "Chúng tôi chấp nhận thanh toán bằng thẻ tín dụng/ghi nợ (Visa, MasterCard), ví điện tử (MoMo, ZaloPay, VNPay), và chuyển khoản ngân hàng.",
+    question: "What payment methods are accepted?",
+    answer: "We accept payments via credit/debit cards (Visa, MasterCard), e-wallets (MoMo, ZaloPay, VNPay), and bank transfers.",
     category: "payment"
   },
   {
     id: 4,
-    question: "Có chương trình ưu đãi cho thành viên không?",
-    answer: "Có, chúng tôi có chương trình thành viên với nhiều ưu đãi như giảm giá vé, tích điểm đổi quà, ưu tiên đặt vé sớm, và nhiều khuyến mãi đặc biệt khác.",
+    question: "Are there membership benefits?",
+    answer: "Yes, we have a membership program with various benefits including ticket discounts, reward points, early booking priority, and many other special promotions.",
     category: "membership"
   },
   {
     id: 5,
-    question: "Giờ chiếu phim là từ mấy giờ đến mấy giờ?",
-    answer: "Rạp mở cửa từ 9:00 sáng đến 23:00 tối hàng ngày. Suất chiếu đầu tiên thường bắt đầu từ 9:30 sáng và suất cuối kết thúc trước 23:00.",
+    question: "What are the cinema operating hours?",
+    answer: "The cinema is open from 9:00 AM to 11:00 PM daily. The first show usually starts at 9:30 AM and the last show ends before 11:00 PM.",
     category: "general"
   },
   {
     id: 6,
-    question: "Tôi có thể mang đồ ăn từ bên ngoài vào rạp không?",
-    answer: "Để đảm bảo chất lượng dịch vụ và vệ sinh, chúng tôi không cho phép mang đồ ăn từ bên ngoài vào rạp. Tuy nhiên, rạp có quầy bán đồ ăn nhẹ và nước uống với giá hợp lý.",
+    question: "Can I bring outside food into the cinema?",
+    answer: "To ensure service quality and hygiene, we do not allow outside food in the cinema. However, we have a concession stand with reasonably priced snacks and beverages.",
     category: "general"
   },
   {
     id: 7,
-    question: "Có chỗ đậu xe không?",
-    answer: "Có, rạp có bãi đậu xe miễn phí cho khách hàng. Bãi xe được bảo vệ 24/7 và có camera an ninh.",
+    question: "Is parking available?",
+    answer: "Yes, the cinema has free parking for customers. The parking area is secured 24/7 with security cameras.",
     category: "general"
   },
   {
     id: 8,
-    question: "Làm thế nào để liên hệ với bộ phận chăm sóc khách hàng?",
-    answer: "Bạn có thể liên hệ với chúng tôi qua hotline: 1900-xxxx, email: support@tixcine.com, hoặc trực tiếp tại quầy dịch vụ khách hàng trong rạp.",
+    question: "How do I contact customer service?",
+    answer: "You can contact us via hotline: 1900-xxxx, email: support@tixcine.com, or directly at the customer service counter in the cinema.",
     category: "support"
   },
   {
     id: 9,
-    question: "Có giảm giá cho học sinh, sinh viên không?",
-    answer: "Có, chúng tôi có chương trình giảm giá 20% cho học sinh, sinh viên khi xuất trình thẻ học sinh/sinh viên hợp lệ. Áp dụng cho các suất chiếu từ thứ 2 đến thứ 6.",
+    question: "Are there student discounts?",
+    answer: "Yes, we offer 20% discount for students upon presenting valid student ID. Applicable for shows from Monday to Friday.",
     category: "pricing"
   },
   {
     id: 10,
-    question: "Rạp có phòng chiếu đặc biệt không?",
-    answer: "Có, chúng tôi có phòng VIP với ghế massage, phòng couple, và phòng IMAX với âm thanh Dolby Atmos cho trải nghiệm xem phim tuyệt vời nhất.",
+    question: "Do you have special screening rooms?",
+    answer: "Yes, we have VIP rooms with massage chairs, couple rooms, and IMAX theaters with Dolby Atmos sound for the ultimate movie experience.",
     category: "facilities"
   }
 ];
 
 const categories = [
-  { id: "all", name: "Tất cả", icon: <HelpCircle className="h-4 w-4" /> },
-  { id: "booking", name: "Đặt vé", icon: <Ticket className="h-4 w-4" /> },
-  { id: "payment", name: "Thanh toán", icon: <CreditCard className="h-4 w-4" /> },
-  { id: "membership", name: "Thành viên", icon: <Users className="h-4 w-4" /> },
-  { id: "general", name: "Chung", icon: <Clock className="h-4 w-4" /> },
-  { id: "support", name: "Hỗ trợ", icon: <Phone className="h-4 w-4" /> },
-  { id: "pricing", name: "Giá vé", icon: <MapPin className="h-4 w-4" /> },
-  { id: "facilities", name: "Cơ sở vật chất", icon: <MapPin className="h-4 w-4" /> },
+  { id: "all", name: "All", icon: <HelpCircle className="h-4 w-4" /> },
+  { id: "booking", name: "Booking", icon: <Ticket className="h-4 w-4" /> },
+  { id: "payment", name: "Payment", icon: <CreditCard className="h-4 w-4" /> },
+  { id: "membership", name: "Membership", icon: <Users className="h-4 w-4" /> },
+  { id: "general", name: "General", icon: <Clock className="h-4 w-4" /> },
+  { id: "support", name: "Support", icon: <Phone className="h-4 w-4" /> },
+  { id: "pricing", name: "Pricing", icon: <MapPin className="h-4 w-4" /> },
+  { id: "facilities", name: "Facilities", icon: <MapPin className="h-4 w-4" /> },
 ];
 
 export default function FAQPage() {
@@ -140,10 +140,10 @@ export default function FAQPage() {
           </Link>
           <div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-primary via-primary/80 to-primary/60 bg-clip-text text-transparent">
-              Câu hỏi thường gặp (FAQ)
+              Frequently Asked Questions (FAQ)
             </h1>
             <p className="text-muted-foreground mt-2">
-              Tìm câu trả lời cho những thắc mắc phổ biến về dịch vụ của chúng tôi
+              Find answers to common questions about our services
             </p>
           </div>
         </div>
@@ -210,10 +210,10 @@ export default function FAQPage() {
           <div className="glass-effect rounded-2xl p-8 max-w-2xl mx-auto">
             <HelpCircle className="h-12 w-12 text-primary mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-foreground mb-4">
-              Không tìm thấy câu trả lời?
+              Can't find the answer?
             </h2>
             <p className="text-muted-foreground mb-6">
-              Đội ngũ hỗ trợ khách hàng của chúng tôi luôn sẵn sàng giúp đỡ bạn
+              Our customer support team is always ready to help you
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
@@ -221,14 +221,14 @@ export default function FAQPage() {
                 className="inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-primary-foreground px-6 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105 hover:shadow-lg"
               >
                 <Phone className="h-4 w-4" />
-                Liên hệ hỗ trợ
+                Contact Support
               </Link>
               <a
                 href="mailto:support@tixcine.com"
                 className="inline-flex items-center justify-center gap-2 glass-effect hover:glass-effect-strong text-foreground px-6 py-3 rounded-full font-medium transition-all duration-300 hover:scale-105"
               >
                 <Phone className="h-4 w-4" />
-                Gửi email
+                Send Email
               </a>
             </div>
           </div>

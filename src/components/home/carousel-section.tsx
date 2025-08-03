@@ -33,15 +33,6 @@ const carouselSlides: CarouselSlide[] = [
     image: "https://images.unsplash.com/photo-1440404653325-ab127d49abc1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
     buttonText: "Explore Movies",
     buttonLink: "/search"
-  },
-  {
-    id: 3,
-    title: "Special Offers",
-    subtitle: "Up to 50% Discount",
-    description: "Enjoy attractive offers for students, seniors, and group bookings. Don't miss out on these amazing deals.",
-    image: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80",
-    buttonText: "View Promotions",
-    buttonLink: "/promotions"
   }
 ];
 

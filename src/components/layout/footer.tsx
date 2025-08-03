@@ -25,8 +25,8 @@ export function Footer() {
               <Image
                 src="/Logo.png"
                 alt="Logo"
-                width={180}
-                height={120}
+                width={120}
+                height={80}
                 className="object-contain"
                 style={{ width: "auto", height: "auto" }}
               />
