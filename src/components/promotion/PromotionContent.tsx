@@ -1,4 +1,3 @@
-// components/promotion/PromotionContent.tsx
 import { Promotion } from "../../api/types";
 import { PromotionEmptyState } from "./PromotionEmptyState";
 import { PromotionLoadingSkeleton } from "./PromotionLoadingSkeleton";
@@ -9,6 +8,7 @@ interface ActionLoading {
   create: boolean;
   update: boolean;
   delete: string | null;
+  restore?: string | null;
 }
 
 interface PromotionContentProps {
@@ -22,9 +22,10 @@ interface PromotionContentProps {
   actionLoading: ActionLoading;
   onEdit: (promotion: Promotion) => void;
   onDelete: (id: string) => void;
+  onRestore?: (id: string) => void;
+  onCreateNew: () => void;
   onPageChange: (page: number) => void;
   onItemsPerPageChange: (take: number) => void;
-  onCreateNew: () => void;
 }
 
 export function PromotionContent({
@@ -38,6 +39,7 @@ export function PromotionContent({
   actionLoading,
   onEdit,
   onDelete,
+  onRestore,
   onPageChange,
   onItemsPerPageChange,
   onCreateNew,
@@ -62,7 +64,8 @@ export function PromotionContent({
         promotions={promotions}
         onEdit={onEdit}
         onDelete={onDelete}
-        // actionLoading={actionLoading} loi thi unbind cai nay
+        onRestore={onRestore}
+        actionLoading={actionLoading}
       />
       {totalPages > 1 && (
         <Pagination

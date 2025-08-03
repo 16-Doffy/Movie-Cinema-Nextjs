@@ -37,21 +37,8 @@ export const promotionsApi = {
     params: PromotionQueryParams = {}
   ): Promise<PromotionResponse> => {
     try {
-      // Log parameters for debugging
-      console.log("Promotions API Debug - Input params:", params);
-
-      // Specific search logging
-      if (params.search) {
-        console.log("🔍 Search Debug - Search term:", params.search);
-        console.log(
-          "🔍 Search Debug - This should search in promotion title and description fields"
-        );
-      }
-
-      // Build query string from parameters
       const queryString = new URLSearchParams();
 
-      // Add parameters to query string if they exist
       if (params.page !== undefined)
         queryString.append("page", params.page.toString());
       if (params.take !== undefined)
@@ -84,49 +71,15 @@ export const promotionsApi = {
         queryString.append("exchange", params.exchange.toString());
       }
 
-      // Use admin endpoint
       const url = queryString.toString()
         ? `${buildUrl("/promotion/admin")}?${queryString.toString()}`
         : buildUrl("/promotion/admin");
-
-      console.log("Promotions API Debug - Final URL:", url);
-      console.log(
-        "Promotions API Debug - Query params:",
-        Object.fromEntries(queryString)
-      );
 
       const response = await fetcher(url, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-
-      console.log("Promotions API Debug - Response:", {
-        dataCount: response.data?.length || 0,
-        total: response.total,
-        page: response.page,
-        totalPages: response.totalPages,
-      });
-
-      // Search-specific result logging
-      if (params.search) {
-        console.log(
-          "🔍 Search Results Debug - Found",
-          response.data?.length || 0,
-          "promotions for search term:",
-          params.search
-        );
-        if (response.data && response.data.length > 0) {
-          console.log("🔍 Search Results Debug - First few results:");
-          response.data.slice(0, 3).forEach((promo: any, index: number) => {
-            console.log(
-              `  ${index + 1}. Title: "${
-                promo.title
-              }", Detail: "${promo.detail?.substring(0, 50)}..."`
-            );
-          });
-        }
-      }
 
       return response;
     } catch (error) {
@@ -137,7 +90,6 @@ export const promotionsApi = {
 
   getById: async (id: string, token: string): Promise<Promotion> => {
     try {
-      // Use general endpoint for getting by ID (no admin-specific endpoint shown)
       return await fetcher(buildUrl(`/promotion/${id}`), {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -154,7 +106,6 @@ export const promotionsApi = {
     token: string
   ): Promise<Promotion> => {
     try {
-      // Use general endpoint for creating (admin only noted in docs)
       return await fetcher(buildUrl("/promotion"), {
         method: "POST",
         headers: {
@@ -175,7 +126,6 @@ export const promotionsApi = {
     token: string
   ): Promise<Promotion> => {
     try {
-      // Use general endpoint for updating (admin only noted in docs)
       return await fetcher(buildUrl(`/promotion/${id}`), {
         method: "PUT",
         headers: {
@@ -192,8 +142,7 @@ export const promotionsApi = {
 
   delete: async (id: string, token: string): Promise<{ message: string }> => {
     try {
-      // Use general endpoint for deleting (admin only noted in docs)
-      return await fetcher(buildUrl(`/promotion/${id}`), {
+      return await fetcher(buildUrl(`/promotion/${id}/toggle-status`), {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -205,7 +154,26 @@ export const promotionsApi = {
     }
   },
 
-  // These methods below are for regular users, keep the original endpoints
+  /**
+   * Khôi phục promotion đã bị xóa (soft delete)
+   * @param id - ID của promotion cần khôi phục
+   * @param token - Access token để xác thực
+   * @returns Response message
+   */
+  restore: async (id: string, token: string): Promise<{ message: string }> => {
+    try {
+      return await fetcher(buildUrl(`/promotion/${id}/toggle-status`), {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
   validateCode: async (
     code: string,
     amount: number,
