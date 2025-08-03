@@ -9,9 +9,9 @@ export function UserBookingHeader({ onReset }: UserBookingHeaderProps) {
   return (
     <div className="flex items-center justify-between">
       <div>
-        <h1 className="text-3xl font-bold text-white">Đặt Vé Xem Phim</h1>
+        <h1 className="text-3xl font-bold text-white">Movie Ticket Booking</h1>
         <p className="text-gray-400 mt-2">
-          Chọn phim, ghế và thanh toán một cách dễ dàng
+          Select movie, seats, and complete payment easily
         </p>
       </div>
       <Button

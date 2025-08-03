@@ -40,10 +40,6 @@ export default function MobileSchedulePage() {
           }
         );
         
-        console.log(`🎬 Schedules page - Found ${movieSchedules.length} schedules for movie ${movieId}`);
-        console.log(`📅 All schedules:`, schedulesData);
-        console.log(`🎯 Filtered schedules:`, movieSchedules);
-
         setSchedules(movieSchedules);
 
         // Extract unique dates from schedules

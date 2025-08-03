@@ -51,7 +51,7 @@ const BookingSuccess: React.FC<BookingSuccessPropsWithOrderId> = ({ ticket, back
                 <div className={bookingSuccessStyles.movieName}>{ticket.movieName}</div>
                 <div className={bookingSuccessStyles.infoText}>{ticket.showTime} - {ticket.theater}</div>
                 <div className={bookingSuccessStyles.infoText}>Seats: {ticket.seats.join(", ")}</div>
-                <div className={bookingSuccessStyles.price}>Giá: {ticket.price.toLocaleString()} VNĐ</div>
+                <div className={bookingSuccessStyles.price}>Price: {ticket.price.toLocaleString()} VND</div>
               </div>
             ) : null}
             <p className={bookingSuccessStyles.infoText + " mb-4"}>
@@ -79,7 +79,7 @@ const BookingSuccess: React.FC<BookingSuccessPropsWithOrderId> = ({ ticket, back
                 className={bookingSuccessStyles.outlineButton}
               >
                 <Link href={`/tickets/${orderIdFromUrl || ticket.ticketId}`}>
-                  Xem chi tiết vé
+                  View Ticket Details
                 </Link>
               </Button>
             )}

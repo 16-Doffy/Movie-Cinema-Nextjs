@@ -6,8 +6,9 @@ import { ArrowLeft, Calendar, Clock, ShoppingBag, Info, Users } from "lucide-rea
 import { schedulesApi } from "@/api/modules/schedules";
 import { seatsApi } from "@/api/modules/seats";
 import { useSocket } from "@/hooks/features/use-socket";
-import { SeatSelection } from "@/components/admin/employee-booking/SeatSelection";
-import { SeatLegend } from "@/components/admin/employee-booking/server/SeatLegend";
+// import { SeatSelection } from "@/components/admin/employee-booking/SeatSelection";
+// import { SeatLegend } from "@/components/admin/employee-booking/server/SeatLegend";
+import { SeatIcon } from "@/components/admin/employee-booking/SeatIcon";
 import { socketService } from "@/lib/socket";
 
 export default function MobileSeatsPage() {
@@ -31,26 +32,14 @@ export default function MobileSeatsPage() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        console.log("🎬 Fetching schedule data for ID:", scheduleId);
         
         // Fetch schedule details
         const scheduleData = await schedulesApi.getById(Number(scheduleId));
-        console.log("📅 Schedule data:", scheduleData);
         setSchedule(scheduleData);
         
-        // Fetch seats for this schedule (same as desktop)
-        console.log("🪑 Fetching seats for schedule:", scheduleId);
-        const responseData: any = await seatsApi.getScheduleSeats(Number(scheduleId));
-        console.log("🪑 Seats data:", responseData);
+        // Fetch seats data
+        const seatsData = await seatsApi.getScheduleSeats(Number(scheduleId));
         
-        const seatData = Array.isArray(responseData) ? responseData : responseData.data || [];
-        
-        if (!Array.isArray(seatData)) {
-          console.error("Seats data is not an array:", responseData);
-          setSeats([]);
-          return;
-        }
-
         const mapStatus = (status: number) => {
           switch (status) {
             case 1: return "available";
@@ -60,34 +49,37 @@ export default function MobileSeatsPage() {
           }
         };
 
-        // Transform seats data to match desktop SeatSelection component format
-        const transformedSeats = seatData
+        // Transform seats data
+        const transformedSeats = seatsData
           .map((apiSeat: any) => {
             if (!apiSeat || !apiSeat.seat) {
-              console.error("Invalid seat data from API:", apiSeat);
               return null;
             }
+            
+            // Determine seat type based on seat_type or other criteria
+            let seatType = "REGULAR";
+            if (apiSeat.seat.seatType?.seat_type_name?.toLowerCase().includes("vip")) {
+              seatType = "VIP";
+            } else if (apiSeat.seat.seatType?.seat_type_name?.toLowerCase().includes("couple")) {
+              seatType = "COUPLE";
+            } else if (apiSeat.seat.seatType?.seat_type_name?.toLowerCase().includes("child")) {
+              seatType = "CHILD";
+            }
+            
             return {
               id: apiSeat.seat.id,
               row: apiSeat.seat.seat_row,
               column: apiSeat.seat.seat_column,
               status: mapStatus(apiSeat.status),
               seat_type: apiSeat.seat.seatType,
-              price: apiSeat.seat.seatType?.seat_type_price || 45000
+              seat_type_key: seatType,
+              price: apiSeat.seat.seatType?.seat_type_price || 45000,
+              is_couple: seatType === "COUPLE"
             };
           })
           .filter(Boolean);
         
-        console.log("🎯 Transformed seats:", transformedSeats);
         setSeats(transformedSeats);
-        
-        // Extract booked seat IDs for socket updates
-        const bookedSeatIds = seatData
-          .filter((seat: any) => seat.status === 2 || seat.status === 3)
-          .map((seat: any) => seat.seat?.id)
-          .filter(Boolean);
-        console.log("🚫 Booked seat IDs:", bookedSeatIds);
-        setBookedSeats(bookedSeatIds);
         
       } catch (error) {
         console.error("❌ Error fetching data:", error);
@@ -104,31 +96,25 @@ export default function MobileSeatsPage() {
   // Socket connection for real-time seat holding
   useEffect(() => {
     if (!socketConnected || !scheduleId) {
-      console.log("🔌 Socket not connected or no scheduleId");
       return;
     }
-
-    console.log("🔌 Setting up socket listeners for schedule:", scheduleId);
 
     // Setup seat listeners
     setupSeatListeners(
       // onSeatHoldUpdate
       (data: any) => {
-        console.log("🔒 Seat hold update:", data);
         if (data.schedule_id === Number(scheduleId)) {
           setHoldingSeats(prev => [...prev, ...data.seatIds]);
         }
       },
       // onSeatCancelHoldUpdate
       (data: any) => {
-        console.log("🔓 Seat cancel hold update:", data);
         if (data.schedule_id === Number(scheduleId)) {
           setHoldingSeats(prev => prev.filter(id => !data.seatIds.includes(id)));
         }
       },
       // onSeatBookedUpdate
       (data: any) => {
-        console.log("📋 Seat booked update:", data);
         if (data.schedule_id === Number(scheduleId)) {
           setBookedSeats(prev => [...prev, ...data.seatIds]);
           // Update seats with new booked status
@@ -141,7 +127,6 @@ export default function MobileSeatsPage() {
     );
 
     return () => {
-      console.log("🔌 Cleaning up socket listeners");
     };
   }, [socketConnected, scheduleId, setupSeatListeners, bookedSeats]);
 
@@ -172,15 +157,11 @@ export default function MobileSeatsPage() {
       return;
     }
     
-    console.log("🖱️ Seat clicked:", seat.id);
-    
     setSelectedSeats(prev => {
       const isSelected = prev.some(s => s.id === seat.id);
       if (isSelected) {
-        console.log("➖ Deselecting seat:", seat.id);
         return prev.filter(s => s.id !== seat.id);
       } else {
-        console.log("➕ Selecting seat:", seat.id);
         return [...prev, {
           id: seat.id,
           row: seat.row,
@@ -206,9 +187,6 @@ export default function MobileSeatsPage() {
   };
 
   const handleAddToCart = async () => {
-    console.log("🛒 Adding seats to cart:", selectedSeats);
-    console.log("🎬 Schedule ID:", scheduleId);
-    console.log("🎬 Schedule data:", schedule);
     
     if (selectedSeats.length === 0) {
       alert("Please select at least one seat");
@@ -223,12 +201,10 @@ export default function MobileSeatsPage() {
       setProcessingSeats(true);
       
       // Hold selected seats via socket (like desktop)
-      console.log("🔒 Holding seats via socket...");
       const seatIds = selectedSeats.map(seat => seat.id);
       
       // Connect socket if not connected
       if (!socketService.getConnectionStatus()) {
-        console.log("🔌 Connecting socket...");
         socketService.connect();
       }
       
@@ -242,17 +218,12 @@ export default function MobileSeatsPage() {
         throw new Error("Failed to hold seats via socket");
       }
       
-      console.log("✅ Seats held successfully via socket");
-      
       // Store selected seats in localStorage
-      console.log("💾 Storing seats in localStorage...");
       localStorage.setItem("selectedSeats", JSON.stringify(selectedSeats));
       localStorage.setItem("selectedSchedule", JSON.stringify(schedule));
-      console.log("✅ Seats stored successfully");
       
       // Navigate to combo selection
       const comboUrl = `/mobile/combo/${scheduleId}`;
-      console.log("🔄 Navigating to:", comboUrl);
       
       // Force navigation
       window.location.href = comboUrl;
@@ -265,16 +236,8 @@ export default function MobileSeatsPage() {
   };
 
   const handleBack = () => {
-    router.push('/');
+    router.back();
   };
-
-  console.log("🎬 Current state:", {
-    seats: seats.length,
-    selectedSeats: selectedSeats.length,
-    bookedSeats: bookedSeats.length,
-    holdingSeats: holdingSeats.length,
-    socketConnected
-  });
 
   if (loading) {
     return (
@@ -325,53 +288,124 @@ export default function MobileSeatsPage() {
     );
   }
 
-  const getSeatType = (seat: any) => {
-    const seatTypeName = seat.seat_type?.seat_type_name?.toLowerCase() || "";
-    
-    if (seatTypeName.includes("couple") || seatTypeName.includes("đôi") || seatTypeName.includes("double")) {
-      return "couple";
+  const getSeatTypeStyle = (seatType?: any) => {
+    if (!seatType)
+      return {
+        baseColor: "text-gray-500",
+        baseFill: "#6B7280",
+        borderColor: "border-gray-400",
+        bgGradient: "from-gray-500/10 to-gray-600/10",
+        typeName: "Standard",
+        price: "45,000",
+      };
+
+    const typeName = seatType.seat_type_name?.toLowerCase() || "";
+    const price = parseInt(seatType.seat_type_price || "45000").toLocaleString();
+
+    // VIP seats - Amber theme
+    if (typeName.includes("vip")) {
+      return {
+        baseColor: "text-amber-500",
+        baseFill: "#F59E0B",
+        borderColor: "border-amber-400",
+        bgGradient: "from-amber-500/10 to-amber-600/10",
+        typeName: seatType.seat_type_name,
+        price,
+      };
     }
-    if (seatTypeName.includes("vip") || seatTypeName.includes("premium")) {
-      return "vip";
+
+    // Couple seats - Purple theme
+    if (typeName.includes("couple") || typeName.includes("đôi")) {
+      return {
+        baseColor: "text-purple-500",
+        baseFill: "#A855F7",
+        borderColor: "border-purple-400",
+        bgGradient: "from-purple-500/10 to-purple-600/10",
+        typeName: seatType.seat_type_name,
+        price,
+      };
     }
-    if (seatTypeName.includes("child") || seatTypeName.includes("kid")) {
-      return "child";
+
+    // Deluxe seats - Gray theme
+    if (typeName.includes("deluxe")) {
+      return {
+        baseColor: "text-gray-500",
+        baseFill: "#6B7280",
+        borderColor: "border-gray-400",
+        bgGradient: "from-gray-500/10 to-gray-600/10",
+        typeName: seatType.seat_type_name,
+        price,
+      };
     }
-    return "regular";
+
+    // Child seats - Pink/Light theme
+    if (typeName.includes("child") || typeName.includes("kid")) {
+      return {
+        baseColor: "text-pink-500",
+        baseFill: "#EC4899",
+        borderColor: "border-pink-400",
+        bgGradient: "from-pink-500/10 to-pink-600/10",
+        typeName: seatType.seat_type_name,
+        price,
+      };
+    }
+
+    // Standard seats - Blue theme
+    return {
+      baseColor: "text-blue-500",
+      baseFill: "#3B82F6",
+      borderColor: "border-blue-400",
+      bgGradient: "from-blue-500/10 to-blue-600/10",
+      typeName: seatType.seat_type_name,
+      price,
+    };
   };
 
-  const getSeatStatus = (seat: any) => {
-    if (selectedSeats.some(s => s.id === seat.id)) return "selected";
-    if (seat.status === "occupied") return "occupied";
-    if (seat.status === "reserved") return "reserved";
-    return "available";
-  };
+  const renderSeat = (seat: any) => {
+    const isSelected = selectedSeats.some(s => s.id === seat.id);
+    const seatStatus = seat.status;
+    const isDisabled = seatStatus === "occupied" || seatStatus === "reserved";
 
-  const getSeatColor = (seat: any) => {
-    const status = getSeatStatus(seat);
-    const type = getSeatType(seat);
-    
-    // Status-based colors
-    switch (status) {
-      case "selected":
-        return "bg-blue-400 shadow-lg shadow-blue-400/50";
-      case "occupied":
-        return "bg-red-500";
-      case "reserved":
-        return "bg-pink-500";
-      default:
-        // Type-based colors for available seats
-        switch (type) {
-          case "couple":
-            return "bg-purple-400";
-          case "vip":
-            return "bg-yellow-400";
-          case "child":
-            return "bg-green-400";
-          default:
-            return "bg-white hover:bg-gray-200";
-        }
+    const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
+
+    // Seat color represents STATUS
+    let iconColor = "text-emerald-500"; // Available (default)
+    let fillColor = "#10B981";
+
+    // Status-based styling for main seat
+    if (seatStatus === "occupied") {
+      iconColor = "text-red-500"; // Red for occupied
+      fillColor = "#DC2626";
+    } else if (seatStatus === "reserved") {
+      iconColor = "text-amber-600"; // Amber for reserved
+      fillColor = "#D97706";
+    } else if (isSelected) {
+      iconColor = "text-blue-500"; // Blue for selected
+      fillColor = "#3B82F6";
     }
+
+    return (
+      <button
+        key={seat.id}
+        onClick={() => handleSeatClick(seat)}
+        disabled={isDisabled}
+        className={`w-8 h-8 rounded-lg transition-all duration-200 relative ${
+          isDisabled ? 'cursor-not-allowed opacity-75' : 'hover:scale-105'
+        }`}
+        title={`${seat.row}${seat.column} - ${seatTypeStyle.typeName} - ${seatTypeStyle.price} VND`}
+      >
+        <SeatIcon
+          className={`w-8 h-8 ${iconColor} drop-shadow-sm transition-all duration-300`}
+          fill={fillColor}
+        />
+
+        {/* Seat type indicator */}
+        <div
+          className={`absolute -top-1 -right-1 w-2 h-2 rounded-full border border-white`}
+          style={{ backgroundColor: seatTypeStyle.baseFill }}
+        />
+      </button>
+    );
   };
 
   // Group seats by rows for 3D layout
@@ -397,7 +431,7 @@ export default function MobileSeatsPage() {
           className="text-white hover:text-pink-400 flex items-center gap-2"
         >
           <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Home</span>
+          <span className="text-sm font-medium">Back</span>
         </button>
         
         <button
@@ -433,65 +467,55 @@ export default function MobileSeatsPage() {
 
         {/* Seat Map Area */}
         <div className="px-4 py-6">
-          {/* Screen */}
-          <div className="relative mb-8">
-            <div className="h-1 bg-gradient-to-r from-pink-400 via-pink-500 to-pink-400 rounded-full shadow-lg shadow-pink-500/50"></div>
-            <div className="text-center text-xs text-pink-400 mt-2 font-medium">SCREEN</div>
+          {/* Screen with curved design and lighting effects */}
+          <div className="relative mb-12">
+            {/* Screen glow effect */}
+            <div className="absolute inset-x-0 top-0 h-32 w-full bg-gradient-to-b from-pink-500/20 via-pink-400/10 to-transparent blur-2xl"></div>
+            
+            {/* Curved screen */}
+            <div className="relative h-20 mb-8">
+              {/* Screen shadow/glow */}
+              <div className="absolute inset-x-0 top-1/2 h-16 w-full bg-gradient-to-t from-pink-900/30 via-pink-800/20 to-transparent blur-xl"></div>
+              
+              {/* Main curved screen */}
+              <div className="absolute inset-x-0 top-0 h-20 w-full">
+                {/* Curved screen border */}
+                <div className="absolute inset-x-0 top-0 h-20 w-full border-b-4 border-pink-500/60 rounded-b-[100px] bg-gradient-to-b from-pink-900/40 via-pink-800/30 to-transparent shadow-2xl shadow-pink-500/30"></div>
+                
+                {/* Screen inner glow */}
+                <div className="absolute inset-x-2 top-2 h-16 w-[calc(100%-1rem)] bg-gradient-to-b from-pink-400/20 via-pink-300/10 to-transparent rounded-b-[80px]"></div>
+                
+                {/* Screen text with glow */}
+                <div className="absolute inset-x-0 top-1/2 transform -translate-y-1/2 text-center">
+                  <p className="text-base font-bold text-pink-400 tracking-[0.3em] drop-shadow-lg drop-shadow-pink-500/50">
+                    SCREEN
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Light beam effect from screen to seats */}
+            <div className="absolute inset-x-0 top-20 h-32 w-full bg-gradient-to-b from-pink-500/10 via-pink-400/5 to-transparent blur-sm"></div>
+            
+            {/* Additional light rays */}
+            <div className="absolute inset-x-0 top-16 h-24 w-full">
+              <div className="absolute left-1/4 top-0 h-24 w-1 bg-gradient-to-b from-pink-400/20 to-transparent blur-sm"></div>
+              <div className="absolute left-1/2 top-0 h-24 w-1 bg-gradient-to-b from-pink-400/30 to-transparent blur-sm"></div>
+              <div className="absolute left-3/4 top-0 h-24 w-1 bg-gradient-to-b from-pink-400/20 to-transparent blur-sm"></div>
+            </div>
           </div>
 
-          {/* Seat Grid - Original Design */}
+          {/* Seat Grid - Updated with SeatIcon */}
           <div className="flex justify-center">
             <div className="grid grid-cols-2 gap-8">
               {/* Left Block */}
               <div className="space-y-2">
-                {seats.filter(seat => parseInt(seat.column) <= 6).map((seat) => (
-                  <button
-                    key={seat.id}
-                    onClick={() => handleSeatClick(seat)}
-                    disabled={seat.status === "occupied" || seat.status === "reserved"}
-                    className={`w-8 h-8 rounded-lg transition-all duration-200 relative ${
-                      getSeatColor(seat)
-                    }`}
-                    title={`${seat.row}${seat.column} - ${seat.seat_type?.seat_type_name || 'Regular'} - ${seat.seat_type?.seat_type_price || 45000} ₫`}
-                  >
-                    {/* Seat type indicator */}
-                    {getSeatType(seat) === "couple" && (
-                      <div className="absolute -top-1 -right-1 w-2 h-2 bg-purple-600 rounded-full border border-white"></div>
-                    )}
-                    {getSeatType(seat) === "vip" && (
-                      <div className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-600 rounded-full border border-white"></div>
-                    )}
-                    {getSeatType(seat) === "child" && (
-                      <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-600 rounded-full border border-white"></div>
-                    )}
-                  </button>
-                ))}
+                {seats.filter(seat => parseInt(seat.column) <= 6).map((seat) => renderSeat(seat))}
               </div>
 
               {/* Right Block */}
               <div className="space-y-2">
-                {seats.filter(seat => parseInt(seat.column) > 6).map((seat) => (
-                  <button
-                    key={seat.id}
-                    onClick={() => handleSeatClick(seat)}
-                    disabled={seat.status === "occupied" || seat.status === "reserved"}
-                    className={`w-8 h-8 rounded-lg transition-all duration-200 relative ${
-                      getSeatColor(seat)
-                    }`}
-                    title={`${seat.row}${seat.column} - ${seat.seat_type?.seat_type_name || 'Regular'} - ${seat.seat_type?.seat_type_price || 45000} ₫`}
-                  >
-                    {/* Seat type indicator */}
-                    {getSeatType(seat) === "couple" && (
-                      <div className="absolute -top-1 -right-1 w-2 h-2 bg-purple-600 rounded-full border border-white"></div>
-                    )}
-                    {getSeatType(seat) === "vip" && (
-                      <div className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-600 rounded-full border border-white"></div>
-                    )}
-                    {getSeatType(seat) === "child" && (
-                      <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-600 rounded-full border border-white"></div>
-                    )}
-                  </button>
-                ))}
+                {seats.filter(seat => parseInt(seat.column) > 6).map((seat) => renderSeat(seat))}
               </div>
             </div>
           </div>
@@ -501,19 +525,27 @@ export default function MobileSeatsPage() {
             {/* Status Legend */}
             <div className="flex justify-center gap-4 text-xs">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-white"></div>
+                <div className="w-8 h-8 flex items-center justify-center">
+                  <SeatIcon className="w-6 h-6 text-emerald-500" fill="#10B981" />
+                </div>
                 <span className="text-gray-300">Available</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-blue-400"></div>
+                <div className="w-8 h-8 flex items-center justify-center">
+                  <SeatIcon className="w-6 h-6 text-blue-500" fill="#3B82F6" />
+                </div>
                 <span className="text-gray-300">Selected</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-pink-500"></div>
+                <div className="w-8 h-8 flex items-center justify-center">
+                  <SeatIcon className="w-6 h-6 text-amber-600" fill="#D97706" />
+                </div>
                 <span className="text-gray-300">Reserved</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-red-500"></div>
+                <div className="w-8 h-8 flex items-center justify-center">
+                  <SeatIcon className="w-6 h-6 text-red-500" fill="#DC2626" />
+                </div>
                 <span className="text-gray-300">Occupied</span>
               </div>
             </div>
@@ -521,26 +553,30 @@ export default function MobileSeatsPage() {
             {/* Type Legend */}
             <div className="flex justify-center gap-4 text-xs">
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-white relative">
-                  <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-gray-600 rounded-full"></div>
+                <div className="w-8 h-8 flex items-center justify-center relative">
+                  <SeatIcon className="w-6 h-6 text-blue-500" fill="#3B82F6" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full border-2 border-gray-800" style={{ backgroundColor: "#3B82F6" }}></div>
                 </div>
                 <span className="text-gray-300">Regular</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-purple-400 relative">
-                  <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-purple-600 rounded-full"></div>
+                <div className="w-8 h-8 flex items-center justify-center relative">
+                  <SeatIcon className="w-6 h-6 text-purple-500" fill="#A855F7" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full border-2 border-gray-800" style={{ backgroundColor: "#A855F7" }}></div>
                 </div>
                 <span className="text-gray-300">Couple</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-yellow-400 relative">
-                  <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-yellow-600 rounded-full"></div>
+                <div className="w-8 h-8 flex items-center justify-center relative">
+                  <SeatIcon className="w-6 h-6 text-amber-500" fill="#F59E0B" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full border-2 border-gray-800" style={{ backgroundColor: "#F59E0B" }}></div>
                 </div>
                 <span className="text-gray-300">VIP</span>
               </div>
               <div className="flex items-center gap-2">
-                <div className="w-3 h-3 rounded-lg bg-green-400 relative">
-                  <div className="absolute -top-1 -right-1 w-1.5 h-1.5 bg-green-600 rounded-full"></div>
+                <div className="w-8 h-8 flex items-center justify-center relative">
+                  <SeatIcon className="w-6 h-6 text-pink-500" fill="#EC4899" />
+                  <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full border-2 border-gray-800" style={{ backgroundColor: "#EC4899" }}></div>
                 </div>
                 <span className="text-gray-300">Child</span>
               </div>
