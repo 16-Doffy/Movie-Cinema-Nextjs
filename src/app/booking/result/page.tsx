@@ -2,17 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { XCircle, RefreshCw, Home, ArrowLeft, AlertTriangle, CheckCircle, CreditCard } from "lucide-react";
-import PageLayout from '@/components/common/PageLayout';
-import BackButton from '@/components/common/BackButton';
-import { Button } from '@/components/ui/button';
-import { getOrderByOrderId } from '@/api/modules/order';
-import { useUserRole } from '@/hooks/use-user-role';
+import {
+  XCircle,
+  RefreshCw,
+  Home,
+  ArrowLeft,
+  AlertTriangle,
+  CheckCircle,
+  CreditCard,
+} from "lucide-react";
+import PageLayout from "@/components/common/PageLayout";
+import BackButton from "@/components/common/BackButton";
+import { Button } from "@/components/ui/button";
+import { getOrderByOrderId } from "@/api/modules/order";
+import { useUserRole } from "@/hooks/use-user-role";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 interface PaymentResultData {
-  status: 'success' | 'failure' | 'pending';
+  status: "success" | "failure" | "pending";
   orderId?: string;
   total?: number;
   paymentMethod?: string;
@@ -24,28 +32,33 @@ export default function BookingResultPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { role, isAdmin, isEmployee, isLoading: roleLoading } = useUserRole();
-  const [paymentData, setPaymentData] = useState<PaymentResultData | null>(null);
+  const [paymentData, setPaymentData] = useState<PaymentResultData | null>(
+    null
+  );
   const [orderDetails, setOrderDetails] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const status = searchParams.get('status') as 'success' | 'failure' | 'pending';
-    const orderId = searchParams.get('orderId');
-    const total = searchParams.get('total');
-    const paymentMethod = searchParams.get('paymentMethod');
-    const transactionId = searchParams.get('transactionId');
-    const message = searchParams.get('message');
-    const isAdminParam = searchParams.get('isAdmin');
+    const status = searchParams.get("status") as
+      | "success"
+      | "failure"
+      | "pending";
+    const orderId = searchParams.get("orderId");
+    const total = searchParams.get("total");
+    const paymentMethod = searchParams.get("paymentMethod");
+    const transactionId = searchParams.get("transactionId");
+    const message = searchParams.get("message");
+    const isAdminParam = searchParams.get("isAdmin");
 
-    console.log('🔍 Debug URL Parameters:');
-    console.log('Status:', status);
-    console.log('OrderId:', orderId);
-    console.log('Total:', total);
-    console.log('PaymentMethod:', paymentMethod);
-    console.log('TransactionId:', transactionId);
-    console.log('Message:', message);
-    console.log('IsAdmin:', isAdminParam);
-    console.log('Full URL:', window.location.href);
+    console.log("🔍 Debug URL Parameters:");
+    console.log("Status:", status);
+    console.log("OrderId:", orderId);
+    console.log("Total:", total);
+    console.log("PaymentMethod:", paymentMethod);
+    console.log("TransactionId:", transactionId);
+    console.log("Message:", message);
+    console.log("IsAdmin:", isAdminParam);
+    console.log("Full URL:", window.location.href);
 
     if (status) {
       setPaymentData({
@@ -57,22 +70,26 @@ export default function BookingResultPage() {
         message: message ? decodeURIComponent(message) : undefined,
       });
 
-      if (orderId && status === 'success') {
+      if (orderId && status === "success") {
         getOrderByOrderId(orderId)
-          .then(order => {
+          .then((order) => {
             if (order) {
               setOrderDetails({
                 ticketId: order.id,
                 movieName: order.movie?.name || "",
                 showTime: order.schedule?.start_time || "",
                 theater: order.cinemaroom?.name || "",
-                seats: order.orderDetails?.map((d: any) => `${d.seat.seat_row}${d.seat.seat_column} - ${d.ticketType.ticket_name}`) || [],
+                seats:
+                  order.orderDetails?.map(
+                    (d: any) =>
+                      `${d.seat.seat_row}${d.seat.seat_column} - ${d.ticketType.ticket_name}`
+                  ) || [],
                 price: Number(order.total_prices) || 0,
               });
             }
           })
-          .catch(error => {
-            console.error('Error fetching order details:', error);
+          .catch((error) => {
+            console.error("Error fetching order details:", error);
           })
           .finally(() => {
             setIsLoading(false);
@@ -83,9 +100,9 @@ export default function BookingResultPage() {
     } else {
       // Redirect based on role
       if (isAdmin || isEmployee) {
-        router.push('/admin/employee-booking');
+        router.push("/admin/employee-booking");
       } else {
-        router.push('/booking');
+        router.push("/booking");
       }
     }
   }, [searchParams, router, isAdmin, isEmployee]);
@@ -93,17 +110,17 @@ export default function BookingResultPage() {
   // Helper function to get appropriate back URL based on role
   const getBackUrl = () => {
     if (isAdmin || isEmployee) {
-      return '/admin/employee-booking';
+      return "/admin/employee-booking";
     }
-    return '/booking';
+    return "/booking";
   };
 
   // Helper function to get appropriate home URL based on role
   const getHomeUrl = () => {
     if (isAdmin || isEmployee) {
-      return '/admin/employee-booking';
+      return "/admin/employee-booking";
     }
-    return '/';
+    return "/";
   };
 
   // Helper function to get appropriate back label based on role
@@ -123,13 +140,7 @@ export default function BookingResultPage() {
   };
 
   const handleRetry = () => {
-<<<<<<< HEAD
-    // Clear any stored booking data and go back to booking
-    localStorage.removeItem("latest_ticket");
-    router.push('/booking');
-=======
     router.push(getBackUrl());
->>>>>>> 47afc32cab8405b11ae219eea7f0033775a015f1
   };
 
   const handleGoHome = () => {
@@ -169,27 +180,31 @@ export default function BookingResultPage() {
     );
   }
 
-  if (paymentData?.status === 'success') {
+  if (paymentData?.status === "success") {
     const price = paymentData.total || orderDetails?.price || 0;
-    
+
     return (
       <PageLayout>
-        <BackButton href={getBackUrl()} label={getBackLabel()} className="ml-0 mt-4" />
-        
+        <BackButton
+          href={getBackUrl()}
+          label={getBackLabel()}
+          className="ml-0 mt-4"
+        />
+
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
             <div className="relative inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-red-500/20 to-red-700/20 rounded-full mb-6">
               <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-red-700/10 rounded-full animate-ping"></div>
               <CheckCircle className="h-12 w-12 text-red-400 relative z-10" />
             </div>
-            
+
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-green-400 to-green-600 bg-clip-text text-transparent">
               Thanh Toán Thành Công!
             </h1>
-            
+
             <p className="text-gray-400 text-center leading-relaxed">
-              Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi. 
-              Vé của bạn đã được xác nhận và gửi qua email.
+              Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi. Vé của bạn đã được
+              xác nhận và gửi qua email.
             </p>
           </div>
 
@@ -197,23 +212,31 @@ export default function BookingResultPage() {
             <div className="flex items-start gap-3">
               <CreditCard className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
-                <h3 className="text-red-300 font-semibold mb-3">Chi tiết thanh toán:</h3>
+                <h3 className="text-red-300 font-semibold mb-3">
+                  Chi tiết thanh toán:
+                </h3>
                 <div className="space-y-2 text-sm">
                   {paymentData.paymentMethod && (
                     <div className="flex justify-between">
                       <span className="text-gray-300">Phương thức:</span>
-                      <span className="text-black-300 font-medium">{paymentData.paymentMethod}</span>
+                      <span className="text-black-300 font-medium">
+                        {paymentData.paymentMethod}
+                      </span>
                     </div>
                   )}
                   {paymentData.transactionId && (
                     <div className="flex justify-between">
                       <span className="text-gray-300">Mã giao dịch:</span>
-                      <span className="text-green-300 font-medium">{paymentData.transactionId}</span>
+                      <span className="text-green-300 font-medium">
+                        {paymentData.transactionId}
+                      </span>
                     </div>
                   )}
                   <div className="flex justify-between">
                     <span className="text-gray-300">Số tiền:</span>
-                    <span className="text-green-300 font-medium">{price.toLocaleString()} VNĐ</span>
+                    <span className="text-green-300 font-medium">
+                      {price.toLocaleString()} VNĐ
+                    </span>
                   </div>
                 </div>
               </div>
@@ -238,7 +261,9 @@ export default function BookingResultPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-300">Ghế:</span>
-                  <span className="text-white">{orderDetails.seats.join(", ")}</span>
+                  <span className="text-white">
+                    {orderDetails.seats.join(", ")}
+                  </span>
                 </div>
               </div>
             </div>
@@ -263,8 +288,8 @@ export default function BookingResultPage() {
           </div>
           <div className="mt-8 p-4 bg-gray-700/30 rounded-lg border border-gray-600/30">
             <p className="text-xs text-gray-400 text-center">
-              Một email xác nhận đã được gửi đến địa chỉ email của bạn. 
-              Vui lòng kiểm tra hộp thư và thư mục spam.
+              Một email xác nhận đã được gửi đến địa chỉ email của bạn. Vui lòng
+              kiểm tra hộp thư và thư mục spam.
             </p>
           </div>
         </div>
@@ -272,24 +297,29 @@ export default function BookingResultPage() {
     );
   }
 
-  if (paymentData?.status === 'failure') {
+  if (paymentData?.status === "failure") {
     return (
       <PageLayout>
-        <BackButton href={getBackUrl()} label={getBackLabel()} className="ml-0 mt-4" />
-        
+        <BackButton
+          href={getBackUrl()}
+          label={getBackLabel()}
+          className="ml-0 mt-4"
+        />
+
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
             <div className="relative inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-red-500/20 to-red-700/20 rounded-full mb-6">
               <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-red-700/10 rounded-full animate-ping"></div>
               <XCircle className="h-12 w-12 text-red-400 relative z-10" />
             </div>
-            
+
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-red-400 to-red-600 bg-clip-text text-transparent">
               Thanh Toán Thất Bại
             </h1>
-            
+
             <p className="text-gray-400 text-center leading-relaxed">
-              {paymentData.message || "Rất tiếc, quá trình thanh toán của bạn không thể hoàn tất. Vui lòng thử lại hoặc chọn phương thức thanh toán khác."}
+              {paymentData.message ||
+                "Rất tiếc, quá trình thanh toán của bạn không thể hoàn tất. Vui lòng thử lại hoặc chọn phương thức thanh toán khác."}
             </p>
           </div>
 
@@ -297,7 +327,9 @@ export default function BookingResultPage() {
             <div className="flex items-start gap-3">
               <AlertTriangle className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
               <div>
-                <h3 className="text-red-300 font-semibold mb-2">Nguyên nhân có thể:</h3>
+                <h3 className="text-red-300 font-semibold mb-2">
+                  Nguyên nhân có thể:
+                </h3>
                 <ul className="text-sm text-gray-300 space-y-1">
                   <li>• Thông tin thẻ không chính xác</li>
                   <li>• Số dư tài khoản không đủ</li>
@@ -337,9 +369,9 @@ export default function BookingResultPage() {
           </div>
           <div className="mt-8 p-4 bg-gray-700/30 rounded-lg border border-gray-600/30">
             <p className="text-xs text-gray-400 text-center">
-              Nếu vấn đề vẫn tiếp tục, vui lòng liên hệ hỗ trợ khách hàng: 
+              Nếu vấn đề vẫn tiếp tục, vui lòng liên hệ hỗ trợ khách hàng:
               <br />
-              <span className="text-blue-400">support@cinema.com</span> hoặc 
+              <span className="text-blue-400">support@cinema.com</span> hoặc
               <span className="text-blue-400"> 1900-1234</span>
             </p>
           </div>
@@ -348,22 +380,26 @@ export default function BookingResultPage() {
     );
   }
 
-  if (paymentData?.status === 'pending') {
+  if (paymentData?.status === "pending") {
     return (
       <PageLayout>
-        <BackButton href={getBackUrl()} label={getBackLabel()} className="ml-0 mt-4" />
-        
+        <BackButton
+          href={getBackUrl()}
+          label={getBackLabel()}
+          className="ml-0 mt-4"
+        />
+
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
             <div className="relative inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-yellow-500/20 to-yellow-700/20 rounded-full mb-6">
               <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/10 to-yellow-700/10 rounded-full animate-ping"></div>
               <RefreshCw className="h-12 w-12 text-yellow-400 relative z-10 animate-spin" />
             </div>
-            
+
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">
               Đang Xử Lý Thanh Toán
             </h1>
-            
+
             <p className="text-gray-400 text-center leading-relaxed">
               Giao dịch của bạn đang được xử lý. Vui lòng chờ trong giây lát...
             </p>
@@ -422,4 +458,4 @@ export default function BookingResultPage() {
       </div>
     </PageLayout>
   );
-} 
+}
