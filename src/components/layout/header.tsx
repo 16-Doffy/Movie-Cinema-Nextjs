@@ -62,35 +62,27 @@ export function Header() {
             <NavItem href="/" label="Home" />
             <NavItem href="/search" label="Movies" />
             <NavItem href="/actorwiki" label="Actors" />
-            <NavItem href="/promotion" label="Promotion" />
             <NavItem href="/about" label="About" />
           </nav>
 
           {/* Right actions */}
-          <div className="ml-auto flex items-center space-x-4">
-            {/* Mobile Search and User Menu - always visible on mobile */}
-            <div className="md:hidden flex items-center space-x-2">
-              <Searchdialog />
-              <UserMenu />
-            </div>
-
-            {/* Desktop Search and User Menu */}
-            <ClientOnly
-              fallback={
-                <div className="hidden sm:flex items-center space-x-3">
-                  <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
-                  <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
-                </div>
-              }
-            >
-              <div
-                className="hidden sm:flex items-center space-x-3"
-                suppressHydrationWarning
-              >
+          <div className="flex items-center space-x-3">
+            <ClientOnly fallback={
+              <div className="hidden sm:flex items-center space-x-5">
+                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+              </div>
+            }>
+              <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
                 <Searchdialog />
                 <UserMenu />
               </div>
             </ClientOnly>
+
+            {/* Mobile User Menu - Always visible on mobile */}
+            <div className="md:hidden">
+              <UserMenu />
+            </div>
 
             {/* Mobile toggle menu button */}
             <button
@@ -119,8 +111,8 @@ export function Header() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="md:hidden border-t border-primary/30 glass-effect-ultra backdrop-blur-2xl animate-fade-in shadow-2xl shadow-primary/10 bg-director-pattern relative overflow-hidden">
-          <div className="container px-6 py-8 flex flex-col space-y-3 relative">
+        <div className="md:hidden border-t border-primary/20 glass-effect backdrop-blur-xl animate-fade-in shadow-lg shadow-primary/5 relative overflow-hidden">
+          <div className="container px-4 py-4 flex flex-col space-y-2 relative">
             <MobileNavItem
               href="/"
               label="Home"
@@ -137,15 +129,17 @@ export function Header() {
               onClick={() => setIsMobileMenuOpen(false)}
             />
             <MobileNavItem
-              href="/promotions"
-              label="Promotions"
-              onClick={() => setIsMobileMenuOpen(false)}
-            />
-            <MobileNavItem
               href="/about"
               label="About"
               onClick={() => setIsMobileMenuOpen(false)}
             />
+            
+            {/* Mobile Search */}
+            <div className="pt-2 mt-2 border-t border-primary/20">
+              <div className="flex justify-center">
+                <Searchdialog />
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -242,9 +236,8 @@ function MobileNavItem({
     <Link
       href={href}
       onClick={onClick}
-      className="px-5 py-4 rounded-2xl glass-effect-strong border border-primary/30 hover:glass-effect-ultra hover:text-primary hover:border-primary/50 transition-all duration-300 text-foreground font-medium hover:shadow-xl hover:shadow-primary/20 group relative overflow-hidden hover:scale-[1.02]"
+      className="px-4 py-3 rounded-xl hover:text-primary transition-all duration-200 text-foreground font-medium group relative overflow-hidden text-sm hover:bg-primary/10"
     >
-      <div className="absolute inset-0 bg-gradient-to-r from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <span className="relative z-10">{label}</span>
     </Link>
   );
