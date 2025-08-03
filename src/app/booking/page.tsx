@@ -37,13 +37,20 @@ function mapProductToEmployeeBookingProduct(
 }
 
 // Server Component - Great for SEO and initial page load
-export default async function BookingPage() {
+export default async function BookingPage({
+  searchParams,
+}: {
+  searchParams: { movieId?: string };
+}) {
   // Lấy cookies đúng chuẩn Next.js mới
   const cookieStore = await cookies();
   const token = cookieStore.get("accessToken")?.value;
   if (!token) {
     return <LoginRequiredPage />;
   }
+  
+  // Lấy movieId từ URL parameters
+  const movieId = searchParams.movieId;
   // Server-side data fetching for initial movies and products
   let initialMovies: any[] = [];
   let initialProducts: any[] = [];
@@ -104,6 +111,7 @@ export default async function BookingPage() {
     <UserBookingFlow
       initialMovies={mappedMovies}
       initialProducts={mappedProducts}
+      preSelectedMovieId={movieId}
     />
   );
 }
