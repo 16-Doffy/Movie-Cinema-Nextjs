@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { ChevronDown, Banknote, CreditCard } from "lucide-react";
-import { PAYMENT_METHODS, PaymentMethod } from "@/api/modules/orders";
+import { PaymentMethod, ordersApi } from "@/api/modules/orders";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 
@@ -19,9 +19,25 @@ export const PaymentMethodSelect = ({
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
+  const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setMounted(true);
+    
+    // Load user payment methods (excludes cash)
+    const loadPaymentMethods = async () => {
+      try {
+        const methods = await ordersApi.getUserPaymentMethods();
+        setPaymentMethods(methods);
+      } catch (error) {
+        console.error('Failed to load payment methods:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    loadPaymentMethods();
   }, []);
 
   // Close dropdown when scrolling
@@ -62,7 +78,7 @@ export const PaymentMethodSelect = ({
     }
   }, [isOpen]);
 
-  const selectedMethod = PAYMENT_METHODS.find(
+  const selectedMethod = paymentMethods.find(
     (method) => method.id === selectedPaymentMethod
   );
 
@@ -147,7 +163,7 @@ export const PaymentMethodSelect = ({
             }}
           >
             <div className="max-h-48 overflow-y-auto">
-              {PAYMENT_METHODS.map((method) => (
+              {paymentMethods.map((method) => (
                 <button
                   key={method.id}
                   onClick={() => handleMethodSelect(method)}

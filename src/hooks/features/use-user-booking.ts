@@ -38,7 +38,7 @@ export function useUserBooking(
   const [selectedPromotion, setSelectedPromotion] = useState<Promotion | null>(null);
   
   // Payment state
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("1"); // Default to Cash
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>("2"); // Default to MoMo (first online payment)
   const [customerId, setCustomerId] = useState<string>("");
 
   // Setup socket listeners for real-time seat updates
@@ -408,6 +408,16 @@ export function useUserBooking(
     cart.addProductToCart(product);
   };
 
+  // Remove product from cart
+  const removeProductFromCart = (productId: string) => {
+    cart.removeFromCart(productId);
+  };
+
+  // Update product quantity in cart
+  const updateProductQuantity = (productId: string, quantity: number) => {
+    cart.updateCartQuantity(productId, quantity);
+  };
+
   // Handle payment
   const handlePayment = async (
     customerId: string | null,
@@ -566,6 +576,8 @@ export function useUserBooking(
     handleSeatTypeChange: seats.handleSeatTypeChange,
     addToCart,
     addProductToCart,
+    removeProductFromCart,
+    updateProductQuantity,
     updateCartQuantity: cart.updateCartQuantity,
     getTotalPrice: () => cart.getTotalPrice(selectedPromotion),
     getDiscountAmount: () => cart.getDiscountAmount(selectedPromotion),

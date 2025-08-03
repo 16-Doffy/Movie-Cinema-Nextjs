@@ -21,12 +21,12 @@ function SeatIcon({ color, selected, isCouple = false, ...props }: { color: stri
   if (isCouple) {
     return (
       <svg
-        width="32"
-        height="32"
+        width="28"
+        height="28"
         viewBox="0 0 32 32"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className={`transition-all duration-200 ${selected ? 'scale-110 drop-shadow-lg' : ''}`}
+        className={`transition-all duration-200 sm:w-8 sm:h-8 ${selected ? 'scale-110 drop-shadow-lg' : ''}`}
         style={{ filter: selected ? 'brightness(1.2)' : undefined }}
         {...props}
       >
@@ -52,12 +52,12 @@ function SeatIcon({ color, selected, isCouple = false, ...props }: { color: stri
 
   return (
     <svg
-      width="32"
-      height="32"
+      width="28"
+      height="28"
       viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
-      className={`transition-all duration-200 ${selected ? 'scale-110 drop-shadow-lg' : ''}`}
+      className={`transition-all duration-200 sm:w-8 sm:h-8 ${selected ? 'scale-110 drop-shadow-lg' : ''}`}
       style={{ filter: selected ? 'brightness(1.2)' : undefined }}
       {...props}
     >
@@ -204,10 +204,10 @@ export function SeatSelection({
   return (
     <div className="flex flex-col lg:flex-row w-full h-full max-h-screen overflow-hidden bg-background">
       {/* Left Side - Seat Selection */}
-      <div className="flex-1 flex flex-col items-center lg:pr-4">
+      <div className="flex-1 flex flex-col items-center lg:pr-4 min-h-0 overflow-hidden lg:max-h-screen">
         {/* Header */}
-        <div className="flex items-center justify-between w-full max-w-3xl mb-4 sm:mb-6 px-4">
-          <h2 className="text-lg sm:text-2xl font-bold text-foreground">Chọn Ghế</h2>
+        <div className="flex items-center justify-between w-full max-w-3xl mb-3 sm:mb-4 md:mb-6 px-2 sm:px-4">
+          <h2 className="text-base sm:text-lg md:text-2xl font-bold text-foreground">Chọn Ghế</h2>
           <div className="flex gap-1 sm:gap-2">
             <Button variant="outline" onClick={onBack} className="text-xs sm:text-sm px-2 sm:px-4">
               <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
@@ -223,7 +223,7 @@ export function SeatSelection({
         </div>
 
         {/* Seat Legend */}
-        <div className="w-full px-4 mb-3 sm:mb-4">
+        <div className="w-full px-2 sm:px-4 mb-2 sm:mb-3 md:mb-4">
           <SeatLegend seatTypes={Array.from(
             new Set(seats.map(seat => seat.seat_type?.seat_type_name).filter(Boolean))
           ).map(typeName => {
@@ -237,29 +237,29 @@ export function SeatSelection({
         </div>
 
         {/* Screen */}
-        <div className="w-full flex flex-col items-center mb-4 sm:mb-6">
-          <div className="w-2/3 md:w-1/2 h-2 sm:h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-1 sm:mb-2"></div>
+        <div className="w-full flex flex-col items-center mb-3 sm:mb-4 md:mb-6">
+          <div className="w-2/3 md:w-1/2 h-1.5 sm:h-2 md:h-4 bg-gradient-to-r from-gray-400/60 via-white/80 to-gray-400/60 rounded-b-3xl shadow-lg mb-1 sm:mb-2"></div>
           <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">MÀN HÌNH</div>
         </div>
 
         {/* Seat Grid Container */}
-        <div className="flex flex-col items-center w-full max-w-4xl px-4 flex-1 overflow-hidden">
+        <div className="flex flex-col items-center w-full max-w-4xl px-2 sm:px-4 flex-1 overflow-hidden min-h-0">
           {/* Scroll indicator for mobile only */}
           <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
             ← Kéo ngang/dọc để xem thêm ghế →
           </div>
           
           {/* Main seat grid with scroll - Mobile only */}
-          <div className="w-full h-96 sm:h-auto max-h-96 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
-          <div className="flex flex-col items-center gap-1 sm:gap-2 min-w-max py-4 px-2">
+          <div className="w-full h-64 sm:h-auto max-h-64 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
+          <div className="flex flex-col items-center gap-0.5 sm:gap-1 md:gap-2 min-w-max py-2 sm:py-4 px-1 sm:px-2">
             {/* Row legends */}
             <div className="flex items-center gap-1 sm:gap-4 w-full justify-center">
               {/* Left row legend */}
-              <div className="flex flex-col justify-center gap-1 sm:gap-2 mr-2 sm:mr-8">
+              <div className="flex flex-col justify-center gap-0.5 sm:gap-1 md:gap-2 mr-1 sm:mr-2 md:mr-8">
                 {rows.map((row) => (
                                         <span
                         key={`legend-left-${row}`}
-                        className="w-4 h-6 sm:w-6 sm:h-8 flex items-center justify-center text-xs font-semibold text-foreground"
+                        className="w-3 h-4 sm:w-4 sm:h-6 md:w-6 md:h-8 flex items-center justify-center text-xs font-semibold text-foreground"
                       >
                         {row}
                       </span>
@@ -267,9 +267,9 @@ export function SeatSelection({
               </div>
 
               {/* Seat grid */}
-              <div className="flex flex-col items-center gap-1 sm:gap-2">
+              <div className="flex flex-col items-center gap-0.5 sm:gap-1 md:gap-2">
                 {rows.map((row) => (
-                  <div key={row} className="flex items-center gap-1 sm:gap-2">
+                  <div key={row} className="flex items-center gap-0.5 sm:gap-1 md:gap-2">
                     {cols.map((col) => {
                       const seatKey = `${row}${col}`;
                       const seat = seatMap.get(seatKey);
@@ -278,7 +278,7 @@ export function SeatSelection({
                         return (
                           <div
                             key={`empty-${row}-${col}`}
-                            className="w-8 h-8"
+                            className="w-6 h-6 sm:w-8 sm:h-8"
                             aria-hidden="true"
                           />
                         );
@@ -290,42 +290,42 @@ export function SeatSelection({
                                          seatTypeStyle.typeName.toLowerCase().includes("đôi") ||
                                          seatTypeStyle.typeName.toLowerCase().includes("double");
                       
-                      return (
-                        <button
-                          key={seat.id}
-                          className="focus:outline-none relative group"
-                          onClick={() => {
-                            console.log('=== Seat Click ===');
-                            console.log('Seat ID:', seat.id);
-                            console.log('Seat Status:', seatStatus);
-                            console.log('Is Selected:', selectedSeats.some(s => s.id === seat.id));
-                            
-                            // Không cho phép click ghế đã bán
-                            if (seatStatus === 'occupied') {
-                              alert('Ghế này đã được bán và không thể chọn.');
-                              return;
-                            }
-                            
-                            // Không cho phép click ghế người khác đang giữ
-                            if (seatStatus === 'held') {
-                              alert('Ghế này đang được người khác giữ và không thể chọn.');
-                              return;
-                            }
-                            
-                            // Cho phép click ghế available hoặc selected (để bỏ chọn)
-                            console.log('Calling onSeatClick for seat:', seat.id);
-                            onSeatClick(seat);
-                          }}
-                          title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
-                            seatStatus === 'held' ? ' (Người khác giữ)' : 
-                            seatStatus === 'user-held' ? ' (Ghế của bạn)' : ''
-                          }`}
-                          style={{ 
-                            cursor: seatStatus === 'occupied' || seatStatus === 'held' 
-                              ? 'not-allowed' 
-                              : 'pointer' 
-                          }}
-                        >
+                                              return (
+                          <button
+                            key={seat.id}
+                            className="focus:outline-none relative group p-1 sm:p-0"
+                            onClick={() => {
+                              console.log('=== Seat Click ===');
+                              console.log('Seat ID:', seat.id);
+                              console.log('Seat Status:', seatStatus);
+                              console.log('Is Selected:', selectedSeats.some(s => s.id === seat.id));
+                              
+                              // Không cho phép click ghế đã bán
+                              if (seatStatus === 'occupied') {
+                                alert('Ghế này đã được bán và không thể chọn.');
+                                return;
+                              }
+                              
+                              // Không cho phép click ghế người khác đang giữ
+                              if (seatStatus === 'held') {
+                                alert('Ghế này đang được người khác giữ và không thể chọn.');
+                                return;
+                              }
+                              
+                              // Cho phép click ghế available hoặc selected (để bỏ chọn)
+                              console.log('Calling onSeatClick for seat:', seat.id);
+                              onSeatClick(seat);
+                            }}
+                            title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VNĐ)${
+                              seatStatus === 'held' ? ' (Người khác giữ)' : 
+                              userHeldSeats?.includes(seat.id) ? ' (Ghế của bạn)' : ''
+                            }`}
+                            style={{ 
+                              cursor: seatStatus === 'occupied' || seatStatus === 'held' 
+                                ? 'not-allowed' 
+                                : 'pointer' 
+                            }}
+                          >
                           <SeatIcon 
                             color={getSeatColor(seatStatus)} 
                             selected={seatStatus === 'selected'}
@@ -334,12 +334,12 @@ export function SeatSelection({
                           
                           {/* Seat type indicator */}
                           <div 
-                            className="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white shadow-sm"
+                            className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-2 h-2 sm:w-3 sm:h-3 rounded-full border-2 border-white shadow-sm"
                             style={{ backgroundColor: seatTypeStyle.color }}
                           />
                           
                           {/* Price tooltip */}
-                          <div className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
+                          <div className="absolute -top-6 sm:-top-8 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap z-10">
                             {seatTypeStyle.price} VNĐ
                           </div>
                         </button>
@@ -350,11 +350,11 @@ export function SeatSelection({
               </div>
 
               {/* Right row legend */}
-              <div className="flex flex-col justify-center gap-1 sm:gap-2 ml-2 sm:ml-8">
+              <div className="flex flex-col justify-center gap-0.5 sm:gap-1 md:gap-2 ml-1 sm:ml-2 md:ml-8">
                 {rows.map((row) => (
                                         <span
                         key={`legend-right-${row}`}
-                        className="w-4 h-6 sm:w-6 sm:h-8 flex items-center justify-center text-xs font-semibold text-foreground"
+                        className="w-3 h-4 sm:w-4 sm:h-6 md:w-6 md:h-8 flex items-center justify-center text-xs font-semibold text-foreground"
                       >
                         {row}
                       </span>
@@ -363,19 +363,19 @@ export function SeatSelection({
             </div>
 
             {/* Bottom column legend */}
-            <div className="flex items-center gap-1 sm:gap-2 mt-2 sm:mt-4 w-full justify-center">
-              <span className="w-4 h-6 sm:w-6 sm:h-8" />
-              <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-0.5 sm:gap-1 md:gap-2 mt-1 sm:mt-2 md:mt-4 w-full justify-center">
+              <span className="w-3 h-4 sm:w-4 sm:h-6 md:w-6 md:h-8" />
+              <div className="flex items-center gap-0.5 sm:gap-1 md:gap-2">
                 {cols.map((col) => (
                                           <span
                           key={`bottom-col-${col}`}
-                          className="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-xs font-semibold text-muted-foreground"
+                          className="w-4 h-4 sm:w-6 sm:h-6 md:w-8 md:h-8 flex items-center justify-center text-xs font-semibold text-muted-foreground"
                         >
                           {col}
                         </span>
                 ))}
               </div>
-              <span className="w-4 h-6 sm:w-6 sm:h-8" />
+              <span className="w-3 h-4 sm:w-4 sm:h-6 md:w-6 md:h-8" />
             </div>
           </div>
         </div>
@@ -383,11 +383,11 @@ export function SeatSelection({
     </div>
 
     {/* Right Side - Selected Seats Summary */}
-    <div className="w-full lg:w-80 xl:w-96 lg:border-l lg:border-border/50 lg:pl-4 lg:pr-4">
+    <div className="w-full lg:w-80 xl:w-96 lg:border-l lg:border-border/50 lg:pl-4 lg:pr-4 lg:min-h-0 mt-4 lg:mt-0 flex-shrink-0">
       {/* Selected Seats Summary - Improved Design */}
-      <div className="w-full">
+      <div className="w-full h-full lg:overflow-y-auto">
           {selectedSeats.length > 0 ? (
-            <Card className="border-2 border-primary/20 shadow-lg">
+            <Card className="border-2 border-primary/20 shadow-lg mb-4 lg:mb-0 max-h-48 lg:max-h-none overflow-y-auto">
               <CardHeader className="pb-3 bg-gradient-to-r from-primary/5 to-primary/10">
                 <CardTitle className="text-foreground text-base sm:text-lg flex items-center gap-2">
                   <div className="w-2 h-2 bg-primary rounded-full"></div>
@@ -469,15 +469,15 @@ export function SeatSelection({
           ) : (
             <Card className="border-2 border-dashed border-muted-foreground/30 bg-muted/20">
               <CardContent className="py-8 sm:py-12">
-                <div className="text-center text-muted-foreground">
-                  <div className="w-16 h-16 mx-auto mb-4 bg-muted rounded-full flex items-center justify-center">
-                    <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
+                                  <div className="text-center text-muted-foreground">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 bg-muted rounded-full flex items-center justify-center">
+                      <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <div className="text-sm sm:text-base md:text-lg font-medium mb-2">Chưa chọn ghế nào</div>
+                    <div className="text-xs sm:text-sm">Vui lòng chọn ghế từ bản đồ phía trên</div>
                   </div>
-                  <div className="text-base sm:text-lg font-medium mb-2">Chưa chọn ghế nào</div>
-                  <div className="text-sm">Vui lòng chọn ghế từ bản đồ phía trên</div>
-                </div>
               </CardContent>
             </Card>
           )}

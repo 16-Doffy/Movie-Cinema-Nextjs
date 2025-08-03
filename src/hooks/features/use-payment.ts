@@ -18,8 +18,7 @@ export function usePayment() {
     paymentMethodId: string,
     selectedPromotion: Promotion | null,
     onSuccess: (orderData?: any) => void,
-    onError: (error: string) => void,
-    showCashModal?: (orderData: any) => void // New callback for cash modal
+    onError: (error: string) => void
   ) => {
     // Validation
     if (!selectedSchedule) {
@@ -40,6 +39,12 @@ export function usePayment() {
 
     if (!paymentMethodId) {
       onError("Please select a payment method");
+      return;
+    }
+
+    // Users cannot use cash payment
+    if (paymentMethodId === "1") {
+      onError("Cash payment is not available for online bookings. Please select an online payment method.");
       return;
     }
 
@@ -187,12 +192,7 @@ export function usePayment() {
             : undefined,
         };
 
-        // For cash payments, show modal instead of redirecting
-        if (paymentMethodId === "1" && showCashModal) {
-          showCashModal(confirmationData);
-        } else {
-          onSuccess(confirmationData);
-        }
+        onSuccess(confirmationData);
       }
     } catch (error) {
       console.error("Payment error:", error); // Debug log

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { X, CreditCard, AlertCircle, Film } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { ordersApi } from '@/api/modules/orders';
-import { usePaymentMethods } from '@/hooks/features/payment/usePaymentMethods';
+import { useUserPaymentMethods } from '@/hooks/features/payment/usePaymentMethods';
 
 interface RepaymentModalProps {
   isOpen: boolean;
@@ -14,9 +14,9 @@ interface RepaymentModalProps {
 }
 
 interface PaymentMethod {
-  id: number;
+  id: string;
   name: string;
-  type: string;
+  type: "cash" | "online";
 }
 
 export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: RepaymentModalProps) {
@@ -25,8 +25,8 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
   const [orderDetails, setOrderDetails] = useState<any>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
   
-  // Use the payment methods hook
-  const { data: paymentMethods = [], isLoading: loadingPaymentMethods } = usePaymentMethods();
+  // Use the user payment methods hook (excludes cash payment)
+  const { data: paymentMethods = [], isLoading: loadingPaymentMethods } = useUserPaymentMethods();
   
   // Debug logging
   useEffect(() => {

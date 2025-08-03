@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CreditCard, DollarSign, User } from "lucide-react";
+import { PaymentMethodSelect } from "./PaymentMethodSelect";
 
 interface BookingConfirmationContainerProps {
   customerId: string;
@@ -53,36 +54,10 @@ export function BookingConfirmationContainer({
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
-              <div className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  id="cash"
-                  value="1"
-                  checked={selectedPaymentMethod === "1"}
-                  onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-                  className="text-blue-600"
-                />
-                <Label htmlFor="cash" className="text-white flex items-center gap-2">
-                  <DollarSign className="w-4 h-4" />
-                  Tiền mặt
-                </Label>
-              </div>
-              <div className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  id="online"
-                  value="2"
-                  checked={selectedPaymentMethod === "2"}
-                  onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-                  className="text-blue-600"
-                />
-                <Label htmlFor="online" className="text-white flex items-center gap-2">
-                  <CreditCard className="w-4 h-4" />
-                  Thanh toán online
-                </Label>
-              </div>
-            </div>
+            <PaymentMethodSelect
+              selectedPaymentMethod={selectedPaymentMethod}
+              onPaymentMethodChange={setSelectedPaymentMethod}
+            />
           </CardContent>
         </Card>
       </div>
