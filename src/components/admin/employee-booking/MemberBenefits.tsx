@@ -260,7 +260,9 @@ export function MemberBenefits({
                   {availablePromotions.map((promotion) => (
                     <option key={promotion.id} value={promotion.id.toString()}>
                       {promotion.title} - {promotion.exchange} pts required
-                      {promotion.discount && ` (${promotion.discount}% off)`}
+                      {promotion.discount && promotion.promotionType?.type === "percentage" && ` (${promotion.discount}% off)`}
+                      {promotion.discount && promotion.promotionType?.type === "amount" && ` (${promotion.discount} VND off)`}
+                      {promotion.discount && !promotion.promotionType?.type && ` (${promotion.discount} off)`}
                     </option>
                   ))}
                 </select>
@@ -282,9 +284,19 @@ export function MemberBenefits({
                           <span className="text-amber-200">
                             Points required: {selectedPromotion.exchange}
                           </span>
-                          {selectedPromotion.discount && (
+                          {selectedPromotion.discount && selectedPromotion.promotionType?.type === "percentage" && (
                             <span className="text-green-300 font-bold">
                               {selectedPromotion.discount}% OFF
+                            </span>
+                          )}
+                          {selectedPromotion.discount && selectedPromotion.promotionType?.type === "amount" && (
+                            <span className="text-green-300 font-bold">
+                              {selectedPromotion.discount} VND OFF
+                            </span>
+                          )}
+                          {selectedPromotion.discount && !selectedPromotion.promotionType?.type && (
+                            <span className="text-green-300 font-bold">
+                              {selectedPromotion.discount} OFF
                             </span>
                           )}
                         </div>

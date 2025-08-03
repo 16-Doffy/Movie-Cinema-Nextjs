@@ -56,11 +56,9 @@ export default function MobileComboPage() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        console.log("🎬 Fetching schedule data for ID:", scheduleId);
         
         // Fetch schedule details
         const scheduleData = await schedulesApi.getById(Number(scheduleId));
-        console.log("🎬 Schedule data:", scheduleData);
         setSchedule(scheduleData);
         
         // Load selected seats from localStorage
@@ -73,22 +71,17 @@ export default function MobileComboPage() {
         const storedCombos = localStorage.getItem("selectedCombos");
         if (storedCombos) {
           const parsedCombos = JSON.parse(storedCombos);
-          console.log("🍿 Loaded selected combos from localStorage:", parsedCombos);
           setSelectedCombos(parsedCombos);
         }
         
         // Fetch all products (not just combos)
         try {
           const allProducts = await productsApi.getAllUser();
-          console.log("🍿 All products data:", allProducts);
           
           // Filter all available products (not deleted)
           const availableProducts = allProducts.filter(product => 
             !product.is_deleted
           );
-          console.log("🍿 Available products:", availableProducts);
-          console.log("🍿 Available product IDs:", availableProducts.map(p => p.id));
-          console.log("🍿 Product types:", availableProducts.map(p => ({ id: p.id, name: p.name, type: p.type })));
           setCombos(availableProducts);
         } catch (productError) {
           console.error("❌ Error fetching products:", productError);
@@ -163,22 +156,15 @@ export default function MobileComboPage() {
   };
 
   const handleContinueToPayment = () => {
-    console.log("💳 Continue to Payment clicked!");
-    console.log("🎬 Schedule ID:", scheduleId);
-    console.log("🍿 Selected combos:", selectedCombos);
-    console.log("🍿 Selected combo IDs:", Object.keys(selectedCombos));
-    
     try {
       // Save selected combos to localStorage
       localStorage.setItem("selectedCombos", JSON.stringify(selectedCombos));
-      console.log("💾 Saved selectedCombos to localStorage:", selectedCombos);
       
       // Set flag to allow navigation
       window.isNavigatingToPayment = true;
       
       // Navigate to payment page
       const paymentUrl = `/mobile/payment?scheduleId=${scheduleId}`;
-      console.log("🔄 Navigating to payment:", paymentUrl);
       
       // Force navigation with window.location
       window.location.href = paymentUrl;
@@ -232,9 +218,7 @@ export default function MobileComboPage() {
 
   // Get actual categories from the data
   const actualCategories = Object.keys(productsByCategory);
-  console.log("📂 Available categories:", actualCategories);
-  console.log("📂 Products by category:", productsByCategory);
-
+  
   // Use actual categories instead of predefined order
   const categoryOrder = actualCategories.length > 0 ? actualCategories : ["Other"];
 
@@ -282,12 +266,7 @@ export default function MobileComboPage() {
             <div>
               <p className="text-xs text-gray-400 mb-1">Selected Seats</p>
               <div className="flex flex-wrap gap-2">
-                {(() => {
-                  console.log("🔍 Selected seats data:", selectedSeats);
-                  return null;
-                })()}
                 {selectedSeats.map((seat) => {
-                  console.log("🔍 Individual seat data:", seat);
                   const seatNumber = seat.seat_row && seat.seat_column 
                     ? `${seat.seat_row}${seat.seat_column}`
                     : seat.row && seat.column 
@@ -314,16 +293,10 @@ export default function MobileComboPage() {
         <div className="px-4 py-6">
           <h3 className="text-lg font-bold mb-4">Available Products</h3>
           
-          {(() => {
-            console.log("🎯 Rendering", combos.length, "products in", categoryOrder.length, "categories");
-            return null;
-          })()}
-          
           {combos.length > 0 ? (
             <div className="space-y-6">
               {categoryOrder.map(category => {
                 const categoryProducts = productsByCategory[category];
-                console.log("📦 Category", category, "has", categoryProducts?.length || 0, "products");
                 if (!categoryProducts || categoryProducts.length === 0) return null;
                 
                 return (
@@ -335,7 +308,6 @@ export default function MobileComboPage() {
                     <div className="space-y-3">
                       {categoryProducts.map((product) => {
                         const quantity = selectedCombos[product.id] || 0;
-                        console.log("🍿 Rendering product:", product.name, "in category:", category);
                         return (
                           <div key={product.id} className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
                             <div className="flex items-center justify-between">

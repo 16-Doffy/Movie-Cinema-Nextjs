@@ -48,30 +48,14 @@ export default function MobileMoviesPage() {
 
   // Get available showtimes for a movie
   const getShowtimesForMovie = (movieId: number) => {
-    console.log(`🔍 Checking schedules for movie ${movieId}`);
-    console.log(`📋 Total schedules available:`, schedules.length);
-    
     const movieSchedules = schedules.filter(schedule => {
-      // Debug each schedule
-      console.log(`📅 Schedule:`, {
-        id: schedule.id,
-        movie_id: schedule.movie_id,
-        movie: schedule.movie,
-        movieName: schedule.movie?.name,
-        is_deleted: schedule.is_deleted,
-        start_time: schedule.start_movie_time
-      });
-      
       // Only filter out deleted schedules, show all active schedules including future dates
       const isActive = !schedule.is_deleted;
       const movieMatch = schedule.movie_id === movieId || (schedule.movie && schedule.movie.id === movieId);
       
-      console.log(`✅ Movie ${movieId} match:`, movieMatch, `Active:`, isActive);
-      
       return isActive && movieMatch;
     });
     
-    console.log(`🎬 Found ${movieSchedules.length} schedules for movie ${movieId}:`, movieSchedules);
     return movieSchedules;
   };
 
@@ -79,7 +63,6 @@ export default function MobileMoviesPage() {
   const hasShowtimes = (movieId: number) => {
     const showtimes = getShowtimesForMovie(movieId);
     const hasSchedules = showtimes.length > 0;
-    console.log(`Movie ${movieId} has schedules:`, hasSchedules, `(${showtimes.length} schedules)`);
     return hasSchedules;
   };
 
@@ -144,16 +127,6 @@ export default function MobileMoviesPage() {
           movieServerApi.getAllMovies(), // Using server API like desktop version
           schedulesApi.getAllUser()
         ]);
-        
-        console.log("Movies from API:", moviesData);
-        console.log("Schedules from API:", schedulesData);
-        
-        // Debug schedule structure
-        if (Array.isArray(schedulesData) && schedulesData.length > 0) {
-          console.log("First schedule structure:", schedulesData[0]);
-          console.log("Schedule movie_id field:", (schedulesData[0] as any).movie_id);
-          console.log("Schedule movie object:", (schedulesData[0] as any).movie);
-        }
         
         // Ensure we have valid arrays
         const validMovies = Array.isArray(moviesData) ? moviesData : [];

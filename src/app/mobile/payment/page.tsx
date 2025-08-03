@@ -10,6 +10,11 @@ import { productsApi } from "@/api/modules/products";
 import { seatsApi } from "@/api/modules/seats";
 import { movieServerApi } from "@/api/modules/movies-server";
 
+// Round up to nearest step (e.g., 1000)
+const roundUpToNearest = (value: number, step: number = 1000): number => {
+  return Math.ceil(value / step) * step;
+};
+
 // Add TypeScript declaration for window.isNavigatingToPaymentGateway
 declare global {
   interface Window {
@@ -70,30 +75,7 @@ export default function MobilePaymentPage() {
     
     if (storedSchedule) {
       const parsedSchedule = JSON.parse(storedSchedule);
-      console.log("🔍 Loaded schedule:", parsedSchedule);
-      console.log("🔍 Schedule movie_id:", parsedSchedule.movie_id);
-      console.log("🔍 Schedule movie object:", parsedSchedule.movie);
-      
-      // Fetch complete movie data if needed
-      if (parsedSchedule.movie_id && (!parsedSchedule.movie || !parsedSchedule.movie.thumbnail)) {
-        console.log("🎬 Fetching complete movie data for ID:", parsedSchedule.movie_id);
-        movieServerApi.getAllMovies()
-          .then(allMovies => {
-            const movieData = allMovies.find(movie => movie.id === parsedSchedule.movie_id);
-            console.log("🎬 Found movie data:", movieData);
-            if (movieData) {
-              parsedSchedule.movie = movieData;
-              console.log("🎬 Updated schedule with movie data:", parsedSchedule);
-            }
-            setSchedule(parsedSchedule);
-          })
-          .catch(error => {
-            console.error("❌ Error fetching movie data:", error);
-            setSchedule(parsedSchedule);
-          });
-      } else {
-        setSchedule(parsedSchedule);
-      }
+      setSchedule(parsedSchedule);
     }
     
     if (storedSeats) {
@@ -102,7 +84,6 @@ export default function MobilePaymentPage() {
     
     if (storedCombos) {
       const parsedCombos = JSON.parse(storedCombos);
-      console.log("🍿 Loaded selected combos from localStorage:", parsedCombos);
       setSelectedCombos(parsedCombos);
     }
     
@@ -117,15 +98,6 @@ export default function MobilePaymentPage() {
         ]);
         
         setPaymentMethods(paymentMethodsData);
-        
-        // Get all products, not just combos
-        console.log("🍿 All products from API:", allProductsData);
-        console.log("🍿 Selected combos from localStorage:", selectedCombos);
-        
-        // Make sure we have all products that match the selected combo IDs
-        const selectedComboIds = Object.keys(selectedCombos).map(id => parseInt(id));
-        console.log("🍿 Selected combo IDs:", selectedComboIds);
-        
         setCombos(allProductsData);
         
         // Filter active promotions
@@ -180,26 +152,17 @@ export default function MobilePaymentPage() {
   };
 
   const calculateCombosSubtotal = () => {
-    console.log("🍿 Calculating combos subtotal");
-    console.log("🍿 Selected combos:", selectedCombos);
-    console.log("🍿 Available combos:", combos);
-    
     let total = 0;
     
     Object.entries(selectedCombos).forEach(([comboId, quantity]) => {
       const combo = combos.find(c => c.id === parseInt(comboId));
-      console.log(`🍿 Processing combo ${comboId}:`, { combo, quantity });
       
       if (combo) {
         const comboPrice = parseFloat(combo.price) * quantity;
-        console.log(`🍿 Combo ${comboId} price: ${combo.price} x ${quantity} = ${comboPrice}`);
         total += comboPrice;
-      } else {
-        console.log(`⚠️ Combo ${comboId} not found in available combos`);
       }
     });
     
-    console.log(`🍿 Total combos price: ${total}`);
     return total;
   };
 
@@ -218,7 +181,8 @@ export default function MobilePaymentPage() {
     const subtotal = calculateSubtotal();
     const discount = calculateDiscount();
     
-    return subtotal - discount;
+    const totalAfterDiscount = subtotal - discount;
+    return roundUpToNearest(totalAfterDiscount, 1000);
   };
 
   const handleSelectPaymentMethod = (id: string) => {
@@ -252,58 +216,18 @@ export default function MobilePaymentPage() {
       setProcessingPayment(true);
       setError(null);
 
-      console.log("💳 Starting payment process...");
-      console.log("🎬 Schedule ID:", schedule.id);
-      console.log("💺 Selected seats:", selectedSeats);
-
       // First, verify seats are still available
       try {
         const currentSeats = await seatsApi.getScheduleSeats(schedule.id);
-        console.log("🔍 Current seats status:", currentSeats);
         
         // Check if our selected seats are still available or held by us
         const seatIds = selectedSeats.map(seat => seat.id);
-        console.log("🎯 Selected seat IDs:", seatIds);
-        console.log("🎯 Selected seats from localStorage:", selectedSeats);
-        
-        // Check seat ID format differences
-        console.log("🔍 Sample currentSeats format:", currentSeats.slice(0, 3).map(s => ({ 
-          id: s.id, 
-          seat_id: s.seat?.id,
-          seat_row: s.seat?.seat_row,
-          seat_column: s.seat?.seat_column
-        })));
-        
-        // Check if we need to match by seat.seat.id instead of seat.id
-        const foundSeatsBySeatId = currentSeats.filter((seat: any) => 
-          seatIds.includes(seat.seat?.id)
-        );
-        console.log("🔍 Found seats by seat.seat.id:", foundSeatsBySeatId.length);
-        console.log("🔍 Found seat IDs by seat.seat.id:", foundSeatsBySeatId.map(s => s.seat?.id));
-        
-        const availableSeats = currentSeats.filter((seat: any) => 
-          seatIds.includes(seat.seat?.id) && 
-          (seat.status === 1 || seat.status === 2) // 1: available, 2: reserved/held
-        );
-        
-        console.log("🔍 Current seats status for selected seats:");
-        console.log("🔍 Total current seats:", currentSeats.length);
-        console.log("🔍 Sample current seats:", currentSeats.slice(0, 3).map(s => ({ id: s.id, status: s.status })));
-        
-        currentSeats.forEach((seat: any) => {
-          if (seatIds.includes(seat.seat?.id)) {
-            console.log(`  Seat ${seat.seat?.id}: status = ${seat.status}`);
-          }
-        });
         
         // Check if selected seats exist in currentSeats
         const foundSeats = currentSeats.filter((seat: any) => seatIds.includes(seat.seat?.id));
-        console.log("🔍 Found seats in currentSeats:", foundSeats.length);
-        console.log("🔍 Found seat IDs:", foundSeats.map(s => s.seat?.id));
         
-        if (availableSeats.length !== selectedSeats.length) {
+        if (foundSeats.length !== selectedSeats.length) {
           console.log("⚠️ Some seats are no longer available");
-          console.log("🔍 Available seats:", availableSeats.length, "Selected seats:", selectedSeats.length);
           
           // Check if seats are occupied
           const occupiedSeats = currentSeats.filter((seat: any) => 
@@ -328,7 +252,6 @@ export default function MobilePaymentPage() {
           return;
         }
         
-        console.log("✅ All seats are still available or held");
       } catch (seatError) {
         console.error("❌ Error checking seats:", seatError);
         setError("Unable to verify seat availability. Please try again.");
@@ -336,20 +259,10 @@ export default function MobilePaymentPage() {
         return;
       }
 
-      const calculatedTotal = calculateTotal();
-      console.log("💰 Price breakdown:");
-      console.log("  - Seats subtotal:", calculateSeatsSubtotal());
-      console.log("  - Combos subtotal:", calculateCombosSubtotal());
-      console.log("  - Subtotal:", calculateSubtotal());
-      console.log("  - Discount:", calculateDiscount());
-      console.log("  - Total:", calculatedTotal);
-      console.log("  - Selected promotion:", selectedPromotion);
-      console.log("  - Promotion discount %:", selectedPromotion?.discount);
-      
-      // Send subtotal and let backend calculate discount
+      // Send final total after discount calculation
       const orderData = {
         payment_method_id: parseInt(selectedPaymentMethod),
-        total_prices: Math.round(calculateTotal()).toString(), // Send total with discount applied
+        total_prices: Math.round(calculateTotal()).toString(), // Send final total after discount
         promotion_id: selectedPromotion?.id || 1, // Use 1 as default when no promotion selected
         schedule_id: schedule.id,
         seats: selectedSeats.map(seat => ({
@@ -362,16 +275,19 @@ export default function MobilePaymentPage() {
         }))
       };
 
-      console.log("📦 Order data:", orderData);
-      console.log("🔍 Sending to backend:");
-      console.log("  - Subtotal (no discount):", calculateSubtotal());
-      console.log("  - Total (with discount):", calculatedTotal);
-      console.log("  - Promotion ID:", selectedPromotion?.id || 1);
-      console.log("  - Payment method ID:", parseInt(selectedPaymentMethod));
+      // Debug logging
+      console.log("🔍 Debug order data:", {
+        total_prices: orderData.total_prices,
+        subtotal: calculateSubtotal(),
+        discount: calculateDiscount(),
+        final_total: calculateTotal(),
+        promotion_id: orderData.promotion_id,
+        seats_count: orderData.seats.length,
+        products_count: orderData.products.length
+      });
 
       // Create order
       const response = await ordersApi.createOrder(orderData);
-      console.log("✅ Order created successfully:", response);
       
       // Clear localStorage
       localStorage.removeItem("selectedSeats");
@@ -380,7 +296,6 @@ export default function MobilePaymentPage() {
       
       // Handle payment URL redirection for online payments (like desktop)
       if (response.payUrl && selectedPaymentMethod !== "1") {
-        console.log("🔄 Redirecting to payment URL:", response.payUrl);
         
         // Set flag to allow navigation to payment gateway
         window.isNavigatingToPaymentGateway = true;
@@ -396,7 +311,6 @@ export default function MobilePaymentPage() {
         
         // For cash payments, redirect to result page
         const resultUrl = `/booking/result?status=success&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`;
-        console.log("🔄 Redirecting to result for cash payment:", resultUrl);
         
         // Set flag to allow navigation to result page
         window.isNavigatingToPaymentGateway = true;
@@ -410,7 +324,6 @@ export default function MobilePaymentPage() {
       // Redirect to result page with error
       const encodedError = encodeURIComponent(errorMessage);
       const errorUrl = `/booking/result?status=failure&message=${encodedError}`;
-      console.log("🔄 Redirecting to error result:", errorUrl);
       router.push(errorUrl);
     } finally {
       setProcessingPayment(false);
@@ -499,12 +412,7 @@ export default function MobilePaymentPage() {
                 Selected Seats ({selectedSeats.length})
               </h5>
               <div className="flex flex-wrap gap-2">
-                {(() => {
-                  console.log("🔍 Payment page - Selected seats data:", selectedSeats);
-                  return null;
-                })()}
                 {selectedSeats.map((seat) => {
-                  console.log("🔍 Payment page - Individual seat data:", seat);
                   const seatNumber = seat.seat_row && seat.seat_column 
                     ? `${seat.seat_row}${seat.seat_column}`
                     : seat.row && seat.column 
@@ -526,25 +434,12 @@ export default function MobilePaymentPage() {
             </div>
             
             {/* Selected Products */}
-            {(() => {
-              console.log("🍿 RENDER - selectedCombos:", selectedCombos);
-              console.log("🍿 RENDER - combos from API:", combos);
-              console.log("🍿 RENDER - Object.keys(selectedCombos):", Object.keys(selectedCombos));
-              
-              // Check if we have any selected combos
-              const hasSelectedCombos = Object.keys(selectedCombos).length > 0;
-              console.log("🍿 RENDER - hasSelectedCombos:", hasSelectedCombos);
-              
-              return null;
-            })()}
             {Object.keys(selectedCombos).length > 0 && (
               <div className="border-t border-gray-700 pt-3">
                 <h5 className="font-semibold text-white mb-2">Selected Products</h5>
                 <div className="space-y-2">
                   {Object.entries(selectedCombos).map(([comboId, quantity]) => {
-                    console.log("🍿 RENDER - Processing combo:", { comboId, quantity });
                     const combo = combos.find(c => c.id === parseInt(comboId));
-                    console.log("🍿 RENDER - Found combo:", combo);
                     
                     // Show combo even if not found in API (might be deleted/changed)
                     if (quantity === 0) return null;

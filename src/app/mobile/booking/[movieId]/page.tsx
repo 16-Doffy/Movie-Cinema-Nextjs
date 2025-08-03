@@ -59,16 +59,13 @@ export default function MobileBookingPage() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        console.log("🎬 Fetching data for movie ID:", movieId);
         
         // Fetch movie details
         const movieData = await movieApi.getMovieById(Number(movieId));
-        console.log("📽️ Movie data:", movieData);
         setMovie(movieData);
         
         // Fetch schedules
         const schedulesData = await schedulesApi.getAllUser();
-        console.log("📅 All schedules:", schedulesData);
         
         // Filter schedules for this movie
         const movieSchedules = schedulesData.filter(
@@ -80,7 +77,6 @@ export default function MobileBookingPage() {
           }
         );
         
-        console.log(`🎬 Found ${movieSchedules.length} schedules for movie ${movieId}`);
         setSchedules(movieSchedules);
 
         // Extract unique dates from schedules
@@ -127,9 +123,8 @@ export default function MobileBookingPage() {
       if (!selectedDate || !selectedTime) return;
       
       try {
-        console.log("🪑 Fetching seats for schedule:", selectedTime);
+        
         const responseData: any = await seatsApi.getScheduleSeats(Number(selectedTime));
-        console.log("🪑 Seats data:", responseData);
         
         const seatData = Array.isArray(responseData) ? responseData : responseData.data || [];
         
@@ -179,7 +174,6 @@ export default function MobileBookingPage() {
           })
           .filter(Boolean);
         
-        console.log("🎯 Transformed seats:", transformedSeats);
         setSeats(transformedSeats);
         
         // Extract booked seat IDs for socket updates
@@ -187,7 +181,6 @@ export default function MobileBookingPage() {
           .filter((seat: any) => seat.status === 2 || seat.status === 3)
           .map((seat: any) => seat.seat?.id)
           .filter(Boolean);
-        console.log("🚫 Booked seat IDs:", bookedSeatIds);
         setBookedSeats(bookedSeatIds);
         
       } catch (error) {
@@ -201,31 +194,30 @@ export default function MobileBookingPage() {
   // Socket connection for real-time seat holding
   useEffect(() => {
     if (!socketConnected || !selectedTime) {
-      console.log("🔌 Socket not connected or no selectedTime");
       return;
     }
 
-    console.log("🔌 Setting up socket listeners for schedule:", selectedTime);
+    
 
     // Setup seat listeners
     setupSeatListeners(
       // onSeatHoldUpdate
       (data: any) => {
-        console.log("🔒 Seat hold update:", data);
+        
         if (data.schedule_id === Number(selectedTime)) {
           setHoldingSeats(prev => [...prev, ...data.seatIds]);
         }
       },
       // onSeatCancelHoldUpdate
       (data: any) => {
-        console.log("🔓 Seat cancel hold update:", data);
+        
         if (data.schedule_id === Number(selectedTime)) {
           setHoldingSeats(prev => prev.filter(id => !data.seatIds.includes(id)));
         }
       },
       // onSeatBookedUpdate
       (data: any) => {
-        console.log("📋 Seat booked update:", data);
+        
         if (data.schedule_id === Number(selectedTime)) {
           setBookedSeats(prev => [...prev, ...data.seatIds]);
           // Update seats with new booked status
@@ -238,7 +230,7 @@ export default function MobileBookingPage() {
     );
 
     return () => {
-      console.log("🔌 Cleaning up socket listeners");
+      
     };
   }, [socketConnected, selectedTime, setupSeatListeners, bookedSeats]);
 
@@ -273,16 +265,13 @@ export default function MobileBookingPage() {
     }
     
     setIsSeatAnimating(true);
-    console.log("🖱️ Seat clicked:", seat.id);
     
     setSelectedSeats(prev => {
       const isSelected = prev.some(s => s.id === seat.id);
       
       if (isSelected) {
-        console.log("➖ Deselecting seat:", seat.id);
         return prev.filter(s => s.id !== seat.id);
       } else {
-        console.log("➕ Selecting seat:", seat.id);
         
         // Handle couple seats - auto-select both if it's a couple seat
         if (seat.is_couple) {
@@ -392,7 +381,6 @@ export default function MobileBookingPage() {
       return;
     }
     
-    console.log("🎫 Getting tickets for seats:", selectedSeats);
     
     // Store selected data in localStorage
     localStorage.setItem("selectedSeats", JSON.stringify(selectedSeats));

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Pencil, User, Mail, QrCode, UserCircle } from 'lucide-react';
+import { User, Mail, Pencil, UserCircle, LogOut } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
 import Cookies from 'js-cookie';
@@ -345,6 +345,25 @@ const UserProfile: React.FC = () => {
           )}
         </div>
       </form>
+      
+      {/* Logout Button */}
+      <div className="flex justify-center mt-6">
+        <button
+          onClick={() => {
+            // Clear localStorage
+            localStorage.removeItem('accessToken');
+            localStorage.removeItem('userProfile');
+            localStorage.removeItem('user');
+            
+            // Redirect to login page
+            window.location.href = '/login';
+          }}
+          className="inline-flex items-center space-x-2 bg-red-600/90 backdrop-blur-sm text-white hover:bg-red-700 px-6 py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-red-500/25 border border-red-500/30 hover:border-red-500/50 text-sm sm:text-base"
+        >
+          <LogOut className="w-4 h-4" />
+          <span>Logout</span>
+        </button>
+      </div>
     </div>
   );
 };

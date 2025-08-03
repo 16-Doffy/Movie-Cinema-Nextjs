@@ -103,25 +103,10 @@ export function UserBookingSteps({ currentStep }: UserBookingStepsProps) {
               </div>
             </div>
 
-            {/* Progress Line */}
-            {index < USER_BOOKING_STEPS.length - 1 && (
-              <div className="relative mx-2 sm:mx-4">
-                <div
-                  className={`w-6 sm:w-16 h-1 rounded-full transition-all duration-700 ease-in-out ${
-                    isCompleted 
-                      ? "bg-green-500 shadow-sm shadow-green-500/30" 
-                      : "bg-red-500 shadow-sm shadow-red-500/30"
-                  }`}
-                />
-                {/* Animated progress fill */}
-                {isCompleted && (
-                  <div className="absolute top-0 left-0 h-1 bg-green-500 rounded-full animate-progress-fill" style={{ width: '100%' }} />
-                )}
-              </div>
-            )}
+
           </div>
         );
       })}
     </div>
   );
-} 
+}

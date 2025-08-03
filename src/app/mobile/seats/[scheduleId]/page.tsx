@@ -32,26 +32,14 @@ export default function MobileSeatsPage() {
     const fetchData = async () => {
       try {
         setLoading(true);
-        console.log("🎬 Fetching schedule data for ID:", scheduleId);
         
         // Fetch schedule details
         const scheduleData = await schedulesApi.getById(Number(scheduleId));
-        console.log("📅 Schedule data:", scheduleData);
         setSchedule(scheduleData);
         
-        // Fetch seats for this schedule (same as desktop)
-        console.log("🪑 Fetching seats for schedule:", scheduleId);
-        const responseData: any = await seatsApi.getScheduleSeats(Number(scheduleId));
-        console.log("🪑 Seats data:", responseData);
+        // Fetch seats data
+        const seatsData = await seatsApi.getScheduleSeats(Number(scheduleId));
         
-        const seatData = Array.isArray(responseData) ? responseData : responseData.data || [];
-        
-        if (!Array.isArray(seatData)) {
-          console.error("Seats data is not an array:", responseData);
-          setSeats([]);
-          return;
-        }
-
         const mapStatus = (status: number) => {
           switch (status) {
             case 1: return "available";
@@ -61,34 +49,37 @@ export default function MobileSeatsPage() {
           }
         };
 
-        // Transform seats data to match desktop SeatSelection component format
-        const transformedSeats = seatData
+        // Transform seats data
+        const transformedSeats = seatsData
           .map((apiSeat: any) => {
             if (!apiSeat || !apiSeat.seat) {
-              console.error("Invalid seat data from API:", apiSeat);
               return null;
             }
+            
+            // Determine seat type based on seat_type or other criteria
+            let seatType = "REGULAR";
+            if (apiSeat.seat.seatType?.seat_type_name?.toLowerCase().includes("vip")) {
+              seatType = "VIP";
+            } else if (apiSeat.seat.seatType?.seat_type_name?.toLowerCase().includes("couple")) {
+              seatType = "COUPLE";
+            } else if (apiSeat.seat.seatType?.seat_type_name?.toLowerCase().includes("child")) {
+              seatType = "CHILD";
+            }
+            
             return {
               id: apiSeat.seat.id,
               row: apiSeat.seat.seat_row,
               column: apiSeat.seat.seat_column,
               status: mapStatus(apiSeat.status),
               seat_type: apiSeat.seat.seatType,
-              price: apiSeat.seat.seatType?.seat_type_price || 45000
+              seat_type_key: seatType,
+              price: apiSeat.seat.seatType?.seat_type_price || 45000,
+              is_couple: seatType === "COUPLE"
             };
           })
           .filter(Boolean);
         
-        console.log("🎯 Transformed seats:", transformedSeats);
         setSeats(transformedSeats);
-        
-        // Extract booked seat IDs for socket updates
-        const bookedSeatIds = seatData
-          .filter((seat: any) => seat.status === 2 || seat.status === 3)
-          .map((seat: any) => seat.seat?.id)
-          .filter(Boolean);
-        console.log("🚫 Booked seat IDs:", bookedSeatIds);
-        setBookedSeats(bookedSeatIds);
         
       } catch (error) {
         console.error("❌ Error fetching data:", error);
@@ -105,31 +96,25 @@ export default function MobileSeatsPage() {
   // Socket connection for real-time seat holding
   useEffect(() => {
     if (!socketConnected || !scheduleId) {
-      console.log("🔌 Socket not connected or no scheduleId");
       return;
     }
-
-    console.log("🔌 Setting up socket listeners for schedule:", scheduleId);
 
     // Setup seat listeners
     setupSeatListeners(
       // onSeatHoldUpdate
       (data: any) => {
-        console.log("🔒 Seat hold update:", data);
         if (data.schedule_id === Number(scheduleId)) {
           setHoldingSeats(prev => [...prev, ...data.seatIds]);
         }
       },
       // onSeatCancelHoldUpdate
       (data: any) => {
-        console.log("🔓 Seat cancel hold update:", data);
         if (data.schedule_id === Number(scheduleId)) {
           setHoldingSeats(prev => prev.filter(id => !data.seatIds.includes(id)));
         }
       },
       // onSeatBookedUpdate
       (data: any) => {
-        console.log("📋 Seat booked update:", data);
         if (data.schedule_id === Number(scheduleId)) {
           setBookedSeats(prev => [...prev, ...data.seatIds]);
           // Update seats with new booked status
@@ -142,7 +127,6 @@ export default function MobileSeatsPage() {
     );
 
     return () => {
-      console.log("🔌 Cleaning up socket listeners");
     };
   }, [socketConnected, scheduleId, setupSeatListeners, bookedSeats]);
 
@@ -173,15 +157,11 @@ export default function MobileSeatsPage() {
       return;
     }
     
-    console.log("🖱️ Seat clicked:", seat.id);
-    
     setSelectedSeats(prev => {
       const isSelected = prev.some(s => s.id === seat.id);
       if (isSelected) {
-        console.log("➖ Deselecting seat:", seat.id);
         return prev.filter(s => s.id !== seat.id);
       } else {
-        console.log("➕ Selecting seat:", seat.id);
         return [...prev, {
           id: seat.id,
           row: seat.row,
@@ -207,9 +187,6 @@ export default function MobileSeatsPage() {
   };
 
   const handleAddToCart = async () => {
-    console.log("🛒 Adding seats to cart:", selectedSeats);
-    console.log("🎬 Schedule ID:", scheduleId);
-    console.log("🎬 Schedule data:", schedule);
     
     if (selectedSeats.length === 0) {
       alert("Please select at least one seat");
@@ -224,12 +201,10 @@ export default function MobileSeatsPage() {
       setProcessingSeats(true);
       
       // Hold selected seats via socket (like desktop)
-      console.log("🔒 Holding seats via socket...");
       const seatIds = selectedSeats.map(seat => seat.id);
       
       // Connect socket if not connected
       if (!socketService.getConnectionStatus()) {
-        console.log("🔌 Connecting socket...");
         socketService.connect();
       }
       
@@ -243,17 +218,12 @@ export default function MobileSeatsPage() {
         throw new Error("Failed to hold seats via socket");
       }
       
-      console.log("✅ Seats held successfully via socket");
-      
       // Store selected seats in localStorage
-      console.log("💾 Storing seats in localStorage...");
       localStorage.setItem("selectedSeats", JSON.stringify(selectedSeats));
       localStorage.setItem("selectedSchedule", JSON.stringify(schedule));
-      console.log("✅ Seats stored successfully");
       
       // Navigate to combo selection
       const comboUrl = `/mobile/combo/${scheduleId}`;
-      console.log("🔄 Navigating to:", comboUrl);
       
       // Force navigation
       window.location.href = comboUrl;
@@ -268,14 +238,6 @@ export default function MobileSeatsPage() {
   const handleBack = () => {
     router.back();
   };
-
-  console.log("🎬 Current state:", {
-    seats: seats.length,
-    selectedSeats: selectedSeats.length,
-    bookedSeats: bookedSeats.length,
-    holdingSeats: holdingSeats.length,
-    socketConnected
-  });
 
   if (loading) {
     return (
