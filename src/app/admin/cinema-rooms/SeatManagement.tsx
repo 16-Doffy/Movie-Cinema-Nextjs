@@ -72,6 +72,7 @@ export default function SeatManagement() {
       setLoading(true);
 
       let seatsData: Seat[] = [];
+
       if (roomId === null || selectedRoom === "all") {
         // Load all seats for all rooms
         try {
@@ -131,6 +132,10 @@ export default function SeatManagement() {
 
     return matchesSearch && matchesRoom;
   });
+
+  // Calculate seat counts
+  const activeSeatsCount = seats.filter((seat) => !seat.is_deleted).length;
+  const deletedSeatsCount = seats.filter((seat) => seat.is_deleted).length;
 
   // Handle bulk creation
   const handleBulkSubmit = async (e: React.FormEvent) => {
@@ -454,9 +459,7 @@ export default function SeatManagement() {
             variant="outline"
             size="sm"
             onClick={handleSelectAll}
-            disabled={
-              filteredSeats.filter((seat) => !seat.is_deleted).length === 0
-            }
+            disabled={activeSeatsCount === 0}
           >
             Select All Active
           </Button>
@@ -464,9 +467,7 @@ export default function SeatManagement() {
             variant="outline"
             size="sm"
             onClick={handleSelectAllDeleted}
-            disabled={
-              filteredSeats.filter((seat) => seat.is_deleted).length === 0
-            }
+            disabled={deletedSeatsCount === 0}
           >
             Select All Deleted
           </Button>
@@ -532,9 +533,7 @@ export default function SeatManagement() {
                 <Armchair className="h-5 w-5 text-blue-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">
-                  {seats.filter((s) => !s.is_deleted).length}
-                </p>
+                <p className="text-2xl font-bold">{activeSeatsCount}</p>
                 <p className="text-sm text-muted-foreground">Active Seats</p>
               </div>
             </div>
@@ -562,9 +561,7 @@ export default function SeatManagement() {
                 <Trash2 className="h-5 w-5 text-red-500" />
               </div>
               <div>
-                <p className="text-2xl font-bold">
-                  {seats.filter((s) => s.is_deleted).length}
-                </p>
+                <p className="text-2xl font-bold">{deletedSeatsCount}</p>
                 <p className="text-sm text-muted-foreground">Deleted Seats</p>
               </div>
             </div>
