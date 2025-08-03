@@ -14,21 +14,7 @@ import Cookies from 'js-cookie';
 import Link from 'next/link';
 import RepaymentModal from '@/components/features/booking/RepaymentModal';
 import RepaymentNotAllowedModal from '@/components/features/booking/RepaymentNotAllowedModal';
-
-const splitDateTime = (isoString: string): { date: string; time: string } => {
-  if (!isoString || typeof isoString !== 'string' || !isoString.includes("T")) {
-    return { date: "Invalid Date", time: "" };
-  }
-
-  const [datePart, timePart] = isoString.split("T");
-  const [year, month, day] = datePart.split("-");
-  const formattedDate = `${day}/${month}/${year}`;
-  const time = timePart?.substring(0, 5) ?? "";
-
-  return { date: formattedDate, time };
-};
-
-export { splitDateTime };
+import { splitDateTime } from '@/utils/dateUtils';
 
 export default function BookingHistoryPage() {
   const router = useRouter();

@@ -44,15 +44,15 @@ export function UserBookingSteps({ currentStep }: UserBookingStepsProps) {
   const getStepLabel = (step: string) => {
     switch (step) {
       case "movie":
-        return "Chọn Phim";
+        return "Select Movie";
       case "seats":
-        return "Chọn Ghế";
+        return "Choose Seats";
       case "products":
-        return "Thức Ăn";
+        return "Food & Drinks";
       case "promotion":
-        return "Khuyến Mãi";
+        return "Promotions";
       case "payment":
-        return "Thanh Toán";
+        return "Payment";
       default:
         return step;
     }

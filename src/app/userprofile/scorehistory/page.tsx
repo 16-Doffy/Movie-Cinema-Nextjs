@@ -7,7 +7,7 @@ import { PointCard, PointHistory } from "@/components/features/tickets/TicketCar
 import { toast } from 'react-hot-toast';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
-import { splitDateTime } from '../bookinghistory/page';
+import { splitDateTime } from '@/utils/dateUtils';
 
 export default function ScoreHistoryPage() {
   const [pointHistory, setPointHistory] = useState<PointHistory[]>([]);

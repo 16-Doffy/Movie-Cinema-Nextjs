@@ -17,7 +17,7 @@ class SocketService {
   private maxConnectionAttempts = 3;
   private isConnecting = false;
   private reconnectTimeout: NodeJS.Timeout | null = null;
-  private eventListeners: Map<string, Function[]> = new Map();
+  private eventListeners: Map<string, ((...args: any[]) => void)[]> = new Map();
 
   connect() {
     if (this.socket && this.isConnected) {
@@ -380,7 +380,7 @@ class SocketService {
   }
 
   // Helper method to track event listeners
-  private addEventListener(event: string, callback: Function) {
+  private addEventListener(event: string, callback: (...args: any[]) => void) {
     if (!this.eventListeners.has(event)) {
       this.eventListeners.set(event, []);
     }

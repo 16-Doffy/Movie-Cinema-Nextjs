@@ -60,16 +60,16 @@ export function UserPromotionSelection({
       <div className="lg:hidden space-y-2">
         <div className="bg-muted/50 rounded-lg p-3 border border-border">
           <div className="flex items-center justify-between text-sm mb-2">
-            <span className="text-muted-foreground">Khuyến mãi:</span>
+            <span className="text-muted-foreground">Promotion:</span>
             <span className="text-foreground font-medium">
-              {selectedPromotion ? selectedPromotion.title : "Chưa chọn"}
+              {selectedPromotion ? selectedPromotion.title : "Not selected"}
             </span>
           </div>
           {selectedPromotion && discountAmount > 0 && (
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">Giảm giá:</span>
+              <span className="text-muted-foreground">Discount:</span>
               <span className="text-green-600 font-bold">
-                -{discountAmount.toLocaleString()} VNĐ
+                -{discountAmount.toLocaleString()} VND
               </span>
             </div>
           )}
@@ -77,9 +77,9 @@ export function UserPromotionSelection({
         {selectedPromotion && (
           <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-3 border border-green-200 dark:border-green-800">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-green-700 dark:text-green-300">Tổng sau giảm:</span>
+              <span className="text-green-700 dark:text-green-300">Total after discount:</span>
               <span className="text-green-700 dark:text-green-300 font-bold">
-                {(totalPrice - discountAmount).toLocaleString()} VNĐ
+                {(totalPrice - discountAmount).toLocaleString()} VND
               </span>
             </div>
           </div>
@@ -90,7 +90,7 @@ export function UserPromotionSelection({
       {/* Loading State */}
       {isLoading && (
         <div className="text-center py-3 sm:py-4">
-          <span className="text-muted-foreground text-sm sm:text-base">Đang tải khuyến mãi...</span>
+          <span className="text-muted-foreground text-sm sm:text-base">Loading promotions...</span>
         </div>
       )}
 
@@ -117,12 +117,12 @@ export function UserPromotionSelection({
               <div className="flex items-center justify-between">
                 <div>
                   <h4 className={`font-medium ${!selectedPromotion ? 'text-primary' : 'text-foreground'}`}>
-                    Không sử dụng khuyến mãi
+                    No promotion
                   </h4>
-                  <p className="text-sm text-muted-foreground">Thanh toán giá gốc</p>
+                  <p className="text-sm text-muted-foreground">Pay original price</p>
                 </div>
                 <Badge variant={!selectedPromotion ? "default" : "outline"} className={!selectedPromotion ? "bg-primary text-primary-foreground" : ""}>
-                  0% giảm
+                  0% discount
                 </Badge>
               </div>
             </Card>
@@ -161,7 +161,7 @@ export function UserPromotionSelection({
                       <div className="flex items-center space-x-1">
                         <Star className="w-3 h-3 text-amber-500" />
                         <span className="text-xs text-muted-foreground">
-                          Cần {promotion.exchange} điểm
+                          Requires {promotion.exchange} points
                         </span>
                       </div>
                     )}
@@ -170,7 +170,7 @@ export function UserPromotionSelection({
                     variant={selectedPromotion?.id === promotion.id ? "default" : "secondary"} 
                     className={selectedPromotion?.id === promotion.id ? "bg-primary text-primary-foreground" : "bg-green-500/20 text-green-700"}
                   >
-                    {promotion.discount} giảm
+                    {promotion.discount} discount
                   </Badge>
                 </div>
               </Card>
@@ -184,10 +184,10 @@ export function UserPromotionSelection({
         <div className="text-center py-8">
           <Gift className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
           <p className="text-lg font-medium text-muted-foreground mb-2">
-            Không có khuyến mãi khả dụng
+            No promotions available
           </p>
           <p className="text-sm text-muted-foreground mb-6">
-            Hiện tại không có khuyến mãi nào đang diễn ra. Bạn có thể tiếp tục thanh toán với giá gốc.
+            There are currently no active promotions. You can continue with the original price.
           </p>
           <Card 
             className="p-3 sm:p-4 cursor-pointer transition-all duration-200 hover:shadow-md border ring-2 ring-primary bg-primary/10 border-primary/30 shadow-lg shadow-primary/10"
@@ -195,10 +195,10 @@ export function UserPromotionSelection({
           >
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="font-medium">Tiếp tục không khuyến mãi</h4>
-                <p className="text-sm text-muted-foreground">Thanh toán giá gốc</p>
+                <h4 className="font-medium">Continue without promotion</h4>
+                <p className="text-sm text-muted-foreground">Pay original price</p>
               </div>
-              <Badge variant="outline">0% giảm</Badge>
+              <Badge variant="outline">0% discount</Badge>
             </div>
           </Card>
         </div>
@@ -217,14 +217,14 @@ export function UserPromotionSelection({
           onClick={onBack}
           className="px-6 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200"
         >
-          Quay lại
+          Back
         </button>
         <button
           onClick={onNext}
-          disabled={!selectedPromotion && availablePromotions.length > 0}
+          disabled={false}
           className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors duration-200"
         >
-          Tiếp tục
+          Continue
         </button>
       </div>
     </div>

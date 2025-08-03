@@ -6,6 +6,13 @@ import { ArrowLeft, ShoppingBag, Plus, Minus } from "lucide-react";
 import { schedulesApi } from "@/api/modules/schedules";
 import { productsApi } from "@/api/modules/products";
 
+// Add TypeScript declaration for window.isNavigatingToPayment
+declare global {
+  interface Window {
+    isNavigatingToPayment?: boolean;
+  }
+}
+
 export default function MobileComboPage() {
   const params = useParams();
   const router = useRouter();
@@ -19,14 +26,39 @@ export default function MobileComboPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    // Prevent accidental navigation
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      // Only prevent unload if user has selected combos and is not navigating to payment
+      if (Object.keys(selectedCombos).length > 0 && !window.isNavigatingToPayment) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    const handlePopState = (e: PopStateEvent) => {
+      // Only prevent popstate if user has selected combos and is not navigating to payment
+      if (Object.keys(selectedCombos).length > 0 && !window.isNavigatingToPayment) {
+        e.preventDefault();
+        window.history.pushState(null, '', window.location.pathname);
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [selectedCombos]);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-        console.log("🎬 Fetching schedule data for ID:", scheduleId);
         
         // Fetch schedule details
         const scheduleData = await schedulesApi.getById(Number(scheduleId));
-        console.log("🎬 Schedule data:", scheduleData);
         setSchedule(scheduleData);
         
         // Load selected seats from localStorage
@@ -35,15 +67,22 @@ export default function MobileComboPage() {
           setSelectedSeats(JSON.parse(storedSeats));
         }
         
-        // Fetch combos (products with type "combo")
+        // Load selected combos from localStorage
+        const storedCombos = localStorage.getItem("selectedCombos");
+        if (storedCombos) {
+          const parsedCombos = JSON.parse(storedCombos);
+          setSelectedCombos(parsedCombos);
+        }
+        
+        // Fetch all products (not just combos)
         try {
           const allProducts = await productsApi.getAllUser();
-          console.log("🍿 All products data:", allProducts);
           
-          // Filter only combo products
-          const comboProducts = allProducts.filter(product => product.type === "combo");
-          console.log("🍿 Combo products:", comboProducts);
-          setCombos(comboProducts);
+          // Filter all available products (not deleted)
+          const availableProducts = allProducts.filter(product => 
+            !product.is_deleted
+          );
+          setCombos(availableProducts);
         } catch (productError) {
           console.error("❌ Error fetching products:", productError);
           setCombos([]); // Set empty array instead of failing
@@ -81,7 +120,7 @@ export default function MobileComboPage() {
   };
 
   const handleBack = () => {
-    router.push('/');
+    router.back();
   };
 
   const handleComboQuantityChange = (comboId: number, change: number) => {
@@ -117,23 +156,22 @@ export default function MobileComboPage() {
   };
 
   const handleContinueToPayment = () => {
-    console.log("💳 Continue to Payment clicked!");
-    console.log("🎬 Schedule ID:", scheduleId);
-    console.log("🍿 Selected combos:", selectedCombos);
-    
     try {
       // Save selected combos to localStorage
       localStorage.setItem("selectedCombos", JSON.stringify(selectedCombos));
       
+      // Set flag to allow navigation
+      window.isNavigatingToPayment = true;
+      
       // Navigate to payment page
       const paymentUrl = `/mobile/payment?scheduleId=${scheduleId}`;
-      console.log("🔄 Navigating to payment:", paymentUrl);
       
       // Force navigation with window.location
       window.location.href = paymentUrl;
     } catch (error) {
       console.error("❌ Navigation error:", error);
       alert("Navigation failed. Please try again.");
+      window.isNavigatingToPayment = false;
     }
   };
 
@@ -168,26 +206,36 @@ export default function MobileComboPage() {
     );
   }
 
+  // Group products by category
+  const productsByCategory = combos.reduce((acc: Record<string, any[]>, product: any) => {
+    const category = product.category || "Other";
+    if (!acc[category]) {
+      acc[category] = [];
+    }
+    acc[category].push(product);
+    return acc;
+  }, {});
+
+  // Get actual categories from the data
+  const actualCategories = Object.keys(productsByCategory);
+  
+  // Use actual categories instead of predefined order
+  const categoryOrder = actualCategories.length > 0 ? actualCategories : ["Other"];
+
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
           onClick={handleBack}
-          className="text-white hover:text-red-400 flex items-center gap-2"
-        >
-          <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Home</span>
-        </button>
-        
-        <button
-          onClick={() => router.push('/')}
           className="text-white hover:text-red-400"
         >
-          <h1 className="text-white font-bold text-lg">T/XCINÉ</h1>
+          <ArrowLeft className="h-5 w-5" />
         </button>
         
-        <div className="w-20"></div> {/* Spacer for centering */}
+        <h1 className="text-white font-bold text-lg">Food & Drinks</h1>
+        
+        <div className="w-5"></div>
       </div>
 
       {/* Main Content */}
@@ -218,62 +266,87 @@ export default function MobileComboPage() {
             <div>
               <p className="text-xs text-gray-400 mb-1">Selected Seats</p>
               <div className="flex flex-wrap gap-2">
-                {selectedSeats.map((seat) => (
-                  <div 
-                    key={seat.id}
-                    className="px-2 py-1 bg-red-600/20 border border-red-500/30 rounded text-xs"
-                  >
-                    {seat.row}{seat.column}
-                  </div>
-                ))}
+                {selectedSeats.map((seat) => {
+                  const seatNumber = seat.seat_row && seat.seat_column 
+                    ? `${seat.seat_row}${seat.seat_column}`
+                    : seat.row && seat.column 
+                    ? `${seat.row}${seat.column}`
+                    : seat.seat_id 
+                    ? `Seat ${seat.seat_id}`
+                    : `Seat ${seat.id}`;
+                  
+                  return (
+                    <div 
+                      key={seat.id}
+                      className="px-2 py-1 bg-red-600/20 border border-red-500/30 rounded text-xs"
+                    >
+                      {seatNumber}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Combos Section */}
+        {/* Products Section */}
         <div className="px-4 py-6">
-          <h3 className="text-lg font-bold mb-4">Food & Drinks Combos</h3>
+          <h3 className="text-lg font-bold mb-4">Available Products</h3>
           
           {combos.length > 0 ? (
-            <div className="space-y-4">
-              {combos.map((combo) => {
-                const quantity = selectedCombos[combo.id] || 0;
+            <div className="space-y-6">
+              {categoryOrder.map(category => {
+                const categoryProducts = productsByCategory[category];
+                if (!categoryProducts || categoryProducts.length === 0) return null;
+                
                 return (
-                  <div key={combo.id} className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
-                    <div className="flex items-center justify-between">
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-white">{combo.name}</h4>
-                        <p className="text-sm text-gray-400 mt-1">{combo.category}</p>
-                        <p className="text-red-400 font-bold mt-2">
-                          {parseFloat(combo.price).toLocaleString()} ₫
-                        </p>
-                      </div>
-                      
-                      <div className="flex items-center gap-3">
-                        <button
-                          onClick={() => handleComboQuantityChange(combo.id, -1)}
-                          disabled={quantity === 0}
-                          className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                            quantity === 0 
-                              ? 'bg-gray-600 text-gray-400 cursor-not-allowed' 
-                              : 'bg-red-600 text-white hover:bg-red-700'
-                          }`}
-                        >
-                          <Minus className="h-4 w-4" />
-                        </button>
-                        
-                        <span className="text-white font-bold min-w-[2rem] text-center">
-                          {quantity}
-                        </span>
-                        
-                        <button
-                          onClick={() => handleComboQuantityChange(combo.id, 1)}
-                          className="w-8 h-8 rounded-full bg-red-600 text-white hover:bg-red-700 flex items-center justify-center transition-colors"
-                        >
-                          <Plus className="h-4 w-4" />
-                        </button>
-                      </div>
+                  <div key={category} className="space-y-3">
+                    <h4 className="text-md font-semibold text-gray-300 border-b border-gray-700 pb-2">
+                      {category} ({categoryProducts.length})
+                    </h4>
+                    
+                    <div className="space-y-3">
+                      {categoryProducts.map((product) => {
+                        const quantity = selectedCombos[product.id] || 0;
+                        return (
+                          <div key={product.id} className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                            <div className="flex items-center justify-between">
+                              <div className="flex-1">
+                                <h5 className="font-semibold text-white">{product.name}</h5>
+                                <p className="text-sm text-gray-400 mt-1">{product.description || "No description"}</p>
+                                <p className="text-red-400 font-bold mt-2">
+                                  {parseFloat(product.price).toLocaleString()} ₫
+                                </p>
+                              </div>
+                              
+                              <div className="flex items-center gap-3">
+                                <button
+                                  onClick={() => handleComboQuantityChange(product.id, -1)}
+                                  disabled={quantity === 0}
+                                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                                    quantity === 0 
+                                      ? 'bg-gray-600 text-gray-400 cursor-not-allowed' 
+                                      : 'bg-red-600 text-white hover:bg-red-700'
+                                  }`}
+                                >
+                                  <Minus className="h-4 w-4" />
+                                </button>
+                                
+                                <span className="text-white font-bold min-w-[2rem] text-center">
+                                  {quantity}
+                                </span>
+                                
+                                <button
+                                  onClick={() => handleComboQuantityChange(product.id, 1)}
+                                  className="w-8 h-8 rounded-full bg-red-600 text-white hover:bg-red-700 flex items-center justify-center transition-colors"
+                                >
+                                  <Plus className="h-4 w-4" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );
@@ -284,8 +357,8 @@ export default function MobileComboPage() {
               <div className="text-gray-400 mb-4">
                 <ShoppingBag className="h-16 w-16 mx-auto" />
               </div>
-              <h3 className="text-lg font-semibold text-white mb-2">No Combos Available</h3>
-              <p className="text-gray-400">No combo products are currently available.</p>
+              <h3 className="text-lg font-semibold text-white mb-2">No Products Available</h3>
+              <p className="text-gray-400">No products are currently available.</p>
             </div>
           )}
         </div>
@@ -307,7 +380,7 @@ export default function MobileComboPage() {
                 {/* Combos Total */}
                 {Object.keys(selectedCombos).length > 0 && (
                   <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Combos:</span>
+                    <span className="text-gray-400">Products:</span>
                     <span className="text-white">{calculateCombosTotal().toLocaleString()} ₫</span>
                   </div>
                 )}
@@ -342,4 +415,4 @@ export default function MobileComboPage() {
       </div>
     </div>
   );
-} 
+}
