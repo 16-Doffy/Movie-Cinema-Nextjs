@@ -133,7 +133,7 @@ export const PaymentMethodSelect = ({
                 </div>
               </>
             ) : (
-              <span className="text-gray-400 text-sm sm:text-base">Chọn phương thức thanh toán...</span>
+              <span className="text-gray-400 text-sm sm:text-base">Select payment method...</span>
             )}
           </div>
           <ChevronDown
@@ -207,7 +207,7 @@ export const PaymentMethodSelect = ({
                       <p className="text-xs text-gray-400 capitalize">
                         {method.type} payment
                         {method.type === "online" && (
-                          <span className="ml-1 text-green-400">• Tức thì</span>
+                          <span className="ml-1 text-green-400">• Instant</span>
                         )}
                       </p>
                     </div>

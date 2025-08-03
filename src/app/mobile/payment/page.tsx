@@ -258,13 +258,17 @@ export default function MobilePaymentPage() {
       console.log("💰 Price breakdown:");
       console.log("  - Seats subtotal:", calculateSeatsSubtotal());
       console.log("  - Combos subtotal:", calculateCombosSubtotal());
+      console.log("  - Subtotal:", calculateSubtotal());
       console.log("  - Discount:", calculateDiscount());
       console.log("  - Total:", calculatedTotal);
+      console.log("  - Selected promotion:", selectedPromotion);
+      console.log("  - Promotion discount %:", selectedPromotion?.discount);
       
+      // Send subtotal and let backend calculate discount
       const orderData = {
         payment_method_id: parseInt(selectedPaymentMethod),
-        total_prices: calculatedTotal.toString(),
-        promotion_id: selectedPromotion?.id || null,
+        total_prices: Math.round(calculateTotal()).toString(), // Send total with discount applied
+        promotion_id: selectedPromotion?.id || null, // Use null when no promotion selected
         schedule_id: schedule.id,
         seats: selectedSeats.map(seat => ({
           id: seat.id,
@@ -277,6 +281,11 @@ export default function MobilePaymentPage() {
       };
 
       console.log("📦 Order data:", orderData);
+      console.log("🔍 Sending to backend:");
+      console.log("  - Subtotal (no discount):", calculateSubtotal());
+      console.log("  - Total (with discount):", calculatedTotal);
+      console.log("  - Promotion ID:", selectedPromotion?.id || 1);
+      console.log("  - Payment method ID:", parseInt(selectedPaymentMethod));
 
       // Create order
       const response = await ordersApi.createOrder(orderData);
@@ -354,11 +363,11 @@ export default function MobilePaymentPage() {
       {/* Header with Back Button */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
-          onClick={() => router.push('/')}
+          onClick={() => router.back()}
           className="text-white hover:text-red-400 flex items-center gap-2"
         >
           <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Home</span>
+          <span className="text-sm font-medium">Back</span>
         </button>
         
         <button

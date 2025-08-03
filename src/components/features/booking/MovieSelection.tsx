@@ -79,7 +79,7 @@ export const MovieSelection = ({
         <div className="p-1.5 sm:p-2 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl">
           <Film className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
         </div>
-        Chọn phim
+        Select Movie
       </h2>
       
       <div className="space-y-4 sm:space-y-6">
@@ -106,7 +106,7 @@ export const MovieSelection = ({
                 )}
                 <h3 className="font-semibold text-lg mb-2 text-white">{movie.name}</h3>
                 <p className="text-gray-400 text-sm mb-2">{movie.nation || ''}</p>
-                <p className="text-gray-500 text-sm">{movie.duration} phút</p>
+                <p className="text-gray-500 text-sm">{movie.duration} minutes</p>
                 
                 {/* Mobile: Show schedule info directly in movie card */}
                 {selectedMovie?.id === movie.id && (
@@ -116,7 +116,7 @@ export const MovieSelection = ({
                       <div className="mb-3 animate-in fade-in duration-300">
                         <div className="flex items-center gap-2 mb-2">
                           <Calendar className="h-3 w-3 text-gray-400" />
-                          <span className="text-xs text-gray-400 font-medium">Ngày:</span>
+                          <span className="text-xs text-gray-400 font-medium">Date:</span>
                         </div>
                         <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-none">
                           {availableDates.map((date, index) => (
@@ -145,7 +145,7 @@ export const MovieSelection = ({
                       <div className="animate-in fade-in duration-300">
                         <div className="flex items-center gap-2 mb-2">
                           <Calendar className="h-3 w-3 text-gray-400" />
-                          <span className="text-xs text-gray-400 font-medium">Suất chiếu:</span>
+                          <span className="text-xs text-gray-400 font-medium">Showtime:</span>
                         </div>
                         <div className="grid grid-cols-3 gap-1">
                           {schedules.map((schedule, index) => (
@@ -177,7 +177,7 @@ export const MovieSelection = ({
                     {/* No schedules at all message */}
                     {selectedDate && schedules.length === 0 && (
                       <div className="text-center py-2 text-gray-400 text-xs animate-in fade-in duration-300">
-                        Không có suất chiếu cho ngày này
+                        No showtimes available for this date
                       </div>
                     )}
 
@@ -191,7 +191,7 @@ export const MovieSelection = ({
                           }}
                           className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-2 px-3 rounded-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] text-xs"
                         >
-                          Tiếp theo: Chọn ghế
+                          Next: Choose Seats
                           <ArrowLeft className="h-3 w-3 ml-1 rotate-180" />
                         </Button>
                       </div>
@@ -206,7 +206,7 @@ export const MovieSelection = ({
               </div>
             ))
           ) : (
-            <div className="text-gray-400 col-span-3">Không có phim nào</div>
+            <div className="text-gray-400 col-span-3">No movies available</div>
           )}
         </div>
 
@@ -217,7 +217,7 @@ export const MovieSelection = ({
             className="p-4 sm:p-6 bg-gradient-to-br from-gray-800/60 to-gray-900/60 border-gray-700/50 rounded-lg animate-in slide-in-from-bottom-4 duration-500 hidden sm:block"
           >
             <h3 className="text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-white">
-              Chọn suất chiếu cho {selectedMovie.name}
+              Select showtime for {selectedMovie.name}
             </h3>
             
             {availableDates.length > 0 && (
@@ -225,7 +225,7 @@ export const MovieSelection = ({
                 <div className="flex items-center gap-2 mb-2">
                   <Calendar className="h-3.5 w-3.5 text-gray-400" />
                   <span className="text-xs text-gray-400 font-medium">
-                    Chọn ngày
+                    Select date
                   </span>
                 </div>
                 <div className="flex gap-2 overflow-x-auto pb-2">
@@ -258,7 +258,7 @@ export const MovieSelection = ({
                 <div className="flex items-center gap-2 mb-2">
                   <Calendar className="h-3.5 w-3.5 text-gray-400" />
                   <span className="text-xs text-gray-400 font-medium">
-                    Chọn suất chiếu
+                    Select showtime
                   </span>
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -306,7 +306,7 @@ export const MovieSelection = ({
           disabled={!selectedMovie || !selectedSchedule}
           className="flex-1 bg-primary hover:bg-primary/90 disabled:bg-muted disabled:text-muted-foreground text-primary-foreground font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] disabled:hover:scale-100"
         >
-          Tiếp theo: Chọn ghế
+          Next: Choose Seats
           <ArrowLeft className="h-5 w-5 ml-2 rotate-180" />
         </Button>
       </div>

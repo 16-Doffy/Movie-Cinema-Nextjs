@@ -81,7 +81,7 @@ export default function MobileComboPage() {
   };
 
   const handleBack = () => {
-    router.push('/');
+    router.back();
   };
 
   const handleComboQuantityChange = (comboId: number, change: number) => {
@@ -177,7 +177,7 @@ export default function MobileComboPage() {
           className="text-white hover:text-red-400 flex items-center gap-2"
         >
           <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Home</span>
+          <span className="text-sm font-medium">Back</span>
         </button>
         
         <button

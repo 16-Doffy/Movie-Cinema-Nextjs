@@ -98,17 +98,17 @@ export function CashPaymentSuccessModal({
   // Helper function to get appropriate back label based on role
   const getBackLabel = () => {
     if (isAdmin || isEmployee) {
-      return "Về Employee Booking";
+      return "Back to Employee Booking";
     }
-    return "Về trang chủ";
+    return "Back to Home";
   };
 
   // Helper function to get appropriate home label based on role
   const getHomeLabel = () => {
     if (isAdmin || isEmployee) {
-      return "Về Admin Panel";
+      return "Back to Admin Panel";
     }
-    return "Về Trang Chủ";
+    return "Back to Home";
   };
 
 
@@ -138,10 +138,10 @@ export function CashPaymentSuccessModal({
             </div>
             <div>
               <h2 className="text-xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 dark:from-green-400 dark:to-emerald-400 bg-clip-text text-transparent">
-                Thanh Toán Thành Công!
+                Payment Successful!
               </h2>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Cảm ơn bạn đã sử dụng dịch vụ của chúng tôi
+                Thank you for using our service
               </p>
             </div>
           </div>
@@ -162,19 +162,19 @@ export function CashPaymentSuccessModal({
               <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
                 <CreditCard className="w-4 h-4 text-white" />
               </div>
-              <h3 className="font-bold text-green-800 dark:text-green-200">Chi tiết thanh toán</h3>
+              <h3 className="font-bold text-green-800 dark:text-green-200">Payment Details</h3>
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-green-700 dark:text-green-300 font-medium">Phương thức:</span>
+                <span className="text-green-700 dark:text-green-300 font-medium">Method:</span>
                 <span className="font-bold text-green-800 dark:text-green-200">{orderData.payment_method.name}</span>
               </div>
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-green-700 dark:text-green-300 font-medium">Số tiền:</span>
+                <span className="text-green-700 dark:text-green-300 font-medium">Amount:</span>
                 <span className="font-bold text-green-800 dark:text-green-200 text-lg">{orderData.total_prices}</span>
               </div>
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-green-700 dark:text-green-300 font-medium">Mã đơn hàng:</span>
+                <span className="text-green-700 dark:text-green-300 font-medium">Order ID:</span>
                 <span className="font-bold text-green-800 dark:text-green-200">{orderData.id}</span>
               </div>
             </div>
@@ -186,23 +186,23 @@ export function CashPaymentSuccessModal({
               <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md">
                 <Film className="w-4 h-4 text-white" />
               </div>
-              <h3 className="font-bold text-blue-800 dark:text-blue-200">Thông tin vé</h3>
+              <h3 className="font-bold text-blue-800 dark:text-blue-200">Ticket Information</h3>
             </div>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-blue-700 dark:text-blue-300 font-medium">Phim:</span>
+                <span className="text-blue-700 dark:text-blue-300 font-medium">Movie:</span>
                 <span className="font-bold text-blue-800 dark:text-blue-200">{orderData.schedule.movie.name}</span>
               </div>
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-blue-700 dark:text-blue-300 font-medium">Suất chiếu:</span>
+                <span className="text-blue-700 dark:text-blue-300 font-medium">Showtime:</span>
                 <span className="font-bold text-blue-800 dark:text-blue-200">{formatDate(orderData.schedule.show_time)}</span>
               </div>
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-blue-700 dark:text-blue-300 font-medium">Rạp:</span>
+                <span className="text-blue-700 dark:text-blue-300 font-medium">Theater:</span>
                 <span className="font-bold text-blue-800 dark:text-blue-200">{orderData.schedule.cinema_room.name}</span>
               </div>
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                <span className="text-blue-700 dark:text-blue-300 font-medium">Ghế:</span>
+                <span className="text-blue-700 dark:text-blue-300 font-medium">Seats:</span>
                 <span className="font-bold text-blue-800 dark:text-blue-200">
                   {orderData.seats.map(seat => `${seat.seat_row}${seat.seat_column} - ${seat.ticket_type.ticket_name}`).join(", ")}
                 </span>
@@ -217,7 +217,7 @@ export function CashPaymentSuccessModal({
                 <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-amber-600 rounded-lg flex items-center justify-center shadow-md">
                   <ShoppingBag className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="font-bold text-orange-800 dark:text-orange-200">Đồ ăn & Thức uống</h3>
+                <h3 className="font-bold text-orange-800 dark:text-orange-200">Food & Beverages</h3>
               </div>
               <div className="space-y-2 text-sm">
                 {orderData.orderExtras.map((item, index) => (
@@ -237,7 +237,7 @@ export function CashPaymentSuccessModal({
                 <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center shadow-md">
                   <Receipt className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="font-bold text-purple-800 dark:text-purple-200">Khuyến mãi</h3>
+                <h3 className="font-bold text-purple-800 dark:text-purple-200">Promotion</h3>
               </div>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
@@ -255,11 +255,11 @@ export function CashPaymentSuccessModal({
                 <div className="w-8 h-8 bg-gradient-to-br from-gray-500 to-slate-600 rounded-lg flex items-center justify-center shadow-md">
                   <User className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="font-bold text-gray-800 dark:text-gray-200">Thông tin khách hàng</h3>
+                <h3 className="font-bold text-gray-800 dark:text-gray-200">Customer Information</h3>
               </div>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
-                  <span className="text-gray-700 dark:text-gray-300 font-medium">Tên:</span>
+                  <span className="text-gray-700 dark:text-gray-300 font-medium">Name:</span>
                   <span className="font-bold text-gray-800 dark:text-gray-200">{orderData.customer.username}</span>
                 </div>
                 {orderData.customer.email && (
@@ -294,8 +294,8 @@ export function CashPaymentSuccessModal({
 
         <div className="mt-6 p-4 bg-gradient-to-br from-gray-100 via-slate-50 to-gray-50 dark:from-gray-900/30 dark:via-slate-900/20 dark:to-gray-900/20 rounded-xl border border-gray-300/50 dark:border-gray-600/50 shadow-lg">
           <p className="text-xs text-gray-600 dark:text-gray-400 text-center font-medium">
-            ✉️ Một email xác nhận đã được gửi đến địa chỉ email của bạn. 
-            Vui lòng kiểm tra hộp thư và thư mục spam.
+            ✉️ A confirmation email has been sent to your email address. 
+            Please check your inbox and spam folder.
           </p>
         </div>
       </div>

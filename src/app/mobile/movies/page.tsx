@@ -284,11 +284,11 @@ export default function MobileMoviesPage() {
       {/* Header */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
-          onClick={() => router.push('/')}
+          onClick={() => router.back()}
           className="text-white hover:text-red-400 flex items-center gap-2"
         >
           <ArrowLeft className="h-5 w-5" />
-          <span className="text-sm font-medium">Home</span>
+          <span className="text-sm font-medium">Back</span>
         </button>
         
         <button
@@ -388,9 +388,7 @@ export default function MobileMoviesPage() {
                                   <span>{formatDate(schedule.start_movie_time)}</span>
                                   <span>{formatTime(schedule.start_movie_time)}</span>
                                 </div>
-                                <div className="text-red-200 text-right">
-                                  {schedule.available_seats || Math.floor(Math.random() * 10) + 1} seats available
-                                </div>
+                               
                               </div>
                             ));
                           })()}
@@ -410,17 +408,6 @@ export default function MobileMoviesPage() {
                             return null;
                           })()}
                         </div>
-                        
-                        {/* Total Available Seats */}
-                        {availableSeats > 0 && (
-                          <div className="mt-2 text-center">
-                            <div className="bg-green-600/20 border border-green-500/30 rounded-lg py-2 px-3">
-                              <div className="text-green-400 text-xs font-medium">Total Available</div>
-                              <div className="text-green-300 text-sm font-bold">{availableSeats} seats</div>
-                            </div>
-                          </div>
-                        )}
-                        
                         {/* Book Tickets Button */}
                         <button 
                           onClick={() => handleSelectMovie(movie.id)}

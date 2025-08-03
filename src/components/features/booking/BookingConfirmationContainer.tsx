@@ -14,6 +14,8 @@ interface BookingConfirmationContainerProps {
   setSelectedPaymentMethod: (method: string) => void;
   onConfirm: () => void;
   onBack: () => void;
+  selectedPromotion?: any;
+  onPromotionSelect?: (promotion: any) => void;
 }
 
 export function BookingConfirmationContainer({
@@ -23,6 +25,8 @@ export function BookingConfirmationContainer({
   setSelectedPaymentMethod,
   onConfirm,
   onBack,
+  selectedPromotion,
+  onPromotionSelect,
 }: BookingConfirmationContainerProps) {
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -38,9 +42,9 @@ export function BookingConfirmationContainer({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-white">Xác Nhận Thanh Toán</h2>
+        <h2 className="text-2xl font-bold text-white">Payment Confirmation</h2>
         <Button variant="outline" onClick={onBack}>
-          Quay lại
+          Back
         </Button>
       </div>
 
@@ -50,7 +54,7 @@ export function BookingConfirmationContainer({
           <CardHeader>
             <CardTitle className="text-white flex items-center gap-2">
               <CreditCard className="w-5 h-5" />
-              Phương Thức Thanh Toán
+              Payment Method
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -72,10 +76,10 @@ export function BookingConfirmationContainer({
           {isProcessing ? (
             <>
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-              Đang xử lý...
+              Processing...
             </>
           ) : (
-            "Xác Nhận Thanh Toán"
+            "Confirm Payment"
           )}
         </Button>
       </div>
