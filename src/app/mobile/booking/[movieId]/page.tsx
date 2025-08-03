@@ -673,8 +673,19 @@ export default function MobileBookingPage() {
               <Ticket className="h-6 w-6 text-white" />
             </div>
             <div>
-              <div className="text-white font-bold text-lg">X {selectedSeats.length}</div>
-              <div className="text-gray-400 text-xs">Tickets selected</div>
+              <div className="text-white font-bold text-lg">
+                {selectedSeats.length > 0 
+                  ? selectedSeats.map(seat => {
+                      const originalSeat = seats.find(s => s.id === seat.id);
+                      const seatTypeName = originalSeat?.seat_type?.seat_type_name || "Regular";
+                      return `${seat.row}${seat.column} (${seatTypeName})`;
+                    }).join(", ")
+                  : "No seats selected"
+                }
+              </div>
+              <div className="text-gray-400 text-xs">
+                {selectedSeats.length} {selectedSeats.length === 1 ? 'Ticket' : 'Tickets'} selected
+              </div>
             </div>
           </div>
           

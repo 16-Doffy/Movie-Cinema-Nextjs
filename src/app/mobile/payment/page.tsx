@@ -8,6 +8,14 @@ import { paymentMethodsApi } from "@/api/modules/payment-methods";
 import { ordersApi } from "@/api/modules/orders";
 import { productsApi } from "@/api/modules/products";
 import { seatsApi } from "@/api/modules/seats";
+import { movieServerApi } from "@/api/modules/movies-server";
+
+// Add TypeScript declaration for window.isNavigatingToPaymentGateway
+declare global {
+  interface Window {
+    isNavigatingToPaymentGateway?: boolean;
+  }
+}
 
 export default function MobilePaymentPage() {
   const router = useRouter();
@@ -30,13 +38,62 @@ export default function MobilePaymentPage() {
   const [userPoints, setUserPoints] = useState<number>(0);
 
   useEffect(() => {
+    // Prevent accidental navigation
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (processingPayment && !window.isNavigatingToPaymentGateway) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+
+    const handlePopState = (e: PopStateEvent) => {
+      if (processingPayment && !window.isNavigatingToPaymentGateway) {
+        e.preventDefault();
+        window.history.pushState(null, '', window.location.pathname);
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('popstate', handlePopState);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      window.removeEventListener('popstate', handlePopState);
+    };
+  }, [processingPayment]);
+
+  useEffect(() => {
     // Load data from localStorage
     const storedSchedule = localStorage.getItem("selectedSchedule");
     const storedSeats = localStorage.getItem("selectedSeats");
     const storedCombos = localStorage.getItem("selectedCombos");
     
     if (storedSchedule) {
-      setSchedule(JSON.parse(storedSchedule));
+      const parsedSchedule = JSON.parse(storedSchedule);
+      console.log("🔍 Loaded schedule:", parsedSchedule);
+      console.log("🔍 Schedule movie_id:", parsedSchedule.movie_id);
+      console.log("🔍 Schedule movie object:", parsedSchedule.movie);
+      
+      // Fetch complete movie data if needed
+      if (parsedSchedule.movie_id && (!parsedSchedule.movie || !parsedSchedule.movie.thumbnail)) {
+        console.log("🎬 Fetching complete movie data for ID:", parsedSchedule.movie_id);
+        movieServerApi.getAllMovies()
+          .then(allMovies => {
+            const movieData = allMovies.find(movie => movie.id === parsedSchedule.movie_id);
+            console.log("🎬 Found movie data:", movieData);
+            if (movieData) {
+              parsedSchedule.movie = movieData;
+              console.log("🎬 Updated schedule with movie data:", parsedSchedule);
+            }
+            setSchedule(parsedSchedule);
+          })
+          .catch(error => {
+            console.error("❌ Error fetching movie data:", error);
+            setSchedule(parsedSchedule);
+          });
+      } else {
+        setSchedule(parsedSchedule);
+      }
     }
     
     if (storedSeats) {
@@ -44,7 +101,9 @@ export default function MobilePaymentPage() {
     }
     
     if (storedCombos) {
-      setSelectedCombos(JSON.parse(storedCombos));
+      const parsedCombos = JSON.parse(storedCombos);
+      console.log("🍿 Loaded selected combos from localStorage:", parsedCombos);
+      setSelectedCombos(parsedCombos);
     }
     
     // Fetch payment methods, promotions, and combos
@@ -59,9 +118,15 @@ export default function MobilePaymentPage() {
         
         setPaymentMethods(paymentMethodsData);
         
-        // Filter only combo products
-        const comboProducts = allProductsData.filter(product => product.type === "combo");
-        setCombos(comboProducts);
+        // Get all products, not just combos
+        console.log("🍿 All products from API:", allProductsData);
+        console.log("🍿 Selected combos from localStorage:", selectedCombos);
+        
+        // Make sure we have all products that match the selected combo IDs
+        const selectedComboIds = Object.keys(selectedCombos).map(id => parseInt(id));
+        console.log("🍿 Selected combo IDs:", selectedComboIds);
+        
+        setCombos(allProductsData);
         
         // Filter active promotions
         const now = new Date();
@@ -115,10 +180,27 @@ export default function MobilePaymentPage() {
   };
 
   const calculateCombosSubtotal = () => {
-    return Object.entries(selectedCombos).reduce((total, [comboId, quantity]) => {
+    console.log("🍿 Calculating combos subtotal");
+    console.log("🍿 Selected combos:", selectedCombos);
+    console.log("🍿 Available combos:", combos);
+    
+    let total = 0;
+    
+    Object.entries(selectedCombos).forEach(([comboId, quantity]) => {
       const combo = combos.find(c => c.id === parseInt(comboId));
-      return total + (parseFloat(combo?.price || "0")) * quantity;
-    }, 0);
+      console.log(`🍿 Processing combo ${comboId}:`, { combo, quantity });
+      
+      if (combo) {
+        const comboPrice = parseFloat(combo.price) * quantity;
+        console.log(`🍿 Combo ${comboId} price: ${combo.price} x ${quantity} = ${comboPrice}`);
+        total += comboPrice;
+      } else {
+        console.log(`⚠️ Combo ${comboId} not found in available combos`);
+      }
+    });
+    
+    console.log(`🍿 Total combos price: ${total}`);
+    return total;
   };
 
   const calculateSubtotal = () => {
@@ -268,7 +350,7 @@ export default function MobilePaymentPage() {
       const orderData = {
         payment_method_id: parseInt(selectedPaymentMethod),
         total_prices: Math.round(calculateTotal()).toString(), // Send total with discount applied
-        promotion_id: selectedPromotion?.id || null, // Use null when no promotion selected
+        promotion_id: selectedPromotion?.id || 1, // Use 1 as default when no promotion selected
         schedule_id: schedule.id,
         seats: selectedSeats.map(seat => ({
           id: seat.id,
@@ -299,6 +381,10 @@ export default function MobilePaymentPage() {
       // Handle payment URL redirection for online payments (like desktop)
       if (response.payUrl && selectedPaymentMethod !== "1") {
         console.log("🔄 Redirecting to payment URL:", response.payUrl);
+        
+        // Set flag to allow navigation to payment gateway
+        window.isNavigatingToPaymentGateway = true;
+        
         window.location.href = response.payUrl;
         return; // Don't redirect to result page for online payments
       } else {
@@ -311,6 +397,10 @@ export default function MobilePaymentPage() {
         // For cash payments, redirect to result page
         const resultUrl = `/booking/result?status=success&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`;
         console.log("🔄 Redirecting to result for cash payment:", resultUrl);
+        
+        // Set flag to allow navigation to result page
+        window.isNavigatingToPaymentGateway = true;
+        
         router.push(resultUrl);
       }
     } catch (error: any) {
@@ -370,12 +460,7 @@ export default function MobilePaymentPage() {
           <span className="text-sm font-medium">Back</span>
         </button>
         
-        <button
-          onClick={() => router.push('/')}
-          className="text-white hover:text-red-400"
-        >
-          <h1 className="text-white font-bold text-lg">T/XCINÉ</h1>
-        </button>
+        <h1 className="text-white font-bold text-lg">Payment</h1>
         
         <div className="w-20"></div> {/* Spacer for centering */}
       </div>
@@ -384,56 +469,106 @@ export default function MobilePaymentPage() {
       <div className="pt-16 pb-24">
         {/* Booking Summary */}
         <div className="px-4 py-3 bg-black/50 border-b border-red-900/30">
-          <h2 className="font-bold text-lg mb-2 flex items-center">
+          <h2 className="font-bold text-lg mb-3 flex items-center">
             <Ticket className="h-5 w-5 mr-2 text-red-500" />
             Booking Summary
           </h2>
           
-          <div className="space-y-3">
-            <div className="flex justify-between">
-              <div>
-                <p className="font-semibold">{schedule.movie?.name}</p>
-                <div className="flex items-center gap-2 text-xs text-gray-400 mt-1">
-                  <Calendar className="h-3 w-3" />
-                  <span>{formatDate(schedule.start_movie_time)}</span>
-                  <Clock className="h-3 w-3 ml-2" />
-                  <span>{formatTime(schedule.start_movie_time)}</span>
+          <div className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50 space-y-4">
+            {/* Movie Details */}
+            <div className="space-y-2">
+              <h4 className="font-semibold text-white text-lg">{schedule?.movie?.name || "Movie Name"}</h4>
+              
+              <div className="flex items-center gap-2 text-sm text-gray-300">
+                <Calendar className="h-4 w-4" />
+                <span>{formatDate(schedule?.start_movie_time)} • {formatTime(schedule?.start_movie_time)}</span>
+              </div>
+              
+              <div className="flex items-center gap-2 text-sm text-gray-300">
+                <div className="w-4 h-4 bg-blue-600 rounded-full flex items-center justify-center">
+                  <div className="w-2 h-2 bg-white rounded-full"></div>
                 </div>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-gray-400">Room</p>
-                <p className="text-sm">{schedule.cinemaRoom?.name}</p>
+                <span>Room: {schedule?.cinemaRoom?.name || "Room"}</span>
               </div>
             </div>
             
-            <div>
-              <p className="text-xs text-gray-400 mb-1">Selected Seats</p>
+            {/* Selected Seats */}
+            <div className="border-t border-gray-700 pt-3">
+              <h5 className="font-semibold text-white mb-2 flex items-center">
+                <ShoppingBag className="h-4 w-4 mr-2" />
+                Selected Seats ({selectedSeats.length})
+              </h5>
               <div className="flex flex-wrap gap-2">
-                {selectedSeats.map((seat) => (
-                  <div 
-                    key={seat.id} 
-                    className="px-2 py-1 bg-red-900/30 border border-red-800/30 rounded text-xs"
-                  >
-                    {seat.seat_row}{seat.seat_column} ({seat.audience_type})
-                  </div>
-                ))}
+                {(() => {
+                  console.log("🔍 Payment page - Selected seats data:", selectedSeats);
+                  return null;
+                })()}
+                {selectedSeats.map((seat) => {
+                  console.log("🔍 Payment page - Individual seat data:", seat);
+                  const seatNumber = seat.seat_row && seat.seat_column 
+                    ? `${seat.seat_row}${seat.seat_column}`
+                    : seat.row && seat.column 
+                    ? `${seat.row}${seat.column}`
+                    : seat.seat_id 
+                    ? `Seat ${seat.seat_id}`
+                    : `Seat ${seat.id}`;
+                  
+                  return (
+                    <div 
+                      key={seat.id} 
+                      className="px-3 py-1 bg-red-900/30 border border-red-800/30 rounded text-sm"
+                    >
+                      {seatNumber}
+                    </div>
+                  );
+                })}
               </div>
             </div>
             
+            {/* Selected Products */}
+            {(() => {
+              console.log("🍿 RENDER - selectedCombos:", selectedCombos);
+              console.log("🍿 RENDER - combos from API:", combos);
+              console.log("🍿 RENDER - Object.keys(selectedCombos):", Object.keys(selectedCombos));
+              
+              // Check if we have any selected combos
+              const hasSelectedCombos = Object.keys(selectedCombos).length > 0;
+              console.log("🍿 RENDER - hasSelectedCombos:", hasSelectedCombos);
+              
+              return null;
+            })()}
             {Object.keys(selectedCombos).length > 0 && (
-              <div>
-                <p className="text-xs text-gray-400 mb-1">Selected Combos</p>
-                <div className="flex flex-wrap gap-2">
+              <div className="border-t border-gray-700 pt-3">
+                <h5 className="font-semibold text-white mb-2">Selected Products</h5>
+                <div className="space-y-2">
                   {Object.entries(selectedCombos).map(([comboId, quantity]) => {
+                    console.log("🍿 RENDER - Processing combo:", { comboId, quantity });
                     const combo = combos.find(c => c.id === parseInt(comboId));
-                    return combo ? (
-                      <div 
-                        key={comboId} 
-                        className="px-2 py-1 bg-green-900/30 border border-green-800/30 rounded text-xs"
-                      >
-                        {combo.name} x{quantity}
+                    console.log("🍿 RENDER - Found combo:", combo);
+                    
+                    // Show combo even if not found in API (might be deleted/changed)
+                    if (quantity === 0) return null;
+                    
+                    if (!combo) {
+                      // Fallback for missing combo data
+                      return (
+                        <div key={comboId} className="flex justify-between items-center text-sm">
+                          <span className="text-gray-400">Product #{comboId}</span>
+                          <span className="text-gray-400">
+                            {quantity} x (not available)
+                          </span>
+                        </div>
+                      );
+                    }
+                    
+                    return (
+                      <div key={comboId} className="flex justify-between items-center text-sm">
+                        <span className="text-gray-300">{combo.name}</span>
+                        <span className="text-white font-medium">
+                          {quantity} x {parseFloat(combo.price).toLocaleString()} ₫
+                        </span>
                       </div>
-                    ) : null;
+                    );
                   })}
                 </div>
               </div>

@@ -204,7 +204,7 @@ export function CashPaymentSuccessModal({
               <div className="flex justify-between p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
                 <span className="text-blue-700 dark:text-blue-300 font-medium">Seats:</span>
                 <span className="font-bold text-blue-800 dark:text-blue-200">
-                  {orderData.seats.map(seat => `${seat.seat_row}${seat.seat_column} - ${seat.ticket_type.ticket_name}`).join(", ")}
+                  {orderData.seats.map(seat => `${seat.seat_row}${seat.seat_column} (${seat.ticket_type.ticket_name})`).join(", ")}
                 </span>
               </div>
             </div>
