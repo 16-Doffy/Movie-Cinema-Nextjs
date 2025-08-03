@@ -167,8 +167,12 @@ export const movieApi = {
   async getAllMovies(page: number = 1, limit: number = 100): Promise<Movie[]> {
     try {
       const response = await fetcher(
-        buildUrl(`/movies?page=${page}&limit=${limit}`)
+        buildUrl(`/movies/user?page=${page}&limit=${limit}`)
       );
+      // Check if response is directly an array or has a nested data property
+      if (Array.isArray(response)) {
+        return response;
+      }
       // Return just the data array, not the pagination wrapper
       return response.data || [];
     } catch (error) {
