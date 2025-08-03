@@ -7,6 +7,7 @@ import Cookies from 'js-cookie';
 const UserProfile: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const auth = useAuth();
+  const [hasLoadedFromCache, setHasLoadedFromCache] = useState(false);
   const [profile, setProfile] = useState({
     username: '',
     email: '',
@@ -14,18 +15,43 @@ const UserProfile: React.FC = () => {
     avatar: '', // Thêm avatar field
   });
 
-  const fetchProfile = async () => {
+  const fetchProfile = async (forceRefresh = false) => {
     try {
-      if (!auth.isAuthenticated) {
+      const accessToken = Cookies.get('accessToken');
+      if (!accessToken) {
+        // Không hiển thị error nếu chưa có token, có thể đang load
+        console.log('No access token found');
+        return;
+      }
+
+      // Kiểm tra auth state, nhưng không block nếu token có sẵn
+      if (!auth.isAuthenticated && !accessToken) {
         toast.error('Please login to view information');
         return;
       }
 
-      const accessToken = Cookies.get('accessToken');
-      if (!accessToken) {
-        toast.error('Invalid login session');
-        return;
+      // Chỉ load từ localStorage nếu không phải force refresh
+      if (!forceRefresh) {
+        const cachedProfile = localStorage.getItem('userProfile');
+        if (cachedProfile) {
+          try {
+            const parsedProfile = JSON.parse(cachedProfile);
+            // Chỉ set nếu có username trong cache
+            if (parsedProfile.username) {
+              setProfile(prev => ({
+                ...prev,
+                ...parsedProfile
+              }));
+              console.log('Loaded profile from localStorage:', parsedProfile);
+              return; // Dừng ở đây nếu đã có data từ cache
+            }
+          } catch (e) {
+            console.error('Error parsing cached profile:', e);
+          }
+        }
       }
+
+      console.log('Fetching profile from API...');
 
       const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
         method: 'GET',
@@ -40,13 +66,20 @@ const UserProfile: React.FC = () => {
       }
 
       const data = await response.json();
-      setProfile(prev => ({
-        ...prev,
+      const profileData = {
         email: data.email,
         username: data.username,
         qr_code: data.qr_code,
-        avatar: data.avatar || '', // Thêm avatar từ API
+        avatar: data.avatar || '',
+      };
+      
+      setProfile(prev => ({
+        ...prev,
+        ...profileData
       }));
+      
+      // Lưu vào localStorage
+      localStorage.setItem('userProfile', JSON.stringify(profileData));
       
     } catch (error) {
       console.error('Error fetching profile:', error);
@@ -54,21 +87,74 @@ const UserProfile: React.FC = () => {
     }
   };
 
+  // Load từ localStorage khi component mount và quản lý fetch logic
   useEffect(() => {
-    fetchProfile();
-  }, [auth.isAuthenticated]);
+    console.log('Component mounted, checking localStorage...');
+    const cachedProfile = localStorage.getItem('userProfile');
+    let loadedFromCache = false;
+    
+    if (cachedProfile) {
+      try {
+        const parsedProfile = JSON.parse(cachedProfile);
+        console.log('Found cached profile:', parsedProfile);
+        if (parsedProfile.username) {
+          setProfile(prev => ({
+            ...prev,
+            ...parsedProfile
+          }));
+          loadedFromCache = true;
+          setHasLoadedFromCache(true);
+          console.log('Successfully loaded profile from cache');
+        }
+      } catch (e) {
+        console.error('Error parsing cached profile:', e);
+      }
+    } else {
+      console.log('No cached profile found');
+    }
+
+    // Delay một chút để đợi auth state được khôi phục sau reload
+    const timer = setTimeout(() => {
+      const accessToken = Cookies.get('accessToken');
+      // Chỉ fetch từ API nếu có token và chưa có data từ cache
+      if (accessToken && !loadedFromCache) {
+        console.log('No cached data found, fetching from API...');
+        fetchProfile();
+      } else if (loadedFromCache) {
+        console.log('Using cached data, skipping API fetch');
+      }
+    }, 100);
+    
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Theo dõi auth state changes (không phụ thuộc vào profile.username nữa)
+  useEffect(() => {
+    const accessToken = Cookies.get('accessToken');
+    if (auth.isAuthenticated && accessToken) {
+      // Chỉ fetch nếu chưa có username và chưa load từ cache
+      if (!profile.username && !hasLoadedFromCache) {
+        const timer = setTimeout(() => {
+          fetchProfile();
+        }, 200);
+        
+        return () => clearTimeout(timer);
+      }
+    }
+  }, [auth.isAuthenticated, hasLoadedFromCache]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      if (!auth.isAuthenticated) {
-        toast.error('Please login to update information');
-        return;
-      }
-
       const accessToken = Cookies.get('accessToken');
       if (!accessToken) {
         toast.error('Invalid login session');
+        return;
+      }
+
+      // Kiểm tra auth state, nhưng ưu tiên accessToken
+      if (!auth.isAuthenticated && !accessToken) {
+        toast.error('Please login to update information');
         return;
       }
 
@@ -98,21 +184,28 @@ const UserProfile: React.FC = () => {
       const updatedProfile = await response.json();
       
       // Update local state với data từ server
+      const newProfileData = {
+        username: updatedProfile.username || profile.username,
+        email: updatedProfile.email || profile.email,
+        qr_code: updatedProfile.qr_code || profile.qr_code,
+        avatar: updatedProfile.avatar || profile.avatar,
+      };
+      
       setProfile(prev => ({ 
         ...prev, 
-        username: updatedProfile.username || profile.username,
-        email: updatedProfile.email || prev.email,
-        qr_code: updatedProfile.qr_code || prev.qr_code,
-        avatar: updatedProfile.avatar || prev.avatar,
+        ...newProfileData
       }));
+      
+      // Lưu vào localStorage ngay lập tức
+      localStorage.setItem('userProfile', JSON.stringify(newProfileData));
+      
+      // Đánh dấu đã load từ cache để tránh fetch không cần thiết
+      setHasLoadedFromCache(true);
       
       toast.success('Information updated successfully');
       setIsEditing(false);
       
-      // Refresh data từ server để đảm bảo sync
-      setTimeout(() => {
-        fetchProfile();
-      }, 500);
+      console.log('Profile updated and saved to localStorage:', newProfileData);
       
     } catch (error) {
       console.error('Error updating profile:', error);
