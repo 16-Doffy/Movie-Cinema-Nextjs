@@ -125,8 +125,7 @@ export const SeatSelection = ({
     const seatStatus = seat.status;
     const isDisabled = seatStatus == "occupied";
     const isHeldByUser = userHeldSeats.includes(seat.id);
-    // Check both Redis holds and database reserved status (status = 2)
-    // But don't treat reserved seats as held by others if the current user holds them
+
     const isHeldByOther =
       (heldSeats.includes(seat.id) && !isHeldByUser) ||
       (seatStatus === "reserved" && !isHeldByUser);
@@ -150,8 +149,6 @@ export const SeatSelection = ({
       fillColor = "#3B82F6";
     }
 
-    // Determine cursor and interaction state
-    // Any seat with blue line (selected or user-held) should be interactive
     const hasBlueLineIndicator = isSelected || isHeldByUser;
     const isInteractable =
       hasBlueLineIndicator || (!isDisabled && !isHeldByOther);

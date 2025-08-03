@@ -135,3 +135,33 @@ export const formatEnglishTime = (dateTime: string) => {
     return "--:--";
   }
 };
+
+// Vietnamese date/time formatting functions
+export const formatVietnameseDate = (dateTime: string) => {
+  try {
+    if (!dateTime) return "--/--/----";
+    const date = new Date(dateTime);
+    if (isNaN(date.getTime())) return "--/--/----";
+    const day = date.getDate().toString().padStart(2, "0");
+    const month = (date.getMonth() + 1).toString().padStart(2, "0");
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  } catch (error) {
+    console.error("Error formatting date:", error);
+    return "--/--/----";
+  }
+};
+
+export const formatVietnameseTime = (dateTime: string) => {
+  try {
+    if (!dateTime) return "--:--";
+    const date = new Date(dateTime);
+    if (isNaN(date.getTime())) return "--:--";
+    const hours = date.getHours().toString().padStart(2, "0");
+    const minutes = date.getMinutes().toString().padStart(2, "0");
+    return `${hours}:${minutes}`;
+  } catch (error) {
+    console.error("Error formatting time:", error);
+    return "--:--";
+  }
+};

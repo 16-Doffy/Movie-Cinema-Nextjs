@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useMovies } from "./use-movies";
 import { useSchedules } from "./use-schedules";
-import { useSeats } from "./use-seats";
+import { useSeatss } from "./use-seatss";
 import { useProducts } from "./use-products";
 import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
@@ -28,20 +28,16 @@ export function useEmployeeBooking(
   // Individual domain hooks
   const movies = useMovies(initialMovies, { disableFetch: true });
   const schedules = useSchedules(movies.selectedMovie?.id || null);
-  const seats = useSeats(schedules.selectedSchedule?.id || null);
+  const seats = useSeatss(schedules.selectedSchedule?.id || null);
   const products = useProducts(initialProducts);
   const cart = useCart();
   const socket = useSocket();
   const flow = useBookingFlow();
   const payment = usePayment();
   const userId = useUserId();
-
-  // Track seats that this user has held (to distinguish from other users)
   const [locallyHeldSeats, setLocallyHeldSeats] = useState<Set<string>>(
     new Set()
   );
-
-  // Confirmation modal state
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [orderData, setOrderData] = useState<any>(null);
   const [showCashSuccessModal, setShowCashSuccessModal] = useState(false);
@@ -60,7 +56,7 @@ export function useEmployeeBooking(
         // Seat hold update
         (data: { seatIds: string[]; schedule_id: number; status: number }) => {
           if (isCleaningUp) return;
-          
+
           console.log("Socket seat hold update:", {
             seatIds: data.seatIds,
             currentUserHeldSeats: seats.userHeldSeats,
@@ -91,7 +87,7 @@ export function useEmployeeBooking(
         // Seat cancel hold update
         (data: { seatIds: string[]; schedule_id: number; status: number }) => {
           if (isCleaningUp) return;
-          
+
           console.log("Socket seat cancel hold update:", {
             seatIds: data.seatIds,
             currentUserHeldSeats: seats.userHeldSeats,
@@ -130,7 +126,7 @@ export function useEmployeeBooking(
         // Seat booked update
         (data: { seatIds: string[]; schedule_id: number; status: number }) => {
           if (isCleaningUp) return;
-          
+
           seats.updateSeatStatus(data.seatIds, "occupied");
           seats.updateHeldSeats(data.seatIds, "remove");
           seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -145,7 +141,7 @@ export function useEmployeeBooking(
         // Seat cancel book update
         (data: { seatIds: string[]; schedule_id: number; status: number }) => {
           if (isCleaningUp) return;
-          
+
           seats.updateSeatStatus(data.seatIds, "available");
           seats.updateHeldSeats(data.seatIds, "remove");
           seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -160,7 +156,7 @@ export function useEmployeeBooking(
         // Seat cancel book update from cron (order expiration)
         (data: { seatIds: string[]; schedule_id: number; status: number }) => {
           if (isCleaningUp) return;
-          
+
           seats.updateSeatStatus(data.seatIds, "available");
           seats.updateHeldSeats(data.seatIds, "remove");
           seats.updateUserHeldSeats(data.seatIds, "remove");
@@ -175,25 +171,28 @@ export function useEmployeeBooking(
         // Joined room
         (data: { room: string }) => {
           if (isCleaningUp) return;
-          
+
           console.log("Joined room:", data.room);
           retryCount = 0; // Reset retry count on successful connection
         },
         // Error handler - completely suppress socket errors to avoid console spam
         (data: { msg: string }) => {
           if (isCleaningUp) return;
-          
+
           // Handle specific error types silently
-          if (data.msg && data.msg.includes("No held seats found for this schedule")) {
+          if (
+            data.msg &&
+            data.msg.includes("No held seats found for this schedule")
+          ) {
             // Clear all held seats to prevent conflicts silently
             setLocallyHeldSeats(new Set());
             seats.updateHeldSeats([], "remove");
             seats.updateUserHeldSeats([], "remove");
-            
+
             // Completely suppress this error - no console output
             return;
           }
-          
+
           // For other errors, also suppress to reduce console spam
           // console.warn("Socket warning (non-critical):", data.msg);
         }
@@ -201,7 +200,7 @@ export function useEmployeeBooking(
     };
 
     const cleanup = setupListeners();
-    
+
     return () => {
       isCleaningUp = true;
       if (cleanup) {
@@ -232,12 +231,12 @@ export function useEmployeeBooking(
   useEffect(() => {
     if (!socket.socketConnected && schedules.selectedSchedule) {
       console.log("Socket disconnected, attempting to reconnect...");
-      
+
       // Clear any held seats to prevent conflicts
       setLocallyHeldSeats(new Set());
       seats.updateHeldSeats([], "remove");
       seats.updateUserHeldSeats([], "remove");
-      
+
       // Try to reconnect after a short delay
       const reconnectTimer = setTimeout(() => {
         if (schedules.selectedSchedule) {
@@ -245,7 +244,7 @@ export function useEmployeeBooking(
           socket.joinSchedule(schedules.selectedSchedule.id);
         }
       }, 2000);
-      
+
       return () => clearTimeout(reconnectTimer);
     }
   }, [socket.socketConnected, schedules.selectedSchedule]);
@@ -523,12 +522,10 @@ export function useEmployeeBooking(
           flow.showOrphanWarning({
             seatId: `${seat.row}${seat.column}`,
             orphanSeat:
-              (orphanCheck1.orphanSeat ? `${orphanCheck1.orphanSeat.row}${orphanCheck1.orphanSeat.column}` : "") ||
-              (orphanCheck2.orphanSeat ? `${orphanCheck2.orphanSeat.row}${orphanCheck2.orphanSeat.column}` : "") ||
-              "",
+              orphanCheck1.orphanSeat || orphanCheck2.orphanSeat || "",
             alternatives: [
-              ...(orphanCheck1.alternatives || []).map(seat => `${seat.row}${seat.column}`),
-              ...(orphanCheck2.alternatives || []).map(seat => `${seat.row}${seat.column}`),
+              ...(orphanCheck1.alternatives || []),
+              ...(orphanCheck2.alternatives || []),
             ],
             isNearSoldOut:
               orphanCheck1.isNearSoldOut || orphanCheck2.isNearSoldOut,
@@ -586,8 +583,8 @@ export function useEmployeeBooking(
       if (orphanCheck.hasOrphan && !orphanCheck.isNearSoldOut) {
         flow.showOrphanWarning({
           seatId: `${seat.row}${seat.column}`,
-          orphanSeat: orphanCheck.orphanSeat ? `${orphanCheck.orphanSeat.row}${orphanCheck.orphanSeat.column}` : "",
-          alternatives: orphanCheck.alternatives.map(seat => `${seat.row}${seat.column}`),
+          orphanSeat: orphanCheck.orphanSeat || "",
+          alternatives: orphanCheck.alternatives,
           isNearSoldOut: orphanCheck.isNearSoldOut,
           onConfirm: () => {
             const newSeat = {
@@ -730,8 +727,11 @@ export function useEmployeeBooking(
         const ticketInfo = {
           ticketId: orderData?.id || "success",
           movieName: movies.selectedMovie?.name || "Unknown Movie",
-          showTime: schedules.selectedSchedule?.start_movie_time || "Unknown Time",
-          theater: `Room ${schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"}`,
+          showTime:
+            schedules.selectedSchedule?.start_movie_time || "Unknown Time",
+          theater: `Room ${
+            schedules.selectedSchedule?.cinemaRoom?.id || "Unknown"
+          }`,
           seats: cart.cart
             .filter((item) => item.type === "ticket")
             .map((item) => item.name),
@@ -741,12 +741,18 @@ export function useEmployeeBooking(
 
         // Redirect to success page with order details for online payments
         const paymentMethodName = "Online";
-        const redirectUrl = `/booking/result?status=success&orderId=${orderData?.id || ""}&total=${cart.getTotalPrice()}&paymentMethod=${paymentMethodName}&transactionId=${orderData?.transaction_id || ""}&isAdmin=true`;
+        const redirectUrl = `/booking/result?status=success&orderId=${
+          orderData?.id || ""
+        }&total=${cart.getTotalPrice()}&paymentMethod=${paymentMethodName}&transactionId=${
+          orderData?.transaction_id || ""
+        }&isAdmin=true`;
         window.location.href = redirectUrl;
       },
       (error) => {
         // Error callback - redirect to failure page
-        const redirectUrl = `/booking/result?status=failure&message=${encodeURIComponent(error)}&isAdmin=true`;
+        const redirectUrl = `/booking/result?status=failure&message=${encodeURIComponent(
+          error
+        )}&isAdmin=true`;
         window.location.href = redirectUrl;
       }
     );
