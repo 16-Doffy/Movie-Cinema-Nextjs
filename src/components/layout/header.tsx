@@ -5,7 +5,7 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { ChevronDown } from "lucide-react";
 import { useAuth } from "react-oidc-context";
-import UserMenu from "./login";
+import UserMenu, { MobileUserAvatar } from "./login";
 import Searchdialog from "../features/search/MovieCard/Searchdialog";
 import { ClientOnly } from "../common/ClientOnly";
 
@@ -66,22 +66,25 @@ export function Header() {
           </nav>
 
           {/* Right actions */}
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-1 ml-auto">
+            {/* Search - Always visible */}
+            <div className="flex items-center mr-0.5">
+              <Searchdialog />
+            </div>
+            
             <ClientOnly fallback={
-              <div className="hidden sm:flex items-center space-x-5">
-                <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
+              <div className="flex items-center">
                 <div className="w-32 h-10 bg-gray-700/50 rounded animate-pulse"></div>
               </div>
             }>
-              <div className="hidden sm:flex items-center space-x-5" suppressHydrationWarning>
-                <Searchdialog />
+              <div className="hidden sm:flex items-center" suppressHydrationWarning>
                 <UserMenu />
               </div>
             </ClientOnly>
 
-            {/* Mobile User Menu - Always visible on mobile */}
+            {/* Mobile User Avatar - Always visible on mobile */}
             <div className="md:hidden">
-              <UserMenu />
+              <MobileUserAvatar />
             </div>
 
             {/* Mobile toggle menu button */}
@@ -133,13 +136,6 @@ export function Header() {
               label="About"
               onClick={() => setIsMobileMenuOpen(false)}
             />
-            
-            {/* Mobile Search */}
-            <div className="pt-2 mt-2 border-t border-primary/20">
-              <div className="flex justify-center">
-                <Searchdialog />
-              </div>
-            </div>
           </div>
         </div>
       )}
@@ -236,8 +232,9 @@ function MobileNavItem({
     <Link
       href={href}
       onClick={onClick}
-      className="px-4 py-3 rounded-xl hover:text-primary transition-all duration-200 text-foreground font-medium group relative overflow-hidden text-sm hover:bg-primary/10"
+      className="px-4 py-3 rounded-xl glass-effect border border-primary/20 hover:glass-effect-strong hover:text-primary hover:border-primary/40 transition-all duration-200 text-foreground font-medium hover:shadow-md hover:shadow-primary/10 group relative overflow-hidden text-sm"
     >
+      <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
       <span className="relative z-10">{label}</span>
     </Link>
   );
