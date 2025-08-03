@@ -1,7 +1,7 @@
 "use client";
 
 import Image from 'next/image';
-import { Film, Sparkles, Star, Clock, Calendar, DollarSign, Ticket } from 'lucide-react';
+import { Film, Sparkles, Star, Clock, Calendar, DollarSign, Ticket, CreditCard } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { OrderCard, OrderHistory } from "@/components/features/tickets/TicketCard";
@@ -12,6 +12,8 @@ import { useAuth } from 'react-oidc-context';
 import { jwtDecode } from 'jwt-decode';
 import Cookies from 'js-cookie';
 import Link from 'next/link';
+import RepaymentModal from '@/components/features/booking/RepaymentModal';
+import RepaymentNotAllowedModal from '@/components/features/booking/RepaymentNotAllowedModal';
 
 const splitDateTime = (isoString: string): { date: string; time: string } => {
   if (!isoString || typeof isoString !== 'string' || !isoString.includes("T")) {
@@ -38,9 +40,45 @@ export default function BookingHistoryPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [historyTab, setHistoryTab] = useState<'pending' | 'success' | 'failed'>('success');
   const itemsPerPage = 6;
+  const [repaymentModal, setRepaymentModal] = useState<{ isOpen: boolean; order: any }>({
+    isOpen: false,
+    order: null
+  });
+  const [notAllowedModal, setNotAllowedModal] = useState<{ isOpen: boolean; orderStatus: string }>({
+    isOpen: false,
+    orderStatus: ''
+  });
 
   const handleClick = (id: string) => {
     router.push(`/tickets/${id}`);
+  };
+
+  const handleRepayment = (order: any) => {
+    console.log('=== REPAYMENT ORDER DEBUG ===');
+    console.log('Order being passed to modal:', order);
+    console.log('Order schedule_id:', order.schedule_id);
+    console.log('Order schedule:', order.schedule);
+    
+    if (order.status.toLowerCase() === 'pending') {
+      setRepaymentModal({ isOpen: true, order });
+    } else {
+      setNotAllowedModal({ isOpen: true, orderStatus: order.status });
+    }
+  };
+
+  const closeRepaymentModal = () => {
+    setRepaymentModal({ isOpen: false, order: null });
+  };
+
+  const closeNotAllowedModal = () => {
+    setNotAllowedModal({ isOpen: false, orderStatus: '' });
+  };
+
+  const handleRepaymentSuccess = () => {
+    // Refresh the current tab data
+    fetchTickets(historyTab, currentPage);
+    closeRepaymentModal();
+    toast.success('Thanh toán thành công!');
   };
 
   useEffect(() => {
@@ -139,6 +177,14 @@ export default function BookingHistoryPage() {
           status: order.status,
           score: pointInfo?.scoreChange?.toString() ?? '0',
           exchangePoints: pointInfo?.exchangePoints ?? 0,
+          // Add schedule information for repayment
+          schedule_id: order.schedule?.id,
+          schedule: order.schedule,
+          total_prices: order.total_prices,
+          promotion_id: order.promotion?.id,
+          customer_id: order.customer_id,
+          seats: order.seats || [],
+          products: order.products || [],
         };
       });
 
@@ -302,12 +348,24 @@ export default function BookingHistoryPage() {
                       </div>
                     </div>
 
-                    <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-white/10">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-white/60">Click to view details</span>
-                        <div className="w-2 h-2 bg-red-500 rounded-full group-hover:scale-150 transition-transform"></div>
-                      </div>
-                    </div>
+                                         <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-white/10">
+                       <div className="flex items-center justify-between">
+                         <span className="text-xs text-white/60">Click to view details</span>
+                         <div className="flex items-center space-x-2">
+                           <button
+                             onClick={(e) => {
+                               e.stopPropagation();
+                               handleRepayment(ticket);
+                             }}
+                             className="flex items-center space-x-1 px-2 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg transition-colors"
+                           >
+                             <CreditCard className="w-3 h-3" />
+                             <span>Repay</span>
+                           </button>
+                           <div className="w-2 h-2 bg-red-500 rounded-full group-hover:scale-150 transition-transform"></div>
+                         </div>
+                       </div>
+                     </div>
                   </div>
                 </div>
               ))}
@@ -388,8 +446,23 @@ export default function BookingHistoryPage() {
               </Link>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+                 </div>
+       </div>
+
+       {/* Repayment Modal */}
+       <RepaymentModal
+         isOpen={repaymentModal.isOpen}
+         onClose={closeRepaymentModal}
+         order={repaymentModal.order}
+         onSuccess={handleRepaymentSuccess}
+       />
+
+       {/* Repayment Not Allowed Modal */}
+       <RepaymentNotAllowedModal
+         isOpen={notAllowedModal.isOpen}
+         onClose={closeNotAllowedModal}
+         orderStatus={notAllowedModal.orderStatus}
+       />
+     </div>
+   );
+ }
