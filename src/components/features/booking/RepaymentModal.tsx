@@ -167,116 +167,140 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-3xl shadow-2xl w-full max-w-lg mx-auto max-h-[95vh] overflow-y-auto">
-        <div className="sticky top-0 bg-white rounded-t-3xl px-6 py-4 border-b border-gray-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-red-600 rounded-full flex items-center justify-center">
-                <CreditCard className="w-5 h-5 text-white" />
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-xl flex items-center justify-center z-50 p-4">
+      {/* Animated background effects */}
+      <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 via-transparent to-blue-500/10 animate-pulse"></div>
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(255,255,255,0.1)_0%,transparent_50%)]"></div>
+      
+      <div className="relative bg-gradient-to-br from-gray-900 via-red-900 to-black rounded-3xl shadow-2xl w-full max-w-lg mx-auto max-h-[95vh] overflow-y-auto border border-red-500/30 backdrop-blur-sm">
+        {/* Glow effect */}
+        <div className="absolute inset-0 bg-gradient-to-r from-red-500/20 via-transparent to-red-500/20 rounded-3xl blur-xl"></div>
+        
+        <div className="relative">
+          <div className="sticky top-0 bg-gradient-to-r from-red-600 via-red-700 to-red-800 rounded-t-3xl px-6 py-4 border-b border-red-500/30 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <div className="relative">
+                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center shadow-lg">
+                    <CreditCard className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="absolute inset-0 w-12 h-12 bg-red-400 rounded-full animate-ping opacity-20"></div>
+                </div>
+                <div>
+                  <h2 className="text-2xl font-bold text-white bg-gradient-to-r from-white to-red-100 bg-clip-text text-transparent">
+                    Thanh toán lại
+                  </h2>
+                  <p className="text-xs text-red-200">Complete your payment</p>
+                </div>
               </div>
-              <h2 className="text-2xl font-bold text-gray-900">Thanh toán lại</h2>
+              <button
+                onClick={onClose}
+                className="p-3 hover:bg-white/20 rounded-full transition-all duration-300 hover:scale-110 hover:rotate-90 group"
+              >
+                <X className="w-6 h-6 text-white group-hover:text-red-200 transition-colors" />
+              </button>
             </div>
-            <button
-              onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-full transition-all duration-200 hover:scale-110"
-            >
-              <X className="w-6 h-6 text-gray-500" />
-            </button>
           </div>
-        </div>
 
-        {loadingDetails ? (
+          <div className="p-6">
+            {loadingDetails ? (
           <div className="flex items-center justify-center py-12">
             <div className="relative">
-              <div className="w-12 h-12 border-4 border-red-200 border-t-red-600 rounded-full animate-spin"></div>
-              <div className="absolute inset-0 w-12 h-12 border-4 border-red-100 border-t-red-500 rounded-full animate-spin animation-delay-150"></div>
+              <div className="w-12 h-12 border-4 border-red-500/20 border-t-red-500 rounded-full animate-spin"></div>
+              <div className="absolute inset-0 w-12 h-12 border-4 border-red-600/20 border-t-red-600 rounded-full animate-spin animation-delay-150"></div>
             </div>
-            <span className="ml-4 text-gray-600 font-medium">Đang tải thông tin...</span>
+            <span className="ml-4 text-white/70 font-medium">Đang tải thông tin...</span>
           </div>
         ) : (
           <>
             {/* Order Details */}
-            <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-6 mb-6 border border-gray-200">
+            <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-6 mb-6 border border-red-500/20 shadow-xl hover:shadow-2xl transition-all duration-300 hover:border-red-400/40">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                  <Film className="w-4 h-4 text-blue-600" />
+                <div className="relative">
+                  <div className="w-10 h-10 bg-gradient-to-br from-blue-500/30 to-blue-600/30 rounded-full flex items-center justify-center shadow-lg">
+                    <Film className="w-5 h-5 text-blue-300" />
+                  </div>
+                  <div className="absolute inset-0 w-10 h-10 bg-blue-400 rounded-full animate-pulse opacity-20"></div>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">Thông tin đơn hàng</h3>
+                <div>
+                  <h3 className="text-lg font-bold text-white bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
+                    Thông tin đơn hàng
+                  </h3>
+                  <p className="text-xs text-blue-300">Order details</p>
+                </div>
               </div>
               <div className="space-y-3">
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-600 font-medium">Phim:</span>
-                  <span className="font-semibold text-gray-900">{order?.movieName || 'Unknown'}</span>
+                <div className="flex justify-between items-center py-2 border-b border-white/10">
+                  <span className="text-white/70 font-medium">Phim:</span>
+                  <span className="font-semibold text-white">{order?.movieName || 'Unknown'}</span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-600 font-medium">Ngày:</span>
-                  <span className="font-semibold text-gray-900">{order?.date}</span>
+                <div className="flex justify-between items-center py-2 border-b border-white/10">
+                  <span className="text-white/70 font-medium">Ngày:</span>
+                  <span className="font-semibold text-white">{order?.date}</span>
                 </div>
-                <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                  <span className="text-gray-600 font-medium">Giờ:</span>
-                  <span className="font-semibold text-gray-900">{order?.startTime} - {order?.endTime}</span>
+                <div className="flex justify-between items-center py-2 border-b border-white/10">
+                  <span className="text-white/70 font-medium">Giờ:</span>
+                  <span className="font-semibold text-white">{order?.startTime} - {order?.endTime}</span>
                 </div>
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-gray-600 font-medium">Tổng tiền:</span>
-                  <span className="text-2xl font-bold text-red-600">${order?.price}</span>
+                  <span className="text-white/70 font-medium">Tổng tiền:</span>
+                  <span className="text-2xl font-bold text-red-400">${order?.price}</span>
                 </div>
-                                 {orderDetails && (
-                   <>
-                     <div className="flex justify-between items-center py-2 border-b border-gray-100">
-                       <span className="text-gray-600 font-medium">Ghế:</span>
-                       <span className="font-semibold text-gray-900">
-                         {orderDetails?.orderDetails?.map((detail: any) => 
-                           `${detail.seat.seat_row}${detail.seat.seat_column}`
-                         ).join(', ') || 'N/A'}
-                       </span>
-                     </div>
-                     {orderDetails.orderExtras && orderDetails.orderExtras.length > 0 && (
-                       <div className="flex justify-between items-center py-2">
-                         <span className="text-gray-600 font-medium">Đồ ăn:</span>
-                         <span className="font-semibold text-gray-900">
-                           {orderDetails.orderExtras.map((extra: any) => 
-                             `${extra.product.name} (x${extra.quantity})`
-                           ).join(', ')}
-                         </span>
-                       </div>
-                     )}
-                     {/* Debug info */}
-                     <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
-                       <div className="font-semibold text-yellow-800 text-xs">Debug Info:</div>
-                       <div className="text-xs text-yellow-700">orderDetails length: {orderDetails?.orderDetails?.length || 0}</div>
-                       <div className="text-xs text-yellow-700">First seat: {JSON.stringify(orderDetails?.orderDetails?.[0]?.seat)}</div>
-                       <div className="text-xs text-yellow-700">Payment methods: {paymentMethods.length}</div>
-                       <div className="text-xs text-yellow-700">Loading payment methods: {loadingPaymentMethods ? 'true' : 'false'}</div>
-                       <div className="text-xs text-yellow-700">Selected method: {selectedPaymentMethod}</div>
-                     </div>
-                   </>
-                 )}
+                {orderDetails && (
+                  <>
+                    <div className="flex justify-between items-center py-2 border-b border-white/10">
+                      <span className="text-white/70 font-medium">Ghế:</span>
+                      <span className="font-semibold text-white">
+                        {orderDetails?.orderDetails?.map((detail: any) => 
+                          `${detail.seat.seat_row}${detail.seat.seat_column}`
+                        ).join(', ') || 'N/A'}
+                      </span>
+                    </div>
+                    {orderDetails.orderExtras && orderDetails.orderExtras.length > 0 && (
+                      <div className="flex justify-between items-center py-2">
+                        <span className="text-white/70 font-medium">Đồ ăn:</span>
+                        <span className="font-semibold text-white">
+                          {orderDetails.orderExtras.map((extra: any) => 
+                            `${extra.product.name} (x${extra.quantity})`
+                          ).join(', ')}
+                        </span>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </div>
 
             {/* Payment Methods */}
             <div className="mb-6">
               <div className="flex items-center space-x-3 mb-4">
-                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
-                  <CreditCard className="w-4 h-4 text-green-600" />
+                <div className="relative">
+                  <div className="w-10 h-10 bg-gradient-to-br from-green-500/30 to-green-600/30 rounded-full flex items-center justify-center shadow-lg">
+                    <CreditCard className="w-5 h-5 text-green-300" />
+                  </div>
+                  <div className="absolute inset-0 w-10 h-10 bg-green-400 rounded-full animate-pulse opacity-20"></div>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900">Chọn phương thức thanh toán</h3>
+                <div>
+                  <h3 className="text-lg font-bold text-white bg-gradient-to-r from-white to-green-200 bg-clip-text text-transparent">
+                    Chọn phương thức thanh toán
+                  </h3>
+                  <p className="text-xs text-green-300">Select payment method</p>
+                </div>
               </div>
               <div className="space-y-3">
                 {loadingPaymentMethods ? (
-                  <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50">
+                  <div className="p-6 border-2 border-dashed border-red-500/30 rounded-xl bg-black/40 backdrop-blur-sm">
                     <div className="flex items-center justify-center space-x-3">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-green-600"></div>
-                      <span className="text-gray-600 font-medium">Đang tải phương thức thanh toán...</span>
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
+                      <span className="text-white/70 font-medium">Đang tải phương thức thanh toán...</span>
                     </div>
-                    <div className="text-xs text-gray-400 mt-2 text-center">Đang fetch từ API...</div>
+                    <div className="text-xs text-white/50 mt-2 text-center">Đang fetch từ API...</div>
                   </div>
                 ) : paymentMethods.length > 0 ? (
                   paymentMethods.map((method) => (
                     <label
                       key={method.id}
-                      className="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-green-300 hover:bg-green-50 transition-all duration-200 group"
+                      className="flex items-center p-4 border-2 border-red-500/30 rounded-xl cursor-pointer hover:border-red-400/60 hover:bg-black/60 transition-all duration-300 group bg-black/20 backdrop-blur-sm shadow-lg hover:shadow-xl hover:scale-105"
                     >
                       <input
                         type="radio"
@@ -284,17 +308,22 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                         value={method.id}
                         checked={selectedPaymentMethod === method.id}
                         onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-                        className="mr-4 w-5 h-5 text-green-600 focus:ring-green-500"
+                        className="mr-4 w-5 h-5 text-red-600 focus:ring-red-500"
                       />
-                      <CreditCard className="w-6 h-6 mr-3 text-gray-500 group-hover:text-green-600" />
-                      <span className="font-semibold text-gray-900 group-hover:text-green-700">{method.name}</span>
+                      <div className="relative">
+                        <CreditCard className="w-6 h-6 mr-3 text-red-400 group-hover:text-red-300 transition-colors" />
+                        {selectedPaymentMethod === method.id && (
+                          <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                        )}
+                      </div>
+                      <span className="font-semibold text-white group-hover:text-red-300 transition-colors">{method.name}</span>
                     </label>
                   ))
                 ) : (
-                  <div className="p-6 border-2 border-dashed border-gray-300 rounded-xl bg-gray-50">
+                  <div className="p-6 border-2 border-dashed border-red-500/30 rounded-xl bg-black/40 backdrop-blur-sm">
                     <div className="text-center">
-                      <div className="text-gray-500 font-medium mb-2">Không có phương thức thanh toán</div>
-                      <div className="text-xs text-gray-400">Payment methods count: {paymentMethods.length}</div>
+                      <div className="text-white/60 font-medium mb-2">Không có phương thức thanh toán</div>
+                      <div className="text-xs text-white/40">Payment methods count: {paymentMethods.length}</div>
                     </div>
                   </div>
                 )}
@@ -302,14 +331,19 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
             </div>
 
             {/* Warning */}
-            <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-300 rounded-2xl p-4 mb-6">
+            <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-2xl p-4 mb-6 shadow-lg hover:shadow-xl transition-all duration-300">
               <div className="flex items-start">
-                <div className="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
-                  <AlertCircle className="w-5 h-5 text-yellow-600" />
+                <div className="relative">
+                  <div className="w-10 h-10 bg-gradient-to-br from-yellow-500/30 to-orange-500/30 rounded-full flex items-center justify-center mr-3 flex-shrink-0 shadow-lg">
+                    <AlertCircle className="w-5 h-5 text-yellow-400" />
+                  </div>
+                  <div className="absolute inset-0 w-10 h-10 bg-yellow-400 rounded-full animate-pulse opacity-20"></div>
                 </div>
-                <div className="text-sm text-yellow-800">
-                  <p className="font-bold mb-1">Lưu ý quan trọng:</p>
-                  <p>Đơn hàng này đang ở trạng thái "pending". Việc thanh toán lại sẽ tạo một đơn hàng mới với thông tin tương tự.</p>
+                <div className="text-sm">
+                  <p className="font-bold mb-1 text-yellow-300 bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
+                    Lưu ý quan trọng:
+                  </p>
+                  <p className="text-yellow-200">Đơn hàng này đang ở trạng thái "pending". Việc thanh toán lại sẽ tạo một đơn hàng mới với thông tin tương tự.</p>
                 </div>
               </div>
             </div>
@@ -318,14 +352,16 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
             <div className="flex space-x-4">
               <button
                 onClick={onClose}
-                className="flex-1 px-6 py-3 border-2 border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 font-semibold"
+                className="flex-1 px-6 py-3 border-2 border-gray-600 rounded-xl text-white hover:bg-gray-700 hover:border-gray-500 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl hover:scale-105 group"
               >
-                Hủy
+                <div className="flex items-center justify-center">
+                  <span className="group-hover:scale-110 transition-transform">Hủy</span>
+                </div>
               </button>
               <button
                 onClick={handleRepayment}
                 disabled={isLoading || !selectedPaymentMethod}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl hover:from-red-700 hover:to-red-800 disabled:from-gray-400 disabled:to-gray-500 disabled:cursor-not-allowed transition-all duration-200 font-semibold shadow-lg hover:shadow-xl transform hover:scale-105 disabled:transform-none"
+                className="flex-1 px-6 py-3 bg-gradient-to-r from-red-600 via-red-700 to-red-800 text-white rounded-xl hover:from-red-700 hover:via-red-800 hover:to-red-900 disabled:from-gray-600 disabled:via-gray-700 disabled:to-gray-800 disabled:cursor-not-allowed transition-all duration-300 font-semibold shadow-lg hover:shadow-2xl transform hover:scale-105 disabled:transform-none group"
               >
                 {isLoading ? (
                   <div className="flex items-center justify-center">
@@ -334,14 +370,16 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                   </div>
                 ) : (
                   <div className="flex items-center justify-center">
-                    <CreditCard className="w-5 h-5 mr-2" />
-                    <span>Thanh toán</span>
+                    <CreditCard className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
+                    <span className="group-hover:scale-110 transition-transform">Thanh toán</span>
                   </div>
                 )}
               </button>
             </div>
           </>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );
