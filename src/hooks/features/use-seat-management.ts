@@ -745,6 +745,8 @@ export const useSeatManagement = ({
   // Computed values
   const selectedSeats = getSelectedSeats();
   const existingSeatsCount = seats.filter((s) => !s.is_deleted).length;
+  const deletedSeatsCount = seats.filter((s) => s.is_deleted).length;
+  const totalSeatsCount = existingSeatsCount + deletedSeatsCount;
 
   return {
     // State
@@ -759,6 +761,8 @@ export const useSeatManagement = ({
     isDragging,
     selectedSeats,
     existingSeatsCount,
+    deletedSeatsCount,
+    totalSeatsCount,
     coupleSeatWarning,
 
     // Actions

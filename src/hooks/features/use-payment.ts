@@ -6,6 +6,7 @@ import {
 import { ordersApi } from "@/api";
 import { Promotion } from "@/api/types";
 import { roundUpToNearest } from "@/utils/roundUtils";
+import { printTwoVersions, BillPrintData } from "@/utils/printUtils";
 import toast from "react-hot-toast";
 
 export function usePayment() {
@@ -39,12 +40,6 @@ export function usePayment() {
 
     if (!paymentMethodId) {
       onError("Please select a payment method");
-      return;
-    }
-
-    // Users cannot use cash payment
-    if (paymentMethodId === "1") {
-      onError("Cash payment is not available for online bookings. Please select an online payment method.");
       return;
     }
 
@@ -191,6 +186,38 @@ export function usePayment() {
               }
             : undefined,
         };
+
+        // Auto-print 2 versions of the bill for employee booking
+        const billData: BillPrintData = {
+          orderId: confirmationData.id,
+          totalPrice: confirmationData.total_prices,
+          paymentMethod: confirmationData.payment_method.name,
+          customerId: confirmationData.customer?.username,
+          movieName: confirmationData.schedule.movie.name,
+          showTime: confirmationData.schedule.show_time,
+          theater: confirmationData.schedule.cinema_room.name,
+          seats: confirmationData.seats.map((seat) => ({
+            seatRow: seat.seat_row,
+            seatColumn: seat.seat_column,
+            audienceType: seat.audience_type,
+            price: seat.ticket_type.price,
+          })),
+          products: confirmationData.orderExtras?.map((item) => ({
+            name: item.product.name,
+            quantity: item.quantity,
+            unitPrice: parseInt(item.unit_price),
+          })),
+          promotion: confirmationData.promotion
+            ? {
+                title: confirmationData.promotion.title,
+                discount: Number(confirmationData.promotion.discount),
+              }
+            : undefined,
+          bookingDate: confirmationData.created_at,
+        };
+
+        // Trigger auto-print of 2 versions
+        printTwoVersions(billData);
 
         onSuccess(confirmationData);
       }

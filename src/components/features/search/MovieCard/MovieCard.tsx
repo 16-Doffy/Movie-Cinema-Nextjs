@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useState } from "react";
+import { useState, MouseEvent, useEffect } from "react"; // Thêm MouseEvent import
 import MovieDetail from "../MovieDetail";
 import type { Movie } from "../MovieCard/MovieCard.types";
 import { useAuth } from "react-oidc-context";
@@ -16,7 +16,16 @@ const MovieCard = ({ movie }: MovieCardProps) => {
   const [showTrailer, setShowTrailer] = useState(false);
   const { user } = useAuth();
   const router = useRouter();
-
+const [isMobile, setIsMobile] = useState(false);
+useEffect(() => {
+  const checkMobile = () => {
+    setIsMobile(window.innerWidth < 768);
+  };
+  
+  checkMobile();
+  window.addEventListener('resize', checkMobile);
+  return () => window.removeEventListener('resize', checkMobile);
+}, []);
   if (!movie) return null;
 
   const validThumbnail =
@@ -24,34 +33,38 @@ const MovieCard = ({ movie }: MovieCardProps) => {
       ? movie.thumbnail
       : "/placeholder-movie.png";
 
-  const toggleDetail = (e: React.MouseEvent) => {
+  const toggleDetail = (e: MouseEvent) => {
     e.stopPropagation();
-    setShowDetail(!showDetail);
-    setShowTrailer(false);
+    setShowDetail(prev => !prev);
+    setShowTrailer(false); // Đóng trailer khi mở detail
   };
 
-  const toggleTrailer = (e: React.MouseEvent) => {
+  const toggleTrailer = (e: MouseEvent) => {
     e.stopPropagation();
     if (!movie.trailer) return;
-    setShowTrailer(!showTrailer);
+    setShowTrailer(prev => !prev);
+    setShowDetail(false); // Đóng detail khi mở trailer
+  };
+
+  const handleCloseDetail = (e: MouseEvent) => {
+    e.stopPropagation();
     setShowDetail(false);
   };
 
-  const handleBookingClick = () => {
-    const redirectPath = `/booking`;
-    
-    if (!auth.isAuthenticated) {
-      // Lưu thông tin vào sessionStorage
-      sessionStorage.setItem('login_redirect', redirectPath);
-      sessionStorage.setItem('login_message', 'Bạn cần đăng nhập để đặt vé');
-      router.push('/booking');
-    } else {
-      router.push(redirectPath);
-    }
-    router.push(`/booking?movieId=${movie.id}`);
+  const handleCloseTrailer = (e: MouseEvent) => {
+    e.stopPropagation();
+    setShowTrailer(false);
   };
 
-
+  const handleBookingClick = () => {
+    const redirectPath = `/booking?movieId=${movie.id}`;
+    
+    if (!user) {
+      sessionStorage.setItem('login_redirect', redirectPath);
+      sessionStorage.setItem('login_message', 'Bạn cần đăng nhập để đặt vé');
+    }
+    router.push(redirectPath);
+  };
 
   const getEmbedUrl = (url: string) => {
     if (!url) return "";
@@ -160,31 +173,35 @@ const MovieCard = ({ movie }: MovieCardProps) => {
       </div>
 
       {/* Movie Detail */}
-      {showDetail && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContainer}>
-            <button
-              onClick={toggleDetail}
-              className="fixed top-2 right-1 w-10 h-10 text-white hover:text-pink-500 transition-all hover:scale-110"
-              aria-label="Close movie details"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            <MovieDetail movieId={movie.id.toString()} />
-          </div>
-        </div>
-      )}
-
+{showDetail && (
+  <div className={styles.modalOverlay}>
+    <div className={styles.modalContainer}>
+      {/* Chỉ hiển thị trên mobile */}
+      <button 
+        onClick={toggleDetail}
+        className="md:hidden fixed top-2 right-2 z-50"
+      >
+        <X className="w-6 h-6" />
+      </button>
+      
+      <MovieDetail 
+        movieId={movie.id.toString()}
+        showCloseButton={!isMobile} // Chỉ hiển thị trên desktop
+        onClose={() => setShowDetail(false)}
+      />
+    </div>
+  </div>
+)}
       {/* Trailer */}
-      {showTrailer && movie.trailer && (
-        <div className={styles.trailerModalOverlay}>
-          <div className={styles.trailerModalContainer}>
+     {showTrailer && movie.trailer && (
+        <div className={styles.trailerModalOverlay} onClick={handleCloseTrailer}>
+          <div className={styles.trailerModalContainer} onClick={e => e.stopPropagation()}>
             <button
-              onClick={() => setShowTrailer(false)}
-              className="fixed top-3 right-3 w-10 h-10 text-white hover:text-pink-500 hover:animate-spin"
+              onClick={handleCloseTrailer}
+              className="fixed top-1 right-1 w-15 h-15 text-white  hover:text-pink-500 cursor-pointer"
               aria-label="Close trailer"
             >
-              <X className="w-14 h-14" />
+              <X className="w-5 h-5 ml-8 top-2 right-1 " />
             </button>
             <iframe
               src={getEmbedUrl(movie.trailer)}
@@ -195,7 +212,6 @@ const MovieCard = ({ movie }: MovieCardProps) => {
           </div>
         </div>
       )}
-
     </>
   );
 };

@@ -30,18 +30,18 @@ export const TICKET_STATUS_COLORS = {
 } as const;
 
 export const SEAT_TYPE_COLORS = {
-  "Ghế thường": "bg-slate-100 text-slate-800 border-slate-200",
-  "Ghế VIP": "bg-amber-100 text-amber-800 border-amber-200",
-  "Ghế đôi": "bg-pink-100 text-pink-800 border-pink-200",
-  "Ghế Premium": "bg-purple-100 text-purple-800 border-purple-200",
+  "Standard Seat": "bg-slate-100 text-slate-800 border-slate-200",
+  "VIP Seat": "bg-amber-100 text-amber-800 border-amber-200",
+  "Couple Seat": "bg-pink-100 text-pink-800 border-pink-200",
+  "Premium Seat": "bg-purple-100 text-purple-800 border-purple-200",
   default: "bg-gray-100 text-gray-800 border-gray-200",
 } as const;
 
 export const TICKET_TYPE_COLORS = {
-  "Vé tiêu chuẩn": "bg-blue-100 text-blue-800 border-blue-200",
-  "Vé học sinh": "bg-green-100 text-green-800 border-green-200",
-  "Vé người cao tuổi": "bg-orange-100 text-orange-800 border-orange-200",
-  "Vé VIP": "bg-purple-100 text-purple-800 border-purple-200",
+  "Standard Ticket": "bg-blue-100 text-blue-800 border-blue-200",
+  "Student Ticket": "bg-green-100 text-green-800 border-green-200",
+  "Senior Ticket": "bg-orange-100 text-orange-800 border-orange-200",
+  "VIP Ticket": "bg-purple-100 text-purple-800 border-purple-200",
   adult: "bg-indigo-100 text-indigo-800 border-indigo-200",
   student: "bg-emerald-100 text-emerald-800 border-emerald-200",
   senior: "bg-amber-100 text-amber-800 border-amber-200",

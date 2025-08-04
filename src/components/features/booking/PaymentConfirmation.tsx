@@ -115,11 +115,11 @@ export const PaymentConfirmation = ({
           <CheckCircle className="h-6 w-6 sm:h-8 sm:w-8 text-green-400 relative z-10" />
         </div>
         <h2 className="text-xl sm:text-2xl font-bold text-white mb-2 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
-          Xác nhận đặt vé
+          Confirm Booking
         </h2>
         <p className="text-gray-400 text-xs sm:text-sm flex items-center justify-center gap-2">
           <Receipt className="h-3 w-3 sm:h-4 sm:w-4" />
-          Kiểm tra chi tiết đơn hàng trước khi hoàn tất
+          Check order details before completing
         </p>
       </div>
 
@@ -128,7 +128,7 @@ export const PaymentConfirmation = ({
         <div className="lg:hidden p-4 bg-card border border-border rounded-xl shadow-lg">
           <div className="flex items-center gap-2 mb-4">
             <Film className="h-5 w-5 text-primary" />
-            <h3 className="text-foreground font-semibold text-base">Chi tiết đặt vé</h3>
+            <h3 className="text-foreground font-semibold text-base">Booking Details</h3>
           </div>
 
           <div className="flex gap-4">
@@ -155,7 +155,7 @@ export const PaymentConfirmation = ({
                 </h4>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground text-sm">
-                    {selectedMovie?.duration} phút
+                    {selectedMovie?.duration} minutes
                   </span>
                   {selectedSchedule?.version && (
                     <span className="px-2 py-1 bg-primary/10 text-primary text-xs rounded font-medium">
@@ -167,13 +167,13 @@ export const PaymentConfirmation = ({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <span className="text-muted-foreground text-xs">Phòng chiếu</span>
+                  <span className="text-muted-foreground text-xs">Cinema Hall</span>
                   <p className="text-foreground font-medium text-sm">
-                    Phòng {selectedSchedule?.cinema_room_id || "Cinema Hall"}
+                    Hall {selectedSchedule?.cinema_room_id || "Cinema Hall"}
                   </p>
                 </div>
                 <div>
-                  <span className="text-muted-foreground text-xs">Ghế đã chọn</span>
+                  <span className="text-muted-foreground text-xs">Selected Seats</span>
                   <div className="flex flex-wrap gap-1 mt-1">
                     {cart
                       .filter((item) => item.type === "ticket")
@@ -190,7 +190,7 @@ export const PaymentConfirmation = ({
               </div>
 
               <div>
-                <span className="text-muted-foreground text-xs">Ngày giờ</span>
+                <span className="text-muted-foreground text-xs">Date & Time</span>
                 <p className="text-foreground font-medium text-sm">
                   {selectedSchedule && formatDate(new Date(selectedSchedule.start_movie_time))}
                 </p>
@@ -212,7 +212,7 @@ export const PaymentConfirmation = ({
         <div className="hidden lg:block p-6 bg-card border border-border rounded-xl shadow-lg">
           <div className="flex items-center gap-2 mb-4">
             <Film className="h-5 w-5 text-primary" />
-            <h3 className="text-foreground font-semibold text-lg">Chi tiết đặt vé</h3>
+            <h3 className="text-foreground font-semibold text-lg">Booking Details</h3>
           </div>
 
           <div className="grid grid-cols-2 gap-8">
@@ -221,7 +221,7 @@ export const PaymentConfirmation = ({
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Film className="h-4 w-4 text-blue-400" />
-                  <span className="text-blue-300 font-medium text-sm">Phim</span>
+                  <span className="text-blue-300 font-medium text-sm">Movie</span>
                 </div>
                 <p className="text-foreground font-bold text-xl mb-3">
                   {selectedMovie?.name}
@@ -230,7 +230,7 @@ export const PaymentConfirmation = ({
                   <div className="flex items-center gap-2">
                     <Clock className="h-4 w-4 text-muted-foreground" />
                     <span className="text-muted-foreground text-sm">
-                      {selectedMovie?.duration} phút
+                      {selectedMovie?.duration} minutes
                     </span>
                   </div>
                   {selectedSchedule?.version && (
@@ -244,10 +244,10 @@ export const PaymentConfirmation = ({
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <MapPin className="h-4 w-4 text-purple-400" />
-                  <span className="text-purple-300 font-medium text-sm">Phòng chiếu</span>
+                  <span className="text-purple-300 font-medium text-sm">Cinema Hall</span>
                 </div>
                 <p className="text-foreground font-semibold text-base">
-                  Phòng {selectedSchedule?.cinema_room_id || "Cinema Hall"}
+                  Hall {selectedSchedule?.cinema_room_id || "Cinema Hall"}
                 </p>
               </div>
             </div>
@@ -257,7 +257,7 @@ export const PaymentConfirmation = ({
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Calendar className="h-4 w-4 text-green-400" />
-                  <span className="text-green-300 font-medium text-sm">Ngày & Giờ</span>
+                  <span className="text-green-300 font-medium text-sm">Date & Time</span>
                 </div>
                 <p className="text-foreground font-semibold text-base mb-1">
                   {selectedSchedule && formatDate(new Date(selectedSchedule.start_movie_time))}
@@ -276,7 +276,7 @@ export const PaymentConfirmation = ({
               <div>
                 <div className="flex items-center gap-2 mb-3">
                   <Ticket className="h-4 w-4 text-amber-400" />
-                  <span className="text-amber-300 font-medium text-sm">Ghế đã chọn</span>
+                  <span className="text-amber-300 font-medium text-sm">Selected Seats</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {cart
@@ -300,9 +300,9 @@ export const PaymentConfirmation = ({
           <div className="p-5 bg-gradient-to-r from-gray-700/30 to-gray-800/30 rounded-xl border border-gray-600/50">
             <div className="flex items-center gap-2 mb-4">
               <ShoppingCart className="h-5 w-5 text-cyan-400" />
-              <h3 className="text-cyan-300 font-semibold">Tóm tắt đơn hàng</h3>
+              <h3 className="text-cyan-300 font-semibold">Order Summary</h3>
               <span className="text-xs bg-cyan-500/20 text-cyan-300 px-2 py-1 rounded-full">
-                {cart.length} mục
+                {cart.length} items
               </span>
             </div>
 
@@ -324,14 +324,14 @@ export const PaymentConfirmation = ({
                         <p className="font-medium text-sm">{item.name}</p>
                         <p className="text-xs opacity-75">
                           {item.type === "ticket"
-                            ? "Vé xem phim"
-                            : "Đồ ăn & Thức uống"}
+                            ? "Movie Ticket"
+                            : "Food & Beverages"}
                         </p>
                       </div>
                     </div>
                     <div className="text-right">
                       <p className="font-bold">{formatVND(item.price)}</p>
-                      <p className="text-xs opacity-75">SL: {item.quantity}</p>
+                      <p className="text-xs opacity-75">Qty: {item.quantity}</p>
                     </div>
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export const PaymentConfirmation = ({
                       <Gift className="h-5 w-5 text-green-400" />
                     </div>
                     <div>
-                      <p className="text-green-300 font-semibold">Khuyến mãi áp dụng</p>
+                      <p className="text-green-300 font-semibold">Promotion Applied</p>
                       <p className="text-green-200 text-xs">
                         {selectedPromotion.title}
                       </p>
@@ -370,9 +370,9 @@ export const PaymentConfirmation = ({
                     <Receipt className="h-5 w-5 text-green-400" />
                   </div>
                   <div>
-                    <p className="text-green-300 font-semibold">Tổng tiền</p>
+                    <p className="text-green-300 font-semibold">Total Amount</p>
                     <p className="text-green-200 text-xs">
-                      {selectedPromotion ? "Đã áp dụng khuyến mãi" : "Bao gồm tất cả mục"}
+                      {selectedPromotion ? "Promotion applied" : "Includes all items"}
                     </p>
                   </div>
                 </div>
@@ -382,7 +382,7 @@ export const PaymentConfirmation = ({
                   </p>
                   <p className="text-green-200 text-xs">
                     {cart.reduce((total, item) => total + item.quantity, 0)}{" "}
-                    mục
+                    items
                   </p>
                 </div>
               </div>
@@ -397,9 +397,9 @@ export const PaymentConfirmation = ({
               <CreditCard className="h-5 w-5 text-blue-400" />
             </div>
             <div>
-              <p className="text-blue-300 font-semibold">Phương thức thanh toán</p>
+              <p className="text-blue-300 font-semibold">Payment Method</p>
               <p className="text-blue-200 text-xs">
-                Chọn phương thức thanh toán ưa thích
+                Choose your preferred payment method
               </p>
             </div>
             <Zap className="h-4 w-4 text-blue-400 animate-pulse" />
@@ -420,7 +420,7 @@ export const PaymentConfirmation = ({
             className="flex-1 bg-gray-800/50 border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white transition-all duration-200 py-3"
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Quay lại sản phẩm
+            Back to Products
           </Button>
 
           <Button
@@ -437,12 +437,12 @@ export const PaymentConfirmation = ({
             {loading ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                Đang xử lý...
+                Processing...
               </>
             ) : (
               <>
                 <CheckCircle className="h-4 w-4 mr-2" />
-                Hoàn tất đặt vé
+                Complete Booking
               </>
             )}
           </Button>
@@ -452,7 +452,7 @@ export const PaymentConfirmation = ({
         <div className="mt-4 p-3 bg-gray-700/30 rounded-lg border border-gray-600/30">
           <div className="flex items-center gap-2 text-xs text-gray-400">
             <CheckCircle className="h-3 w-3 text-green-400" />
-            Thông tin đặt vé của bạn được bảo mật và mã hóa
+            Your booking information is secure and encrypted
           </div>
         </div>
       </div>

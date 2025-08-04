@@ -56,10 +56,12 @@ export default function PromotionsManagementPage() {
     create: boolean;
     update: boolean;
     delete: string | null;
+    restore: string | null;
   }>({
     create: false,
     update: false,
     delete: null,
+    restore: null,
   });
 
   const updateFilters = useCallback((newFilters: Partial<FilterType>) => {
@@ -71,11 +73,6 @@ export default function PromotionsManagementPage() {
 
   const handleSearchChange = useCallback(
     (value: string) => {
-      console.log("🔍 Search Change Debug - New search term:", value);
-      console.log(
-        "🔍 Search Change Debug - Will search in promotion title and detail fields"
-      );
-
       // Clear previous timeout
       if (searchTimeoutRef.current) {
         clearTimeout(searchTimeoutRef.current);
@@ -83,9 +80,6 @@ export default function PromotionsManagementPage() {
 
       // Debounce search by 500ms
       searchTimeoutRef.current = setTimeout(() => {
-        console.log(
-          "🔍 Search Change Debug - Executing debounced search, resetting to page 1"
-        );
         updateFilters({ search: value, page: 1 });
       }, 500);
     },
@@ -226,6 +220,30 @@ export default function PromotionsManagementPage() {
     [accessToken, refetch]
   );
 
+  const handleRestore = useCallback(
+    async (promotionId: string) => {
+      if (!window.confirm("Are you sure you want to restore this promotion?")) {
+        return;
+      }
+      if (!accessToken) {
+        alert("Authentication token not found. Please login again.");
+        return;
+      }
+      setActionLoading((prev) => ({ ...prev, restore: promotionId }));
+      try {
+        await promotionsApi.restore(promotionId, accessToken);
+        await refetch();
+        alert("Promotion restored successfully");
+      } catch (error) {
+        console.error("Restore promotion error:", error);
+        alert(`Error restoring promotion: ${(error as Error).message}`);
+      } finally {
+        setActionLoading((prev) => ({ ...prev, restore: null }));
+      }
+    },
+    [accessToken, refetch]
+  );
+
   const handleSubmit = useCallback(
     async (formData: PromotionSubmitData) => {
       if (!accessToken) {
@@ -354,6 +372,7 @@ export default function PromotionsManagementPage() {
             actionLoading={actionLoading}
             onEdit={handleEdit}
             onDelete={handleDelete}
+            onRestore={handleRestore}
             onPageChange={handlePageChange}
             onItemsPerPageChange={handleItemsPerPageChange}
             onCreateNew={handleCreateNew}

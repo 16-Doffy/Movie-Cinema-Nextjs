@@ -7,14 +7,14 @@ import { getAllMovies } from "@/api/modules/search";
 import type { MovieSearchResult } from "@/components/features/search/SearchMovie/SearchMovie.types";
 import { ClientOnly } from "@/components/common/ClientOnly";
 import MovieDetail from "@/components/features/search/MovieDetail";
-import MovieSchedule from "@/components/features/search/MovieSchedule/MovieSchedule";
+
 import { useAuth } from "react-oidc-context";
 
 // Enhanced movie card with trailer, details, and booking buttons
 function SearchMovieCard({ movie, onModalChange }: { movie: MovieSearchResult; onModalChange?: (isOpen: boolean) => void }) {
   const [showDetail, setShowDetail] = useState(false);
   const [showTrailer, setShowTrailer] = useState(false);
-  const [showSchedule, setShowSchedule] = useState(false);
+
   const { user } = useAuth();
   
   const validThumbnail = movie.thumbnail?.startsWith("http") || movie.thumbnail?.startsWith("/")
@@ -39,18 +39,19 @@ function SearchMovieCard({ movie, onModalChange }: { movie: MovieSearchResult; o
   };
 
   const handleBookingClick = () => {
+    const redirectPath = `/booking?movieId=${movie.id}`;
+    
     if (!user) {
-      window.location.href = "/register";
-      return;
+      // Lưu thông tin vào sessionStorage
+      sessionStorage.setItem('login_redirect', redirectPath);
+      sessionStorage.setItem('login_message', 'Bạn cần đăng nhập để đặt vé');
+      window.location.href = '/login-required';
+    } else {
+      window.location.href = redirectPath;
     }
-    setShowSchedule(true);
-    onModalChange?.(true);
   };
 
-  const handleScheduleClose = () => {
-    setShowSchedule(false);
-    onModalChange?.(false);
-  };
+
 
   const getEmbedUrl = (url: string) => {
     if (!url) return "";
@@ -235,13 +236,7 @@ function SearchMovieCard({ movie, onModalChange }: { movie: MovieSearchResult; o
         </div>
       )}
 
-      {/* Movie Schedule Modal */}
-      {showSchedule && (
-        <MovieSchedule
-          movie={movie as any}
-          onClose={handleScheduleClose}
-        />
-      )}
+
     </>
   );
 }
@@ -301,7 +296,7 @@ export function FeaturedMoviesSection() {
       setCurrentIndex((prevIndex) => 
         prevIndex + moviesPerPage >= movies.length ? 0 : prevIndex + moviesPerPage
       );
-    }, 10000); // Change slide every 10 seconds
+    }, 5000); // Change slide every 5 seconds
 
     return () => clearInterval(interval);
   }, [isAutoPlaying, loading, movies.length, moviesPerPage, hasOpenModal]);
@@ -415,7 +410,7 @@ export function FeaturedMoviesSection() {
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
               >
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 transition-transform duration-500 ease-in-out">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 transition-transform duration-800 ease-in-out transform-gpu">
                   {visibleMovies.map((movie) => (
                     <SearchMovieCard key={movie.id} movie={movie} onModalChange={setHasOpenModal} />
                   ))}

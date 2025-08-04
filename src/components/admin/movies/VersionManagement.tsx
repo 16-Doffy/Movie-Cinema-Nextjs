@@ -4,7 +4,6 @@ import React, { useEffect } from "react";
 import { Version } from "@/api/modules/movies";
 import { useVersionManagement } from "../../../hooks/features/useVersionManagement";
 import {
-  VersionHeader,
   VersionFilters,
   VersionForm,
   VersionCard,
@@ -90,10 +89,6 @@ export function VersionManagement({
       </div>
 
       <div className="relative space-y-8">
-        {/* Header */}
-        <VersionHeader stats={stats} onCreateClick={handleCreateClick} />
-
-        {/* Error Alert */}
         <VersionErrorAlert error={error} onDismiss={dismissError} />
 
         {/* Filters */}

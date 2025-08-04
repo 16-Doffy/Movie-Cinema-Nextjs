@@ -284,16 +284,9 @@ export default function RoomDetailModal({
       >
         {/* Enhanced Header */}
         <CardHeader className="bg-gradient-to-r from-red-600/10 via-rose-600/10 to-red-600/10 border-b border-border/50 relative overflow-hidden">
-          {/* Header Background Pattern */}
-          <div className="absolute inset-0 opacity-5">
-            {/* <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml,%3Csvg width=\"20\" height=\"20\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cdefs%3E%3Cpattern id=\"grid\" width=\"20\" height=\"20\" patternUnits=\"userSpaceOnUse\"%3E%3Cpath d=\"M 20 0 L 0 0 0 20\" fill=\"none\" stroke=\"%23ffffff\" stroke-width=\"0.5\"/%3E%3C/pattern%3E%3C/defs%3E%3Crect width=\"100%25\" height=\"100%25\" fill=\"url(%23grid)\"/%3E%3C/svg%3E')]" /> */}
-          </div>
-
           <div className="flex items-center justify-between relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-red-600/20 to-rose-600/20 backdrop-blur-sm border border-red-500/30">
-                <Building2 className="h-7 w-7 text-red-400" />
-              </div>
+            <div className="flex items-center gap-4 ">
+              <Building2 className="h-7 w-7 text-red-400" />
               <div>
                 <CardTitle className="text-2xl font-bold bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text">
                   {room.cinema_room_name}
@@ -304,12 +297,6 @@ export default function RoomDetailModal({
                     className="bg-background/50 border-border/50"
                   >
                     Room ID: {room.id}
-                  </Badge>
-                  <Badge
-                    variant="outline"
-                    className="bg-background/50 border-border/50"
-                  >
-                    Seat Management & Layout Designer
                   </Badge>
                 </div>
               </div>
@@ -450,7 +437,7 @@ export default function RoomDetailModal({
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-blue-400">
-                      {existingSeatsCount}
+                      {existingSeatsCount || 0}
                     </p>
                     <p className="text-xs text-muted-foreground font-medium">
                       Active Seats
@@ -468,7 +455,7 @@ export default function RoomDetailModal({
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-green-400">
-                      {selectedSeats.length}
+                      {selectedSeats?.length || 0}
                     </p>
                     <p className="text-xs text-muted-foreground font-medium">
                       New Seats
@@ -486,7 +473,7 @@ export default function RoomDetailModal({
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-purple-400">
-                      {totalSeatsCount + selectedSeats.length}
+                      {(totalSeatsCount || 0) + (selectedSeats?.length || 0)}
                     </p>
                     <p className="text-xs text-muted-foreground font-medium">
                       Total Capacity
@@ -504,7 +491,7 @@ export default function RoomDetailModal({
                   </div>
                   <div>
                     <p className="text-2xl font-bold text-red-400">
-                      {deletedSeatsCount}
+                      {deletedSeatsCount || 0}
                     </p>
                     <p className="text-xs text-muted-foreground font-medium">
                       Deleted Seats
@@ -651,10 +638,12 @@ export default function RoomDetailModal({
                       </Button>
                       <Button
                         onClick={handleCreateSeats}
-                        disabled={loading || selectedSeats.length === 0}
+                        disabled={loading || (selectedSeats?.length || 0) === 0}
                         className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg shadow-green-500/25 transition-all duration-300 hover:scale-105"
-                        aria-label={`Create ${selectedSeats.length} new seat${
-                          selectedSeats.length !== 1 ? "s" : ""
+                        aria-label={`Create ${
+                          selectedSeats?.length || 0
+                        } new seat${
+                          (selectedSeats?.length || 0) !== 1 ? "s" : ""
                         }`}
                       >
                         {loading ? (
@@ -665,8 +654,8 @@ export default function RoomDetailModal({
                         ) : (
                           <>
                             <Save className="h-4 w-4 mr-2" aria-hidden="true" />
-                            Create {selectedSeats.length} Seat
-                            {selectedSeats.length !== 1 ? "s" : ""}
+                            Create {selectedSeats?.length || 0} Seat
+                            {(selectedSeats?.length || 0) !== 1 ? "s" : ""}
                           </>
                         )}
                       </Button>
@@ -1089,7 +1078,7 @@ export default function RoomDetailModal({
           {/* </Card> */}
 
           {/* Enhanced Summary */}
-          {selectedSeats.length > 0 && (
+          {(selectedSeats?.length || 0) > 0 && (
             <Card className="glass-effect border border-green-500/30 backdrop-blur-xl shadow-xl shadow-green-500/10 animate-slide-up">
               <CardHeader className="pb-3 bg-gradient-to-r from-green-500/10 via-transparent to-green-500/10">
                 <CardTitle className="text-lg flex items-center gap-2">
@@ -1104,7 +1093,7 @@ export default function RoomDetailModal({
                   <div className="text-center">
                     <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20 mb-2">
                       <p className="text-2xl font-bold text-green-400">
-                        {selectedSeats.length}
+                        {selectedSeats?.length || 0}
                       </p>
                     </div>
                     <p className="font-medium text-muted-foreground">
@@ -1114,7 +1103,8 @@ export default function RoomDetailModal({
                   <div className="text-center">
                     <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 mb-2">
                       <p className="text-2xl font-bold text-blue-400">
-                        {existingSeatsCount + selectedSeats.length}
+                        {(existingSeatsCount || 0) +
+                          (selectedSeats?.length || 0)}
                       </p>
                     </div>
                     <p className="font-medium text-muted-foreground">
@@ -1125,7 +1115,7 @@ export default function RoomDetailModal({
                     <p className="font-medium mb-2">Seat Types:</p>
                     <div className="space-y-1">
                       {seatTypes.map((type) => {
-                        const count = selectedSeats.filter(
+                        const count = (selectedSeats || []).filter(
                           (s) => s.type === type.id
                         ).length;
                         return (
@@ -1152,7 +1142,7 @@ export default function RoomDetailModal({
                     <p className="font-medium mb-2">Selected Positions:</p>
                     <div className="max-h-20 overflow-y-auto">
                       <p className="text-xs text-muted-foreground">
-                        {selectedSeats
+                        {(selectedSeats || [])
                           .map((s) => `${s.row}${s.col}`)
                           .join(", ")}
                       </p>

@@ -216,7 +216,7 @@ export const MovieGrid = memo(
                       alt={movie.name}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, (max-width: 1024px) 25vw, (max-width: 1280px) 20vw, 16vw"
-                      className={`object-cover group-hover:scale-105 transition-all duration-300 ${
+                      className={`object-cover transition-all duration-300 ${
                         movie.is_deleted ? "grayscale opacity-70" : ""
                       }`}
                       onLoadError={() => {
@@ -325,7 +325,7 @@ export const MovieGrid = memo(
               </div>
 
               {/* Enhanced Movie Info Section */}
-              <div className="p-3 space-y-2 relative z-10">
+              <div className="p-2 space-y-2 relative z-10">
                 {/* Movie Title */}
                 <h3
                   className={`font-semibold text-sm leading-tight line-clamp-2 group-hover:text-primary transition-colors duration-300 ${

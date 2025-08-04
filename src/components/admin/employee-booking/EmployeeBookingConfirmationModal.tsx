@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useEffect } from "react";
 import Image from "next/image";
 import {
   CheckCircle,
@@ -14,6 +14,7 @@ import {
   User,
   ShoppingBag,
 } from "lucide-react";
+import { printTwoVersions, BillPrintData } from "@/utils/printUtils";
 
 interface EmployeeBookingConfirmationModalProps {
   isOpen: boolean;
@@ -73,6 +74,73 @@ export function EmployeeBookingConfirmationModal({
   formatDate,
 }: EmployeeBookingConfirmationModalProps) {
   const printRef = useRef<HTMLDivElement>(null);
+
+  // Auto-print 2 versions of the bill when modal opens
+  useEffect(() => {
+    if (isOpen && cart && selectedSchedule && selectedMovie) {
+      // Extract tickets and products from cart
+      const tickets = cart.filter((item) => item.type === "ticket");
+      const products = cart.filter((item) => item.type === "product");
+
+      // Parse seat information
+      const seats = tickets.map((ticket) => {
+        const seatPart = ticket.name.split(" - ")[0];
+        const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/);
+        const seatRow = seatMatch ? seatMatch[1] : "N/A";
+        const seatColumn = seatMatch ? seatMatch[2] : "N/A";
+
+        return {
+          seatRow,
+          seatColumn,
+          audienceType: ticket.audience_type || "Standard",
+          price: ticket.price,
+        };
+      });
+
+      const billData: BillPrintData = {
+        orderId: `ORDER_${Date.now()}`,
+        totalPrice: formatCurrency(totalPrice),
+        paymentMethod:
+          selectedPaymentMethod === "1" ? "Cash" : "Online Payment",
+        customerId,
+        movieName: selectedMovie.name,
+        showTime: selectedSchedule.start_movie_time,
+        theater: `Room ${selectedSchedule.cinemaRoom.name || "Unknown"}`,
+        seats,
+        products:
+          products.length > 0
+            ? products.map((product) => ({
+                name: product.name,
+                quantity: product.quantity,
+                unitPrice: product.price,
+              }))
+            : undefined,
+        promotion: selectedPromotion
+          ? {
+              title: selectedPromotion.title,
+              discount:
+                typeof selectedPromotion.discount === "string"
+                  ? parseFloat(selectedPromotion.discount)
+                  : selectedPromotion.discount,
+            }
+          : undefined,
+        bookingDate: new Date().toISOString(),
+      };
+
+      // Trigger auto-print of 2 versions
+      printTwoVersions(billData);
+    }
+  }, [
+    isOpen,
+    cart,
+    selectedSchedule,
+    selectedMovie,
+    totalPrice,
+    customerId,
+    selectedPaymentMethod,
+    selectedPromotion,
+    formatCurrency,
+  ]);
 
   const handlePrint = () => {
     console.log({ cart, selectedSchedule, selectedMovie, totalPrice });
@@ -217,6 +285,69 @@ export function EmployeeBookingConfirmationModal({
               onClick={handlePrint}
               className="p-2 rounded-lg bg-gradient-to-r from-blue-500/20 to-blue-600/20 text-blue-400 hover:text-blue-300 hover:bg-blue-500/30 transition-all duration-200 border border-blue-500/30"
               title="Print Receipt"
+            >
+              <Printer className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => {
+                // Trigger auto-print again
+                if (cart && selectedSchedule && selectedMovie) {
+                  const tickets = cart.filter((item) => item.type === "ticket");
+                  const products = cart.filter(
+                    (item) => item.type === "product"
+                  );
+
+                  const seats = tickets.map((ticket) => {
+                    const seatPart = ticket.name.split(" - ")[0];
+                    const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/);
+                    const seatRow = seatMatch ? seatMatch[1] : "N/A";
+                    const seatColumn = seatMatch ? seatMatch[2] : "N/A";
+
+                    return {
+                      seatRow,
+                      seatColumn,
+                      audienceType: ticket.audience_type || "Standard",
+                      price: ticket.price,
+                    };
+                  });
+
+                  const billData: BillPrintData = {
+                    orderId: `ORDER_${Date.now()}`,
+                    totalPrice: formatCurrency(totalPrice),
+                    paymentMethod:
+                      selectedPaymentMethod === "1" ? "Cash" : "Online Payment",
+                    customerId,
+                    movieName: selectedMovie.name,
+                    showTime: selectedSchedule.start_movie_time,
+                    theater: `Room ${
+                      selectedSchedule.cinemaRoom.name || "Unknown"
+                    }`,
+                    seats,
+                    products:
+                      products.length > 0
+                        ? products.map((product) => ({
+                            name: product.name,
+                            quantity: product.quantity,
+                            unitPrice: product.price,
+                          }))
+                        : undefined,
+                    promotion: selectedPromotion
+                      ? {
+                          title: selectedPromotion.title,
+                          discount:
+                            typeof selectedPromotion.discount === "string"
+                              ? parseFloat(selectedPromotion.discount)
+                              : selectedPromotion.discount,
+                        }
+                      : undefined,
+                    bookingDate: new Date().toISOString(),
+                  };
+
+                  printTwoVersions(billData);
+                }
+              }}
+              className="p-2 rounded-lg bg-gradient-to-r from-green-500/20 to-green-600/20 text-green-400 hover:text-green-300 hover:bg-green-500/30 transition-all duration-200 border border-green-500/30"
+              title="Print 2 Versions"
             >
               <Printer className="w-5 h-5" />
             </button>
@@ -407,9 +538,16 @@ export function EmployeeBookingConfirmationModal({
                       </span>
                       <span className="font-bold text-green-400">
                         {selectedPromotion.title || "Discount"} (-
-                        {selectedPromotion.discount && selectedPromotion.promotionType?.type === "percentage" && `${selectedPromotion.discount}%`}
-                        {selectedPromotion.discount && selectedPromotion.promotionType?.type === "amount" && `${selectedPromotion.discount} VND`}
-                        {selectedPromotion.discount && !selectedPromotion.promotionType?.type && selectedPromotion.discount}
+                        {selectedPromotion.discount &&
+                          selectedPromotion.promotionType?.type ===
+                            "percentage" &&
+                          `${selectedPromotion.discount}%`}
+                        {selectedPromotion.discount &&
+                          selectedPromotion.promotionType?.type === "amount" &&
+                          `${selectedPromotion.discount} VND`}
+                        {selectedPromotion.discount &&
+                          !selectedPromotion.promotionType?.type &&
+                          selectedPromotion.discount}
                         )
                       </span>
                     </div>

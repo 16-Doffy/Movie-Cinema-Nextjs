@@ -40,14 +40,14 @@ export function useDashboard() {
     gcTime: 10 * 60 * 1000, // 10 minutes
   });
 
-  // Calculate growth percentages (mock for now, can be enhanced with historical data)
-  const calculateGrowth = (
-    current: number,
-    previous: number = current * 0.9
-  ) => {
-    if (previous === 0) return 0;
-    return ((current - previous) / previous) * 100;
-  };
+  // // Calculate growth percentages (mock for now, can be enhanced with historical data)
+  // const calculateGrowth = (
+  //   current: number,
+  //   previous: number = current * 0.9
+  // ) => {
+  //   if (previous === 0) return 0;
+  //   return ((current - previous) / previous) * 100;
+  // };
 
   // Format dashboard stats
   const dashboardStats = overviewData
@@ -57,13 +57,13 @@ export function useDashboard() {
           value: `${overviewData.summary.totalRevenue.toLocaleString(
             "vi-VN"
           )} đ`,
-          change: `${calculateGrowth(overviewData.summary.totalRevenue).toFixed(
-            1
-          )}%`,
-          changeType:
-            calculateGrowth(overviewData.summary.totalRevenue) >= 0
-              ? ("positive" as const)
-              : ("negative" as const),
+          // change: `${calculateGrowth(overviewData.summary.totalRevenue).toFixed(
+          //   1
+          // )}%`,
+          // changeType:
+          //   calculateGrowth(overviewData.summary.totalRevenue) >= 0
+          //     ? ("positive" as const)
+          //     : ("negative" as const),
           icon: "DollarSign",
           color: "from-emerald-500 to-emerald-600",
           bgColor: "from-emerald-50 to-emerald-100",
@@ -72,13 +72,13 @@ export function useDashboard() {
         {
           title: "Tickets Sold",
           value: overviewData.summary.ticketsSold.toLocaleString(),
-          change: `${calculateGrowth(overviewData.summary.ticketsSold).toFixed(
-            1
-          )}%`,
-          changeType:
-            calculateGrowth(overviewData.summary.ticketsSold) >= 0
-              ? ("positive" as const)
-              : ("negative" as const),
+          // change: `${calculateGrowth(overviewData.summary.ticketsSold).toFixed(
+          //   1
+          // )}%`,
+          // changeType:
+          //   calculateGrowth(overviewData.summary.ticketsSold) >= 0
+          //     ? ("positive" as const)
+          //     : ("negative" as const),
           icon: "Ticket",
           color: "from-blue-500 to-blue-600",
           bgColor: "from-blue-50 to-blue-100",
@@ -87,13 +87,13 @@ export function useDashboard() {
         {
           title: "Total Customers",
           value: overviewData.summary.totalCustomers.toLocaleString(),
-          change: `${calculateGrowth(
-            overviewData.summary.totalCustomers
-          ).toFixed(1)}%`,
-          changeType:
-            calculateGrowth(overviewData.summary.totalCustomers) >= 0
-              ? ("positive" as const)
-              : ("negative" as const),
+          // change: `${calculateGrowth(
+          //   overviewData.summary.totalCustomers
+          // ).toFixed(1)}%`,
+          // changeType:
+          //   calculateGrowth(overviewData.summary.totalCustomers) >= 0
+          //     ? ("positive" as const)
+          //     : ("negative" as const),
           icon: "Users",
           color: "from-green-500 to-green-600",
           bgColor: "from-green-50 to-green-100",
@@ -102,8 +102,8 @@ export function useDashboard() {
         {
           title: "Active Movies",
           value: overviewData.summary.activeMovies.toString(),
-          change: "+2",
-          changeType: "positive" as const,
+          // change: "+2",
+          // changeType: "positive" as const,
           icon: "Film",
           color: "from-purple-500 to-purple-600",
           bgColor: "from-purple-50 to-purple-100",
@@ -129,7 +129,6 @@ export function useDashboard() {
         description: `Orders: ${
           customer.totalOrders
         } | Spent: ${customer.totalSpent.toLocaleString("vi-VN")} VND`,
-        time: `${index + 2} hour${index > 0 ? "s" : ""} ago`,
         type: "customer" as const,
       })) || []),
   ];
@@ -139,7 +138,6 @@ export function useDashboard() {
     nowShowingMovies?.slice(0, 4).map((movie, index) => ({
       title: movie.name,
       thumbnail: movie.thumbnail,
-      bookings: Math.floor(Math.random() * 200) + 50, // Mock data for now
       duration: movie.duration,
       director: movie.director,
     })) || [];

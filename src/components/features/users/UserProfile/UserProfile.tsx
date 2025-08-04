@@ -3,6 +3,14 @@ import { User, Mail, Pencil, UserCircle, LogOut } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useAuth } from 'react-oidc-context';
 import Cookies from 'js-cookie';
+import { authApi } from '@/api';
+
+// Declare global window property
+declare global {
+  interface Window {
+    logoutUser: () => Promise<void>;
+  }
+}
 
 const UserProfile: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
@@ -349,14 +357,24 @@ const UserProfile: React.FC = () => {
       {/* Logout Button */}
       <div className="flex justify-center mt-6">
         <button
-          onClick={() => {
-            // Clear localStorage
-            localStorage.removeItem('accessToken');
-            localStorage.removeItem('userProfile');
-            localStorage.removeItem('user');
-            
-            // Redirect to login page
-            window.location.href = '/login';
+          onClick={async () => {
+            // Sử dụng global logout function nếu có
+            if (window.logoutUser) {
+              await window.logoutUser();
+            } else {
+              // Fallback nếu global function chưa có
+              sessionStorage.clear();
+              await authApi.logout();
+
+              const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
+              const logoutUri = "http://localhost:3000";
+              const cognitoDomain =
+                "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+
+              window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
+                logoutUri
+              )}`;
+            }
           }}
           className="inline-flex items-center space-x-2 bg-red-600/90 backdrop-blur-sm text-white hover:bg-red-700 px-6 py-3 rounded-xl transition-all duration-300 shadow-lg hover:shadow-red-500/25 border border-red-500/30 hover:border-red-500/50 text-sm sm:text-base"
         >

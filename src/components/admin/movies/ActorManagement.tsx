@@ -4,7 +4,6 @@ import { useEffect } from "react";
 import { Actor } from "@/api/modules/movies";
 import { useActorManagement } from "../../../hooks/features/useActorManagement";
 import {
-  ActorHeader,
   ActorFilters,
   ActorForm,
   ActorCard,
@@ -93,13 +92,7 @@ export function ActorManagement({
       </div>
 
       <div className="relative space-y-8">
-        {/* Header with Statistics */}
-        <ActorHeader stats={stats} onCreateClick={handleCreateClick} />
-
-        {/* Error Alert */}
         <ActorErrorAlert error={error} onDismiss={dismissError} />
-
-        {/* Filters Section */}
         <ActorFilters
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}

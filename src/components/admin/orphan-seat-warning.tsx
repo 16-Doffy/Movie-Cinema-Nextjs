@@ -1,6 +1,6 @@
 "use client";
 import React from "react";
-import { AlertTriangle, Lightbulb, Target, X } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface OrphanSeatWarningProps {

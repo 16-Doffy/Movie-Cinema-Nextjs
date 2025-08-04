@@ -4,7 +4,6 @@ import React, { useEffect } from "react";
 import { Genre } from "@/api/modules/movies";
 import { useGenreManagement } from "../../../hooks/features/useGenreManagement";
 import {
-  GenreHeader,
   GenreFilters,
   GenreForm,
   GenreCard,
@@ -93,7 +92,6 @@ export function GenreManagement({
 
       <div className="relative space-y-8">
         {/* Header */}
-        <GenreHeader stats={stats} onCreateClick={handleCreateClick} />
 
         {/* Error Alert */}
         <GenreErrorAlert error={error} onDismiss={dismissError} />

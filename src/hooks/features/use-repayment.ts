@@ -20,12 +20,12 @@ export function useRepayment() {
         // Redirect to payment gateway
         window.location.href = response.payUrl;
       } else {
-        toast.success('Thanh toán thành công!');
+        toast.success('Payment successful!');
         onSuccess?.();
       }
     } catch (error) {
       console.error('Repayment failed:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Thanh toán thất bại. Vui lòng thử lại.';
+      const errorMessage = error instanceof Error ? error.message : 'Payment failed. Please try again.';
       toast.error(errorMessage);
       onError?.(errorMessage);
     } finally {

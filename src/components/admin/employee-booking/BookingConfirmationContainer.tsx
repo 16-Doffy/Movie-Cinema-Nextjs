@@ -50,16 +50,9 @@ export const BookingConfirmationContainer = (
     fetchRooms();
   }, []);
 
-  // Helper function to get cinema room name
-  const getCinemaRoomName = (roomId: number): string => {
-    const room = cinemaRoomMap[roomId];
-    return room?.cinema_room_name || `Room ${roomId}`;
-  };
-
   return (
     <PaymentConfirmation
       {...props}
-      getCinemaRoomName={getCinemaRoomName}
       onPayment={(customerId, paymentMethodId) =>
         props.onPayment(customerId, paymentMethodId, props.selectedPromotion)
       }

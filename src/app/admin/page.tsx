@@ -4,7 +4,6 @@ import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
-  TrendingUp,
   TrendingDown,
   Eye,
   Star,
@@ -121,7 +120,7 @@ function StatCard({ stat, index }: { stat: any; index: number }) {
             <div className="absolute inset-0 bg-white/20 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <span className="relative text-3xl">{getIcon(stat.icon)}</span>
           </div>
-          <div className="flex items-center space-x-2 text-sm">
+          {/* <div className="flex items-center space-x-2 text-sm">
             <div
               className={`p-1 rounded-lg ${
                 stat.changeType === "positive"
@@ -144,7 +143,7 @@ function StatCard({ stat, index }: { stat: any; index: number }) {
             >
               {stat.change}
             </span>
-          </div>
+          </div> */}
         </div>
 
         <div className="space-y-3">
@@ -279,7 +278,6 @@ function QuickActionsSection() {
       color: "from-red-500 to-red-600",
       bgColor: "from-red-50 to-red-100",
     },
-
   ];
 
   return (
@@ -342,9 +340,6 @@ function ActivityItem({ activity, index }: { activity: any; index: number }) {
         <p className="text-sm text-muted-foreground leading-relaxed">
           {activity.description}
         </p>
-        <p className="text-xs text-muted-foreground mt-2 font-medium">
-          {activity.time}
-        </p>
       </div>
     </div>
   );
@@ -401,19 +396,14 @@ function MovieItem({ movie, index }: { movie: any; index: number }) {
           <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
         </div>
       </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-bold text-foreground truncate group-hover:text-primary transition-colors duration-300">
+      <div className="flex-1 min-w-0 flex flex-col justify-center ">
+        <p className="text-2xl font-bold text-left text-foreground truncate group-hover:text-primary transition-colors duration-300">
           {movie.title}
         </p>
-        <p className="text-sm text-muted-foreground">
-          {movie.director} • {movie.duration}min
+        <p className="text-base text-muted-foreground">{movie.director}</p>
+        <p className="text-sm font-semibold text-right text-muted-foreground">
+          {movie.duration}min
         </p>
-      </div>
-      <div className="text-right">
-        <div className="px-3 py-1 rounded-lg bg-primary/10 border border-primary/30">
-          <p className="text-sm font-bold text-primary">{movie.bookings}</p>
-          <p className="text-xs text-muted-foreground">bookings</p>
-        </div>
       </div>
     </div>
   );

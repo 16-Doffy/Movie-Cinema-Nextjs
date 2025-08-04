@@ -12,23 +12,22 @@ const Showtime = ({ movieId }: ShowtimeProps) => {
   const availableDates = Array.from({ length: 5 }, (_, i) => {
     const date = new Date();
     date.setDate(date.getDate() + i);
-    return date.toISOString().split("T")[0]; //convert day to iso form/ tách T là ptu đầu tiên là ngày
-    //2023-06-24T00:00:00.000Z
+    return date.toISOString().split("T")[0]; 
   });
 
   const availableTimes = ["10:00", "14:00", "18:00", "21:00"];
 
   const handleBooking = () => {
     if (!selectedDate && !selectedTime) {
-      alert("Vui lòng chọn ngày và giờ chiếu");
+      alert("Please select date and showtime");
       return;
     }
     if (!selectedDate) {
-      alert("Vui lòng chọn ngày chiếu");
+      alert("Please select show date");
       return;
     }
     if (!selectedTime) {
-      alert("Vui lòng chọn giờ chiếu");
+      alert("Please select showtime");
       return;
     }
     
@@ -37,7 +36,7 @@ const Showtime = ({ movieId }: ShowtimeProps) => {
 
   return (
     <div className={styles.container}>
-      <h2 className={styles.title}>Lịch Chiếu Phim</h2>
+      <h2 className={styles.title}>Movie Showtimes</h2>
 
       <div className={styles.cinemaInfo}>
         <h3 className={styles.title}>Galaxy TixCiné Cinema</h3>
@@ -51,7 +50,7 @@ const Showtime = ({ movieId }: ShowtimeProps) => {
               }`}
               onClick={() => setSelectedDate((prev) => (prev === date ? "" : date))}
             >
-              {new Date(date).toLocaleDateString("vi-VN", {
+              {new Date(date).toLocaleDateString("en-US", {
                 day: "2-digit",
                 month: "2-digit",
                 year: "numeric"
@@ -80,7 +79,7 @@ const Showtime = ({ movieId }: ShowtimeProps) => {
         className={styles.bookButton}
         onClick={handleBooking}
       >
-        <h1 className={styles.buttonTicket}>Đặt Vé Ngay</h1>
+        <h1 className={styles.buttonTicket}>Book Now</h1>
       </button>
     </div>
   );

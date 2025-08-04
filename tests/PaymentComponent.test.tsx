@@ -113,7 +113,6 @@ describe('PaymentConfirmationClient Component', () => {
     customerId: 'customer123',
     selectedPaymentMethod: '1',
     selectedPromotion: null,
-    getCinemaRoomName: jest.fn(() => 'Room A'),
     onBack: jest.fn(),
     onPayment: jest.fn(),
     onCustomerIdChange: jest.fn(),

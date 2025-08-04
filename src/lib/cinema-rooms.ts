@@ -49,26 +49,7 @@ export async function getCinemaRooms(): Promise<CinemaRoom[]> {
   }
 }
 
-/**
- * Get cinema room name by ID
- */
-export async function getCinemaRoomName(roomId: number): Promise<string> {
-  try {
-    const rooms = await getCinemaRooms();
-    
-    // Validate that rooms is an array before using find
-    if (!Array.isArray(rooms)) {
-      console.error("❌ getCinemaRooms returned non-array for room name lookup:", rooms);
-      return `Room ${roomId}`;
-    }
-    
-    const room = rooms.find(r => r.id === roomId);
-    return room?.cinema_room_name || `Room ${roomId}`;
-  } catch (error) {
-    console.error("Error getting cinema room name:", error);
-    return `Room ${roomId}`;
-  }
-}
+
 
 /**
  * Get full cinema room by ID

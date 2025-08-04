@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, Clock, MapPin } from "lucide-react";
 
 import { format } from "date-fns";
-import { vi } from "date-fns/locale/vi";
+import { enUS } from "date-fns/locale/en-US";
 
 interface MovieScheduleContainerProps {
   movies: any[];
@@ -47,7 +47,7 @@ export function MovieScheduleContainer({
     <div className="space-y-6">
       {/* Movie Selection */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-white">Chọn Phim</h2>
+        <h2 className="text-2xl font-bold text-white">Select Movie</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {movies.map((movie) => (
             <Card
@@ -62,7 +62,7 @@ export function MovieScheduleContainer({
               <CardContent className="p-4">
                 <div className="aspect-[2/3] bg-gray-700 rounded-lg mb-3"></div>
                 <h3 className="font-semibold text-white mb-2">{movie.name}</h3>
-                <p className="text-gray-400 text-sm">{movie.duration} phút</p>
+                <p className="text-gray-400 text-sm">{movie.duration} minutes</p>
               </CardContent>
             </Card>
           ))}
@@ -72,7 +72,7 @@ export function MovieScheduleContainer({
       {/* Date Selection */}
       {selectedMovie && (
         <div className="space-y-4">
-          <h3 className="text-xl font-semibold text-white">Chọn Ngày</h3>
+          <h3 className="text-xl font-semibold text-white">Select Date</h3>
           <div className="flex flex-wrap gap-2">
             {availableDates.map((date) => (
               <Button
@@ -82,7 +82,7 @@ export function MovieScheduleContainer({
                 className="text-sm"
               >
                 <Calendar className="w-4 h-4 mr-2" />
-                {format(new Date(date), "dd/MM/yyyy", { locale: vi })}
+                {format(new Date(date), "MM/dd/yyyy", { locale: enUS })}
               </Button>
             ))}
           </div>
@@ -92,11 +92,11 @@ export function MovieScheduleContainer({
       {/* Schedule Selection */}
       {selectedMovie && selectedDateState && (
         <div className="space-y-4">
-          <h3 className="text-xl font-semibold text-white">Chọn Suất Chiếu</h3>
+          <h3 className="text-xl font-semibold text-white">Select Showtime</h3>
           {schedules.loading ? (
             <div className="text-center py-8">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white mx-auto"></div>
-              <p className="text-gray-400 mt-2">Đang tải suất chiếu...</p>
+              <p className="text-gray-400 mt-2">Loading showtimes...</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -119,7 +119,7 @@ export function MovieScheduleContainer({
                     </div>
                     <div className="flex items-center text-gray-400 text-sm">
                       <MapPin className="w-4 h-4 mr-1" />
-                      {schedule.cinemaRoom?.name || "Phòng chiếu"}
+                      {schedule.cinemaRoom?.name || "Cinema Hall"}
                     </div>
                   </CardContent>
                 </Card>
@@ -133,7 +133,7 @@ export function MovieScheduleContainer({
       {canProceed && (
         <div className="flex justify-end">
           <Button onClick={onNext} className="px-8 py-2">
-            Tiếp tục
+            Continue
           </Button>
         </div>
       )}

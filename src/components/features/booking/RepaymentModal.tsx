@@ -65,7 +65,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
       setOrderDetails(response);
     } catch (error) {
       console.error('Failed to fetch order details:', error);
-      toast.error('Không thể tải thông tin đơn hàng');
+      toast.error('Unable to load order information');
       // Set fallback data
       setOrderDetails({
         schedule_id: order.schedule_id || order.schedule?.id,
@@ -84,7 +84,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
 
   const handleRepayment = async () => {
     if (!selectedPaymentMethod || !order) {
-      toast.error('Vui lòng chọn phương thức thanh toán');
+      toast.error('Please select a payment method');
       return;
     }
 
@@ -104,7 +104,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
       
       if (!scheduleId) {
         console.error('Schedule ID not found in any source');
-        toast.error('Thiếu thông tin lịch chiếu. Vui lòng thử lại.');
+        toast.error('Missing showtime information. Please try again.');
         return;
       }
 
@@ -132,17 +132,17 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
 
       // Validate order data before sending
       if (!orderData.schedule_id || isNaN(orderData.schedule_id)) {
-        toast.error('Thông tin lịch chiếu không hợp lệ');
+        toast.error('Invalid showtime information');
         return;
       }
 
       if (!orderData.payment_method_id || isNaN(orderData.payment_method_id)) {
-        toast.error('Vui lòng chọn phương thức thanh toán');
+        toast.error('Please select a payment method');
         return;
       }
 
       if (!orderData.total_prices || parseFloat(orderData.total_prices) <= 0) {
-        toast.error('Thông tin giá không hợp lệ');
+        toast.error('Invalid price information');
         return;
       }
 
@@ -152,13 +152,13 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
         // Redirect to payment gateway
         window.location.href = response.payUrl;
       } else {
-        toast.success('Thanh toán thành công!');
+        toast.success('Payment successful!');
         onSuccess();
         onClose();
       }
     } catch (error) {
       console.error('Repayment failed:', error);
-      toast.error('Thanh toán thất bại. Vui lòng thử lại.');
+      toast.error('Payment failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -188,7 +188,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-white bg-gradient-to-r from-white to-red-100 bg-clip-text text-transparent">
-                    Thanh toán lại
+                    Repayment
                   </h2>
                   <p className="text-xs text-red-200">Complete your payment</p>
                 </div>
@@ -209,7 +209,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
               <div className="w-12 h-12 border-4 border-red-500/20 border-t-red-500 rounded-full animate-spin"></div>
               <div className="absolute inset-0 w-12 h-12 border-4 border-red-600/20 border-t-red-600 rounded-full animate-spin animation-delay-150"></div>
             </div>
-            <span className="ml-4 text-white/70 font-medium">Đang tải thông tin...</span>
+            <span className="ml-4 text-white/70 font-medium">Loading information...</span>
           </div>
         ) : (
           <>
@@ -224,32 +224,32 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-                    Thông tin đơn hàng
+                    Order Information
                   </h3>
                   <p className="text-xs text-blue-300">Order details</p>
                 </div>
               </div>
               <div className="space-y-3">
                 <div className="flex justify-between items-center py-2 border-b border-white/10">
-                  <span className="text-white/70 font-medium">Phim:</span>
+                  <span className="text-white/70 font-medium">Movie:</span>
                   <span className="font-semibold text-white">{order?.movieName || 'Unknown'}</span>
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-white/10">
-                  <span className="text-white/70 font-medium">Ngày:</span>
+                  <span className="text-white/70 font-medium">Date:</span>
                   <span className="font-semibold text-white">{order?.date}</span>
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-white/10">
-                  <span className="text-white/70 font-medium">Giờ:</span>
+                  <span className="text-white/70 font-medium">Time:</span>
                   <span className="font-semibold text-white">{order?.startTime} - {order?.endTime}</span>
                 </div>
                 <div className="flex justify-between items-center py-2">
-                  <span className="text-white/70 font-medium">Tổng tiền:</span>
+                  <span className="text-white/70 font-medium">Total Amount:</span>
                   <span className="text-2xl font-bold text-red-400">${order?.price}</span>
                 </div>
                 {orderDetails && (
                   <>
                     <div className="flex justify-between items-center py-2 border-b border-white/10">
-                      <span className="text-white/70 font-medium">Ghế:</span>
+                      <span className="text-white/70 font-medium">Seats:</span>
                       <span className="font-semibold text-white">
                         {orderDetails?.orderDetails?.map((detail: any) => 
                           `${detail.seat.seat_row}${detail.seat.seat_column}`
@@ -258,7 +258,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                     </div>
                     {orderDetails.orderExtras && orderDetails.orderExtras.length > 0 && (
                       <div className="flex justify-between items-center py-2">
-                        <span className="text-white/70 font-medium">Đồ ăn:</span>
+                        <span className="text-white/70 font-medium">Food:</span>
                         <span className="font-semibold text-white">
                           {orderDetails.orderExtras.map((extra: any) => 
                             `${extra.product.name} (x${extra.quantity})`
@@ -282,7 +282,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 </div>
                 <div>
                   <h3 className="text-lg font-bold text-white bg-gradient-to-r from-white to-green-200 bg-clip-text text-transparent">
-                    Chọn phương thức thanh toán
+                    Select Payment Method
                   </h3>
                   <p className="text-xs text-green-300">Select payment method</p>
                 </div>
@@ -292,9 +292,9 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                   <div className="p-6 border-2 border-dashed border-red-500/30 rounded-xl bg-black/40 backdrop-blur-sm">
                     <div className="flex items-center justify-center space-x-3">
                       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-red-500"></div>
-                      <span className="text-white/70 font-medium">Đang tải phương thức thanh toán...</span>
+                      <span className="text-white/70 font-medium">Loading payment methods...</span>
                     </div>
-                    <div className="text-xs text-white/50 mt-2 text-center">Đang fetch từ API...</div>
+                    <div className="text-xs text-white/50 mt-2 text-center">Fetching from API...</div>
                   </div>
                 ) : paymentMethods.length > 0 ? (
                   paymentMethods.map((method) => (
@@ -322,7 +322,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 ) : (
                   <div className="p-6 border-2 border-dashed border-red-500/30 rounded-xl bg-black/40 backdrop-blur-sm">
                     <div className="text-center">
-                      <div className="text-white/60 font-medium mb-2">Không có phương thức thanh toán</div>
+                      <div className="text-white/60 font-medium mb-2">No payment methods available</div>
                       <div className="text-xs text-white/40">Payment methods count: {paymentMethods.length}</div>
                     </div>
                   </div>
@@ -341,9 +341,9 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 </div>
                 <div className="text-sm">
                   <p className="font-bold mb-1 text-yellow-300 bg-gradient-to-r from-yellow-300 to-orange-300 bg-clip-text text-transparent">
-                    Lưu ý quan trọng:
+                    Important Notice:
                   </p>
-                  <p className="text-yellow-200">Đơn hàng này đang ở trạng thái "pending". Việc thanh toán lại sẽ tạo một đơn hàng mới với thông tin tương tự.</p>
+                  <p className="text-yellow-200">This order is currently in "pending" status. Repayment will create a new order with similar information.</p>
                 </div>
               </div>
             </div>
@@ -355,7 +355,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 className="flex-1 px-6 py-3 border-2 border-gray-600 rounded-xl text-white hover:bg-gray-700 hover:border-gray-500 transition-all duration-300 font-semibold shadow-lg hover:shadow-xl hover:scale-105 group"
               >
                 <div className="flex items-center justify-center">
-                  <span className="group-hover:scale-110 transition-transform">Hủy</span>
+                  <span className="group-hover:scale-110 transition-transform">Cancel</span>
                 </div>
               </button>
               <button
@@ -366,12 +366,12 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 {isLoading ? (
                   <div className="flex items-center justify-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
-                    <span>Đang xử lý...</span>
+                    <span>Processing...</span>
                   </div>
                 ) : (
                   <div className="flex items-center justify-center">
                     <CreditCard className="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" />
-                    <span className="group-hover:scale-110 transition-transform">Thanh toán</span>
+                    <span className="group-hover:scale-110 transition-transform">Pay</span>
                   </div>
                 )}
               </button>
