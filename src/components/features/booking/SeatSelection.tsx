@@ -135,7 +135,7 @@ const getSeatTypeStyle = (seatType?: any) => {
 function getSeatColor(status: string) {
   switch (status) {
     case "selected": return "#2563eb"; // Blue for selected seats
-    case "held": return "#d97706"; // Orange for held by others
+    case "held": return "#d97706"; // Orange for held by others (including reserved/pending)
     case "occupied": return "#ef4444"; // Red for sold seats
     default: return "#22c55e"; // Green for available
   }
@@ -169,6 +169,12 @@ export function SeatSelection({
     if (seat.status === 'occupied' || seat.is_occupied) {
       console.log('Seat', seat.id, 'is occupied');
       return 'occupied';
+    }
+    
+    // Kiểm tra reserved - ghế có đơn pending (ưu tiên cao)
+    if (seat.status === 'reserved') {
+      console.log('Seat', seat.id, 'is reserved (pending order)');
+      return 'held'; // Treat reserved as held by others
     }
     
     // Kiểm tra selected - ghế user đã chọn (ưu tiên cao nhất)
@@ -317,6 +323,7 @@ export function SeatSelection({
                               onSeatClick(seat);
                             }}
                             title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VND)${
+                              seat.status === 'reserved' ? ' (Pending order - reserved)' :
                               seatStatus === 'held' ? ' (Held by others)' : 
                               userHeldSeats?.includes(seat.id) ? ' (Your seat)' : ''
                             }`}
