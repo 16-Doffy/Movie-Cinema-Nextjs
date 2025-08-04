@@ -223,7 +223,7 @@ export default function MobileComboPage() {
   const categoryOrder = actualCategories.length > 0 ? actualCategories : ["Other"];
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black text-white overflow-x-hidden w-full">
       {/* Header */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
@@ -365,37 +365,41 @@ export default function MobileComboPage() {
       </div>
 
       {/* Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 p-4">
-        <div className="relative">
+      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 p-4 z-30">
+        <div className="relative max-w-[100vw] mx-auto">
           {/* Dark Card Panel */}
-          <div className="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-2xl">
+          <div className="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-2xl w-full">
             <div className="flex items-center justify-between">
-              <div className="flex-1 space-y-2">
+              <div className="flex-1 space-y-2 overflow-x-hidden">
                 {/* Seats Total */}
-                <div className="flex justify-between text-sm">
+                <div className="flex justify-between text-sm overflow-hidden">
                   <span className="text-gray-400">Seats:</span>
-                  <span className="text-white">{calculateSeatsTotal().toLocaleString()} ₫</span>
+                  <span className="text-white truncate">{calculateSeatsTotal().toLocaleString()} ₫</span>
                 </div>
                 
                 {/* Combos Total */}
                 {Object.keys(selectedCombos).length > 0 && (
-                  <div className="flex justify-between text-sm">
+                  <div className="flex justify-between text-sm overflow-hidden">
                     <span className="text-gray-400">Products:</span>
-                    <span className="text-white">{calculateCombosTotal().toLocaleString()} ₫</span>
+                    <span className="text-white truncate">{calculateCombosTotal().toLocaleString()} ₫</span>
                   </div>
                 )}
                 
                 {/* Total */}
-                <div className="flex justify-between text-lg font-bold border-t border-gray-700 pt-2">
+                <div className="flex justify-between text-lg font-bold border-t border-gray-700 pt-2 overflow-hidden">
                   <span className="text-white">Total:</span>
-                  <span className="text-red-400">{calculateTotal().toLocaleString()} ₫</span>
+                  <span className="text-red-400 truncate">{calculateTotal().toLocaleString()} ₫</span>
                 </div>
               </div>
               
               {/* Continue Button */}
               <div className="relative ml-4">
                 <button
-                  onClick={handleContinueToPayment}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    handleContinueToPayment();
+                  }}
                   className={`w-20 h-12 rounded-lg font-bold text-white transition-all duration-300 z-10 relative ${
                     selectedSeats.length > 0
                       ? 'bg-red-600 shadow-lg shadow-red-500/50 hover:bg-red-700 hover:scale-105'

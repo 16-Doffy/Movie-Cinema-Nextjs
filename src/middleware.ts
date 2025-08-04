@@ -24,9 +24,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Redirect mobile users to mobile version for booking routes only
+  // Redirect mobile users to mobile version ONLY for booking-related routes
   if (isMobile) {
-    // Only redirect booking-related routes to mobile
+    // For booking routes only - No home page redirection
     if (pathname === '/booking') {
       url.pathname = '/mobile/movies';
       return NextResponse.redirect(url);
@@ -42,6 +42,16 @@ export function middleware(request: NextRequest) {
       const scheduleId = url.searchParams.get('scheduleId');
       if (scheduleId) {
         url.pathname = `/mobile/seats/${scheduleId}`;
+        return NextResponse.redirect(url);
+      }
+    }
+    
+    // For payment route (only when related to booking)
+    else if (pathname === '/payment') {
+      const scheduleId = url.searchParams.get('scheduleId');
+      if (scheduleId) {
+        url.pathname = `/mobile/payment`;
+        // Keep the query parameters
         return NextResponse.redirect(url);
       }
     }

@@ -18,9 +18,11 @@ const fontSans = FontSans({
 
 export const viewport: Viewport = {
   width: "device-width",
-  initialScale: 1,
-  maximumScale: 5,
+  initialScale: 1.0,
+  maximumScale: 5.0,
+  minimumScale: 1.0,
   userScalable: true,
+  viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
@@ -292,7 +294,10 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta 
+          name="viewport" 
+          content="width=device-width, initial-scale=1.0, maximum-scale=5.0, minimum-scale=1.0, viewport-fit=cover" 
+        />
         <meta name="theme-color" content="#000000" />
         <meta name="description" content="TixCiné - Premium Movie Experience" />
 
@@ -437,7 +442,7 @@ export default function RootLayout({
       </head>
       <body
         className={cn(
-          "min-h-screen font-sans antialiased bg-background text-foreground relative overflow-x-hidden",
+          "min-h-screen font-sans antialiased bg-background text-foreground relative overflow-x-hidden max-w-[100vw]",
           fontSans.variable
         )}
         suppressHydrationWarning

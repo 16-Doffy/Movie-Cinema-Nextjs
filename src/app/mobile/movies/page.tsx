@@ -253,7 +253,7 @@ export default function MobileMoviesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-black overflow-x-hidden mobile-container">
       {/* Header */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
@@ -276,23 +276,25 @@ export default function MobileMoviesPage() {
 
       {/* Movie Carousel */}
       <div className="pt-16 pb-6">
-        <div className="relative w-full max-w-4xl mx-auto">
-          {/* Navigation Arrows */}
-          <button
-            onClick={goToPrevious}
-            disabled={currentIndex === 0 || isTransitioning}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed backdrop-blur-sm shadow-lg"
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
-          
-          <button
-            onClick={goToNext}
-            disabled={currentIndex === displayMovies.length - 1 || isTransitioning}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-30 w-12 h-12 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed backdrop-blur-sm shadow-lg"
-          >
-            <ChevronRight className="h-6 w-6" />
-          </button>
+        <div className="relative w-full max-w-4xl mx-auto h-[550px]">
+          {/* Navigation Arrows - Positioned relative to carousel */}
+          <div className="absolute inset-0 z-30 flex items-center justify-between pointer-events-none">
+            <button
+              onClick={goToPrevious}
+              disabled={currentIndex === 0 || isTransitioning}
+              className="ml-4 pointer-events-auto w-12 h-12 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed backdrop-blur-sm shadow-lg"
+            >
+              <ChevronLeft className="h-6 w-6" />
+            </button>
+            
+            <button
+              onClick={goToNext}
+              disabled={currentIndex === displayMovies.length - 1 || isTransitioning}
+              className="mr-4 pointer-events-auto w-12 h-12 bg-black/60 hover:bg-black/80 text-white rounded-full flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed backdrop-blur-sm shadow-lg"
+            >
+              <ChevronRight className="h-6 w-6" />
+            </button>
+          </div>
 
           {/* Carousel Container - Fixed positioning */}
           <div className="overflow-hidden">
