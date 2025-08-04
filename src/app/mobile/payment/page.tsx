@@ -10,6 +10,7 @@ import { seatsApi } from "@/api/modules/seats";
 import { ordersApi } from "@/api/modules/orders";
 import { PAYMENT_METHODS } from "@/api/modules/orders";
 import Image from "next/image";
+import Cookies from "js-cookie";
 
 // Round up to nearest step (e.g., 1000)
 const roundUpToNearest = (value: number, step: number = 1000): number => {
@@ -42,6 +43,16 @@ function MobilePaymentPageContent() {
   const [processingPayment, setProcessingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userPoints, setUserPoints] = useState<number>(0);
+
+  // Check authentication
+  useEffect(() => {
+    const token = Cookies.get("accessToken");
+    if (!token) {
+      console.log("🔐 No token found, redirecting to login");
+      router.push("/login-required");
+      return;
+    }
+  }, [router]);
 
   useEffect(() => {
     // Prevent accidental navigation
@@ -399,8 +410,8 @@ function MobilePaymentPageContent() {
           return;
         }
         
-        // For cash payments, redirect to booking result page
-        const resultUrl = `/booking/result?status=success&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`;
+        // For cash payments, redirect to mobile result page
+        const resultUrl = `/mobile/result?status=success&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`;
         
         // Set flag to allow navigation to result page
         window.isNavigatingToPaymentGateway = true;
@@ -411,9 +422,9 @@ function MobilePaymentPageContent() {
       console.error("❌ Payment error:", error);
       const errorMessage = error.message || "Payment failed. Please try again.";
       
-      // Redirect to booking result page with error
+      // Redirect to mobile result page with error
       const encodedError = encodeURIComponent(errorMessage);
-      const errorUrl = `/booking/result?status=failure&message=${encodedError}`;
+      const errorUrl = `/mobile/result?status=failure&message=${encodedError}`;
       router.push(errorUrl);
     } finally {
       setProcessingPayment(false);

@@ -13,12 +13,13 @@ export function middleware(request: NextRequest) {
   const url = request.nextUrl.clone();
   const { pathname } = url;
 
-  // Skip middleware for API routes, static files, and mobile routes
+  // Skip middleware for API routes, static files, mobile routes, and result pages
   if (
     pathname.startsWith('/api') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/static') ||
     pathname.startsWith('/mobile') ||
+    pathname.startsWith('/booking/result') || // Skip result pages
     pathname.includes('.') // Skip files with extensions (.js, .css, etc.)
   ) {
     return NextResponse.next();

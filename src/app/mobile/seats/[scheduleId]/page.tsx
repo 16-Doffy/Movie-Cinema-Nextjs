@@ -1,15 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, ShoppingBag, Info, Users } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Users, Ticket, Star, Heart, Crown, Clock as ClockIcon, Info, ShoppingBag } from "lucide-react";
+import { movieApi } from "@/api/modules/movies";
 import { schedulesApi } from "@/api/modules/schedules";
 import { seatsApi } from "@/api/modules/seats";
 import { useSocket } from "@/hooks/features/use-socket";
-// import { SeatSelection } from "@/components/admin/employee-booking/SeatSelection";
+import { SeatSelection } from "@/components/admin/employee-booking/SeatSelection";
 // import { SeatLegend } from "@/components/admin/employee-booking/server/SeatLegend";
 import { SeatIcon } from "@/components/admin/employee-booking/SeatIcon";
 import { socketService } from "@/lib/socket";
+import Cookies from "js-cookie";
 
 export default function MobileSeatsPage() {
   const params = useParams();
@@ -27,6 +29,16 @@ export default function MobileSeatsPage() {
   
   // Socket for real-time seat updates
   const { socketConnected, setupSeatListeners } = useSocket();
+
+  // Check authentication
+  useEffect(() => {
+    const token = Cookies.get("accessToken");
+    if (!token) {
+      console.log("🔐 No token found, redirecting to login");
+      router.push("/login-required");
+      return;
+    }
+  }, [router]);
 
   useEffect(() => {
     const fetchData = async () => {

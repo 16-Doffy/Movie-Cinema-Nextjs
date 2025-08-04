@@ -94,7 +94,7 @@ function BookingResultPageContent() {
             console.log("🔐 Found token in URL, setting cookie");
             Cookies.set("accessToken", urlToken, { path: "/" });
           } else {
-            router.push("/login");
+            router.push("/login-required");
             return;
           }
         }
@@ -136,11 +136,11 @@ function BookingResultPageContent() {
         return;
       }
       
-      // Redirect based on role
+      // Redirect based on role - avoid infinite loop by going directly to home
       if (isAdmin || isEmployee) {
         router.push("/admin/employee-booking");
       } else {
-        router.push("/booking");
+        router.push("/"); // Go to home instead of /booking to avoid middleware redirect
       }
     }
   }, [searchParams, router, isAdmin, isEmployee]);
