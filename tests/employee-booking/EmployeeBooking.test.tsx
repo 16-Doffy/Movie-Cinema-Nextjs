@@ -472,7 +472,6 @@ describe('Employee Booking Features', () => {
       availableDates: ['2024-01-01', '2024-01-02'],
       selectedMovie: null,
       selectedSchedule: null,
-      getCinemaRoomName: jest.fn().mockReturnValue('Room 1'),
       onDateSelection: jest.fn(),
       onMovieSelect: jest.fn(),
       onScheduleSelect: jest.fn(),
