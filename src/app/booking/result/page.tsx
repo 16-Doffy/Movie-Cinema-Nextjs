@@ -16,6 +16,7 @@ import BackButton from "@/components/common/BackButton";
 import { Button } from "@/components/ui/button";
 import { getOrderByOrderId } from "@/api/modules/order";
 import { useUserRole } from "@/hooks/use-user-role";
+import Cookies from "js-cookie";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,16 @@ function BookingResultPageContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Debug authentication state
+    console.log("🔐 Debug Authentication State:");
+    console.log("All Cookies:", document.cookie);
+    console.log("Access Token:", Cookies.get("accessToken"));
+    console.log("Refresh Token:", Cookies.get("refreshToken"));
+    console.log("User ID:", Cookies.get("userId"));
+    console.log("Role:", role);
+    console.log("Is Admin:", isAdmin);
+    console.log("Is Employee:", isEmployee);
+
     const status = searchParams.get("status") as
       | "success"
       | "failure"
@@ -71,6 +82,23 @@ function BookingResultPageContent() {
       });
 
       if (orderId && status === "success") {
+        // Check authentication before fetching order details
+        const token = Cookies.get("accessToken");
+        console.log("🔐 Token for API call:", token ? "Found" : "Not found");
+        
+        if (!token) {
+          console.log("⚠️ No token found in success case, redirecting to login");
+          // Try to get from URL params if available
+          const urlToken = searchParams.get("token");
+          if (urlToken) {
+            console.log("🔐 Found token in URL, setting cookie");
+            Cookies.set("accessToken", urlToken, { path: "/" });
+          } else {
+            router.push("/login");
+            return;
+          }
+        }
+        
         getOrderByOrderId(orderId)
           .then((order) => {
             if (order) {
@@ -98,6 +126,16 @@ function BookingResultPageContent() {
         setIsLoading(false);
       }
     } else {
+      // Check if user is authenticated
+      const token = Cookies.get("accessToken");
+      console.log("🔐 Token check:", token ? "Token exists" : "No token found");
+      
+      if (!token) {
+        console.log("⚠️ No token found, redirecting to login");
+        router.push("/login");
+        return;
+      }
+      
       // Redirect based on role
       if (isAdmin || isEmployee) {
         router.push("/admin/employee-booking");
