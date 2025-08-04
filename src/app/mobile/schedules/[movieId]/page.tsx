@@ -137,7 +137,7 @@ export default function MobileSchedulePage() {
   }
 
   return (
-    <div className="min-h-screen bg-black relative overflow-hidden">
+    <div className="min-h-screen bg-black relative overflow-hidden mobile-container">
       {/* Header */}
       <div className="fixed top-0 left-0 right-0 z-20 bg-black/60 backdrop-blur-md border-b border-red-500/20 p-4 flex items-center justify-between">
         <button

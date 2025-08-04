@@ -12,7 +12,7 @@ export default function MobileIndexPage() {
   }, [router]);
   
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center">
+    <div className="min-h-screen bg-black flex items-center justify-center overflow-x-hidden">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
         <p className="text-white">Redirecting to movies...</p>

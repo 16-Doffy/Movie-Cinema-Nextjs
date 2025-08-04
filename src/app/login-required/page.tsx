@@ -3,8 +3,9 @@
 import { useAuth } from "react-oidc-context";
 import { Button } from "@/components/ui/button";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Suspense } from "react";
 
-const LoginRequiredModal = () => {
+const LoginRequiredModalContent = () => {
   const auth = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -43,6 +44,24 @@ const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng n
         </div>
       </div>
     </div>
+  );
+};
+
+const LoginRequiredModal = () => {
+  return (
+    <Suspense fallback={
+      <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
+        <div className="relative max-w-md w-full mx-4 bg-black dark:bg-gray-800 rounded-lg p-6 shadow-2xl border-2 border-red-500">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-red-500 mx-auto mb-2"></div>
+            <p className="text-gray-600 dark:text-gray-300">Loading...</p>
+          </div>
+        </div>
+      </div>
+    }>
+      <LoginRequiredModalContent />
+    </Suspense>
   );
 };
 

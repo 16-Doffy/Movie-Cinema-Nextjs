@@ -9,7 +9,12 @@ import {
   Camera,
   Upload,
 } from "lucide-react";
-import { BrowserQRCodeReader } from "@zxing/library";
+let BrowserQRCodeReader: typeof import("@zxing/library").BrowserQRCodeReader | null = null;
+if (typeof window !== "undefined") {
+  import("@zxing/library").then(mod => {
+    BrowserQRCodeReader = mod.BrowserQRCodeReader;
+  });
+}
 import { useEffect } from "react";
 import { buildUrl, fetcher } from "@/api";
 
@@ -31,7 +36,7 @@ export function QRScanner({ onClose, onScanSuccess }: QRScannerProps) {
   const [scanMode, setScanMode] = useState<"camera" | "upload">("camera");
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const codeReader = useRef<BrowserQRCodeReader | null>(null);
+  const codeReader = useRef<any>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
 
