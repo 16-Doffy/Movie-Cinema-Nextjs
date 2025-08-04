@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   XCircle,
@@ -28,7 +28,7 @@ interface PaymentResultData {
   message?: string;
 }
 
-export default function BookingResultPage() {
+function BookingResultPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { role, isAdmin, isEmployee, isLoading: roleLoading } = useUserRole();
@@ -436,5 +436,20 @@ export default function BookingResultPage() {
         <p className="text-gray-400">Redirecting...</p>
       </div>
     </PageLayout>
+  );
+}
+
+export default function BookingResultPage() {
+  return (
+    <Suspense fallback={
+      <PageLayout>
+        <div className="w-full max-w-md mx-auto mt-8 text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-gray-400">Loading...</p>
+        </div>
+      </PageLayout>
+    }>
+      <BookingResultPageContent />
+    </Suspense>
   );
 }

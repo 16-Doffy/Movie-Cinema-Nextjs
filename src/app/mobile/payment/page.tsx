@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, Calendar, Clock, CreditCard, Ticket, Tag, ShoppingBag, Check, X, Star, Gift, DollarSign, CreditCard as VisaIcon } from "lucide-react";
 import { promotionsApi } from "@/api/modules/promotions";
@@ -22,7 +22,7 @@ declare global {
   }
 }
 
-export default function MobilePaymentPage() {
+function MobilePaymentPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const scheduleId = searchParams.get("scheduleId");
@@ -750,5 +750,20 @@ export default function MobilePaymentPage() {
         </button>
       </div>
     </div>
+  );
+}
+
+export default function MobilePaymentPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
+          <p className="text-white">Loading payment options...</p>
+        </div>
+      </div>
+    }>
+      <MobilePaymentPageContent />
+    </Suspense>
   );
 } 

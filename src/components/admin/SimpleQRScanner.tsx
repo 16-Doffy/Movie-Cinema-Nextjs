@@ -7,7 +7,12 @@ import {
   CheckCircle,
   AlertCircle,
 } from "lucide-react";
-import { BrowserQRCodeReader } from "@zxing/library";
+let BrowserQRCodeReader: typeof import("@zxing/library").BrowserQRCodeReader | null = null;
+if (typeof window !== "undefined") {
+  import("@zxing/library").then(mod => {
+    BrowserQRCodeReader = mod.BrowserQRCodeReader;
+  });
+}
 
 interface SimpleQRScannerProps {
   onClose: () => void;
@@ -24,7 +29,7 @@ export function SimpleQRScanner({
   const [scanMode, setScanMode] = useState<"camera" | "upload">("camera");
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const codeReader = useRef<BrowserQRCodeReader | null>(null);
+  const codeReader = useRef<any>(null);
   const [selectedDeviceId, setSelectedDeviceId] = useState<string>("");
   const [videoDevices, setVideoDevices] = useState<MediaDeviceInfo[]>([]);
 

@@ -1,6 +1,11 @@
 "use client";
 import { useRef } from "react";
-import * as htmlToImage from "html-to-image";
+let htmlToImage: typeof import("html-to-image") | null = null;
+if (typeof window !== "undefined") {
+  import("html-to-image").then(mod => {
+    htmlToImage = mod;
+  });
+}
 import { saveAs } from "file-saver";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,7 +39,7 @@ export function TicketInformation({
   const ticketRef = useRef<HTMLDivElement>(null);
 
   const handleDownload = async () => {
-    if (!ticketRef.current) return;
+    if (!ticketRef.current || !htmlToImage) return;
     if (buttonRef.current) {
       buttonRef.current.style.display = "none";
     }
