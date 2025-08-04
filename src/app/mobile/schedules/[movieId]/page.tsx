@@ -2,9 +2,12 @@
 
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, MapPin, Star, Info } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Users, Ticket, Star, Heart, Crown, Clock as ClockIcon, Info } from "lucide-react";
 import { movieApi } from "@/api/modules/movies";
 import { schedulesApi } from "@/api/modules/schedules";
+import { seatsApi } from "@/api/modules/seats";
+import { useSocket } from "@/hooks/features/use-socket";
+import Cookies from "js-cookie";
 
 export default function MobileSchedulePage() {
   const params = useParams();
@@ -18,6 +21,16 @@ export default function MobileSchedulePage() {
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [availableDates, setAvailableDates] = useState<string[]>([]);
   const [timeSlotsByDate, setTimeSlotsByDate] = useState<Record<string, any[]>>({});
+
+  // Check authentication
+  useEffect(() => {
+    const token = Cookies.get("accessToken");
+    if (!token) {
+      console.log("🔐 No token found, redirecting to login");
+      router.push("/login-required");
+      return;
+    }
+  }, [router]);
 
   useEffect(() => {
     const fetchData = async () => {

@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ShoppingBag, Plus, Minus } from "lucide-react";
 import { schedulesApi } from "@/api/modules/schedules";
 import { productsApi } from "@/api/modules/products";
+import Cookies from "js-cookie";
 
 // Add TypeScript declaration for window.isNavigatingToPayment
 declare global {
@@ -24,6 +25,16 @@ export default function MobileComboPage() {
   const [combos, setCombos] = useState<any[]>([]);
   const [selectedCombos, setSelectedCombos] = useState<Record<number, number>>({});
   const [error, setError] = useState<string | null>(null);
+
+  // Check authentication
+  useEffect(() => {
+    const token = Cookies.get("accessToken");
+    if (!token) {
+      console.log("🔐 No token found, redirecting to login");
+      router.push("/login-required");
+      return;
+    }
+  }, [router]);
 
   useEffect(() => {
     // Prevent accidental navigation

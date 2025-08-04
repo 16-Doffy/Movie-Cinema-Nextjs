@@ -7,6 +7,7 @@ import { movieApi } from "@/api/modules/movies";
 import { schedulesApi } from "@/api/modules/schedules";
 import { movieServerApi } from "@/api/modules/movies-server";
 import { seatsApi } from "@/api/modules/seats";
+import Cookies from "js-cookie";
 
 export default function MobileMoviesPage() {
   const router = useRouter();
@@ -18,6 +19,16 @@ export default function MobileMoviesPage() {
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchEnd, setTouchEnd] = useState<number | null>(null);
   const [movieSeatAvailability, setMovieSeatAvailability] = useState<Record<number, number>>({});
+
+  // Check authentication
+  useEffect(() => {
+    const token = Cookies.get("accessToken");
+    if (!token) {
+      console.log("🔐 No token found, redirecting to login");
+      router.push("/login-required");
+      return;
+    }
+  }, [router]);
 
   // Minimum swipe distance
   const minSwipeDistance = 50;
