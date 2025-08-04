@@ -10,16 +10,21 @@ import React, {
 import Cookies from "js-cookie";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
 import { useAuth } from "react-oidc-context";
+import { authApi } from "@/api";
 
-// Role constants - Must match backend Role enum
+declare global {
+  interface Window {
+    logoutUser: () => Promise<void>;
+  }
+}
+
 export const ROLES = {
   USER: 1,
   EMPLOYEE: 2,
-  STAFF: 2, // Same as employee
+  STAFF: 2,
   ADMIN: 3,
 } as const;
 
-// Permission types
 export type UserRole = "admin" | "employee" | "staff" | "user" | null;
 
 export interface AdminUser {
@@ -96,11 +101,7 @@ class AuthService {
 class PermissionService {
   static hasPermission(userRole: UserRole, requiredRole: UserRole): boolean {
     if (!userRole) return false;
-
-    // Admin has access to everything
     if (userRole === "admin") return true;
-
-    // Employee/staff can access employee-level permissions
     if (
       userRole === "employee" &&
       (requiredRole === "employee" || requiredRole === "staff")
@@ -110,8 +111,6 @@ class PermissionService {
 
     return false;
   }
-
-
 
   static canAccessDashboard(userRole: UserRole): boolean {
     return userRole === "admin";
@@ -123,6 +122,23 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const auth = useAuth();
+
+  // Set up global logout function
+  useEffect(() => {
+    window.logoutUser = async () => {
+      sessionStorage.clear();
+      await authApi.logout();
+
+      const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
+      const logoutUri = "http://localhost:3000";
+      const cognitoDomain =
+        "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
+
+      window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
+        logoutUri
+      )}`;
+    };
+  }, []);
 
   const checkAuth = useCallback(() => {
     setIsLoading(true);
@@ -156,7 +172,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
       const role = getRoleFromRoleId(role_id);
 
-      // Only allow admin and employee roles to access admin panel
       if (role_id === ROLES.ADMIN || role_id === ROLES.EMPLOYEE) {
         setUser({
           role_id,
@@ -185,7 +200,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [user?.role]
   );
 
-
   const canAccessDashboard = PermissionService.canAccessDashboard(
     user?.role || null
   );
@@ -195,24 +209,25 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setIsAuthenticated(false);
 
-    // OIDC logout: this will clear the OIDC context and redirect to homepage
-    await auth.signoutRedirect();
+    if (window.logoutUser) {
+      await window.logoutUser();
+    } else {
+      await auth.signoutRedirect();
+    }
   }, [auth]);
 
-  // Check auth when Cognito auth state changes
   useEffect(() => {
     if (!auth.isLoading) {
       checkAuth();
     }
   }, [auth.isLoading, auth.isAuthenticated, auth.user, checkAuth]);
 
-  // Periodic auth check
   useEffect(() => {
     const interval = setInterval(() => {
       if (!auth.isLoading) {
         checkAuth();
       }
-    }, 30000); // Check every 30 seconds
+    }, 30000);
 
     return () => clearInterval(interval);
   }, [auth.isLoading, checkAuth]);
