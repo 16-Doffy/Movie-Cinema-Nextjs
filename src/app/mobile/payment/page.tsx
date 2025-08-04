@@ -399,8 +399,8 @@ function MobilePaymentPageContent() {
           return;
         }
         
-        // For cash payments, redirect to mobile result page
-        const resultUrl = `/mobile/result?status=success&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`;
+        // For cash payments, redirect to booking result page
+        const resultUrl = `/booking/result?status=success&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`;
         
         // Set flag to allow navigation to result page
         window.isNavigatingToPaymentGateway = true;
@@ -411,9 +411,9 @@ function MobilePaymentPageContent() {
       console.error("❌ Payment error:", error);
       const errorMessage = error.message || "Payment failed. Please try again.";
       
-      // Redirect to mobile result page with error
+      // Redirect to booking result page with error
       const encodedError = encodeURIComponent(errorMessage);
-      const errorUrl = `/mobile/result?status=failure&message=${encodedError}`;
+      const errorUrl = `/booking/result?status=failure&message=${encodedError}`;
       router.push(errorUrl);
     } finally {
       setProcessingPayment(false);
