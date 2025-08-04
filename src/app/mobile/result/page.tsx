@@ -31,6 +31,9 @@ function MobileResultPageContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Check if we're in browser environment
+    if (typeof window === "undefined") return;
+
     // Debug authentication state
     console.log("🔐 Mobile Result - Debug Authentication State:");
     console.log("All Cookies:", document.cookie);
@@ -38,12 +41,48 @@ function MobileResultPageContent() {
     console.log("Refresh Token:", Cookies.get("refreshToken"));
     console.log("User ID:", Cookies.get("userId"));
 
-    const status = searchParams.get("status") as "success" | "failure" | "pending";
-    const orderId = searchParams.get("orderId");
-    const total = searchParams.get("total");
-    const paymentMethod = searchParams.get("paymentMethod");
-    const transactionId = searchParams.get("transactionId");
-    const message = searchParams.get("message");
+    // Safe parameter extraction with fallback
+    let status: string | null = null;
+    let orderId: string | null = null;
+    let total: string | null = null;
+    let paymentMethod: string | null = null;
+    let transactionId: string | null = null;
+    let message: string | null = null;
+
+    try {
+      if (searchParams) {
+        status = searchParams.get("status");
+        orderId = searchParams.get("orderId");
+        total = searchParams.get("total");
+        paymentMethod = searchParams.get("paymentMethod");
+        transactionId = searchParams.get("transactionId");
+        message = searchParams.get("message");
+      } else {
+        // Fallback to URLSearchParams for Vercel
+        const urlParams = new URLSearchParams(window.location.search);
+        status = urlParams.get("status");
+        orderId = urlParams.get("orderId");
+        total = urlParams.get("total");
+        paymentMethod = urlParams.get("paymentMethod");
+        transactionId = urlParams.get("transactionId");
+        message = urlParams.get("message");
+      }
+    } catch (error) {
+      console.error("Error parsing search params:", error);
+      // Final fallback
+      const urlParams = new URLSearchParams(window.location.search);
+      status = urlParams.get("status");
+      orderId = urlParams.get("orderId");
+      total = urlParams.get("total");
+      paymentMethod = urlParams.get("paymentMethod");
+      transactionId = urlParams.get("transactionId");
+      message = urlParams.get("message");
+    }
+
+    // Clean up status parameter (remove trailing spaces)
+    if (status) {
+      status = status.trim();
+    }
 
     console.log("🔍 Mobile Result - Debug URL Parameters:");
     console.log("Status:", status);
@@ -56,7 +95,7 @@ function MobileResultPageContent() {
 
     if (status) {
       setPaymentData({
-        status,
+        status: status as "success" | "failure" | "pending",
         orderId: orderId || undefined,
         total: total ? Number(total) : undefined,
         paymentMethod: paymentMethod || undefined,
@@ -70,6 +109,7 @@ function MobileResultPageContent() {
       return;
     }
 
+    console.log("✅ Setting loading to false for mobile");
     setIsLoading(false);
   }, [searchParams, router]);
 
@@ -142,6 +182,10 @@ function MobileResultPageContent() {
               <div className="w-24 h-24 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <CheckCircle className="h-12 w-12 text-green-500" />
               </div>
+            ) : paymentData.status === "pending" ? (
+              <div className="w-24 h-24 bg-yellow-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <RefreshCw className="h-12 w-12 text-yellow-500 animate-spin" />
+              </div>
             ) : (
               <div className="w-24 h-24 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
                 <XCircle className="h-12 w-12 text-red-500" />
@@ -152,11 +196,18 @@ function MobileResultPageContent() {
           {/* Result Message */}
           <div className="text-center mb-8">
             <h2 className="text-2xl font-bold text-white mb-2">
-              {paymentData.status === "success" ? "Payment Successful!" : "Payment Failed"}
+              {paymentData.status === "success" 
+                ? "Payment Successful!" 
+                : paymentData.status === "pending"
+                ? "Processing Payment"
+                : "Payment Failed"
+              }
             </h2>
             <p className="text-gray-400">
               {paymentData.status === "success" 
                 ? "Your booking has been confirmed. You will receive a confirmation email shortly."
+                : paymentData.status === "pending"
+                ? "Your transaction is being processed. Please wait a moment..."
                 : paymentData.message || "There was an issue processing your payment. Please try again."
               }
             </p>
@@ -190,12 +241,49 @@ function MobileResultPageContent() {
             </div>
           )}
 
+          {/* Pending Status Details */}
+          {paymentData.status === "pending" && (
+            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-6">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-yellow-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <h3 className="text-yellow-300 font-semibold mb-2">Note:</h3>
+                  <ul className="text-sm text-gray-300 space-y-1">
+                    <li>• Transaction may take a few minutes to complete</li>
+                    <li>• Please do not close the browser</li>
+                    <li>• Check email for final result</li>
+                    <li>• Contact support if waiting too long</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Failure Status Details */}
+          {paymentData.status === "failure" && (
+            <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-4 mb-6">
+              <div className="flex items-start gap-3">
+                <AlertTriangle className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
+                <div>
+                  <h3 className="text-red-300 font-semibold mb-2">Possible reasons:</h3>
+                  <ul className="text-sm text-gray-300 space-y-1">
+                    <li>• Incorrect card information</li>
+                    <li>• Insufficient account balance</li>
+                    <li>• Unstable network connection</li>
+                    <li>• Payment system temporarily faulty</li>
+                    <li>• Transaction canceled by user</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Action Buttons */}
           <div className="space-y-4">
             {paymentData.status === "success" && paymentData.orderId && (
               <button
                 onClick={handleViewTicket}
-                className="w-full bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors"
+                className="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors"
               >
                 View Ticket
               </button>
@@ -217,6 +305,26 @@ function MobileResultPageContent() {
               Go Home
             </button>
           </div>
+
+          {/* Additional Info */}
+          {paymentData.status === "success" && (
+            <div className="mt-6 p-4 bg-gray-800/30 rounded-lg border border-gray-700/30">
+              <p className="text-xs text-gray-400 text-center">
+                A confirmation email has been sent to your email address. Please check your inbox and spam folder.
+              </p>
+            </div>
+          )}
+
+          {paymentData.status === "failure" && (
+            <div className="mt-6 p-4 bg-gray-800/30 rounded-lg border border-gray-700/30">
+              <p className="text-xs text-gray-400 text-center">
+                If the problem persists, please contact customer support:
+                <br />
+                <span className="text-blue-400">support@cinema.com</span> or
+                <span className="text-blue-400"> 1900-1234</span>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -40,6 +40,9 @@ function BookingResultPageContent() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    // Check if we're in browser environment
+    if (typeof window === "undefined") return;
+
     // Debug authentication state
     console.log("🔐 Debug Authentication State:");
     console.log("All Cookies:", document.cookie);
@@ -50,16 +53,52 @@ function BookingResultPageContent() {
     console.log("Is Admin:", isAdmin);
     console.log("Is Employee:", isEmployee);
 
-    const status = searchParams.get("status") as
-      | "success"
-      | "failure"
-      | "pending";
-    const orderId = searchParams.get("orderId");
-    const total = searchParams.get("total");
-    const paymentMethod = searchParams.get("paymentMethod");
-    const transactionId = searchParams.get("transactionId");
-    const message = searchParams.get("message");
-    const isAdminParam = searchParams.get("isAdmin");
+    // Safe parameter extraction with fallback
+    let status: string | null = null;
+    let orderId: string | null = null;
+    let total: string | null = null;
+    let paymentMethod: string | null = null;
+    let transactionId: string | null = null;
+    let message: string | null = null;
+    let isAdminParam: string | null = null;
+
+    try {
+      if (searchParams) {
+        status = searchParams.get("status");
+        orderId = searchParams.get("orderId");
+        total = searchParams.get("total");
+        paymentMethod = searchParams.get("paymentMethod");
+        transactionId = searchParams.get("transactionId");
+        message = searchParams.get("message");
+        isAdminParam = searchParams.get("isAdmin");
+      } else {
+        // Fallback to URLSearchParams for Vercel
+        const urlParams = new URLSearchParams(window.location.search);
+        status = urlParams.get("status");
+        orderId = urlParams.get("orderId");
+        total = urlParams.get("total");
+        paymentMethod = urlParams.get("paymentMethod");
+        transactionId = urlParams.get("transactionId");
+        message = urlParams.get("message");
+        isAdminParam = urlParams.get("isAdmin");
+      }
+    } catch (error) {
+      console.error("Error parsing search params:", error);
+      // Final fallback
+      const urlParams = new URLSearchParams(window.location.search);
+      status = urlParams.get("status");
+      orderId = urlParams.get("orderId");
+      total = urlParams.get("total");
+      paymentMethod = urlParams.get("paymentMethod");
+      transactionId = urlParams.get("transactionId");
+      message = urlParams.get("message");
+      isAdminParam = urlParams.get("isAdmin");
+    }
+
+    // Clean up status parameter (remove trailing spaces)
+    if (status) {
+      status = status.trim();
+    }
 
     console.log("🔍 Debug URL Parameters:");
     console.log("Status:", status);
@@ -73,7 +112,7 @@ function BookingResultPageContent() {
 
     if (status) {
       setPaymentData({
-        status,
+        status: status as "success" | "failure" | "pending",
         orderId: orderId || undefined,
         total: total ? Number(total) : undefined,
         paymentMethod: paymentMethod || undefined,
@@ -89,7 +128,7 @@ function BookingResultPageContent() {
         if (!token) {
           console.log("⚠️ No token found in success case, redirecting to login");
           // Try to get from URL params if available
-          const urlToken = searchParams.get("token");
+          const urlToken = searchParams?.get("token") || new URLSearchParams(window.location.search).get("token");
           if (urlToken) {
             console.log("🔐 Found token in URL, setting cookie");
             Cookies.set("accessToken", urlToken, { path: "/" });
@@ -118,11 +157,22 @@ function BookingResultPageContent() {
           })
           .catch((error) => {
             console.error("Error fetching order details:", error);
+            // Set default order details if API fails
+            setOrderDetails({
+              ticketId: orderId,
+              movieName: "Movie information unavailable",
+              showTime: "Showtime information unavailable", 
+              theater: "Theater information unavailable",
+              seats: ["Seat information unavailable"],
+              price: paymentData?.total || 0,
+            });
           })
           .finally(() => {
             setIsLoading(false);
           });
       } else {
+        // For failure and pending cases, don't wait for API call
+        console.log("✅ Setting loading to false for non-success case");
         setIsLoading(false);
       }
     } else {
@@ -233,9 +283,9 @@ function BookingResultPageContent() {
 
         <div className="w-full max-w-md mx-auto mt-8">
           <div className="text-center mb-8">
-            <div className="relative inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-red-500/20 to-red-700/20 rounded-full mb-6">
-              <div className="absolute inset-0 bg-gradient-to-br from-red-500/10 to-red-700/10 rounded-full animate-ping"></div>
-              <CheckCircle className="h-12 w-12 text-red-400 relative z-10" />
+            <div className="relative inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-green-500/20 to-green-700/20 rounded-full mb-6">
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/10 to-green-700/10 rounded-full animate-ping"></div>
+              <CheckCircle className="h-12 w-12 text-green-400 relative z-10" />
             </div>
 
             <h1 className="text-3xl font-bold text-white mb-2 bg-gradient-to-r from-green-400 to-green-600 bg-clip-text text-transparent">
@@ -247,18 +297,18 @@ function BookingResultPageContent() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-r from-red-500/10 to-red-700/10 border border-red-500/30 rounded-xl p-6 mb-8">
+          <div className="bg-gradient-to-r from-green-500/10 to-green-700/10 border border-green-500/30 rounded-xl p-6 mb-8">
             <div className="flex items-start gap-3">
-              <CreditCard className="h-5 w-5 text-red-400 mt-0.5 flex-shrink-0" />
+              <CreditCard className="h-5 w-5 text-green-400 mt-0.5 flex-shrink-0" />
               <div className="flex-1">
-                <h3 className="text-red-300 font-semibold mb-3">
+                <h3 className="text-green-300 font-semibold mb-3">
                   Payment Details:
                 </h3>
                 <div className="space-y-2 text-sm">
                   {paymentData.paymentMethod && (
                     <div className="flex justify-between">
                       <span className="text-gray-300">Method:</span>
-                      <span className="text-black-300 font-medium">
+                      <span className="text-green-300 font-medium">
                         {paymentData.paymentMethod}
                       </span>
                     </div>
@@ -310,7 +360,7 @@ function BookingResultPageContent() {
           <div className="space-y-4">
             <Button
               onClick={handleViewTicket}
-              className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold py-3 transition-all duration-200 transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
+              className="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3 transition-all duration-200 transform hover:scale-[1.02] shadow-lg hover:shadow-xl"
             >
               <CheckCircle className="h-4 w-4 mr-2" />
               View Ticket Details
