@@ -362,7 +362,7 @@ function MobilePaymentPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black text-white overflow-x-hidden mobile-container">
       {/* Header with Back Button */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
@@ -679,41 +679,43 @@ function MobilePaymentPageContent() {
       </div>
 
       {/* Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-black/90 to-transparent">
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black via-black/90 to-transparent z-30">
         {/* Price Summary */}
-        <div className="mb-3 p-3 bg-black/30 rounded-lg border border-red-900/30">
-          <div className="flex justify-between mb-1">
+        <div className="mb-3 p-3 bg-black/30 rounded-lg border border-red-900/30 overflow-x-hidden">
+          <div className="flex justify-between mb-1 overflow-hidden">
             <span className="text-sm text-gray-400">Seats</span>
-            <span className="text-sm">{calculateSeatsSubtotal().toLocaleString()} ₫</span>
+            <span className="text-sm truncate">{calculateSeatsSubtotal().toLocaleString()} ₫</span>
           </div>
           
           {Object.keys(selectedCombos).length > 0 && (
-            <div className="flex justify-between mb-1">
+            <div className="flex justify-between mb-1 overflow-hidden">
               <span className="text-sm text-gray-400">Combos</span>
-              <span className="text-sm">{calculateCombosSubtotal().toLocaleString()} ₫</span>
+              <span className="text-sm truncate">{calculateCombosSubtotal().toLocaleString()} ₫</span>
             </div>
           )}
           
           {selectedPromotion && (
-            <div className="flex justify-between mb-1">
+            <div className="flex justify-between mb-1 overflow-hidden">
               <span className="text-sm text-gray-400">Discount ({selectedPromotion.discount}%)</span>
-              <span className="text-sm text-red-400">-{calculateDiscount().toLocaleString()} ₫</span>
+              <span className="text-sm text-red-400 truncate">-{calculateDiscount().toLocaleString()} ₫</span>
             </div>
           )}
           
-          <div className="flex justify-between font-bold mt-2 pt-2 border-t border-red-900/30">
+          <div className="flex justify-between font-bold pt-1 border-t border-red-900/30 overflow-hidden">
             <span>Total</span>
-            <span>{calculateTotal().toLocaleString()} ₫</span>
+            <span className="text-red-400 truncate">{calculateTotal().toLocaleString()} ₫</span>
           </div>
         </div>
         
+        {/* Error Message */}
         {error && (
           <div className="mb-3 p-2 bg-red-900/20 border border-red-800 rounded-lg text-center text-sm text-red-400">
             {error}
             {error.includes("seats") && (
               <div className="mt-2 space-y-2">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.stopPropagation();
                     setError(null);
                     router.push(`/mobile/seats/${schedule.id}`);
                   }}
@@ -727,25 +729,27 @@ function MobilePaymentPageContent() {
           </div>
         )}
         
+        {/* Payment Button */}
         <button
-          onClick={handlePayment}
-          disabled={!selectedPaymentMethod || processingPayment}
-          className={`w-full py-4 rounded-xl text-white font-semibold transition-all duration-300 flex items-center justify-center ${
-            selectedPaymentMethod && !processingPayment
-              ? 'bg-gradient-to-r from-red-600 to-red-800 shadow-lg shadow-red-500/30'
-              : 'bg-gray-700/50 text-gray-400'
+          onClick={(e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            handlePayment();
+          }}
+          disabled={processingPayment || !selectedPaymentMethod || selectedSeats.length === 0}
+          className={`w-full rounded-lg py-4 font-bold text-center relative overflow-hidden ${
+            processingPayment || !selectedPaymentMethod || selectedSeats.length === 0
+              ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+              : 'bg-gradient-to-r from-red-600 to-red-500 text-white hover:from-red-700 hover:to-red-600'
           }`}
         >
           {processingPayment ? (
-            <>
+            <div className="flex items-center justify-center">
               <div className="animate-spin rounded-full h-5 w-5 border-2 border-t-transparent border-white mr-2"></div>
               Processing...
-            </>
+            </div>
           ) : (
-            <>
-              <CreditCard className="h-5 w-5 mr-2" />
-              Pay {calculateTotal().toLocaleString()} ₫
-            </>
+            <>Pay {calculateTotal().toLocaleString()} ₫</>
           )}
         </button>
       </div>

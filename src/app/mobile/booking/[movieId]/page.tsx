@@ -425,7 +425,7 @@ export default function MobileBookingPage() {
   const rowKeys = Object.keys(seatsByRows).sort();
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black text-white overflow-x-hidden w-full">
       {/* Header with Back Button */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button

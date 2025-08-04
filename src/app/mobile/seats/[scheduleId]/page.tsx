@@ -423,7 +423,7 @@ export default function MobileSeatsPage() {
   });
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black text-white overflow-x-hidden mobile-container">
       {/* Header with Back Button */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
@@ -586,38 +586,38 @@ export default function MobileSeatsPage() {
       </div>
 
       {/* Bottom Booking Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 p-4">
-        <div className="relative">
+      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 p-4 z-30">
+        <div className="relative max-w-[100vw] mx-auto">
           {/* Dark Card Panel */}
-          <div className="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-2xl">
+          <div className="bg-gray-800 rounded-2xl p-4 border border-gray-700 shadow-2xl w-full">
             <div className="flex items-center justify-between">
-              <div className="flex-1 space-y-3">
+              <div className="flex-1 space-y-3 overflow-x-hidden">
                 {/* Date & Time */}
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center">
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <div className="min-w-8 w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <Calendar className="h-4 w-4 text-white" />
                   </div>
-                  <span className="text-sm text-white font-medium">
+                  <span className="text-sm text-white font-medium truncate">
                     {formatDate(schedule.start_movie_time)} • {formatTime(schedule.start_movie_time)}
                   </span>
                 </div>
                 
                 {/* Section & Seats */}
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <div className="min-w-8 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <ShoppingBag className="h-4 w-4 text-white" />
                   </div>
-                  <span className="text-sm text-white font-medium">
+                  <span className="text-sm text-white font-medium truncate">
                     {schedule.cinemaRoom?.name} • {selectedSeats.map(s => `${s.row}${s.column}`).join(', ') || 'No seats selected'}
                   </span>
                 </div>
                 
                 {/* Total Price */}
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
+                <div className="flex items-center gap-3 overflow-hidden">
+                  <div className="min-w-8 w-8 h-8 bg-green-600 rounded-full flex items-center justify-center flex-shrink-0">
                     <ShoppingBag className="h-4 w-4 text-white" />
                   </div>
-                  <span className="text-sm font-bold text-white">
+                  <span className="text-sm font-bold text-white truncate">
                     Total: {selectedSeats.reduce((total, seat) => total + (seat.price || 0), 0).toLocaleString()} ₫
                   </span>
                 </div>
@@ -626,7 +626,11 @@ export default function MobileSeatsPage() {
               {/* Circular BUY Button */}
               <div className="relative ml-4">
                 <button
-                  onClick={handleAddToCart}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    handleAddToCart();
+                  }}
                   disabled={selectedSeats.length === 0 || processingSeats}
                   className={`w-16 h-16 rounded-full font-bold text-white transition-all duration-300 relative z-10 ${
                     selectedSeats.length > 0 && !processingSeats
@@ -645,8 +649,6 @@ export default function MobileSeatsPage() {
                   <div className="absolute inset-0 w-16 h-16 rounded-full bg-purple-400/30 blur-lg animate-pulse z-0"></div>
                 )}
               </div>
-              
-
             </div>
           </div>
         </div>
