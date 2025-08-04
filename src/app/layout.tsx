@@ -9,7 +9,7 @@ import AuthHandler from "./AuthHandler";
 import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
 import RedirectHandler from "@/components/features/search/RedirectHandler/RedirectHandler";
 import "@/utils/socketErrorSuppression";
-import { FrontendChatbotWidget } from "@/components/features/frontend-chatbot/FrontendChatbotWidget";
+// import { FrontendChatbotWidget } from "@/components/features/frontend-chatbot/FrontendChatbotWidget";
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -448,7 +448,7 @@ export default function RootLayout({
             <AuthHandler />
             <RedirectHandler />
             <ConditionalLayout>{children}</ConditionalLayout>
-            <FrontendChatbotWidget />
+            {/* <FrontendChatbotWidget /> */}
           </AuthProviderWrapper>
         </ReactQueryProvider>
         <Toaster />
