@@ -139,6 +139,8 @@ export interface User {
   name: string;
   avatar?: string;
   membershipType?: "basic" | "premium" | "vip";
+  role?: string;
+  isActive?: boolean;
   createdAt: Date;
 }
 

@@ -22,6 +22,23 @@ export interface UpdatePaymentMethodDto {
   is_active?: boolean;
 }
 
+export interface DailyOrderReport {
+  date: string;
+  total_orders: number;
+  total_revenue: number;
+  paymentMethod?: string;
+  totalOrders?: number;
+  totalFail?: number;
+  totalRevenue?: number;
+  payment_method_breakdown: {
+    method_name: string;
+    count: number;
+    revenue: number;
+  }[];
+}
+
+export type AllPaymentGatewayStatus = 'active' | 'inactive' | 'all';
+
 export const paymentMethodsApi = {
   async getAll(): Promise<PaymentMethodEntity[]> {
     try {
@@ -100,6 +117,41 @@ export const paymentMethodsApi = {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
       });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  async getAllStatus(): Promise<AllPaymentGatewayStatus[]> {
+    try {
+      return await fetcher(buildUrl('/payment-methods/status'));
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  async getDailyOrderReport(startDate?: string, endDate?: string): Promise<DailyOrderReport[]> {
+    try {
+      const params = new URLSearchParams();
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+      
+      return await fetcher(buildUrl(`/payment-methods/daily-report?${params.toString()}`));
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  async getDailyOrderReports(startDate?: string, endDate?: string): Promise<DailyOrderReport[]> {
+    try {
+      const params = new URLSearchParams();
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+      
+      return await fetcher(buildUrl(`/payment-methods/daily-reports?${params.toString()}`));
     } catch (error) {
       handleApiError(error);
       throw error;

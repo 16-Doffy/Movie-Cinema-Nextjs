@@ -10,6 +10,7 @@ export { useBookingFlow } from "./use-booking-flow";
 export { usePayment } from "./use-payment";
 export { useAdminMovies } from "./use-admin-movies";
 export { useAdminSchedules } from "./use-admin-schedules";
+export { useChatbot } from "./use-chatbot";
 
 export { useEmployeeBooking } from "./use-employee-booking";
 export { useOrderManagement } from "./useOrderManagement";
