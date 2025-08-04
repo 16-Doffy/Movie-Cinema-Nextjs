@@ -2,8 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   overviewApi,
   OverviewResponse,
-  AverageOrderValueResponse,
-  CustomerRetentionResponse,
+  CustomerRetention,
   PeakHoursAnalysis,
   MoviePerformance,
 } from "@/api/modules/overview";

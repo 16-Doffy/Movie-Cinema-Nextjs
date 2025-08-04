@@ -40,6 +40,10 @@ export function useEmployeeBooking(
     new Set()
   );
 
+  // Cash payment modal state
+  const [showCashSuccessModal, setShowCashSuccessModal] = useState(false);
+  const [cashOrderData, setCashOrderData] = useState<any>(null);
+
   // Confirmation modal state
   const [showConfirmationModal, setShowConfirmationModal] = useState(false);
   const [orderData, setOrderData] = useState<any>(null);
@@ -799,6 +803,12 @@ export function useEmployeeBooking(
     showConfirmationModal,
     orderData,
     setShowConfirmationModal,
+
+    // Cash payment modal state
+    showCashSuccessModal,
+    setShowCashSuccessModal,
+    cashOrderData,
+    setCashOrderData,
 
     // Actions
     handleSeatClick,

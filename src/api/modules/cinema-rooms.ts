@@ -230,6 +230,26 @@ export const cinemaRoomsApi = {
       throw error;
     }
   },
+
+  /**
+   * Hard delete một cinema room (xóa vĩnh viễn)
+   * @param id ID của cinema room cần xóa
+   * @returns Thông báo kết quả
+   */
+  hardDelete: async (id: number): Promise<{ message: string }> => {
+    try {
+      return await fetcher(
+        buildUrl(`/cinema-rooms/${id}/hard`),
+        {
+          method: "DELETE",
+        },
+        { auth: true }
+      );
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
 };
 
 export const seatsApi = {

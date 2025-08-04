@@ -232,7 +232,7 @@ export const OrderSummary = ({
   let promotionAmount = 0;
   let finalTotal = totalBeforePromotion;
   if (selectedPromotion && selectedPromotion.discount) {
-    const promotionDiscount = parseFloat(selectedPromotion.discount ?? "0");
+    const promotionDiscount = parseFloat(String(selectedPromotion.discount ?? "0"));
     const isPercentage = selectedPromotion.promotionType?.type === "percentage";
     promotionAmount = isPercentage
       ? Math.round(totalBeforePromotion * (promotionDiscount / 100))
