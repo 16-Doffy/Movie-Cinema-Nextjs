@@ -17,6 +17,10 @@ import {
 } from "lucide-react";
 import { userManagementApi, promotionsApi } from "@/api";
 import { Promotion } from "@/api/types";
+import {
+  validatePromotionForUse,
+  filterAvailablePromotions,
+} from "@/utils/promotionUtils";
 import { SimpleQRScanner } from "../SimpleQRScanner";
 import ReactDOM from "react-dom";
 
@@ -110,7 +114,9 @@ export function MemberBenefits({
         take: 50,
       });
 
-      setAvailablePromotions(response.data);
+      // Filter out promotions that are not currently available
+      const availablePromotions = filterAvailablePromotions(response.data);
+      setAvailablePromotions(availablePromotions);
     } catch (error) {
       console.error("Error fetching promotions:", error);
       setAvailablePromotions([]);
@@ -126,7 +132,23 @@ export function MemberBenefits({
       const promotion = availablePromotions.find(
         (p) => p.id.toString() === promotionId
       );
-      onPromotionSelect(promotion || null);
+
+      if (promotion) {
+        try {
+          validatePromotionForUse(promotion);
+          onPromotionSelect(promotion);
+        } catch (error) {
+          alert(
+            `Promotion validation failed: ${
+              error instanceof Error ? error.message : "Unknown error"
+            }`
+          );
+          // Reset to no promotion if validation fails
+          onPromotionSelect(null);
+        }
+      } else {
+        onPromotionSelect(null);
+      }
     }
   };
 
@@ -260,9 +282,15 @@ export function MemberBenefits({
                   {availablePromotions.map((promotion) => (
                     <option key={promotion.id} value={promotion.id.toString()}>
                       {promotion.title} - {promotion.exchange} pts required
-                      {promotion.discount && promotion.promotionType?.type === "percentage" && ` (${promotion.discount}% off)`}
-                      {promotion.discount && promotion.promotionType?.type === "amount" && ` (${promotion.discount} VND off)`}
-                      {promotion.discount && !promotion.promotionType?.type && ` (${promotion.discount} off)`}
+                      {promotion.discount &&
+                        promotion.promotionType?.type === "percentage" &&
+                        ` (${promotion.discount}% off)`}
+                      {promotion.discount &&
+                        promotion.promotionType?.type === "amount" &&
+                        ` (${promotion.discount} VND off)`}
+                      {promotion.discount &&
+                        !promotion.promotionType?.type &&
+                        ` (${promotion.discount} off)`}
                     </option>
                   ))}
                 </select>
@@ -284,21 +312,26 @@ export function MemberBenefits({
                           <span className="text-amber-200">
                             Points required: {selectedPromotion.exchange}
                           </span>
-                          {selectedPromotion.discount && selectedPromotion.promotionType?.type === "percentage" && (
-                            <span className="text-green-300 font-bold">
-                              {selectedPromotion.discount}% OFF
-                            </span>
-                          )}
-                          {selectedPromotion.discount && selectedPromotion.promotionType?.type === "amount" && (
-                            <span className="text-green-300 font-bold">
-                              {selectedPromotion.discount} VND OFF
-                            </span>
-                          )}
-                          {selectedPromotion.discount && !selectedPromotion.promotionType?.type && (
-                            <span className="text-green-300 font-bold">
-                              {selectedPromotion.discount} OFF
-                            </span>
-                          )}
+                          {selectedPromotion.discount &&
+                            selectedPromotion.promotionType?.type ===
+                              "percentage" && (
+                              <span className="text-green-300 font-bold">
+                                {selectedPromotion.discount}% OFF
+                              </span>
+                            )}
+                          {selectedPromotion.discount &&
+                            selectedPromotion.promotionType?.type ===
+                              "amount" && (
+                              <span className="text-green-300 font-bold">
+                                {selectedPromotion.discount} VND OFF
+                              </span>
+                            )}
+                          {selectedPromotion.discount &&
+                            !selectedPromotion.promotionType?.type && (
+                              <span className="text-green-300 font-bold">
+                                {selectedPromotion.discount} OFF
+                              </span>
+                            )}
                         </div>
                       </div>
                     </div>
