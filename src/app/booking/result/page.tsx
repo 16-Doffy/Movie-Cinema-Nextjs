@@ -43,40 +43,6 @@ function BookingResultPageContent() {
     // Check if we're in browser environment
     if (typeof window === "undefined") return;
 
-    // Restore authentication state if returning from payment gateway
-    const savedAuthState = localStorage.getItem("payment_auth_state");
-    if (savedAuthState) {
-      try {
-        const authState = JSON.parse(savedAuthState);
-        const now = Date.now();
-        const timeDiff = now - authState.timestamp;
-        
-        // Only restore if auth state is less than 30 minutes old
-        if (timeDiff < 30 * 60 * 1000) {
-          console.log("🔐 Restoring authentication state from payment gateway");
-          
-          if (authState.accessToken) {
-            Cookies.set("accessToken", authState.accessToken, { path: "/" });
-          }
-          if (authState.refreshToken) {
-            Cookies.set("refreshToken", authState.refreshToken, { path: "/" });
-          }
-          if (authState.userId) {
-            Cookies.set("userId", authState.userId, { path: "/" });
-          }
-          
-          // Clear the saved auth state after restoring
-          localStorage.removeItem("payment_auth_state");
-        } else {
-          console.log("⚠️ Saved auth state is too old, clearing");
-          localStorage.removeItem("payment_auth_state");
-        }
-      } catch (error) {
-        console.error("Error restoring auth state:", error);
-        localStorage.removeItem("payment_auth_state");
-      }
-    }
-
     // Debug authentication state
     console.log("🔐 Debug Authentication State:");
     console.log("All Cookies:", document.cookie);
