@@ -51,7 +51,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
     });
 
     if (order && isOpen) {
-      setCustomerId(order.user?.id || "");
+      setCustomerId(order.customer_id || "");
       setErrorMessage("");
 
       // Auto-confirm cash payment for repayment mode
@@ -114,9 +114,11 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
       const orderData: CreateOrderDto = {
         payment_method_id: parseInt(selectedPaymentMethod),
         total_prices: getTotalPrice(selectedPromotion).toString(),
-        promotion_id: selectedPromotion?.id || 1, // Use selected promotion or default to 1
+        promotion_id:
+          selectedPromotion?.id ||
+          (order.promotion?.id ? parseInt(order.promotion.id) : 1),
         schedule_id: order.schedule.id,
-        customer_id: customerId || order.user?.id || "", // Ensure it's not undefined
+        customer_id: customerId || order.customer_id || undefined,
         seats:
           order.orderDetails?.map((detail) => {
             // Validate that ticketType exists
@@ -171,10 +173,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           })),
       };
 
-      // Validate required fields before sending
-      if (!orderData.customer_id) {
-        throw new Error("Customer ID is required");
-      }
       if (!order.orderDetails || order.orderDetails.length === 0) {
         throw new Error("Order details not found");
       }
