@@ -2,19 +2,25 @@
 
 import { useAuth } from "react-oidc-context";
 import { Button } from "@/components/ui/button";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Suspense } from "react";
+import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
 const LoginRequiredModalContent = () => {
   const auth = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  
-  // Decode URI components for proper display
-const redirectUrl = sessionStorage.getItem('login_redirect') || '/booking';
-const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng nhập để đặt vé';
+  const [isLoading, setIsLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [redirectUrl, setRedirectUrl] = useState('');
+
+  useEffect(() => {
+    // Chỉ chạy trên client side
+    setRedirectUrl(sessionStorage.getItem('login_redirect') || '/booking');
+    setMessage(sessionStorage.getItem('login_message') || 'Bạn cần đăng nhập để đặt vé');
+    setIsLoading(false);
+  }, []);
 
   const handleSignIn = () => {
+    if (!auth) return;
     auth.signinRedirect({
       state: { returnTo: redirectUrl }
     });
@@ -23,6 +29,10 @@ const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng n
   const handleClose = () => {
     router.push('/');
   };
+
+  if (isLoading) {
+    return <div className="...">Loading...</div>;
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -46,23 +56,10 @@ const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng n
     </div>
   );
 };
-
-const LoginRequiredModal = () => {
+export default function LoginRequiredModal() {
   return (
-    <Suspense fallback={
-      <div className="fixed inset-0 z-50 flex items-center justify-center">
-        <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" />
-        <div className="relative max-w-md w-full mx-4 bg-black dark:bg-gray-800 rounded-lg p-6 shadow-2xl border-2 border-red-500">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-red-500 mx-auto mb-2"></div>
-            <p className="text-gray-600 dark:text-gray-300">Loading...</p>
-          </div>
-        </div>
-      </div>
-    }>
+    <Suspense fallback={<div>Loading...</div>}>
       <LoginRequiredModalContent />
     </Suspense>
   );
-};
-
-export default LoginRequiredModal;
+}

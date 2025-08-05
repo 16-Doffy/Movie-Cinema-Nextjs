@@ -150,7 +150,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
                       {movie.actors.slice(0, 6).map((actor) => (
                         <Link 
                           key={actor.id}
-                          href={`/actorwiki/${actor.id}/${slugify(actor.name)}`}
+                          href={`/actorwiki/${slugify(actor.name)}`}
                           className="px-3 py-1 bg-gradient-to-r from-blue-500/20 to-purple-500/20 text-blue-300 rounded-full text-xs border border-blue-500/40 hover:from-blue-500/30 hover:to-purple-500/30 hover:text-blue-200 hover:scale-105 transition-all duration-300 font-medium"
                         >
                           {actor.name}
@@ -171,7 +171,7 @@ const MovieDetail = ({ movieId, showCloseButton = false, onClose }: MovieDetailP
              {movie.content && (
                <div className="bg-gradient-to-r from-slate-800/40 to-slate-700/40 rounded-lg p-4 border border-slate-600/30 backdrop-blur-sm w-full">
                  <h4 className="text-cyan-400 font-semibold mb-3 text-base">📖 Movie description</h4>
-                 <div className="text-slate-200 text-sm leading-relaxed space-y-2 max-h-none overflow-visible columns-1 lg:columns-2 gap-6">
+                 <div className="text-slate-200 text-sm leading-relaxed space-y-2 max-h-none overflow-visible columns-1 lg:columns-1 gap-6">
                    {movie.content.split('\n').map((paragraph, index) => (
                      paragraph.trim() && (
                        <p key={index} className="text-justify leading-normal break-inside-avoid mb-2">

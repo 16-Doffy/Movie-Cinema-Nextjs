@@ -44,7 +44,7 @@ function SearchMovieCard({ movie, onModalChange }: { movie: MovieSearchResult; o
     if (!user) {
       // Lưu thông tin vào sessionStorage
       sessionStorage.setItem('login_redirect', redirectPath);
-      sessionStorage.setItem('login_message', 'Bạn cần đăng nhập để đặt vé');
+      sessionStorage.setItem('login_message', 'Please login to continue');
       window.location.href = '/login-required';
     } else {
       window.location.href = redirectPath;
