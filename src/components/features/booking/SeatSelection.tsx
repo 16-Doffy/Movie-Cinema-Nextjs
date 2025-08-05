@@ -170,13 +170,7 @@ export function SeatSelection({
       console.log('Seat', seat.id, 'is occupied');
       return 'occupied';
     }
-    
-    // Kiểm tra reserved - ghế có đơn pending (ưu tiên cao)
-    if (seat.status === 'reserved') {
-      console.log('Seat', seat.id, 'is reserved (pending order)');
-      return 'held'; // Treat reserved as held by others
-    }
-    
+        
     // Kiểm tra selected - ghế user đã chọn (ưu tiên cao nhất)
     if (selectedSeats.some(s => s.id === seat.id)) {
       console.log('Seat', seat.id, 'is selected - found in selectedSeats');
@@ -323,7 +317,6 @@ export function SeatSelection({
                               onSeatClick(seat);
                             }}
                             title={`${row}${seat.column} - ${seatTypeStyle.typeName} (${seatTypeStyle.price} VND)${
-                              seat.status === 'reserved' ? ' (Pending order - reserved)' :
                               seatStatus === 'held' ? ' (Held by others)' : 
                               userHeldSeats?.includes(seat.id) ? ' (Your seat)' : ''
                             }`}
