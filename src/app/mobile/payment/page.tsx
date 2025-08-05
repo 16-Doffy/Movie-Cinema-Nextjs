@@ -11,6 +11,7 @@ import { ordersApi } from "@/api/modules/orders";
 import { PAYMENT_METHODS } from "@/api/modules/orders";
 import Image from "next/image";
 import Cookies from "js-cookie";
+import { toast } from "react-hot-toast";
 
 // Round up to nearest step (e.g., 1000)
 const roundUpToNearest = (value: number, step: number = 1000): number => {
@@ -43,16 +44,7 @@ function MobilePaymentPageContent() {
   const [processingPayment, setProcessingPayment] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [userPoints, setUserPoints] = useState<number>(0);
-
-  // Check authentication
-  useEffect(() => {
-    const token = Cookies.get("accessToken");
-    if (!token) {
-      console.log("🔐 No token found, redirecting to login");
-      router.push("/login-required");
-      return;
-    }
-  }, [router]);
+  const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
     // Prevent accidental navigation
@@ -99,14 +91,49 @@ function MobilePaymentPageContent() {
       setSelectedCombos(parsedCombos);
     }
     
-    // Fetch payment methods, promotions, and combos
+    // Fetch payment methods, promotions, combos, and user profile
     const fetchData = async () => {
       try {
         setLoading(true);
+        
+        // Get access token
+        const accessToken = Cookies.get('accessToken');
+        if (!accessToken) {
+          setError("Please login to continue with payment");
+          setLoading(false);
+          return;
+        }
+
+        // Fetch user profile to get real points
+        const fetchUserProfile = async () => {
+          try {
+            const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
+              method: 'GET',
+              headers: {
+                'accept': '*/*',
+                'Authorization': `Bearer ${accessToken}`
+              }
+            });
+
+            if (!response.ok) {
+              throw new Error('Failed to fetch user profile');
+            }
+
+            const profileData = await response.json();
+            setUserProfile(profileData);
+            setUserPoints(profileData.score ?? 0);
+            console.log('User profile loaded:', profileData);
+          } catch (profileError) {
+            console.error("Error fetching user profile:", profileError);
+            setUserPoints(0); // Fallback to 0 points
+          }
+        };
+
         const [paymentMethodsData, promotionsData, allProductsData] = await Promise.all([
           paymentMethodsApi.getAll(),
           promotionsApi.getAllForUsers(),
-          productsApi.getAllUser()
+          productsApi.getAllUser(),
+          fetchUserProfile()
         ]);
         
         // Filter out cash payment methods for users
@@ -130,23 +157,27 @@ function MobilePaymentPageContent() {
           
           if (!isActiveAndInDateRange) return false;
           
-          // Check if promotion requires points and user has enough
-          if (promo.required_points && promo.required_points > 0) {
-            const userPoints = 1500; // Mock user points - in real app get from user profile
-            if (userPoints < promo.required_points) return false;
-          }
-          
-          // Note: Minimum order amount check will be done when displaying promotions
-          // to ensure real-time calculation based on current cart
+          // Note: Points requirement check will be done in isPromotionEligible function
+          // to ensure real-time calculation based on current user points
           
           return true;
         });
         
         console.log('Available promotions:', activePromotions.length, activePromotions);
-        setPromotions(activePromotions);
         
-        // Mock user points (in real app, get from user profile)
-        setUserPoints(1500);
+        // Debug: Log promotion details with point requirements
+        activePromotions.forEach((promo: any, index) => {
+          console.log(`Promotion ${index + 1}:`, {
+            id: promo.id,
+            title: promo.title,
+            required_points: promo.required_points,
+            exchange: promo.exchange,
+            userPoints: userPoints,
+            isEligible: isPromotionEligible(promo)
+          });
+        });
+        
+        setPromotions(activePromotions);
         
       } catch (error) {
         console.error("Error fetching data:", error);
@@ -158,6 +189,30 @@ function MobilePaymentPageContent() {
     
     fetchData();
   }, []);
+
+  // Update promotions eligibility when user points change
+  useEffect(() => {
+    if (promotions.length > 0) {
+      // Force re-render of eligible promotions when user points change
+      setPromotions([...promotions]);
+      
+      // Debug: Log current promotion status
+      console.log('Current user points:', userPoints);
+      console.log('All promotions with status:', getAllPromotionsWithStatus());
+    }
+  }, [userPoints]);
+
+  // Check if selected promotion is still valid when points or subtotal changes
+  useEffect(() => {
+    if (selectedPromotion) {
+      const isStillValid = isPromotionEligible(selectedPromotion);
+      if (!isStillValid) {
+        // Remove the promotion and show warning
+        setSelectedPromotion(null);
+        toast.error(`Promotion "${selectedPromotion.title}" is no longer valid and has been removed.`);
+      }
+    }
+  }, [userPoints, selectedSeats, selectedCombos, selectedPromotion]);
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
@@ -231,7 +286,13 @@ function MobilePaymentPageContent() {
       if (subtotal < promotion.minimum_order_amount) return false;
     }
     
-    // Check user points requirement
+    // Check user points requirement using real user points
+    // Also check if promotion has exchange points (even if required_points is 0 or null)
+    if (promotion.exchange && promotion.exchange > 0) {
+      if (userPoints < promotion.exchange) return false;
+    }
+    
+    // Additional check for required_points
     if (promotion.required_points && promotion.required_points > 0) {
       if (userPoints < promotion.required_points) return false;
     }
@@ -242,6 +303,29 @@ function MobilePaymentPageContent() {
   // Get eligible promotions for display
   const getEligiblePromotions = () => {
     return promotions.filter(isPromotionEligible);
+  };
+
+  // Get all promotions with eligibility status
+  const getAllPromotionsWithStatus = () => {
+    return promotions.map(promo => {
+      let pointsNeeded = 0;
+      
+      // Check exchange points first (this is the actual field used)
+      if (promo.exchange && promo.exchange > 0) {
+        pointsNeeded = promo.exchange;
+      }
+      // Check required_points as fallback
+      else if (promo.required_points && promo.required_points > 0) {
+        pointsNeeded = promo.required_points;
+      }
+      
+      return {
+        ...promo,
+        isEligible: isPromotionEligible(promo),
+        hasEnoughPoints: pointsNeeded === 0 || userPoints >= pointsNeeded,
+        pointsNeeded: pointsNeeded
+      };
+    });
   };
 
   const handleSelectPaymentMethod = (id: string) => {
@@ -303,14 +387,114 @@ function MobilePaymentPageContent() {
   };
 
   const handleSelectPromotion = (promotion: any) => {
+    console.log('Attempting to select promotion:', {
+      id: promotion.id,
+      title: promotion.title,
+      required_points: promotion.required_points,
+      exchange: promotion.exchange,
+      userPoints: userPoints
+    });
+    
+    // Check if user has enough points for this promotion
+    let pointsToExchange = 0;
+    
+    // Check required_points first
+    if (promotion.required_points && promotion.required_points > 0) {
+      pointsToExchange = promotion.required_points;
+    }
+    
+    // Check exchange points (this might be the actual field used)
+    if (promotion.exchange && promotion.exchange > 0) {
+      pointsToExchange = promotion.exchange;
+    }
+    
+    // If promotion requires points, validate user has enough
+    if (pointsToExchange > 0) {
+      if (userPoints < pointsToExchange) {
+        // Show error toast and don't select the promotion
+        const pointsNeeded = pointsToExchange - userPoints;
+        toast.error(`Insufficient points! You need ${pointsToExchange} points but only have ${userPoints} points. Need ${pointsNeeded} more points.`);
+        setError(`Insufficient points. You need ${pointsToExchange} points but only have ${userPoints} points. Need ${pointsNeeded} more points.`);
+        return;
+      }
+      
+      // If user has enough points, show confirmation for point exchange
+      const confirmExchange = window.confirm(
+        `This promotion requires ${pointsToExchange} points to exchange.\n\n` +
+        `Your current points: ${userPoints}\n` +
+        `Points after exchange: ${userPoints - pointsToExchange}\n\n` +
+        `Do you want to exchange ${pointsToExchange} points for this promotion?`
+      );
+      
+      if (!confirmExchange) {
+        toast("Promotion selection cancelled.", { icon: "ℹ️" });
+        return;
+      }
+    }
+    
+    // Check if order amount meets minimum requirement
+    const subtotal = calculateSubtotal();
+    if (promotion.minimum_order_amount && promotion.minimum_order_amount > 0) {
+      if (subtotal < promotion.minimum_order_amount) {
+        const needed = promotion.minimum_order_amount - subtotal;
+        toast.error(`Order amount too low! You need ${needed.toLocaleString()} ₫ more to use this promotion.`);
+        setError(`Order amount too low. You need ${needed.toLocaleString()} ₫ more to use this promotion.`);
+        return;
+      }
+    }
+    
+    // If all checks pass, select the promotion
     setSelectedPromotion(promotion);
     setShowPromotions(false);
+    setError(null); // Clear any previous errors
+    
+    // Show success toast with point exchange info if applicable
+    if (pointsToExchange > 0) {
+      toast.success(
+        `Promotion "${promotion.title}" applied successfully!\n` +
+        `${pointsToExchange} points will be exchanged.`,
+        { duration: 4000 }
+      );
+    } else {
+      toast.success(`Promotion "${promotion.title}" applied successfully!`);
+    }
   };
 
   const handlePayment = async () => {
     if (!selectedPaymentMethod) {
       setError("Please select a payment method");
       return;
+    }
+
+    // Final check for promotion eligibility before payment
+    if (selectedPromotion) {
+      let pointsToExchange = 0;
+      
+      // Check required_points first
+      if (selectedPromotion.required_points && selectedPromotion.required_points > 0) {
+        pointsToExchange = selectedPromotion.required_points;
+      }
+      
+      // Check exchange points (this might be the actual field used)
+      if (selectedPromotion.exchange && selectedPromotion.exchange > 0) {
+        pointsToExchange = selectedPromotion.exchange;
+      }
+      
+      if (pointsToExchange > 0 && userPoints < pointsToExchange) {
+        setError(`Insufficient points for promotion. You need ${pointsToExchange} points but only have ${userPoints} points.`);
+        setProcessingPayment(false);
+        return;
+      }
+      
+      const subtotal = calculateSubtotal();
+      if (selectedPromotion.minimum_order_amount && selectedPromotion.minimum_order_amount > 0) {
+        if (subtotal < selectedPromotion.minimum_order_amount) {
+          const needed = selectedPromotion.minimum_order_amount - subtotal;
+          setError(`Order amount too low for promotion. You need ${needed.toLocaleString()} ₫ more.`);
+          setProcessingPayment(false);
+          return;
+        }
+      }
     }
 
     try {
@@ -384,24 +568,23 @@ function MobilePaymentPageContent() {
         final_total: calculateTotal(),
         promotion_id: orderData.promotion_id,
         seats_count: orderData.seats.length,
-        products_count: orderData.products.length
+        products_count: orderData.products.length,
+        user_points: userPoints,
+        user_profile: userProfile?.username,
+        promotion_exchange_points: (() => {
+          if (selectedPromotion?.exchange && selectedPromotion.exchange > 0) return selectedPromotion.exchange;
+          if (selectedPromotion?.required_points && selectedPromotion.required_points > 0) return selectedPromotion.required_points;
+          return 0;
+        })(),
+        points_after_exchange: (() => {
+          const pointsToExchange = (selectedPromotion?.exchange && selectedPromotion.exchange > 0) ? selectedPromotion.exchange : 
+                                  (selectedPromotion?.required_points && selectedPromotion.required_points > 0) ? selectedPromotion.required_points : 0;
+          return userPoints - pointsToExchange;
+        })()
       });
 
       // Create order
       const response = await ordersApi.createOrder(orderData);
-      
-      // Store authentication state before redirect
-      const authToken = Cookies.get("accessToken");
-      const refreshToken = Cookies.get("refreshToken");
-      const userId = Cookies.get("userId");
-      
-      if (authToken) {
-        // Store auth data in localStorage for payment return
-        localStorage.setItem("payment_auth_token", authToken);
-        localStorage.setItem("payment_refresh_token", refreshToken || "");
-        localStorage.setItem("payment_user_id", userId || "");
-        localStorage.setItem("payment_return_url", `/mobile/result?status=success&orderId=${response.orderId}&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`);
-      }
       
       // Clear localStorage
       localStorage.removeItem("selectedSeats");
@@ -450,6 +633,27 @@ function MobilePaymentPageContent() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
           <p className="text-white">Loading payment options...</p>
+          <p className="text-gray-400 text-sm mt-2">Fetching user profile and promotions...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error && error.includes("login")) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-center">
+          <div className="text-red-500 mb-4">
+            <X className="h-16 w-16 mx-auto" />
+          </div>
+          <h2 className="text-xl font-bold text-white mb-2">Login Required</h2>
+          <p className="text-gray-400 mb-6">Please login to continue with payment</p>
+          <button 
+            onClick={() => router.push('/login')}
+            className="px-6 py-3 bg-red-600 text-white rounded-lg"
+          >
+            Login
+          </button>
         </div>
       </div>
     );
@@ -592,80 +796,178 @@ function MobilePaymentPageContent() {
               <Star className="h-4 w-4 text-yellow-400" />
               <span className="text-sm text-gray-300">Your Points:</span>
               <span className="text-yellow-400 font-bold">{userPoints.toLocaleString()}</span>
+              {/* {userProfile && (
+                <span className="text-xs text-gray-400">({userProfile.username})</span>
+              )} */}
             </div>
             <button 
               onClick={() => setShowPromotions(true)}
-              className="flex items-center gap-2 px-3 py-1 bg-red-600/20 border border-red-500/30 rounded-lg text-xs hover:bg-red-600/30 transition-colors"
+              className="flex items-center gap-2 px-3 py-1 bg-red-600/20 border border-red-500/30 rounded-lg text-xs hover:bg-red-600/30 transition-all duration-200 ease-out transform hover:scale-105 active:scale-95 hover:shadow-md"
             >
               <Gift className="h-3 w-3" />
               Apply Promotion
+              <span className="text-xs text-gray-300">
+                ({getEligiblePromotions().length} available)
+              </span>
             </button>
           </div>
         </div>
 
         {/* Promotions Modal */}
         {showPromotions && (
-          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-            <div className="bg-gray-800 rounded-xl p-6 w-full max-w-md max-h-[80vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
+            <div className="bg-gray-800 rounded-xl p-6 w-full max-w-md max-h-[80vh] overflow-y-auto animate-in slide-in-from-bottom-4 duration-300 ease-out">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-white">Available Promotions</h3>
                 <button 
-                  onClick={() => setShowPromotions(false)}
-                  className="text-gray-400 hover:text-white"
+                  onClick={() => {
+                    setShowPromotions(false);
+                    setError(null); // Clear error when closing modal
+                  }}
+                  className="text-gray-400 hover:text-white transition-all duration-200 ease-out transform hover:scale-110 active:scale-95"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
               
-              {getEligiblePromotions().length > 0 ? (
-                <div className="space-y-3">
-                  {getEligiblePromotions().map((promo) => (
-                    <button
-                      key={promo.id}
-                      onClick={() => handleSelectPromotion(promo)}
-                      className={`w-full flex items-center justify-between p-4 rounded-lg border transition-all ${
-                        selectedPromotion?.id === promo.id
-                          ? "border-red-500 bg-red-900/20"
-                          : "border-gray-600 bg-gray-700/30 hover:border-red-500/50"
-                      }`}
-                    >
-                      <div className="flex items-center">
-                        <div className="w-10 h-10 rounded-lg bg-red-600 flex items-center justify-center mr-3">
-                          <TrendingUp className="h-5 w-5 text-white" />
-                        </div>
-                        <div className="text-left">
-                          <h4 className="font-semibold text-white">{promo.title}</h4>
-                          <p className="text-sm text-gray-300 mb-2">{promo.description}</p>
-                          <div className="flex items-center justify-between">
-                            <span className="text-red-400 font-bold">
-                              {promo.promotionType?.type === "percentage" 
-                                ? `${parseFloat(String(promo.discount ?? "0")).toFixed(0)}% off`
-                                : `${parseFloat(String(promo.discount ?? "0")).toLocaleString()} ₫ off`
-                              }
-                            </span>
-                            {promo.required_points && (
-                              <span className="text-xs text-gray-400">
-                                {promo.required_points} points required
-                              </span>
+                            {promotions.length > 0 ? (
+                <div className="space-y-4">
+                  {/* Show eligible promotions first */}
+                  {getEligiblePromotions().length > 0 && (
+                    <>
+                      <div className="text-xs text-green-400 font-medium mb-3 px-1">Available Promotions ({getEligiblePromotions().length})</div>
+                      {getEligiblePromotions().map((promo) => {
+                        const isSelected = selectedPromotion?.id === promo.id;
+                        
+                        return (
+                                                  <button
+                          key={promo.id}
+                          onClick={() => handleSelectPromotion(promo)}
+                          className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.98] ${
+                            isSelected
+                              ? "border-red-500 bg-red-900/20 shadow-lg shadow-red-500/20"
+                              : "border-green-500 bg-green-900/20 hover:border-green-400 hover:shadow-lg hover:shadow-green-500/20"
+                          }`}
+                        >
+                          <div className="flex items-center">
+                            <div className="w-8 h-8 rounded-lg bg-green-600 flex items-center justify-center mr-3">
+                              <Check className="h-4 w-4 text-white" />
+                            </div>
+                                                          <div className="text-left flex-1">
+                                <h4 className="font-semibold text-white mb-1 text-sm">{promo.title}</h4>
+                                {promo.description && (
+                                  <p className="text-xs text-gray-300 mb-2">{promo.description}</p>
+                                )}
+                                                              <div className="flex items-center justify-between">
+                                  <span className="text-green-400 font-bold text-sm">
+                                    {promo.promotionType?.type === "percentage" 
+                                      ? `${parseFloat(String(promo.discount ?? "0")).toFixed(0)}% off`
+                                      : `${parseFloat(String(promo.discount ?? "0")).toLocaleString()} ₫ off`
+                                    }
+                                  </span>
+                                  
+                                  {(promo.required_points && promo.required_points > 0) || (promo.exchange && promo.exchange > 0) ? (
+                                    <span className="text-xs text-yellow-400 font-medium">
+                                      {(promo.exchange && promo.exchange > 0) ? promo.exchange : promo.required_points} pts
+                                    </span>
+                                  ) : null}
+                                </div>
+                              {promo.minimum_order_amount && (
+                                <div className="text-xs text-gray-400 mt-1.5 p-1.5 bg-gray-800/30 rounded border border-gray-700/50">
+                                  <div className="flex justify-between items-center">
+                                    <span>Min:</span>
+                                    <span className="font-medium">{promo.minimum_order_amount.toLocaleString()} ₫</span>
+                                  </div>
+                                </div>
+                              )}
+                              {(promo.required_points && promo.required_points > 0) || (promo.exchange && promo.exchange > 0) ? (
+                                <div className="text-xs text-gray-400 mt-2 p-1.5 bg-gray-800/30 rounded border border-gray-700/50">
+                                  <div className="flex justify-between items-center">
+                                    <span>Points:</span>
+                                    <span className="font-medium">{userPoints} → {(() => {
+                                      const pointsNeeded = (promo.exchange && promo.exchange > 0) ? promo.exchange : promo.required_points;
+                                      return userPoints - pointsNeeded;
+                                    })()}</span>
+                                  </div>
+                                </div>
+                              ) : null}
+                            </div>
+                          </div>
+                          
+                          {isSelected && (
+                            <Check className="h-4 w-4 text-green-500 animate-in zoom-in duration-200" />
+                          )}
+                        </button>
+                      );
+                    })}
+                    </>
+                  )}
+
+                  {/* Show ineligible promotions */}
+                  {getAllPromotionsWithStatus().filter(promo => !promo.isEligible).length > 0 && (
+                    <>
+                      <div className="text-xs text-red-400 font-medium mb-3 mt-4 px-1">Unavailable Promotions ({getAllPromotionsWithStatus().filter(promo => !promo.isEligible).length})</div>
+                      {getAllPromotionsWithStatus().filter(promo => !promo.isEligible).map((promo) => (
+                        <div
+                          key={promo.id}
+                          className="w-full flex items-center justify-between p-3 rounded-lg border border-gray-500 bg-gray-800/50 opacity-60 cursor-not-allowed transition-all duration-200 ease-out"
+                        >
+                          <div className="flex items-center">
+                            <div className="w-8 h-8 rounded-lg bg-gray-600 flex items-center justify-center mr-3">
+                              <X className="h-4 w-4 text-white" />
+                            </div>
+                            <div className="text-left flex-1">
+                              <h4 className="font-semibold text-gray-400 mb-1 text-sm">{promo.title}</h4>
+                              {promo.description && (
+                                <p className="text-xs text-gray-500 mb-2">{promo.description}</p>
+                              )}
+                              <div className="flex flex-col gap-2">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-gray-500 font-bold">
+                                    {promo.promotionType?.type === "percentage" 
+                                      ? `${parseFloat(String(promo.discount ?? "0")).toFixed(0)}% off`
+                                      : `${parseFloat(String(promo.discount ?? "0")).toLocaleString()} ₫ off`
+                                    }
+                                  </span>
+                                </div>
+                                
+                                {promo.pointsNeeded > 0 && !promo.hasEnoughPoints && (
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs text-red-400">
+                                      {promo.pointsNeeded} points required
+                                      <span className="block">(You have {userPoints})</span>
+                                    </span>
+                                  </div>
+                                )}
+                                
+                                {promo.minimum_order_amount && calculateSubtotal() < promo.minimum_order_amount && (
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs text-red-400">
+                                      Min. order: {promo.minimum_order_amount.toLocaleString()} ₫
+                                      <span className="block">(Current: {calculateSubtotal().toLocaleString()} ₫)</span>
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="text-xs text-red-400">
+                            {!promo.hasEnoughPoints && promo.pointsNeeded > 0 && (
+                              <div>Need {promo.pointsNeeded - userPoints} more points</div>
+                            )}
+                            {promo.minimum_order_amount && calculateSubtotal() < promo.minimum_order_amount && (
+                              <div>Need {(promo.minimum_order_amount - calculateSubtotal()).toLocaleString()} ₫ more</div>
                             )}
                           </div>
-                          {promo.minimum_order_amount && (
-                            <p className="text-xs text-gray-400 mt-1">
-                              Min. order: {promo.minimum_order_amount.toLocaleString()} ₫
-                            </p>
-                          )}
                         </div>
-                      </div>
-                      
-                      {selectedPromotion?.id === promo.id && (
-                        <Check className="h-5 w-5 text-red-500" />
-                      )}
-                    </button>
-                  ))}
+                      ))}
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="text-center text-gray-400 py-8">
-                  No promotions available
+                  <p>No promotions available</p>
                 </div>
               )}
             </div>
@@ -681,10 +983,10 @@ function MobilePaymentPageContent() {
           
           <button
             onClick={() => setShowPromotions(true)}
-            className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all ${
+            className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ease-out transform hover:scale-[1.01] active:scale-[0.99] ${
               selectedPromotion
-                ? "border-red-500 bg-red-900/20"
-                : "border-red-900/30 bg-black/30"
+                ? "border-red-500 bg-red-900/20 shadow-md shadow-red-500/20"
+                : "border-red-900/30 bg-black/30 hover:border-red-500/50 hover:shadow-md"
             }`}
           >
             {selectedPromotion ? (
@@ -701,14 +1003,20 @@ function MobilePaymentPageContent() {
                         : `${parseFloat(String(selectedPromotion.discount ?? "0")).toLocaleString()} ₫ off`
                       }
                     </p>
+                    {(selectedPromotion.required_points && selectedPromotion.required_points > 0) || (selectedPromotion.exchange && selectedPromotion.exchange > 0) ? (
+                      <p className="text-xs text-yellow-400 mt-1">
+                        {(selectedPromotion.exchange && selectedPromotion.exchange > 0) ? selectedPromotion.exchange : selectedPromotion.required_points} points will be exchanged
+                      </p>
+                    ) : null}
                   </div>
                 </div>
                 <div
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedPromotion(null);
+                    toast.success("Promotion removed successfully!");
                   }}
-                  className="text-red-400 hover:text-red-300 cursor-pointer"
+                  className="text-red-400 hover:text-red-300 cursor-pointer transition-all duration-200 ease-out transform hover:scale-110 active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </div>
@@ -718,6 +1026,11 @@ function MobilePaymentPageContent() {
             )}
             <div className="text-red-500">
               {getEligiblePromotions().length > 0 ? `${getEligiblePromotions().length} available` : "None available"}
+              {promotions.length > getEligiblePromotions().length && (
+                <div className="text-xs text-gray-400 mt-1">
+                  {promotions.length - getEligiblePromotions().length} unavailable
+                </div>
+              )}
             </div>
           </button>
         </div>
@@ -731,10 +1044,10 @@ function MobilePaymentPageContent() {
           
           <button
             onClick={() => setShowPaymentMethods(true)}
-            className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all ${
+            className={`w-full flex items-center justify-between p-3 rounded-lg border transition-all duration-200 ease-out transform hover:scale-[1.01] active:scale-[0.99] ${
               selectedPaymentMethod
-                ? "border-red-500 bg-red-900/20"
-                : "border-red-900/30 bg-black/30"
+                ? "border-red-500 bg-red-900/20 shadow-md shadow-red-500/20"
+                : "border-red-900/30 bg-black/30 hover:border-red-500/50 hover:shadow-md"
             }`}
           >
             {selectedPaymentMethod ? (
@@ -750,7 +1063,7 @@ function MobilePaymentPageContent() {
                     e.stopPropagation();
                     setSelectedPaymentMethod(null);
                   }}
-                  className="text-red-400 hover:text-red-300 cursor-pointer"
+                  className="text-red-400 hover:text-red-300 cursor-pointer transition-all duration-200 ease-out transform hover:scale-110 active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </div>
@@ -766,28 +1079,28 @@ function MobilePaymentPageContent() {
 
         {/* Payment Methods Modal */}
         {showPaymentMethods && (
-          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-            <div className="bg-gray-800 rounded-xl p-6 w-full max-w-md max-h-[80vh] overflow-y-auto">
+          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4 animate-in fade-in duration-300">
+            <div className="bg-gray-800 rounded-xl p-6 w-full max-w-md max-h-[80vh] overflow-y-auto animate-in slide-in-from-bottom-4 duration-300 ease-out">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-bold text-white">Select Payment Method</h3>
                 <button 
                   onClick={() => setShowPaymentMethods(false)}
-                  className="text-gray-400 hover:text-white"
+                  className="text-gray-400 hover:text-white transition-all duration-200 ease-out transform hover:scale-110 active:scale-95"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
               
               {paymentMethods.length > 0 ? (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {paymentMethods.map((method) => (
                     <button
                       key={method.id}
                       onClick={() => handleSelectPaymentMethod(method.id)}
-                      className={`w-full flex items-center justify-between p-4 rounded-lg border transition-all ${
+                      className={`w-full flex items-center justify-between p-4 rounded-lg border transition-all duration-200 ease-out transform hover:scale-[1.02] active:scale-[0.98] ${
                         selectedPaymentMethod === method.id
-                          ? "border-red-500 bg-red-900/20"
-                          : "border-gray-600 bg-gray-700/30 hover:border-red-500/50"
+                          ? "border-red-500 bg-red-900/20 shadow-lg shadow-red-500/20"
+                          : "border-gray-600 bg-gray-700/30 hover:border-red-500/50 hover:shadow-lg hover:shadow-gray-500/20"
                       }`}
                     >
                       <div className="flex items-center">
@@ -801,7 +1114,7 @@ function MobilePaymentPageContent() {
                       </div>
                       
                       {selectedPaymentMethod === method.id && (
-                        <Check className="h-5 w-5 text-red-500" />
+                        <Check className="h-5 w-5 text-red-500 animate-in zoom-in duration-200" />
                       )}
                     </button>
                   ))}
@@ -855,7 +1168,15 @@ function MobilePaymentPageContent() {
         {/* Error Message */}
         {error && (
           <div className="mb-3 p-2 bg-red-900/20 border border-red-800 rounded-lg text-center text-sm text-red-400">
-            {error}
+            <div className="flex items-center justify-between">
+              <span>{error}</span>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-300 hover:text-red-100 ml-2"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             {error.includes("seats") && (
               <div className="mt-2 space-y-2">
                 <button
@@ -869,6 +1190,43 @@ function MobilePaymentPageContent() {
                   Refresh Seats Now
                 </button>
                 <p className="text-xs text-gray-400">Auto redirecting in 3 seconds...</p>
+              </div>
+            )}
+            {error.includes("Insufficient points") && (
+              <div className="mt-2">
+                <p className="text-xs text-gray-400">
+                  You can earn more points by making purchases or check other available promotions.
+                </p>
+                <div className="mt-2 space-y-1">
+                  <button
+                    onClick={() => setShowPromotions(true)}
+                    className="px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700 mr-2"
+                  >
+                    View Available Promotions
+                  </button>
+                  <button
+                    onClick={() => {
+                      setSelectedPromotion(null);
+                      setError(null);
+                    }}
+                    className="px-2 py-1 bg-gray-600 text-white rounded text-xs hover:bg-gray-700"
+                  >
+                    Remove Promotion
+                  </button>
+                </div>
+              </div>
+            )}
+            {error.includes("Order amount too low") && (
+              <div className="mt-2">
+                <p className="text-xs text-gray-400">
+                  Add more items to your cart to meet the minimum order requirement.
+                </p>
+                <button
+                  onClick={() => router.push(`/mobile/combo/${schedule.id}`)}
+                  className="mt-1 px-2 py-1 bg-red-600 text-white rounded text-xs hover:bg-red-700"
+                >
+                  Add More Items
+                </button>
               </div>
             )}
           </div>
@@ -909,6 +1267,7 @@ export default function MobilePaymentPage() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-red-600 mx-auto mb-4"></div>
           <p className="text-white">Loading payment options...</p>
+          <p className="text-gray-400 text-sm mt-2">Fetching user profile and promotions...</p>
         </div>
       </div>
     }>
