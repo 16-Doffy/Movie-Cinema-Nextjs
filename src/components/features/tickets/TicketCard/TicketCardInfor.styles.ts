@@ -1,18 +1,13 @@
-// const primaryColor = "#ff1667"; // đỏ tươi
-// const secondaryColor = "#ff1667";
-// const bgDark = "#18171c";
-// const cyanColor = "#d58489"; // màu cyan  
-
 export const ticketCardStyles = {
   container: "bg-gradient-to-br from-[#18171c] via-[#232136] to-[#18171c] rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden border-2 border-[#ff1667]/40 p-2 sm:p-4 md:p-6 font-sans transition-all duration-300",
   grid: "grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 min-h-[600px]",
-  banner:
+  thumbnail:
     "relative w-full h-56 md:h-full min-h-[200px] md:min-h-0 rounded-3xl overflow-hidden shadow-[0_8px_32px_#ff166799] border-4 border-[#ff1667]/30 bg-black flex-1 flex",
-  bannerOverlay:
+  thumbnailOverlay:
     "absolute inset-0 bg-gradient-to-b from-black/80 via-black/40 to-transparent",
-  bannerTitleWrap:
+  thumbnailTitleWrap:
     "absolute top-0 left-0 w-full p-4 flex justify-center items-start z-10",
-  bannerTitle:
+  thumbnailTitle:
     "text-2xl sm:text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-br from-[#ff1667] via-[#ff5eae] to-white drop-shadow-[0_2px_24px_#ff1667aa] text-center tracking-widest",
   section: "bg-gradient-to-br from-zinc-800 to-zinc-900 border-l-4 border-[#ff1667] rounded-2xl p-5 shadow-lg flex flex-col gap-3 hover:scale-[1.01] transition-transform drop-shadow-[0_0_6px_#ff166799,0_0_16px_#ff5eae66]",
   sectionTitle:

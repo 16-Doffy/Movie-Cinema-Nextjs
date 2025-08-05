@@ -9,11 +9,11 @@ import { ErrorMessage } from "@/components/features/wikiactor/ErrorMessage";
 import { Calendar, MapPin, User, Star, Award } from "lucide-react";
 import { calculateAge, formatDate } from "@/utils/dateUtils";
 import { slugify } from "@/utils/slugify";
-import { Actor } from "@/api/modules/actors"; // ✅ đúng import
+import { Actor } from "@/api/modules/actors";
 
 export default function ActorDetailPage() {
   const { slug } = useParams();
-  const { actors } = useActors(); // ✅ lấy danh sách actors từ state
+  const { actors } = useActors();
   const { actor, fetchActor, loading, error } = useActorDetail();
   const [resolved, setResolved] = useState(false);
 
@@ -79,8 +79,8 @@ export default function ActorDetailPage() {
                     actor.gender === "male"
                       ? "Male"
                       : actor.gender === "female"
-                      ? "Female"
-                      : "Other"
+                        ? "Female"
+                        : "Other"
                   }
                   color="purple"
                 />
@@ -123,7 +123,6 @@ export default function ActorDetailPage() {
   );
 }
 
-// ✅ Card nhỏ cho từng thuộc tính
 import React from "react";
 
 const DetailCard = ({
