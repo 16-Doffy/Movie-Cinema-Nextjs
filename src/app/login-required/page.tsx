@@ -2,18 +2,25 @@
 
 import { useAuth } from "react-oidc-context";
 import { Button } from "@/components/ui/button";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 
-const LoginRequiredModal = () => {
+const LoginRequiredModalContent = () => {
   const auth = useAuth();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  
-  // Decode URI components for proper display
-const redirectUrl = sessionStorage.getItem('login_redirect') || '/booking';
-const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng nhập để đặt vé';
+  const [isLoading, setIsLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [redirectUrl, setRedirectUrl] = useState('');
+
+  useEffect(() => {
+    // Chỉ chạy trên client side
+    setRedirectUrl(sessionStorage.getItem('login_redirect') || '/booking');
+    setMessage(sessionStorage.getItem('login_message') || 'Bạn cần đăng nhập để đặt vé');
+    setIsLoading(false);
+  }, []);
 
   const handleSignIn = () => {
+    if (!auth) return;
     auth.signinRedirect({
       state: { returnTo: redirectUrl }
     });
@@ -22,6 +29,10 @@ const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng n
   const handleClose = () => {
     router.push('/');
   };
+
+  if (isLoading) {
+    return <div className="...">Loading...</div>;
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -45,5 +56,10 @@ const message = sessionStorage.getItem('login_message') || 'Bạn cần đăng n
     </div>
   );
 };
-
-export default LoginRequiredModal;
+export default function LoginRequiredModal() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <LoginRequiredModalContent />
+    </Suspense>
+  );
+}
