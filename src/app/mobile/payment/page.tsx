@@ -398,6 +398,15 @@ function MobilePaymentPageContent() {
       // Handle payment URL redirection for online payments (like desktop)
       if (response.payUrl && selectedPaymentMethod !== "1") {
         
+        // Save authentication state before redirecting to payment gateway
+        const authState = {
+          accessToken: Cookies.get("accessToken"),
+          refreshToken: Cookies.get("refreshToken"),
+          userId: Cookies.get("userId"),
+          timestamp: Date.now()
+        };
+        localStorage.setItem("payment_auth_state", JSON.stringify(authState));
+        
         // Set flag to allow navigation to payment gateway
         window.isNavigatingToPaymentGateway = true;
         

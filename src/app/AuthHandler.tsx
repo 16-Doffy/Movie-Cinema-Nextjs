@@ -21,7 +21,9 @@ export default function AuthHandler() {
   // Tạo global logout function
   useEffect(() => {
     window.logoutUser = async () => {
-      sessionStorage.clear();
+      // sessionStorage.clear();
+      // Clear localStorage instead to preserve session during payment
+      localStorage.removeItem("payment_auth_state");
       await authApi.logout();
 
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
