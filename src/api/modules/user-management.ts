@@ -12,7 +12,7 @@ export const userManagementApi = {
   // User CRUD Operations
   getUsers: async (
     filters: UserFilters = {}
-  ): Promise<((UserManagementResponse & { meta?: any })) | undefined> => {
+  ): Promise<(UserManagementResponse & { meta?: any }) | undefined> => {
     try {
       const queryParams = new URLSearchParams();
       if (filters.page) queryParams.append("page", String(filters.page));
@@ -27,6 +27,8 @@ export const userManagementApi = {
             ? "user.username"
             : filters.sortBy === "email"
             ? "user.email"
+            : filters.sortBy === "score"
+            ? "user.score"
             : "user.username";
         queryParams.append("sortBy", backendSortBy);
       }
