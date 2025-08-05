@@ -3,19 +3,10 @@
 import React, { useEffect, useState } from "react";
 import TicketCard from "@/components/features/tickets/TicketCard/indexInfor";
 import { getOrderByOrderId, OrderResponse } from "@/api/modules/order";
-
-type Ticket = {
-  id: string;
-  movieTitle: string;
-  showtime: string;
-  purchaseDate: string;
-  totalAmount: number;
-  seats: Array<{ id: string; seat_row: string; seat_column: string }>;
-  status: string;
-};
+import type { Ticket } from "@/components/features/tickets/TicketCard/TicketCardInfor.types";
 
 type TicketPageProps = {
-  params: Promise<{ id: string }>;
+  params: { id: string }; 
 };
 
 function mapOrderToTicket(order: OrderResponse): Ticket {
@@ -33,13 +24,17 @@ function mapOrderToTicket(order: OrderResponse): Ticket {
 }
 
 export default function TicketPage({ params }: TicketPageProps) {
-  const { id } = React.use(params);
+  const { id } = params; 
   const [ticket, setTicket] = useState<Ticket | null>(null);
 
   useEffect(() => {
-    getOrderByOrderId(id).then((data) => {
-      if (data) setTicket(mapOrderToTicket(data));
-    });
+    getOrderByOrderId(id)
+      .then((data) => {
+        if (data) setTicket(mapOrderToTicket(data));
+      })
+      .catch((err) => {
+        console.error(err);
+      });
   }, [id]);
 
   if (!ticket) {
@@ -53,10 +48,10 @@ export default function TicketPage({ params }: TicketPageProps) {
   return (
     <div className="min-h-screen bg-background py-8 md:py-12">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-      <h1 className="text-2xl md:text-4xl font-extrabold text-center mb-2 text-[#ff1667] drop-shadow-lg tracking-wide">
+        <h1 className="text-2xl md:text-4xl font-extrabold text-center mb-2 text-[#ff1667] drop-shadow-lg tracking-wide">
           Your Order Details
         </h1>
-      <p className="text-muted-foreground text-center mb-8 text-sm md:text-base">
+        <p className="text-muted-foreground text-center mb-8 text-sm md:text-base">
           Please keep this ticket for your reference
         </p>
         <TicketCard ticket={ticket} />
