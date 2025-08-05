@@ -34,38 +34,25 @@ function MobileResultPageContent() {
     // Check if we're in browser environment
     if (typeof window === "undefined") return;
 
-    // Restore authentication state if returning from payment gateway
-    const savedAuthState = localStorage.getItem("payment_auth_state");
-    if (savedAuthState) {
-      try {
-        const authState = JSON.parse(savedAuthState);
-        const now = Date.now();
-        const timeDiff = now - authState.timestamp;
-        
-        // Only restore if auth state is less than 30 minutes old
-        if (timeDiff < 30 * 60 * 1000) {
-          console.log("🔐 Restoring authentication state from payment gateway");
-          
-          if (authState.accessToken) {
-            Cookies.set("accessToken", authState.accessToken, { path: "/" });
-          }
-          if (authState.refreshToken) {
-            Cookies.set("refreshToken", authState.refreshToken, { path: "/" });
-          }
-          if (authState.userId) {
-            Cookies.set("userId", authState.userId, { path: "/" });
-          }
-          
-          // Clear the saved auth state after restoring
-          localStorage.removeItem("payment_auth_state");
-        } else {
-          console.log("⚠️ Saved auth state is too old, clearing");
-          localStorage.removeItem("payment_auth_state");
-        }
-      } catch (error) {
-        console.error("Error restoring auth state:", error);
-        localStorage.removeItem("payment_auth_state");
+    // Restore authentication state from localStorage if available
+    const storedAuthToken = localStorage.getItem("payment_auth_token");
+    const storedRefreshToken = localStorage.getItem("payment_refresh_token");
+    const storedUserId = localStorage.getItem("payment_user_id");
+    
+    if (storedAuthToken && !Cookies.get("accessToken")) {
+      console.log("🔐 Restoring authentication state from localStorage");
+      Cookies.set("accessToken", storedAuthToken, { path: "/" });
+      if (storedRefreshToken) {
+        Cookies.set("refreshToken", storedRefreshToken, { path: "/" });
       }
+      if (storedUserId) {
+        Cookies.set("userId", storedUserId, { path: "/" });
+      }
+      
+      // Clear stored auth data after restoration
+      localStorage.removeItem("payment_auth_token");
+      localStorage.removeItem("payment_refresh_token");
+      localStorage.removeItem("payment_user_id");
     }
 
     // Debug authentication state

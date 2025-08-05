@@ -390,6 +390,19 @@ function MobilePaymentPageContent() {
       // Create order
       const response = await ordersApi.createOrder(orderData);
       
+      // Store authentication state before redirect
+      const authToken = Cookies.get("accessToken");
+      const refreshToken = Cookies.get("refreshToken");
+      const userId = Cookies.get("userId");
+      
+      if (authToken) {
+        // Store auth data in localStorage for payment return
+        localStorage.setItem("payment_auth_token", authToken);
+        localStorage.setItem("payment_refresh_token", refreshToken || "");
+        localStorage.setItem("payment_user_id", userId || "");
+        localStorage.setItem("payment_return_url", `/mobile/result?status=success&orderId=${response.orderId}&total=${calculateTotal()}&paymentMethod=${selectedPaymentMethod}`);
+      }
+      
       // Clear localStorage
       localStorage.removeItem("selectedSeats");
       localStorage.removeItem("selectedSchedule");
@@ -397,15 +410,6 @@ function MobilePaymentPageContent() {
       
       // Handle payment URL redirection for online payments (like desktop)
       if (response.payUrl && selectedPaymentMethod !== "1") {
-        
-        // Save authentication state before redirecting to payment gateway
-        const authState = {
-          accessToken: Cookies.get("accessToken"),
-          refreshToken: Cookies.get("refreshToken"),
-          userId: Cookies.get("userId"),
-          timestamp: Date.now()
-        };
-        localStorage.setItem("payment_auth_state", JSON.stringify(authState));
         
         // Set flag to allow navigation to payment gateway
         window.isNavigatingToPaymentGateway = true;
