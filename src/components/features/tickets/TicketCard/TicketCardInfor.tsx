@@ -79,8 +79,6 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
 
   useEffect(() => {
     const movieId = orderState.order?.movie?.id;
-    console.log("orderState.order", orderState.order);
-    console.log("movieId", movieId);
     if (movieId) {
       movieApi.getMovieById(Number(movieId)).then((data) => {
         setMovie(data);
@@ -113,10 +111,6 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
     date ? new Date(date).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "";
   const formatMoney = (value: string | number) =>
     Number(value).toLocaleString("vi-VN") + " VND";
-
-  console.log("orderState.order", orderState.order);
-  console.log("movie", movie);
-  console.log("thumbnail", movie?.thumbnail);
 
   return (
     <div className="w-full max-w-4xl mx-auto px-2 sm:px-4 lg:px-0 animate-fade-in-up">
