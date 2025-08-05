@@ -96,18 +96,37 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                   <User className="w-5 h-5" /> Customer Information
                 </h3>
                 <div className="space-y-2">
-                  <p className="text-foreground">
-                    <span className="font-medium">Username:</span>{" "}
-                    {order.user?.username || "Unknown"}
-                  </p>
-                  <p className="text-foreground">
-                    <span className="font-medium">Email:</span>{" "}
-                    {order.user?.email || "N/A"}
-                  </p>
-                  <p className="text-foreground">
-                    <span className="font-medium">User ID:</span>{" "}
-                    {order.user?.id || "N/A"}
-                  </p>
+                  {order.user.role === 2 || order.user.role === 3 ? (
+                    <>
+                      <p className="text-foreground">
+                        Booked for
+                        <span className="text-blue-400">
+                          {" "}
+                          {order.customer_id || "Walk-in Customer"}
+                        </span>
+                      </p>
+
+                      <p className=" text-gray-400">
+                        <span className="font-medium">Staff :</span>{" "}
+                        {order.user?.username || "Unknown"}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-foreground">
+                        <span className="font-medium">Username:</span>{" "}
+                        {order.user?.username || "Unknown"}
+                      </p>
+                      <p className="text-foreground">
+                        <span className="font-medium">Email:</span>{" "}
+                        {order.user?.email || "N/A"}
+                      </p>
+                      <p className="text-foreground">
+                        <span className="font-medium">User ID:</span>{" "}
+                        {order.user?.id || "N/A"}
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -125,15 +144,30 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                     <>
                       <p className="text-foreground">
                         <span className="font-medium">Transaction Code:</span>{" "}
-                        {order.transaction.transaction_code || "N/A"}
+                        <span className="font-mono text-sm break-all">
+                          {order.transaction.transaction_code || "N/A"}
+                        </span>
                       </p>
                       <p className="text-foreground">
                         <span className="font-medium">Transaction Date:</span>{" "}
-                        {formatDate(order.transaction.transaction_date)}
+                        {order.transaction.transaction_date
+                          ? formatDate(order.transaction.transaction_date)
+                          : "N/A"}
                       </p>
                       <p className="text-foreground">
                         <span className="font-medium">Status:</span>{" "}
-                        {order.transaction.status || "N/A"}
+                        <span
+                          className={`font-semibold ${
+                            order.transaction.status?.toUpperCase() === "FAILED"
+                              ? "text-red-400"
+                              : order.transaction.status?.toUpperCase() ===
+                                "SUCCESS"
+                              ? "text-green-400"
+                              : "text-yellow-400"
+                          }`}
+                        >
+                          {order.transaction.status || "N/A"}
+                        </span>
                       </p>
                     </>
                   )}
@@ -148,7 +182,10 @@ const OrderDetailModal: React.FC<OrderDetailModalProps> = ({
                   </h3>
                   <div className="space-y-2">
                     <p className="text-green-300">
-                      <span className="font-medium">Title:</span>{" "}
+                      <span className="font-medium">
+                        {order.promotion.id}
+                        {order.user.role === 1 ? " (Staff)" : ""}
+                      </span>{" "}
                       {order.promotion.title}
                     </p>
                   </div>

@@ -7,12 +7,17 @@ export interface OrderResponse {
   total_prices: string;
   status: string;
   qr_code: string | null;
+  customer_id?: string;
+  user_id?: string;
+
   user: {
     id: string;
     username: string;
     email: string;
+    role: number;
   };
   promotion: {
+    id: string;
     title: string;
   };
   cinemaroom: {

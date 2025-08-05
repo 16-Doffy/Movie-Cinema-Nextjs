@@ -117,13 +117,27 @@ const OrderTableRow = memo(
               <User className="h-4 w-4 text-emerald-400" />
             </div>
             <div>
-              <div className="font-bold text-white group-hover:text-emerald-300 transition-colors">
-                {order.user?.username || "Unknown User"}
-              </div>
-              <div className="flex items-center gap-1 text-xs text-gray-400 group-hover:text-gray-300 transition-colors">
-                <Mail className="h-3 w-3" />
-                {order.user?.email || "No email"}
-              </div>
+              {order.user.role === 2 || order.user.role === 3 ? (
+                <>
+                  <div className="font-bold text-white group-hover:text-emerald-300 transition-colors">
+                    {order.user?.username || "Unknown User"}
+                  </div>
+                  <div className="flex items-center gap-1 text-xs text-blue-400 group-hover:text-blue-300 transition-colors">
+                    <span className="text-gray-400">for</span>{" "}
+                    {order.customer_id || "Walk-in Customer"}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="font-bold text-white group-hover:text-emerald-300 transition-colors">
+                    {order.user?.username || "Unknown User"}
+                  </div>
+                  <div className="flex items-center gap-1 text-xs text-gray-400 group-hover:text-gray-300 transition-colors">
+                    <Mail className="h-3 w-3" />
+                    {order.user?.email || "No email"}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </td>

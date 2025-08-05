@@ -166,12 +166,16 @@ export interface EnhancedOrder {
   total_prices: string;
   status: OrderStatus;
   qr_code?: string;
+  customer_id?: string;
+
   user: {
     id: string;
     username: string;
     email: string;
+    role: number;
   };
   promotion?: {
+    id: string;
     title: string;
   };
   cinemaroom: {
@@ -209,7 +213,9 @@ export const ordersApi = {
   async getUserPaymentMethods(): Promise<PaymentMethod[]> {
     try {
       // Filter out cash payment for users
-      const userPaymentMethods = PAYMENT_METHODS.filter(method => method.type !== "cash");
+      const userPaymentMethods = PAYMENT_METHODS.filter(
+        (method) => method.type !== "cash"
+      );
       return Promise.resolve(userPaymentMethods);
     } catch (error) {
       handleApiError(error);
