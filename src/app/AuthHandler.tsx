@@ -22,6 +22,7 @@ export default function AuthHandler() {
   useEffect(() => {
     window.logoutUser = async () => {
       sessionStorage.clear();
+      localStorage.removeItem("userProfile");
       await authApi.logout();
 
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
