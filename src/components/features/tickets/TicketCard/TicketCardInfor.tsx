@@ -66,7 +66,7 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
     order: null,
   });
   const [movie, setMovie] = useState<any>(null);
-  const [bannerError, setBannerError] = useState(false);
+  const [thumbnailError, setThumbnailError] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -80,18 +80,17 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
   useEffect(() => {
     const movieId = orderState.order?.movie?.id;
     if (movieId) {
-      movieApi.getMovieById(movieId).then((data) => {
+      movieApi.getMovieById(Number(movieId)).then((data) => {
         setMovie(data);
       });
     }
   }, [orderState.order]);
 
   const handleDownload = () => {
-    // Lấy link QR code từ orderState
+
     const qrUrl = orderState.order?.qr_code;
     if (!qrUrl) return;
 
-    // Tạo thẻ a để tải ảnh
     const link = document.createElement("a");
     link.href = qrUrl;
     link.download = `qr-ticket-${ticket.id}.png`;
@@ -122,27 +121,27 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
       ) : (
         <div ref={ticketRef} className={`${ticketCardStyles.container} ${ticketCardStyles.cardMobile}`}>
           <div className={ticketCardStyles.grid}>
-            {/* Banner bên trái */}
+            {/* Thumbnail bên trái */}
             <div className="flex flex-1 flex-col justify-center min-h-[200px] md:min-h-0">
-              {/* Banner phim */}
-              {movie?.banner && (
-                <div className={ticketCardStyles.banner}>
-                  {!bannerError ? (
+              {/* Thumbnail phim */}
+              {movie?.thumbnail && (
+                <div className={ticketCardStyles.thumbnail}>
+                  {!thumbnailError ? (
                     <img
-                      src={movie.banner}
+                      src={movie.thumbnail}
                       alt={movie.name}
                       className="absolute inset-0 w-full h-full object-cover object-center"
-                      onError={() => setBannerError(true)}
+                      onError={() => setThumbnailError(true)}
                     />
                   ) : (
                     <div className="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-zinc-900">
                       <AlertCircle className="w-16 h-16 text-red-500 mb-2" />
-                      <span className="text-red-400 font-semibold">Không thể tải ảnh</span>
+                      <span className="text-red-400 font-semibold">Picture error</span>
                     </div>
                   )}
-                  <div className={ticketCardStyles.bannerOverlay} />
-                  <div className={ticketCardStyles.bannerTitleWrap}>
-                    <h2 className={ticketCardStyles.bannerTitle}>{movie.name}</h2>
+                  <div className={ticketCardStyles.thumbnailOverlay} />
+                  <div className={ticketCardStyles.thumbnailTitleWrap}>
+                    <h2 className={ticketCardStyles.thumbnailTitle}>{movie.name}</h2>
                   </div>
                 </div>
               )}
