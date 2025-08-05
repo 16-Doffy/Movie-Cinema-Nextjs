@@ -107,7 +107,7 @@ function MobilePaymentPageContent() {
         // Fetch user profile to get real points
         const fetchUserProfile = async () => {
           try {
-            const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/profile`, {
               method: 'GET',
               headers: {
                 'accept': '*/*',

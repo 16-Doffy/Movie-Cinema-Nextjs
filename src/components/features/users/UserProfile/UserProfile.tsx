@@ -62,7 +62,7 @@ const UserProfile: React.FC = () => {
       console.log("Fetching profile from API...");
 
       const response = await fetch(
-        "https://benestjs-production-shu.up.railway.app/profile",
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/profile`,
         {
           method: "GET",
           headers: {
@@ -110,11 +110,14 @@ const UserProfile: React.FC = () => {
       try {
         const parsedProfile = JSON.parse(cachedProfile);
         console.log("Found cached profile:", parsedProfile);
-        
+
         // Kiểm tra xem cached profile có thuộc về user hiện tại không
         const cachedUserId = parsedProfile.userId || parsedProfile.sub;
-        
-        if (parsedProfile.username && (!cachedUserId || cachedUserId === currentUserId)) {
+
+        if (
+          parsedProfile.username &&
+          (!cachedUserId || cachedUserId === currentUserId)
+        ) {
           setProfile((prev) => ({
             ...prev,
             ...parsedProfile,
@@ -124,7 +127,9 @@ const UserProfile: React.FC = () => {
           console.log("Successfully loaded profile from cache");
         } else {
           // Clear cache nếu không match với user hiện tại
-          console.log("Cached profile doesn't match current user, clearing cache");
+          console.log(
+            "Cached profile doesn't match current user, clearing cache"
+          );
           localStorage.removeItem("userProfile");
         }
       } catch (e) {
@@ -152,12 +157,12 @@ const UserProfile: React.FC = () => {
   useEffect(() => {
     const accessToken = Cookies.get("accessToken");
     const currentUserId = Cookies.get("userId");
-    
+
     if (auth.isAuthenticated && accessToken && currentUserId) {
       // Kiểm tra xem có phải user mới không
       const cachedProfile = localStorage.getItem("userProfile");
       let isNewUser = true;
-      
+
       if (cachedProfile) {
         try {
           const parsedProfile = JSON.parse(cachedProfile);
@@ -167,7 +172,7 @@ const UserProfile: React.FC = () => {
           console.error("Error checking cached user:", e);
         }
       }
-      
+
       // Nếu là user mới hoặc chưa có data, reset và fetch mới
       if (isNewUser || !profile.username) {
         if (isNewUser) {
@@ -181,7 +186,7 @@ const UserProfile: React.FC = () => {
           setHasLoadedFromCache(false);
           localStorage.removeItem("userProfile");
         }
-        
+
         const timer = setTimeout(() => {
           fetchProfile(true); // Force refresh
         }, 200);
@@ -216,7 +221,7 @@ const UserProfile: React.FC = () => {
       };
 
       const response = await fetch(
-        "https://benestjs-production-shu.up.railway.app/profile/me",
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/profile/me`,
         {
           method: "PUT",
           headers: {

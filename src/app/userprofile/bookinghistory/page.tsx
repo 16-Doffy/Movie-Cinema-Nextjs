@@ -84,7 +84,7 @@ export default function BookingHistoryPage() {
 
     const fetchProfile = async () => {
       try {
-        const res = await fetch(`https://benestjs-production-shu.up.railway.app/profile`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/profile`, {
           method: 'GET',
           headers: {
             accept: '*/*',
@@ -108,7 +108,7 @@ export default function BookingHistoryPage() {
     try {
       setIsLoading(true);
 
-      const url = `https://benestjs-production-shu.up.railway.app/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
+      const url = `${process.env.NEXT_PUBLIC_API_BASE_URL}/order/getOrdersByUserId?page=${page}&take=${itemsPerPage}&status=${type}`;
 
       const res = await fetch(url, {
         method: 'GET',
@@ -128,7 +128,7 @@ export default function BookingHistoryPage() {
       setTotalPages(data.meta.totalPages);
 
       const pointRes = await fetch(
-        `https://benestjs-production-shu.up.railway.app/history-score/user?page=${page}&take=${itemsPerPage}`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/history-score/user?page=${page}&take=${itemsPerPage}`,
         {
           method: 'GET',
           headers: {

@@ -1,11 +1,10 @@
 import axios from 'axios';
 import { MovieSearchResult } from '@/components/features/search/SearchMovie';
 
-const BASE_URL = 'https://benestjs-production-shu.up.railway.app';
 
 export const getAllMovies = async (): Promise<MovieSearchResult[]> => {
   try {
-    const response = await axios.get(`${BASE_URL}/movies/user`);
+    const response = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL}/movies/user`);
     console.log('API Response:', response.data);
     if (Array.isArray(response.data)) {
       return response.data;
@@ -23,11 +22,10 @@ export const getAllMovies = async (): Promise<MovieSearchResult[]> => {
 
 export const getMovieDetails = async (id: string) => {
   try {
-    const response = await axios.get(`${BASE_URL}/movies/${id}`);
+    const response = await axios.get(`${process.env.NEXT_PUBLIC_API_BASE_URL}/movies/${id}`);
     return response.data;
   } catch (error) {
     console.error('Lỗi getMovieDetails:', error);
     return null;
   }
 };
-
