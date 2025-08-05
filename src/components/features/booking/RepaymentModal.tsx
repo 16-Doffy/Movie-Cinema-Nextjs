@@ -90,7 +90,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
 
     setIsLoading(true);
     try {
-                   // Debug schedule_id sources
+      // Debug schedule_id sources
       console.log('=== SCHEDULE ID DEBUG ===');
       console.log('orderDetails?.schedule_id:', orderDetails?.schedule_id);
       console.log('order.schedule_id:', order.schedule_id);
@@ -108,27 +108,90 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
         return;
       }
 
+      // Validate payment method
+      console.log('=== PAYMENT METHOD DEBUG ===');
+      console.log('Selected payment method ID:', selectedPaymentMethod);
+      console.log('Payment method type:', typeof selectedPaymentMethod);
+      console.log('Available payment methods:', paymentMethods);
+      
+      const selectedMethod = paymentMethods.find(method => method.id === selectedPaymentMethod);
+      console.log('Selected method details:', selectedMethod);
+      
+      if (!selectedMethod) {
+        console.error('Invalid payment method selected');
+        toast.error('Invalid payment method. Please try again.');
+        return;
+      }
+
+      // Special test for MoMo payment method
+      if (selectedMethod.name === 'MoMo') {
+        console.log('=== MOMO PAYMENT TEST ===');
+        console.log('Testing MoMo payment method...');
+        
+        // Test with different payment method IDs to see if it's a backend issue
+        const testPaymentMethods = ['2', '6']; // MoMo and ZaloPay
+        console.log('Available test payment methods:', testPaymentMethods);
+      }
+
+      // Prepare seats data according to backend requirements
+      const seats = orderDetails?.orderDetails?.map((detail: any) => ({
+        id: detail.seat.id,
+        audience_type: detail.ticketType.audience_type || 'adult'
+      })) || order.seats || [{
+        id: 'A1', // Fallback seat
+        audience_type: 'adult'
+      }];
+
+      // Prepare products data according to backend requirements
+      const products = orderDetails?.orderExtras?.map((extra: any) => ({
+        product_id: extra.product.id,
+        quantity: extra.quantity
+      })) || order.products || [];
+
+      // Validate seats data structure
+      console.log('=== SEATS VALIDATION ===');
+      console.log('Original orderDetails.orderDetails:', orderDetails?.orderDetails);
+      console.log('Processed seats:', seats);
+      
+      // Check if seats have correct structure
+      const invalidSeats = seats.filter((seat: any) => !seat.id || !seat.audience_type);
+      if (invalidSeats.length > 0) {
+        console.error('Invalid seats found:', invalidSeats);
+        toast.error('Invalid seat information. Please try again.');
+        return;
+      }
+
+      // Validate products data structure
+      console.log('=== PRODUCTS VALIDATION ===');
+      console.log('Original orderDetails.orderExtras:', orderDetails?.orderExtras);
+      console.log('Processed products:', products);
+      
+      // Check if products have correct structure
+      const invalidProducts = products.filter((product: any) => !product.product_id || !product.quantity);
+      if (invalidProducts.length > 0) {
+        console.error('Invalid products found:', invalidProducts);
+        toast.error('Invalid product information. Please try again.');
+        return;
+      }
+
+      // Create order data according to CreateOrderDto interface
       const orderData = {
-        payment_method_id: parseInt(selectedPaymentMethod),
+        payment_method_id: parseInt(selectedPaymentMethod), // Backend expects number
         total_prices: orderDetails?.total_prices || order.total_prices || order.price.toString(),
         promotion_id: orderDetails?.promotion_id || order.promotion_id || 1,
         schedule_id: parseInt(scheduleId.toString()),
-        seats: orderDetails?.orderDetails?.map((detail: any) => ({
-          id: detail.seat.id,
-          audience_type: detail.ticketType.audience_type || 'adult'
-        })) || order.seats || [{
-          id: 'A1', // Fallback seat
-          audience_type: 'adult'
-        }],
-        products: orderDetails?.orderExtras?.map((extra: any) => ({
-          product_id: extra.product.id,
-          quantity: extra.quantity
-        })) || order.products || [],
+        seats: seats,
+        products: products,
         customer_id: orderDetails?.customer_id || order.customer_id,
       };
 
+      console.log('=== ORDER DATA DEBUG ===');
       console.log('Repayment order data:', orderData);
       console.log('Schedule ID type:', typeof orderData.schedule_id, 'Value:', orderData.schedule_id);
+      console.log('Payment method ID type:', typeof orderData.payment_method_id, 'Value:', orderData.payment_method_id);
+      console.log('Total prices type:', typeof orderData.total_prices, 'Value:', orderData.total_prices);
+      console.log('Seats data:', orderData.seats);
+      console.log('Products data:', orderData.products);
 
       // Validate order data before sending
       if (!orderData.schedule_id || isNaN(orderData.schedule_id)) {
@@ -146,10 +209,39 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
         return;
       }
 
+      // Validate seats data
+      if (!orderData.seats || orderData.seats.length === 0) {
+        toast.error('No seats selected');
+        return;
+      }
+
+      console.log('=== API CALL DEBUG ===');
+      console.log('Calling userProcessOrderPayment with order ID:', order.id);
+      console.log('Order data being sent:', JSON.stringify(orderData, null, 2));
+
+      // Test case: Compare MoMo vs ZaloPay format
+      if (selectedMethod.name === 'MoMo') {
+        console.log('=== MOMO VS ZALOPAY COMPARISON ===');
+        const zalopayOrderData = {
+          ...orderData,
+          payment_method_id: 6 // ZaloPay ID
+        };
+        console.log('MoMo order data:', JSON.stringify(orderData, null, 2));
+        console.log('ZaloPay order data:', JSON.stringify(zalopayOrderData, null, 2));
+        console.log('Difference:', {
+          momo_payment_method_id: orderData.payment_method_id,
+          zalopay_payment_method_id: zalopayOrderData.payment_method_id
+        });
+      }
+
       const response = await ordersApi.userProcessOrderPayment(order.id, orderData);
+
+      console.log('=== API RESPONSE DEBUG ===');
+      console.log('API response:', response);
 
       if (response.payUrl) {
         // Redirect to payment gateway
+        console.log('Redirecting to payment URL:', response.payUrl);
         window.location.href = response.payUrl;
       } else {
         toast.success('Payment successful!');
@@ -157,8 +249,31 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
         onClose();
       }
     } catch (error) {
+      console.error('=== REPAYMENT ERROR DEBUG ===');
       console.error('Repayment failed:', error);
-      toast.error('Payment failed. Please try again.');
+      console.error('Error type:', typeof error);
+      console.error('Error message:', error instanceof Error ? error.message : 'Unknown error');
+      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
+      
+      // More specific error handling
+      let errorMessage = 'Payment failed. Please try again.';
+      if (error instanceof Error) {
+        if (error.message.includes('400')) {
+          errorMessage = 'Invalid payment data. Please check your order information.';
+        } else if (error.message.includes('401')) {
+          errorMessage = 'Authentication failed. Please login again.';
+        } else if (error.message.includes('403')) {
+          errorMessage = 'Access denied. Please contact support.';
+        } else if (error.message.includes('404')) {
+          errorMessage = 'Order not found. Please refresh the page.';
+        } else if (error.message.includes('500')) {
+          errorMessage = 'Server error. Please try again later.';
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
+      toast.error(errorMessage);
     } finally {
       setIsLoading(false);
     }
@@ -347,6 +462,49 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
                 </div>
               </div>
             </div>
+
+            {/* Debug Information (Development Only) */}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/30 rounded-2xl p-4 mb-6 shadow-lg">
+                <div className="flex items-start">
+                  <div className="relative">
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500/30 to-purple-500/30 rounded-full flex items-center justify-center mr-3 flex-shrink-0 shadow-lg">
+                      <div className="w-5 h-5 text-blue-300">🐛</div>
+                    </div>
+                  </div>
+                  <div className="text-sm flex-1">
+                    <p className="font-bold mb-2 text-blue-300 bg-gradient-to-r from-blue-300 to-purple-300 bg-clip-text text-transparent">
+                      Debug Information:
+                    </p>
+                    <div className="space-y-1 text-xs text-blue-200">
+                      <div><strong>Selected Payment Method:</strong> {selectedPaymentMethod}</div>
+                      <div><strong>Available Methods:</strong> {paymentMethods.map(m => `${m.name}(${m.id})`).join(', ')}</div>
+                      <div><strong>Order ID:</strong> {order?.id}</div>
+                      <div><strong>Schedule ID:</strong> {orderDetails?.schedule_id || order?.schedule_id || order?.schedule?.id}</div>
+                      <div><strong>Total Price:</strong> {orderDetails?.total_prices || order?.total_prices || order?.price}</div>
+                      <div><strong>Expected Format:</strong></div>
+                      <div className="ml-2 text-xs text-blue-300 font-mono">
+                        {JSON.stringify({
+                          payment_method_id: parseInt(selectedPaymentMethod),
+                          total_prices: orderDetails?.total_prices || order?.total_prices || order?.price,
+                          promotion_id: orderDetails?.promotion_id || order?.promotion_id || 1,
+                          schedule_id: parseInt((orderDetails?.schedule_id || order?.schedule_id || order?.schedule?.id)?.toString() || '0'),
+                          seats: orderDetails?.orderDetails?.map((detail: any) => ({
+                            id: detail.seat.id,
+                            audience_type: detail.ticketType.audience_type || 'adult'
+                          })) || [],
+                          products: orderDetails?.orderExtras?.map((extra: any) => ({
+                            product_id: extra.product.id,
+                            quantity: extra.quantity
+                          })) || [],
+                          customer_id: orderDetails?.customer_id || order?.customer_id
+                        }, null, 2)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Action Buttons */}
             <div className="flex space-x-4">
