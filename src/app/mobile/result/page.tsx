@@ -53,6 +53,11 @@ function MobileResultPageContent() {
       localStorage.removeItem("payment_auth_token");
       localStorage.removeItem("payment_refresh_token");
       localStorage.removeItem("payment_user_id");
+      
+      // Force auth state refresh to update UI
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
     }
 
     // Debug authentication state

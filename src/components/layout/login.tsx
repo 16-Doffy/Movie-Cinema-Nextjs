@@ -15,12 +15,45 @@ import { authApi } from "@/api";
 import Spinner from "../common/Spinner";
 import { getRoleFromToken } from "@/lib/getRoleFromToken";
 import Image from "next/image";
+import Cookies from "js-cookie";
+import { useEffect } from "react";
 
 // Mobile User Avatar - chỉ chuyển hướng đến profile
 export function MobileUserAvatar() {
   const auth = useAuth();
   const profile = auth.user?.profile;
   const picture = profile?.picture ?? "/icon.svg";
+
+  // Check and restore authentication from localStorage
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    
+    // Only restore if not already authenticated
+    if (!auth.isAuthenticated && !Cookies.get("accessToken")) {
+      const storedAuthToken = localStorage.getItem("payment_auth_token");
+      const storedRefreshToken = localStorage.getItem("payment_refresh_token");
+      const storedUserId = localStorage.getItem("payment_user_id");
+      
+      if (storedAuthToken) {
+        console.log("🔐 MobileUserAvatar - Restoring authentication state from localStorage");
+        Cookies.set("accessToken", storedAuthToken, { path: "/" });
+        if (storedRefreshToken) {
+          Cookies.set("refreshToken", storedRefreshToken, { path: "/" });
+        }
+        if (storedUserId) {
+          Cookies.set("userId", storedUserId, { path: "/" });
+        }
+        
+        // Clear stored auth data after restoration
+        localStorage.removeItem("payment_auth_token");
+        localStorage.removeItem("payment_refresh_token");
+        localStorage.removeItem("payment_user_id");
+        
+        // Force auth state refresh
+        window.location.reload();
+      }
+    }
+  }, [auth.isAuthenticated]);
 
   if (auth.isLoading) {
     return (
@@ -68,6 +101,37 @@ export default function UserMenu() {
   const profile = auth.user?.profile;
   const role = getRoleFromToken();
   const picture = profile?.picture ?? "/icon.svg";
+
+  // Check and restore authentication from localStorage
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    
+    // Only restore if not already authenticated
+    if (!auth.isAuthenticated && !Cookies.get("accessToken")) {
+      const storedAuthToken = localStorage.getItem("payment_auth_token");
+      const storedRefreshToken = localStorage.getItem("payment_refresh_token");
+      const storedUserId = localStorage.getItem("payment_user_id");
+      
+      if (storedAuthToken) {
+        console.log("🔐 UserMenu - Restoring authentication state from localStorage");
+        Cookies.set("accessToken", storedAuthToken, { path: "/" });
+        if (storedRefreshToken) {
+          Cookies.set("refreshToken", storedRefreshToken, { path: "/" });
+        }
+        if (storedUserId) {
+          Cookies.set("userId", storedUserId, { path: "/" });
+        }
+        
+        // Clear stored auth data after restoration
+        localStorage.removeItem("payment_auth_token");
+        localStorage.removeItem("payment_refresh_token");
+        localStorage.removeItem("payment_user_id");
+        
+        // Force auth state refresh
+        window.location.reload();
+      }
+    }
+  }, [auth.isAuthenticated]);
 
   const logOut = async () => {
     // Sử dụng global logout function nếu có
