@@ -7,6 +7,7 @@ import { movieApi } from "@/api/modules/movies";
 import { schedulesApi } from "@/api/modules/schedules";
 import { seatsApi } from "@/api/modules/seats";
 import { useSocket } from "@/hooks/features/use-socket";
+import Cookies from "js-cookie";
 
 // Seat Types with enhanced UI representation
 const SEAT_TYPES = {
@@ -54,6 +55,16 @@ export default function MobileBookingPage() {
   
   // Socket for real-time seat updates
   const { socketConnected, setupSeatListeners } = useSocket();
+
+  // Check authentication
+  useEffect(() => {
+    const token = Cookies.get("accessToken");
+    if (!token) {
+      console.log("🔐 No token found, redirecting to login");
+      router.push("/login-required");
+      return;
+    }
+  }, [router]);
 
   useEffect(() => {
     const fetchData = async () => {
