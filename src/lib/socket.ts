@@ -32,7 +32,7 @@ class SocketService {
     this.isConnecting = true;
 
     // Get the backend URL from environment or use default
-    const socketUrl = "https://benestjs-production-shu.up.railway.app";
+    const socketUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
     // Get JWT token from cookies (standardized authentication)
     const token = Cookies.get("accessToken");
@@ -121,7 +121,7 @@ class SocketService {
     this.socket.on("connect_error", (error) => {
       this.connectionAttempts++;
       console.error("Socket connection error:", error.message);
-      
+
       this.isConnected = false;
 
       // Don't show toast for every connection attempt
@@ -137,11 +137,13 @@ class SocketService {
         error.message?.includes("unauthorized")
       ) {
         console.log("Token authentication failed, attempting reconnection...");
-        
+
         this.scheduleReconnect(2000);
       } else {
         // For other connection errors, try to reconnect
-        console.log(`Connection attempt ${this.connectionAttempts}/${this.maxConnectionAttempts}`);
+        console.log(
+          `Connection attempt ${this.connectionAttempts}/${this.maxConnectionAttempts}`
+        );
         this.scheduleReconnect(1000);
       }
     });
@@ -391,7 +393,7 @@ class SocketService {
   off(event: string, callback?: (...args: any[]) => void) {
     if (this.socket) {
       this.socket.off(event, callback);
-      
+
       // Remove from tracked listeners
       if (callback && this.eventListeners.has(event)) {
         const listeners = this.eventListeners.get(event)!;

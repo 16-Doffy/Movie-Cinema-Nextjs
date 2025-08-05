@@ -4,7 +4,7 @@ import {
   Seat,
   SeatType,
   seatsApi,
-} from "@/api/modules/cinema-rooms";
+} from "../../api/modules/cinema-rooms";
 
 interface SeatLayoutCell {
   id: string;
@@ -16,6 +16,7 @@ interface SeatLayoutCell {
   databaseId?: string;
   isCoupleSeat?: boolean;
   couplePartner?: string;
+  isDeleted?: boolean;
 }
 
 interface DragArea {
@@ -95,7 +96,7 @@ export const useSeatManagement = ({
           row.map((cell) => {
             const existingSeat = roomSeats?.find((seat) => {
               const seatPosition = `${seat.seat_row}${seat.seat_column}`;
-              return seatPosition === cell.id && !seat.is_deleted;
+              return seatPosition === cell.id;
             });
 
             if (existingSeat) {
@@ -105,6 +106,7 @@ export const useSeatManagement = ({
                 exists: true,
                 seatType: existingSeat.seatType,
                 databaseId: existingSeat.id,
+                isDeleted: existingSeat.is_deleted,
               };
             }
             return { ...cell, exists: false };
@@ -114,7 +116,7 @@ export const useSeatManagement = ({
         // Detect and mark couple seats (SeatType ID = 2)
         const coupleSeats =
           roomSeats?.filter(
-            (seat) => seat.seatType?.id === 2 && !seat.is_deleted
+            (seat) => seat.seatType?.id === 2
           ) || [];
         const processedCoupleSeats = new Set<string>();
 
@@ -143,8 +145,7 @@ export const useSeatManagement = ({
               const adjacentSeat = roomSeats?.find(
                 (s) =>
                   `${s.seat_row}${s.seat_column}` === adjacentCell.id &&
-                  s.seatType?.id === 2 &&
-                  !s.is_deleted
+                  s.seatType?.id === 2
               );
 
               if (adjacentSeat) {
@@ -429,7 +430,7 @@ export const useSeatManagement = ({
       const coupleSeatType = seatTypes.find((st) => st.id === 2);
 
       // Get all selected cells
-      const selectedCells = [];
+      const selectedCells: { row: number; col: number; cell: SeatLayoutCell }[] = [];
       for (let r = dragArea.startRow; r <= dragArea.endRow; r++) {
         for (let c = dragArea.startCol; c <= dragArea.endCol; c++) {
           if (newLayout[r] && newLayout[r][c] && !newLayout[r][c].exists) {
@@ -443,7 +444,7 @@ export const useSeatManagement = ({
         if (!groups[item.row]) groups[item.row] = [];
         groups[item.row].push(item);
         return groups;
-      }, {} as Record<number, typeof selectedCells>);
+      }, {} as Record<number, { row: number; col: number; cell: SeatLayoutCell }[]>);
 
       let coupleCount = 0;
       Object.values(rowGroups).forEach((rowCells) => {
@@ -695,10 +696,17 @@ export const useSeatManagement = ({
         const isLeftSeat = partnerCell && partnerCell.column > cell.column;
 
         if (cell.exists) {
-          // Existing couple seat
-          baseStyle += isLeftSeat
-            ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-400 shadow-purple-500/25 rounded-l-lg rounded-r-none border-r-0"
-            : "bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-400 shadow-purple-500/25 rounded-r-lg rounded-l-none";
+          if (cell.isDeleted) {
+            // Deleted couple seat with low contrast
+            baseStyle += isLeftSeat
+              ? "bg-gradient-to-r from-gray-300 to-gray-400 text-gray-600 border-gray-300 shadow-gray-300/20 rounded-l-lg rounded-r-none border-r-0 opacity-60"
+              : "bg-gradient-to-r from-gray-300 to-gray-400 text-gray-600 border-gray-300 shadow-gray-300/20 rounded-r-lg rounded-l-none opacity-60";
+          } else {
+            // Existing couple seat
+            baseStyle += isLeftSeat
+              ? "bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-400 shadow-purple-500/25 rounded-l-lg rounded-r-none border-r-0"
+              : "bg-gradient-to-r from-purple-500 to-purple-600 text-white border-purple-400 shadow-purple-500/25 rounded-r-lg rounded-l-none";
+          }
         } else {
           // New couple seat to be created
           baseStyle += isLeftSeat
@@ -708,15 +716,27 @@ export const useSeatManagement = ({
       } else {
         // Regular seats
         if (cell.exists) {
-          // Existing seat with high contrast and glass effect
-          const typeColors = {
-            1: "bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-400 shadow-blue-500/25", // Standard
-            2: "bg-gradient-to-br from-purple-500 to-purple-600 text-white border-purple-400 shadow-purple-500/25", // VIP (shouldn't happen for couple)
-            3: "bg-gradient-to-br from-amber-500 to-amber-600 text-white border-amber-400 shadow-amber-500/25", // Premium
-          };
-          baseStyle +=
-            typeColors[cell.seatType?.id as keyof typeof typeColors] ||
-            "bg-gradient-to-br from-slate-500 to-slate-600 text-white border-slate-400 shadow-slate-500/25";
+          if (cell.isDeleted) {
+            // Deleted seat with low contrast styling
+            const typeColors = {
+              1: "bg-gradient-to-br from-gray-300 to-gray-400 text-gray-600 border-gray-300 shadow-gray-300/20 opacity-60", // Standard
+              2: "bg-gradient-to-br from-gray-300 to-gray-400 text-gray-600 border-gray-300 shadow-gray-300/20 opacity-60", // VIP
+              3: "bg-gradient-to-br from-gray-300 to-gray-400 text-gray-600 border-gray-300 shadow-gray-300/20 opacity-60", // Premium
+            };
+            baseStyle +=
+              typeColors[cell.seatType?.id as keyof typeof typeColors] ||
+              "bg-gradient-to-br from-gray-300 to-gray-400 text-gray-600 border-gray-300 shadow-gray-300/20 opacity-60";
+          } else {
+            // Existing seat with high contrast and glass effect
+            const typeColors = {
+              1: "bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-400 shadow-blue-500/25", // Standard
+              2: "bg-gradient-to-br from-purple-500 to-purple-600 text-white border-purple-400 shadow-purple-500/25", // VIP (shouldn't happen for couple)
+              3: "bg-gradient-to-br from-amber-500 to-amber-600 text-white border-amber-400 shadow-amber-500/25", // Premium
+            };
+            baseStyle +=
+              typeColors[cell.seatType?.id as keyof typeof typeColors] ||
+              "bg-gradient-to-br from-slate-500 to-slate-600 text-white border-slate-400 shadow-slate-500/25";
+          }
         } else {
           // New seat to be created with high contrast preview
           const typeColors = {
