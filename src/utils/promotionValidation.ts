@@ -71,9 +71,9 @@ const validateDiscount = (
     if (discountNum > 200000) {
       return "Amount discount cannot exceed 200,000 VND";
     }
-    // You might also want to check for decimal places for currency
-    if (discountNum % 0.01 !== 0) {
-      return "Amount discount can only have up to 2 decimal places";
+    // You might also want to check for whole numbers for VND
+    if (discountNum % 1 !== 0) {
+      return "Amount discount must be a whole number (no decimals)";
     }
   } else {
     // Fallback for unknown promotion types
@@ -207,7 +207,7 @@ export const getDiscountValidationRules = (promotionTypeId?: number) => {
   return {
     min: 0,
     max: isPercentage ? 100 : 200000, // 200k VND max for amount
-    step: isPercentage ? 1 : 0.01,
+    step: 1, // Both percentage and VND use whole numbers
     placeholder: isPercentage ? "e.g., 20" : "e.g., 50000",
     suffix: isPercentage ? "%" : "VND",
     label: isPercentage ? "Percentage Discount" : "Amount Discount",

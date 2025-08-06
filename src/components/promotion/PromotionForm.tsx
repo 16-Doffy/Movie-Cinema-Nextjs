@@ -249,7 +249,7 @@ const PromotionForm = ({
                   type="number"
                   min="0"
                   max={formData.promotion_type_id === 1 ? "100" : "200000"}
-                  step={formData.promotion_type_id === 1 ? "1" : "0.01"}
+                  step="1"
                   value={formData.discount}
                   onChange={(e) =>
                     handleFieldChange("discount", e.target.value)
