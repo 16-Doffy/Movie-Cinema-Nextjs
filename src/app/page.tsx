@@ -4,11 +4,11 @@ import {
   FeaturedMoviesSection,
   FeaturesSection,
 } from "@/components/home";
-import { useEffect, useState } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import AuthCallbackModal from "@/components/ui/AuthCallbackModal";
 
-export default function Home() {
+function HomeContent() {
   const searchParams = useSearchParams();
   const [showAuthModal, setShowAuthModal] = useState(false);
 
@@ -32,5 +32,19 @@ export default function Home() {
         onClose={() => setShowAuthModal(false)}
       />
     </>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={
+      <>
+        <CarouselSection />
+        <FeaturedMoviesSection />
+        <FeaturesSection />
+      </>
+    }>
+      <HomeContent />
+    </Suspense>
   );
 }
