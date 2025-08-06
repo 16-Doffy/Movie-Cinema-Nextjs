@@ -49,7 +49,13 @@ export default function MobileSchedulePage() {
             const movieMatch = schedule.movie_id === Number(movieId) || 
                               (schedule.movie && schedule.movie.id === Number(movieId));
             const isActive = !schedule.is_deleted;
-            return movieMatch && isActive;
+            
+            // Filter out schedules that have already started
+            const now = new Date();
+            const startTime = new Date(schedule.start_movie_time);
+            const hasNotStarted = now < startTime;
+            
+            return movieMatch && isActive && hasNotStarted;
           }
         );
         
