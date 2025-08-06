@@ -171,11 +171,11 @@ export function MovieList({
   itemsPerPage = 12,
   totalItems = 0,
   totalPages = 0,
-  deletedCount = 0,
   onPageChange,
   onItemsPerPageChange,
   onApplyFilters,
   onClearFilters,
+  filters,
 }: MovieListProps) {
   const [activeTab, setActiveTab] = useState<TabType>("movies");
   const [searchTerm, setSearchTerm] = useState("");
@@ -272,25 +272,6 @@ export function MovieList({
     totalItems,
     totalPages,
   ]);
-
-  // Memoized statistics for performance
-  const movieStats = useMemo(() => {
-    const now = new Date();
-    return {
-      total: totalItems || allFilteredMovies.length,
-      nowShowing: allFilteredMovies.filter((movie) => {
-        const startDate = toDate(movie.from_date);
-        const endDate = toDate(movie.to_date);
-        return startDate && endDate && now >= startDate && now <= endDate;
-      }).length,
-      upcoming: allFilteredMovies.filter((movie) => {
-        const startDate = toDate(movie.from_date);
-        return startDate && now < startDate;
-      }).length,
-      deleted:
-        deletedCount || movies.filter((movie) => movie.is_deleted).length,
-    };
-  }, [allFilteredMovies, movies, totalItems, deletedCount]);
 
   // Pagination logic - use props from hook if available, otherwise use local state
   const effectiveTotalItems = totalItems || allFilteredMovies.length;
@@ -719,6 +700,11 @@ export function MovieList({
                     onSortChange={handleSortChange}
                     sortOrder={sortOrder}
                     onSortOrderChange={setSortOrder}
+                    genres={genres}
+                    actors={actors}
+                    versions={versions}
+                    onApplyAdvancedFilters={onApplyFilters}
+                    currentFilters={filters}
                   />
 
                   {/* Enhanced Movie Grid */}
