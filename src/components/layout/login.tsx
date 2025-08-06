@@ -23,19 +23,21 @@ export function MobileUserAvatar() {
   const auth = useAuth();
   const profile = auth.user?.profile;
   const picture = profile?.picture ?? "/icon.svg";
+  const hasAccessToken =
+    typeof window !== "undefined" && Cookies.get("accessToken");
 
   // Check and restore authentication from localStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
-    
     // Only restore if not already authenticated
     if (!auth.isAuthenticated && !Cookies.get("accessToken")) {
       const storedAuthToken = localStorage.getItem("payment_auth_token");
       const storedRefreshToken = localStorage.getItem("payment_refresh_token");
       const storedUserId = localStorage.getItem("payment_user_id");
-      
       if (storedAuthToken) {
-        console.log("🔐 MobileUserAvatar - Restoring authentication state from localStorage");
+        console.log(
+          "🔐 MobileUserAvatar - Restoring authentication state from localStorage"
+        );
         Cookies.set("accessToken", storedAuthToken, { path: "/" });
         if (storedRefreshToken) {
           Cookies.set("refreshToken", storedRefreshToken, { path: "/" });
@@ -43,12 +45,10 @@ export function MobileUserAvatar() {
         if (storedUserId) {
           Cookies.set("userId", storedUserId, { path: "/" });
         }
-        
         // Clear stored auth data after restoration
         localStorage.removeItem("payment_auth_token");
         localStorage.removeItem("payment_refresh_token");
         localStorage.removeItem("payment_user_id");
-        
         // Force auth state refresh
         window.location.reload();
       }
@@ -63,36 +63,46 @@ export function MobileUserAvatar() {
     );
   }
 
-  if (!auth.isAuthenticated || !profile) {
+  // Always show avatar if accessToken exists, even if not authenticated
+  if ((auth.isAuthenticated && profile) || hasAccessToken) {
+    // Fallback: get name from Cookie/localStorage if profile missing
+    let displayName = profile?.name;
+    let displayPicture = picture;
+    if (!profile) {
+      displayName = Cookies.get("userId") || "User";
+      displayPicture = "/icon.svg";
+    }
+    displayPicture = displayPicture || "/icon.svg";
     return (
-      <button
-        onClick={() => auth.signinRedirect()}
-        className="rounded-xl px-3 py-1.5 text-sm bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 relative overflow-hidden group"
-      >
-        <span className="relative z-10">Sign in</span>
-        <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-      </button>
+      <Link href="/userprofile">
+        <Button
+          variant="ghost"
+          className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
+        >
+          <Image
+            src={displayPicture}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).src = "/icon.svg";
+            }}
+            alt={displayName || "User"}
+            width={32}
+            height={32}
+            className="rounded-full object-cover"
+          />
+        </Button>
+      </Link>
     );
   }
 
+  // Only show Sign in if no accessToken and not authenticated
   return (
-    <Link href="/userprofile">
-      <Button
-        variant="ghost"
-        className="flex items-center space-x-2 px-2 py-1 rounded-full hover:bg-primary/10 transition-all duration-300"
-      >
-        <Image
-          src={picture || "/icon.svg"}
-          onError={(e) => {
-            (e.currentTarget as HTMLImageElement).src = "/icon.svg";
-          }}
-          alt={profile.name || "User"}
-          width={32}
-          height={32}
-          className="rounded-full object-cover"
-        />
-      </Button>
-    </Link>
+    <button
+      onClick={() => auth.signinRedirect()}
+      className="rounded-xl px-3 py-1.5 text-sm bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary/80 shadow-lg hover:shadow-xl hover:shadow-primary/30 transition-all duration-300 hover:scale-105 relative overflow-hidden group"
+    >
+      <span className="relative z-10">Sign in</span>
+      <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+    </button>
   );
 }
 
@@ -105,15 +115,17 @@ export default function UserMenu() {
   // Check and restore authentication from localStorage
   useEffect(() => {
     if (typeof window === "undefined") return;
-    
+
     // Only restore if not already authenticated
     if (!auth.isAuthenticated && !Cookies.get("accessToken")) {
       const storedAuthToken = localStorage.getItem("payment_auth_token");
       const storedRefreshToken = localStorage.getItem("payment_refresh_token");
       const storedUserId = localStorage.getItem("payment_user_id");
-      
+
       if (storedAuthToken) {
-        console.log("🔐 UserMenu - Restoring authentication state from localStorage");
+        console.log(
+          "🔐 UserMenu - Restoring authentication state from localStorage"
+        );
         Cookies.set("accessToken", storedAuthToken, { path: "/" });
         if (storedRefreshToken) {
           Cookies.set("refreshToken", storedRefreshToken, { path: "/" });
@@ -121,12 +133,12 @@ export default function UserMenu() {
         if (storedUserId) {
           Cookies.set("userId", storedUserId, { path: "/" });
         }
-        
+
         // Clear stored auth data after restoration
         localStorage.removeItem("payment_auth_token");
         localStorage.removeItem("payment_refresh_token");
         localStorage.removeItem("payment_user_id");
-        
+
         // Force auth state refresh
         window.location.reload();
       }
@@ -134,22 +146,54 @@ export default function UserMenu() {
   }, [auth.isAuthenticated]);
 
   const logOut = async () => {
-    // Sử dụng global logout function nếu có
-    if (window.logoutUser) {
-      await window.logoutUser();
-    } else {
-      // Fallback nếu global function chưa có
-      sessionStorage.clear();
-      await authApi.logout();
+    try {
+      // Check if user is authenticated
+      if (!auth.isAuthenticated) {
+        console.log("User not authenticated, clearing storage only");
+        sessionStorage.clear();
+        localStorage.clear();
+        return;
+      }
 
+      // Clear local storage and session storage
+      sessionStorage.removeItem("hasSynced");
+      sessionStorage.removeItem("showBannedDialog");
+      sessionStorage.clear();
+      localStorage.clear();
+
+      // Call backend logout API
+      try {
+        await authApi.logout();
+      } catch (apiError) {
+        console.warn("Backend logout failed:", apiError);
+        // Continue with logout even if backend fails
+      }
+
+      // Clear OIDC session
+      try {
+        await auth.removeUser();
+      } catch (oidcError) {
+        console.warn("OIDC user removal failed:", oidcError);
+      }
+
+      // Manual Cognito logout - this is more reliable
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-      const logoutUri = "https://tixcine.vercel.app";
+      const logoutUri = "http://localhost:3000";
+      // const logoutUri = "https://tixcine.vercel.app";
       const cognitoDomain =
         "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 
+      // Redirect to Cognito logout page
       window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
         logoutUri
       )}`;
+    } catch (error) {
+      console.error("Logout error:", error);
+
+      // Final fallback: just clear storage and reload
+      sessionStorage.clear();
+      localStorage.clear();
+      window.location.reload();
     }
   };
 
