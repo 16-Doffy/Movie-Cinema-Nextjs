@@ -18,6 +18,31 @@ const roundUpToNearest = (value: number, step: number = 1000): number => {
   return Math.ceil(value / step) * step;
 };
 
+// Helper function to calculate final price with discount
+const calculateFinalPrice = (product: any) => {
+  const originalPrice = parseFloat(product.price || "0");
+  if (product.category === "combo" && product.discount && product.discount > 0) {
+    const discountAmount = (originalPrice * product.discount) / 100;
+    return originalPrice - discountAmount;
+  }
+  return originalPrice;
+};
+
+// Helper function for display price (rounded for UI)
+const getDisplayPrice = (product: any) => {
+  const finalPrice = calculateFinalPrice(product);
+  if (product.category === "combo" && product.discount && product.discount > 0) {
+    // Round UP to nearest 1000 for display only
+    return Math.ceil(finalPrice / 1000) * 1000;
+  }
+  return finalPrice;
+};
+
+// Helper function to check if product has discount
+const hasDiscount = (product: any) => {
+  return product.category === "combo" && product.discount && product.discount > 0;
+};
+
 // Add TypeScript declaration for window.isNavigatingToPaymentGateway
 declare global {
   interface Window {
@@ -47,11 +72,17 @@ function MobilePaymentPageContent() {
   const [userProfile, setUserProfile] = useState<any>(null);
 
   useEffect(() => {
-    // Prevent accidental navigation
+    // Prevent accidental navigation and cleanup on exit
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (processingPayment && !window.isNavigatingToPaymentGateway) {
         e.preventDefault();
         e.returnValue = '';
+      } else if (!window.isNavigatingToPaymentGateway) {
+        // Clear localStorage when user exits payment page without completing
+        localStorage.removeItem("selectedSeats");
+        localStorage.removeItem("selectedSchedule");
+        localStorage.removeItem("selectedCombos");
+        localStorage.removeItem("selectedProducts");
       }
     };
 
@@ -59,6 +90,12 @@ function MobilePaymentPageContent() {
       if (processingPayment && !window.isNavigatingToPaymentGateway) {
         e.preventDefault();
         window.history.pushState(null, '', window.location.pathname);
+      } else if (!window.isNavigatingToPaymentGateway) {
+        // Clear localStorage when user navigates back without completing payment
+        localStorage.removeItem("selectedSeats");
+        localStorage.removeItem("selectedSchedule");
+        localStorage.removeItem("selectedCombos");
+        localStorage.removeItem("selectedProducts");
       }
     };
 
@@ -68,6 +105,14 @@ function MobilePaymentPageContent() {
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
+      
+      // Cleanup localStorage when component unmounts (user navigates away)
+      if (!window.isNavigatingToPaymentGateway) {
+        localStorage.removeItem("selectedSeats");
+        localStorage.removeItem("selectedSchedule");
+        localStorage.removeItem("selectedCombos");
+        localStorage.removeItem("selectedProducts");
+      }
     };
   }, [processingPayment]);
 
@@ -107,7 +152,7 @@ function MobilePaymentPageContent() {
         // Fetch user profile to get real points
         const fetchUserProfile = async () => {
           try {
-            const response = await fetch('https://benestjs-production-shu.up.railway.app/profile', {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL}/profile`, {
               method: 'GET',
               headers: {
                 'accept': '*/*',
@@ -245,8 +290,8 @@ function MobilePaymentPageContent() {
       const combo = combos.find(c => c.id === parseInt(comboId));
       
       if (combo) {
-        const comboPrice = parseFloat(combo.price) * quantity;
-        total += comboPrice;
+        const finalPrice = calculateFinalPrice(combo);
+        total += finalPrice * quantity;
       }
     });
     
@@ -618,6 +663,12 @@ function MobilePaymentPageContent() {
       console.error("❌ Payment error:", error);
       const errorMessage = error.message || "Payment failed. Please try again.";
       
+      // Clear localStorage on payment failure
+      localStorage.removeItem("selectedSeats");
+      localStorage.removeItem("selectedSchedule");
+      localStorage.removeItem("selectedCombos");
+      localStorage.removeItem("selectedProducts");
+      
       // Redirect to mobile result page with error
       const encodedError = encodeURIComponent(errorMessage);
       const errorUrl = `/mobile/result?status=failure&message=${encodedError}`;
@@ -776,10 +827,29 @@ function MobilePaymentPageContent() {
                     
                     return (
                       <div key={comboId} className="flex justify-between items-center text-sm">
-                        <span className="text-gray-300">{combo.name}</span>
-                        <span className="text-white font-medium">
-                          {quantity} x {parseFloat(combo.price).toLocaleString()} ₫
-                        </span>
+                        <div className="flex flex-col">
+                          <span className="text-gray-300">{combo.name}</span>
+                          {/* Show combo discount if applicable */}
+                          {hasDiscount(combo) && (
+                            <span className="text-xs text-green-400">
+                              -{combo.discount}% off
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-right">
+                          <div className="flex flex-col items-end">
+                            {/* Show original price with strikethrough if discounted */}
+                            {hasDiscount(combo) && (
+                              <div className="text-xs text-gray-400 line-through">
+                                {quantity} x {parseFloat(combo.price).toLocaleString()} ₫
+                              </div>
+                            )}
+                            {/* Show final price */}
+                            <span className="text-white font-medium">
+                              {quantity} x {getDisplayPrice(combo).toLocaleString()} ₫
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     );
                   })}

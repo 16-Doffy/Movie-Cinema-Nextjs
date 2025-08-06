@@ -7,6 +7,7 @@ import {
   Edit2,
   Calendar,
   RotateCcw,
+  Gift,
 } from "lucide-react";
 
 interface PromotionCardProps {
@@ -64,6 +65,16 @@ const PromotionCard = ({
   const isDeleting = actionLoading?.delete === promotion.id.toString();
   const isRestoring = actionLoading?.restore === promotion.id.toString();
 
+  // Format discount display similar to payment page
+  const formatDiscount = () => {
+    const discountValue = parseFloat(String(promotion.discount ?? "0"));
+    if (promotionType?.type === "percentage") {
+      return `${discountValue.toFixed(0)}% off`;
+    } else {
+      return `${discountValue.toLocaleString()} ₫ off`;
+    }
+  };
+
   return (
     <div className="glass-effect rounded-xl p-6 hover-lift animate-fade-in hover:glass-effect-neon transition-all duration-300">
       <div className="flex items-start justify-between mb-4">
@@ -118,25 +129,57 @@ const PromotionCard = ({
           )}
         </div>
       </div>
+      
       <h2 className="text-xl font-bold text-foreground mb-2 line-clamp-2">
         {promotion.title}
       </h2>
-      <p className="text-muted-foreground mb-4 line-clamp-3 text-sm">
-        {promotion.detail}
-      </p>
+      
+      {promotion.detail && (
+        <p className="text-muted-foreground mb-4 line-clamp-3 text-sm">
+          {promotion.detail}
+        </p>
+      )}
+
       <div className="space-y-3">
+        {/* Promotion Code */}
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-primary text-lg">
-            {promotionType?.type === "percentage"
-              ? `Discount: ${promotion.discount}%`
-              : `Amount: ${promotion.discount} VND`}
+          <span className="text-xs text-muted-foreground">Code:</span>
+          <span className="font-mono text-sm font-semibold text-primary bg-primary/10 px-2 py-1 rounded">
+            {promotion.code}
           </span>
         </div>
+
+        {/* Discount Display */}
         <div className="flex items-center gap-2">
+          <Gift className="w-4 h-4 text-primary" />
           <span className="font-semibold text-primary text-lg">
-            Exchange: {promotion.exchange} {"points"}
+            {formatDiscount()}
           </span>
         </div>
+
+        {/* Exchange Points */}
+        {promotion.exchange > 0 && (
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Exchange:</span>
+            <span className="font-semibold text-yellow-600">
+              {promotion.exchange} points
+            </span>
+          </div>
+        )}
+
+        {/* Promotion Type */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Type:</span>
+          <span className={`text-sm font-medium px-2 py-1 rounded ${
+            promotionType?.type === "percentage" 
+              ? "bg-blue-100 text-blue-800" 
+              : "bg-green-100 text-green-800"
+          }`}>
+            {promotionType?.type === "percentage" ? "Percentage" : "Amount"}
+          </span>
+        </div>
+
+        {/* Date Range */}
         {promotion.start_time && (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Calendar className="w-4 h-4" />
@@ -148,6 +191,18 @@ const PromotionCard = ({
             </span>
           </div>
         )}
+
+        {/* Active Status */}
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Status:</span>
+          <span className={`text-sm font-medium px-2 py-1 rounded ${
+            promotion.is_active 
+              ? "bg-green-100 text-green-800" 
+              : "bg-red-100 text-red-800"
+          }`}>
+            {promotion.is_active ? "Active" : "Inactive"}
+          </span>
+        </div>
       </div>
     </div>
   );

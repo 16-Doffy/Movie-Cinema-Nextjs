@@ -42,7 +42,7 @@ const validateCode = (code?: string): string | undefined => {
   return undefined;
 };
 
-const validateDiscount = (discount: any): string | undefined => {
+const validateDiscount = (discount: any, promotion_type_id?: number): string | undefined => {
   const discountNum = Number(discount);
   if (isNaN(discountNum)) {
     return "Discount must be a valid number";
@@ -50,12 +50,28 @@ const validateDiscount = (discount: any): string | undefined => {
   if (discountNum < 0) {
     return "Discount cannot be negative";
   }
-  if (discountNum > 100) {
-    return "Discount cannot exceed 100%";
-  }
   if (discountNum === 0) {
     return "Discount must be greater than 0";
   }
+
+  // Validate based on promotion type
+  const isPercentage = promotion_type_id === 1;
+  
+  if (isPercentage) {
+    // Percentage validation
+    if (discountNum > 100) {
+      return "Discount percentage cannot exceed 100%";
+    }
+  } else {
+    // Amount validation (in VND)
+    if (discountNum > 1000000) {
+      return "Discount amount cannot exceed 1,000,000 VND";
+    }
+    if (discountNum < 1000) {
+      return "Discount amount must be at least 1,000 VND";
+    }
+  }
+  
   return undefined;
 };
 
@@ -135,8 +151,6 @@ export const validatePromotion = (formData: Promotion): ValidationErrors => {
   const codeError = validateCode(formData.code);
   if (codeError) errors.code = codeError;
 
-  const discountError = validateDiscount(formData.discount);
-  if (discountError) errors.discount = discountError;
 
   const exchangeError = validateExchange(formData.exchange);
   if (exchangeError) errors.exchange = exchangeError;

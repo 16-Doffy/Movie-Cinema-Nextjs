@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Promotion } from "../../api/types";
 import {
   validatePromotion,
   hasValidationErrors,
   ValidationErrors,
 } from "../../utils/promotionValidation";
+import { Gift } from "lucide-react";
 
 type PromotionSubmitData = Omit<Promotion, "promotionType">;
 
@@ -34,11 +35,11 @@ const PromotionForm = ({
     code: initialData?.code ?? "",
     discount: initialData?.discount?.toString() ?? "0",
     start_time: initialData?.start_time
-      ? new Date(initialData.start_time).toISOString()
-      : defaultStart.toISOString(),
+      ? new Date(initialData.start_time).toISOString().slice(0, 16)
+      : defaultStart.toISOString().slice(0, 16),
     end_time: initialData?.end_time
-      ? new Date(initialData.end_time).toISOString()
-      : defaultEnd.toISOString(),
+      ? new Date(initialData.end_time).toISOString().slice(0, 16)
+      : defaultEnd.toISOString().slice(0, 16),
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
     promotion_type_id: initialData?.promotion_type_id ?? 1,
@@ -46,6 +47,29 @@ const PromotionForm = ({
   });
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Update form data when initialData changes (for edit mode)
+  useEffect(() => {
+    if (initialData) {
+      setFormData({
+        id: initialData.id,
+        title: initialData.title,
+        detail: initialData.detail,
+        code: initialData.code,
+        discount: initialData.discount?.toString() ?? "0",
+        start_time: initialData.start_time
+          ? new Date(initialData.start_time).toISOString().slice(0, 16)
+          : defaultStart.toISOString().slice(0, 16),
+        end_time: initialData.end_time
+          ? new Date(initialData.end_time).toISOString().slice(0, 16)
+          : defaultEnd.toISOString().slice(0, 16),
+        exchange: Number(initialData.exchange ?? 0),
+        is_active: initialData.is_active,
+        promotion_type_id: initialData.promotion_type_id ?? 1,
+        promotionType: initialData.promotionType,
+      });
+    }
+  }, [initialData]);
 
   const handleFieldChange = (field: keyof Promotion, value: any) => {
     setFormData((prev) => ({
@@ -61,6 +85,30 @@ const PromotionForm = ({
       }));
     }
   };
+
+  // Get discount field properties based on promotion type
+  const getDiscountFieldProps = () => {
+    const isPercentage = formData.promotion_type_id === 1;
+    return {
+      min: isPercentage ? "0" : "0",
+      max: isPercentage ? "100" : "1000000", // 1M for amount
+      step: isPercentage ? "0.01" : "1000", // 0.01% or 1000 VND
+      placeholder: isPercentage ? "e.g., 20.5" : "e.g., 50000",
+      label: isPercentage ? "Discount (%) *" : "Discount (VND) *",
+    };
+  };
+
+  // Format discount preview similar to payment page
+  const formatDiscountPreview = () => {
+    const discountValue = parseFloat(String(formData.discount ?? "0"));
+    if (formData.promotion_type_id === 1) {
+      return `${discountValue.toFixed(0)}% off`;
+    } else {
+      return `${discountValue.toLocaleString()} ₫ off`;
+    }
+  };
+
+  const discountProps = getDiscountFieldProps();
 
   let buttonLabel = "";
   if (isSubmitting) {
@@ -152,7 +200,7 @@ const PromotionForm = ({
               }`}
             />
             {errors.title && (
-              <p className="mt-1 text-sm text-white-600">{errors.title}</p>
+              <p className="mt-1 text-sm text-red-600">{errors.title}</p>
             )}
           </div>
           <div>
@@ -172,7 +220,7 @@ const PromotionForm = ({
               rows={3}
             />
             {errors.detail && (
-              <p className="mt-1 text-sm text-white-600">{errors.detail}</p>
+              <p className="mt-1 text-sm text-red-600">{errors.detail}</p>
             )}
           </div>
           <div>
@@ -195,7 +243,7 @@ const PromotionForm = ({
               placeholder="e.g., SAVE20"
             />
             {errors.code && (
-              <p className="mt-1 text-sm text-white-600">{errors.code}</p>
+              <p className="mt-1 text-sm text-red-600">{errors.code}</p>
             )}
           </div>
           <div>
@@ -226,22 +274,23 @@ const PromotionForm = ({
                 htmlFor="discount"
                 className="block text-sm font-medium text-foreground mb-2"
               >
-                Discount*
+                {discountProps.label}
               </label>
               <input
                 id="discount"
                 type="number"
-                min="0"
-                max="100"
-                step="0.01"
+                min={discountProps.min}
+                max={discountProps.max}
+                step={discountProps.step}
                 value={formData.discount}
                 onChange={(e) => handleFieldChange("discount", e.target.value)}
+                placeholder={discountProps.placeholder}
                 className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
                   errors.discount ? "border-red-500" : "border-border"
                 }`}
               />
               {errors.discount && (
-                <p className="mt-1 text-sm text-white-600">{errors.discount}</p>
+                <p className="mt-1 text-sm text-red-600">{errors.discount}</p>
               )}
             </div>
             <div>
@@ -267,10 +316,27 @@ const PromotionForm = ({
                 }`}
               />
               {errors.exchange && (
-                <p className="mt-1 text-sm text-white-600">{errors.exchange}</p>
+                <p className="mt-1 text-sm text-red-600">{errors.exchange}</p>
               )}
             </div>
           </div>
+
+          {/* Discount Preview */}
+          {formData.discount && parseFloat(String(formData.discount)) > 0 && (
+            <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+              <div className="flex items-center gap-2 mb-2">
+                <Gift className="w-4 h-4 text-primary" />
+                <span className="text-sm font-medium text-foreground">Preview:</span>
+              </div>
+              <div className="text-lg font-bold text-primary">
+                {formatDiscountPreview()}
+              </div>
+              <div className="text-xs text-muted-foreground mt-1">
+                This is how the discount will appear to users
+              </div>
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="start_time"
@@ -289,7 +355,7 @@ const PromotionForm = ({
             />
 
             {errors.start_time && (
-              <p className="mt-1 text-sm text-white-600">{errors.start_time}</p>
+              <p className="mt-1 text-sm text-red-600">{errors.start_time}</p>
             )}
           </div>
           <div>
@@ -310,8 +376,21 @@ const PromotionForm = ({
             />
 
             {errors.end_time && (
-              <p className="mt-1 text-sm text-white-600">{errors.end_time}</p>
+              <p className="mt-1 text-sm text-red-600">{errors.end_time}</p>
             )}
+          </div>
+          <div>
+            <label className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                checked={formData.is_active}
+                onChange={(e) => handleFieldChange("is_active", e.target.checked)}
+                className="rounded border-border focus:ring-2 focus:ring-ring"
+              />
+              <span className="text-sm font-medium text-foreground">
+                Active Promotion
+              </span>
+            </label>
           </div>
         </div>
       </div>
@@ -319,7 +398,7 @@ const PromotionForm = ({
         <button
           type="button"
           onClick={handleSubmit}
-          disabled={isSubmitting}
+          disabled={isSubmitting || loading}
           className="flex-1 px-6 py-3 bg-primary text-primary-foreground rounded-lg hover:opacity-90 focus:ring-2 focus:ring-ring focus:outline-none transition-all duration-300 font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {buttonLabel}
@@ -327,7 +406,8 @@ const PromotionForm = ({
         <button
           type="button"
           onClick={onCancel}
-          className="flex-1 px-6 py-3 border border-border rounded-lg text-foreground hover:bg-accent transition-colors duration-200"
+          disabled={loading}
+          className="flex-1 px-6 py-3 border border-border rounded-lg text-foreground hover:bg-accent transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Cancel
         </button>

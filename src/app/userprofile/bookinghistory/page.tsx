@@ -204,13 +204,13 @@ export default function BookingHistoryPage() {
   const getStatusColor = (status: string) => {
     switch (status.toLowerCase()) {
       case 'pending':
-        return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/30';
+        return 'bg-yellow-500/30 text-yellow-200 border-yellow-400/60 shadow-yellow-500/20';
       case 'success':
-        return 'bg-green-500/20 text-green-400 border-green-500/30';
+        return 'bg-green-500/30 text-green-200 border-green-400/60 shadow-green-500/20';
       case 'failed':
-        return 'bg-red-500/20 text-red-400 border-red-500/30';
+        return 'bg-red-500/30 text-red-200 border-red-400/60 shadow-red-500/20';
       default:
-        return 'bg-gray-500/20 text-gray-400 border-gray-500/30';
+        return 'bg-gray-500/30 text-gray-200 border-gray-400/60 shadow-gray-500/20';
     }
   };
 
@@ -220,7 +220,7 @@ export default function BookingHistoryPage() {
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.1)_1px,transparent_0)] bg-[length:20px_20px]"></div>
       <div className="absolute inset-0 bg-gradient-to-r from-transparent via-red-500/5 to-transparent"></div>
 
-      <div className="relative container mx-auto px-4 py-4 sm:py-8">
+      <div className="relative container mx-auto px-3 py-4 sm:px-4 sm:py-8">
         {/* Header Section */}
         <div className="text-center mb-8 sm:mb-12">
           <div className="inline-flex items-center justify-center w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-red-600 to-red-800 rounded-full mb-4 sm:mb-6 shadow-2xl">
@@ -298,58 +298,66 @@ export default function BookingHistoryPage() {
                   onClick={() => handleClick(ticket.id.toString())}
                   className="group cursor-pointer"
                 >
-                  <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-red-500/20 hover:border-red-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-red-500/20 hover:-translate-y-1">
-                    <div className="flex items-start justify-between mb-3 sm:mb-4">
-                      <div className="flex items-center space-x-2">
-                        {getStatusIcon(ticket.status)}
-                        <span className={`px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs font-medium border ${getStatusColor(ticket.status)}`}>
-                          {ticket.status}
-                        </span>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-lg sm:text-2xl font-bold text-white">${ticket.price}</div>
-                        <div className="text-xs sm:text-sm text-white/60">Total</div>
-                      </div>
-                    </div>
+                                     <div className="bg-gradient-to-br from-slate-900/90 via-gray-900/90 to-black/90 backdrop-blur-xl rounded-2xl p-4 border border-slate-700/30 hover:border-red-500/50 transition-all duration-300 hover:shadow-2xl hover:shadow-red-500/20 hover:-translate-y-1 active:scale-98">
+                     {/* Header with Status and Price */}
+                     <div className="flex items-center justify-between mb-3">
+                       <div className="flex items-center space-x-2">
+                         <div className="p-1.5 rounded-lg bg-gradient-to-br from-red-500/20 to-red-600/20 backdrop-blur-sm border border-red-400/30">
+                           {getStatusIcon(ticket.status)}
+                         </div>
+                         <span className={`px-2 py-1 rounded-lg text-xs font-bold ${getStatusColor(ticket.status)} uppercase tracking-wide shadow-lg`}>
+                           {ticket.status}
+                         </span>
+                       </div>
+                       <div className="text-right">
+                         <div className="text-base font-bold text-red-400 drop-shadow-[0_0_8px_#ef4444]">
+                           {parseFloat(ticket.price.toString()).toLocaleString('vi-VN')} VND
+                         </div>
+                       </div>
+                     </div>
 
-                    <div className="space-y-2 sm:space-y-3">
-                      <div>
-                        <h3 className="text-base sm:text-lg font-semibold text-white mb-1">{ticket.movieName}</h3>
-                        <p className="text-white/60 text-xs sm:text-sm">{ticket.promotion}</p>
-                      </div>
+                     {/* Movie Information */}
+                     <div className="mb-3">
+                       <h3 className="text-base font-bold text-white mb-1 line-clamp-1">
+                         {ticket.movieName}
+                       </h3>
+                       {ticket.promotion && (
+                         <div className="inline-flex items-center px-2 py-0.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 border border-amber-400/30 rounded text-xs backdrop-blur-sm">
+                           <Sparkles className="w-3 h-3 text-yellow-400 mr-1" />
+                           <span className="text-yellow-300 font-medium">{ticket.promotion}</span>
+                         </div>
+                       )}
+                     </div>
 
-                      <div className="space-y-1 sm:space-y-2">
-                        <div className="flex items-center space-x-2 text-xs sm:text-sm">
-                          <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-red-400" />
-                          <span className="text-white/80">{ticket.date}</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-xs sm:text-sm">
-                          <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-red-500" />
-                          <span className="text-white/80">{ticket.startTime} - {ticket.endTime}</span>
-                        </div>
-                        <div className="flex items-center space-x-2 text-xs sm:text-sm">
-                          <DollarSign className="w-3 h-3 sm:w-4 sm:h-4 text-green-400" />
-                          <span className="text-white/80">Score: {ticket.score}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                                         <div className="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-white/10">
-                       <div className="flex items-center justify-between">
-                         <span className="text-xs text-white/60">Click to view details</span>
-                         <div className="flex items-center space-x-2">
-                           <button
-                             onClick={(e) => {
-                               e.stopPropagation();
-                               handleRepayment(ticket);
-                             }}
-                             className="flex items-center space-x-1 px-2 py-1 bg-red-600 hover:bg-red-700 text-white text-xs rounded-lg transition-colors"
-                           >
+                     {/* Compact Details */}
+                     <div className="grid grid-cols-2 gap-2 mb-3 text-xs">
+                       <div className="flex items-center space-x-2">
+                         <Calendar className="w-3 h-3 text-red-400" />
+                         <span className="text-white font-medium">{ticket.date}</span>
+                       </div>
+                       <div className="flex items-center space-x-2">
+                         <Clock className="w-3 h-3 text-blue-400" />
+                         <span className="text-white font-medium">{ticket.startTime}</span>
+                       </div>
+                       <div className="flex items-center space-x-2">
+                         <DollarSign className={`w-3 h-3 ${ticket.score > 0 ? 'text-green-400' : ticket.score < 0 ? 'text-red-400' : 'text-gray-400'}`} />
+                         <span className={`font-medium ${ticket.score > 0 ? 'text-green-400' : ticket.score < 0 ? 'text-red-400' : 'text-gray-400'}`}>
+                           {ticket.score > 0 ? `+${ticket.score}` : `${ticket.score}`} pts
+                         </span>
+                       </div>
+                       <div className="flex items-center justify-end space-x-2">
+                         {ticket.status.toLowerCase() === 'pending' && (
+                                                         <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleRepayment(ticket);
+                                }}
+                                className="flex items-center space-x-1 px-2 py-1 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white text-xs font-bold rounded transition-all duration-300 shadow-lg hover:shadow-red-500/40 transform hover:scale-105"
+                              >
                              <CreditCard className="w-3 h-3" />
                              <span>Repay</span>
                            </button>
-                           <div className="w-2 h-2 bg-red-500 rounded-full group-hover:scale-150 transition-transform"></div>
-                         </div>
+                         )}
                        </div>
                      </div>
                   </div>
@@ -408,7 +416,7 @@ export default function BookingHistoryPage() {
           </div>
         )}
 
-        {/* Navigation Menu */}
+                {/* Navigation Menu */}
         <div className="fixed bottom-4 sm:bottom-8 left-1/2 transform -translate-x-1/2 z-50">
           <div className="bg-black/40 backdrop-blur-sm rounded-2xl p-1 sm:p-2 border border-red-500/30">
             <div className="flex space-x-1 sm:space-x-2">
@@ -432,7 +440,7 @@ export default function BookingHistoryPage() {
               </Link>
             </div>
           </div>
-                 </div>
+        </div>
        </div>
 
        {/* Repayment Modal */}

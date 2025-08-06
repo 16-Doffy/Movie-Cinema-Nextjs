@@ -36,32 +36,7 @@ export default function MobileComboPage() {
     }
   }, [router]);
 
-  useEffect(() => {
-    // Prevent accidental navigation
-    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      // Only prevent unload if user has selected combos and is not navigating to payment
-      if (Object.keys(selectedCombos).length > 0 && !window.isNavigatingToPayment) {
-        e.preventDefault();
-        e.returnValue = '';
-      }
-    };
 
-    const handlePopState = (e: PopStateEvent) => {
-      // Only prevent popstate if user has selected combos and is not navigating to payment
-      if (Object.keys(selectedCombos).length > 0 && !window.isNavigatingToPayment) {
-        e.preventDefault();
-        window.history.pushState(null, '', window.location.pathname);
-      }
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-    window.addEventListener('popstate', handlePopState);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [selectedCombos]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -78,14 +53,14 @@ export default function MobileComboPage() {
           setSelectedSeats(JSON.parse(storedSeats));
         }
         
-        // Load selected combos from localStorage
-        const storedCombos = localStorage.getItem("selectedCombos");
-        if (storedCombos) {
-          const parsedCombos = JSON.parse(storedCombos);
-          setSelectedCombos(parsedCombos);
+        // Load selected products from localStorage (try both keys for backward compatibility)
+        const storedProducts = localStorage.getItem("selectedProducts") || localStorage.getItem("selectedCombos");
+        if (storedProducts) {
+          const parsedProducts = JSON.parse(storedProducts);
+          setSelectedCombos(parsedProducts);
         }
         
-        // Fetch all products (not just combos)
+        // Fetch all products
         try {
           const allProducts = await productsApi.getAllUser();
           
@@ -93,6 +68,7 @@ export default function MobileComboPage() {
           const availableProducts = allProducts.filter(product => 
             !product.is_deleted
           );
+          
           setCombos(availableProducts);
         } catch (productError) {
           console.error("❌ Error fetching products:", productError);
@@ -130,6 +106,31 @@ export default function MobileComboPage() {
     });
   };
 
+  // Helper function to calculate final price with discount (exact calculation for backend)
+  const calculateFinalPrice = (product: any) => {
+    const originalPrice = parseFloat(product.price || "0");
+    if (product.category === "combo" && product.discount && product.discount > 0) {
+      const discountAmount = (originalPrice * product.discount) / 100;
+      return originalPrice - discountAmount;
+    }
+    return originalPrice;
+  };
+
+  // Helper function for display price (rounded for UI)
+  const getDisplayPrice = (product: any) => {
+    const finalPrice = calculateFinalPrice(product);
+    if (product.category === "combo" && product.discount && product.discount > 0) {
+      // Round down to nearest 1000 for display only
+      return Math.floor(finalPrice / 1000) * 1000;
+    }
+    return finalPrice;
+  };
+
+  // Helper function to check if product has discount
+  const hasDiscount = (product: any) => {
+    return product.category === "combo" && product.discount && product.discount > 0;
+  };
+
   const handleBack = () => {
     router.back();
   };
@@ -158,7 +159,23 @@ export default function MobileComboPage() {
   const calculateCombosTotal = () => {
     return Object.entries(selectedCombos).reduce((total, [comboId, quantity]) => {
       const combo = combos.find(c => c.id === parseInt(comboId));
-      return total + (parseFloat(combo?.price || "0")) * quantity;
+      if (combo) {
+        const finalPrice = calculateFinalPrice(combo);
+        return total + finalPrice * quantity;
+      }
+      return total;
+    }, 0);
+  };
+
+  // For display only - shows rounded prices for better UI
+  const calculateCombosDisplayTotal = () => {
+    return Object.entries(selectedCombos).reduce((total, [comboId, quantity]) => {
+      const combo = combos.find(c => c.id === parseInt(comboId));
+      if (combo) {
+        const displayPrice = getDisplayPrice(combo);
+        return total + displayPrice * quantity;
+      }
+      return total;
     }, 0);
   };
 
@@ -166,10 +183,16 @@ export default function MobileComboPage() {
     return calculateSeatsTotal() + calculateCombosTotal();
   };
 
+  // For display only - shows rounded total for better UI
+  const calculateDisplayTotal = () => {
+    return calculateSeatsTotal() + calculateCombosDisplayTotal();
+  };
+
   const handleContinueToPayment = () => {
     try {
-      // Save selected combos to localStorage
+      // Save selected products to localStorage (keep both keys for backward compatibility)
       localStorage.setItem("selectedCombos", JSON.stringify(selectedCombos));
+      localStorage.setItem("selectedProducts", JSON.stringify(selectedCombos));
       
       // Set flag to allow navigation
       window.isNavigatingToPayment = true;
@@ -316,21 +339,38 @@ export default function MobileComboPage() {
                       {category} ({categoryProducts.length})
                     </h4>
                     
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {categoryProducts.map((product) => {
                         const quantity = selectedCombos[product.id] || 0;
                         return (
-                          <div key={product.id} className="bg-gray-800/50 rounded-lg p-4 border border-gray-700/50">
+                          <div key={product.id} className="bg-gray-800/50 rounded-lg p-3 border border-gray-700/50">
                             <div className="flex items-center justify-between">
                               <div className="flex-1">
                                 <h5 className="font-semibold text-white">{product.name}</h5>
-                                <p className="text-sm text-gray-400 mt-1">{product.description || "No description"}</p>
-                                <p className="text-red-400 font-bold mt-2">
-                                  {parseFloat(product.price).toLocaleString()} ₫
-                                </p>
+                                <div className="mt-2">
+                                  {hasDiscount(product) ? (
+                                    <div className="space-y-1">
+                                      <p className="text-gray-400 text-sm line-through">
+                                        {parseFloat(product.price).toLocaleString()} ₫
+                                      </p>
+                                      <div className="flex items-center gap-2">
+                                        <p className="text-red-400 font-bold">
+                                          {getDisplayPrice(product).toLocaleString()} ₫
+                                        </p>
+                                        <span className="bg-red-600 text-white text-xs px-2 py-1 rounded">
+                                          -{product.discount}%
+                                        </span>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <p className="text-red-400 font-bold">
+                                      {parseFloat(product.price).toLocaleString()} ₫
+                                    </p>
+                                  )}
+                                </div>
                               </div>
                               
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2">
                                 <button
                                   onClick={() => handleComboQuantityChange(product.id, -1)}
                                   disabled={quantity === 0}
@@ -388,18 +428,18 @@ export default function MobileComboPage() {
                   <span className="text-white truncate">{calculateSeatsTotal().toLocaleString()} ₫</span>
                 </div>
                 
-                {/* Combos Total */}
+                {/* Products Total */}
                 {Object.keys(selectedCombos).length > 0 && (
                   <div className="flex justify-between text-sm overflow-hidden">
                     <span className="text-gray-400">Products:</span>
-                    <span className="text-white truncate">{calculateCombosTotal().toLocaleString()} ₫</span>
+                    <span className="text-white truncate">{calculateCombosDisplayTotal().toLocaleString()} ₫</span>
                   </div>
                 )}
                 
                 {/* Total */}
                 <div className="flex justify-between text-lg font-bold border-t border-gray-700 pt-2 overflow-hidden">
                   <span className="text-white">Total:</span>
-                  <span className="text-red-400 truncate">{calculateTotal().toLocaleString()} ₫</span>
+                  <span className="text-red-400 truncate">{calculateDisplayTotal().toLocaleString()} ₫</span>
                 </div>
               </div>
               
