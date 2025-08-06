@@ -84,9 +84,10 @@ export default function AuthHandler() {
           error?.response?.status === 401;
         // Nếu backend trả về lỗi banned (403, forbidden, hoặc message rõ ràng), show dialog banned
         const isBanned =
+          error?.message === "banned" ||
           error?.status === 403 ||
-          error?.response?.status === 403 ||
-          error?.message?.toLowerCase().includes("banned") ||
+          error?.response?.status === 401 ||
+          error?.message?.toLowerCase().includes("invalid") ||
           error?.message?.toLowerCase().includes("forbidden");
         if (isBanned) {
           console.warn(
