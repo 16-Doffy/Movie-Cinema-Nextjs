@@ -192,7 +192,11 @@ export default function PromotionsManagementPage() {
   }, []);
 
   const handleEdit = useCallback((promotion: Promotion) => {
-    setEditingPromotion(promotion);
+    const value = {
+      ...promotion,
+      discount: promotion.discount.toString().split(".")[0],
+    };
+    setEditingPromotion(value);
     setIsModalOpen(true);
   }, []);
 

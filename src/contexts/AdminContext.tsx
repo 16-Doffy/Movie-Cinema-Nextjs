@@ -132,7 +132,6 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
       const logoutUri = "https://tixcine.vercel.app";
-      // const logoutUri = "https://tixcine.vercel.app";
       const cognitoDomain =
         "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, use } from "react";
 import TicketCard from "@/components/features/tickets/TicketCard/indexInfor";
 import { getOrderByOrderId, OrderResponse } from "@/api/modules/order";
 import type { Ticket } from "@/components/features/tickets/TicketCard/TicketCardInfor.types";
 
 type TicketPageProps = {
-  params: { id: string }; 
+  params: Promise<{ id: string }>; 
 };
 
 function mapOrderToTicket(order: OrderResponse): Ticket {
@@ -24,7 +24,7 @@ function mapOrderToTicket(order: OrderResponse): Ticket {
 }
 
 export default function TicketPage({ params }: TicketPageProps) {
-  const { id } = params; 
+  const { id } = use(params); 
   const [ticket, setTicket] = useState<Ticket | null>(null);
 
   useEffect(() => {
