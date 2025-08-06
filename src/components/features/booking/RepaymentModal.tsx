@@ -28,11 +28,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
   // Use the user payment methods hook (excludes cash payment)
   const { data: paymentMethods = [], isLoading: loadingPaymentMethods } = useUserPaymentMethods();
   
-  // Debug logging
-  useEffect(() => {
-    console.log('Payment methods from hook:', paymentMethods);
-    console.log('Loading payment methods:', loadingPaymentMethods);
-  }, [paymentMethods, loadingPaymentMethods]);
+
 
   // Fetch order details when modal opens
   useEffect(() => {
@@ -90,32 +86,16 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
 
     setIsLoading(true);
     try {
-      // Debug schedule_id sources
-      console.log('=== SCHEDULE ID DEBUG ===');
-      console.log('orderDetails?.schedule_id:', orderDetails?.schedule_id);
-      console.log('order.schedule_id:', order.schedule_id);
-      console.log('order.schedule?.id:', order.schedule?.id);
-      console.log('order object:', order);
-      console.log('orderDetails object:', orderDetails);
-      
       // Validate required fields
       const scheduleId = orderDetails?.schedule_id || order.schedule_id || order.schedule?.id;
-      console.log('Final scheduleId:', scheduleId);
       
       if (!scheduleId) {
-        console.error('Schedule ID not found in any source');
         toast.error('Missing showtime information. Please try again.');
         return;
       }
 
       // Validate payment method
-      console.log('=== PAYMENT METHOD DEBUG ===');
-      console.log('Selected payment method ID:', selectedPaymentMethod);
-      console.log('Payment method type:', typeof selectedPaymentMethod);
-      console.log('Available payment methods:', paymentMethods);
-      
       const selectedMethod = paymentMethods.find(method => method.id === selectedPaymentMethod);
-      console.log('Selected method details:', selectedMethod);
       
       if (!selectedMethod) {
         console.error('Invalid payment method selected');
@@ -215,33 +195,10 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
         return;
       }
 
-      console.log('=== API CALL DEBUG ===');
-      console.log('Calling userProcessOrderPayment with order ID:', order.id);
-      console.log('Order data being sent:', JSON.stringify(orderData, null, 2));
-
-      // Test case: Compare MoMo vs ZaloPay format
-      if (selectedMethod.name === 'MoMo') {
-        console.log('=== MOMO VS ZALOPAY COMPARISON ===');
-        const zalopayOrderData = {
-          ...orderData,
-          payment_method_id: 6 // ZaloPay ID
-        };
-        console.log('MoMo order data:', JSON.stringify(orderData, null, 2));
-        console.log('ZaloPay order data:', JSON.stringify(zalopayOrderData, null, 2));
-        console.log('Difference:', {
-          momo_payment_method_id: orderData.payment_method_id,
-          zalopay_payment_method_id: zalopayOrderData.payment_method_id
-        });
-      }
-
       const response = await ordersApi.userProcessOrderPayment(order.id, orderData);
-
-      console.log('=== API RESPONSE DEBUG ===');
-      console.log('API response:', response);
 
       if (response.payUrl) {
         // Redirect to payment gateway
-        console.log('Redirecting to payment URL:', response.payUrl);
         window.location.href = response.payUrl;
       } else {
         toast.success('Payment successful!');
@@ -249,11 +206,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
         onClose();
       }
     } catch (error) {
-      console.error('=== REPAYMENT ERROR DEBUG ===');
       console.error('Repayment failed:', error);
-      console.error('Error type:', typeof error);
-      console.error('Error message:', error instanceof Error ? error.message : 'Unknown error');
-      console.error('Error stack:', error instanceof Error ? error.stack : 'No stack trace');
       
       // More specific error handling
       let errorMessage = 'Payment failed. Please try again.';
@@ -463,48 +416,7 @@ export default function RepaymentModal({ isOpen, onClose, order, onSuccess }: Re
               </div>
             </div>
 
-            {/* Debug Information (Development Only) */}
-            {process.env.NODE_ENV === 'development' && (
-              <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border border-blue-500/30 rounded-2xl p-4 mb-6 shadow-lg">
-                <div className="flex items-start">
-                  <div className="relative">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500/30 to-purple-500/30 rounded-full flex items-center justify-center mr-3 flex-shrink-0 shadow-lg">
-                      <div className="w-5 h-5 text-blue-300">🐛</div>
-                    </div>
-                  </div>
-                  <div className="text-sm flex-1">
-                    <p className="font-bold mb-2 text-blue-300 bg-gradient-to-r from-blue-300 to-purple-300 bg-clip-text text-transparent">
-                      Debug Information:
-                    </p>
-                    <div className="space-y-1 text-xs text-blue-200">
-                      <div><strong>Selected Payment Method:</strong> {selectedPaymentMethod}</div>
-                      <div><strong>Available Methods:</strong> {paymentMethods.map(m => `${m.name}(${m.id})`).join(', ')}</div>
-                      <div><strong>Order ID:</strong> {order?.id}</div>
-                      <div><strong>Schedule ID:</strong> {orderDetails?.schedule_id || order?.schedule_id || order?.schedule?.id}</div>
-                      <div><strong>Total Price:</strong> {orderDetails?.total_prices || order?.total_prices || order?.price}</div>
-                      <div><strong>Expected Format:</strong></div>
-                      <div className="ml-2 text-xs text-blue-300 font-mono">
-                        {JSON.stringify({
-                          payment_method_id: parseInt(selectedPaymentMethod),
-                          total_prices: orderDetails?.total_prices || order?.total_prices || order?.price,
-                          promotion_id: orderDetails?.promotion_id || order?.promotion_id || 1,
-                          schedule_id: parseInt((orderDetails?.schedule_id || order?.schedule_id || order?.schedule?.id)?.toString() || '0'),
-                          seats: orderDetails?.orderDetails?.map((detail: any) => ({
-                            id: detail.seat.id,
-                            audience_type: detail.ticketType.audience_type || 'adult'
-                          })) || [],
-                          products: orderDetails?.orderExtras?.map((extra: any) => ({
-                            product_id: extra.product.id,
-                            quantity: extra.quantity
-                          })) || [],
-                          customer_id: orderDetails?.customer_id || order?.customer_id
-                        }, null, 2)}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+
 
             {/* Action Buttons */}
             <div className="flex space-x-4">

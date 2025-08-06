@@ -39,6 +39,29 @@ export function useCart() {
     setCart([...cart, ...ticketItems]);
   };
 
+  // 💰 Simple Round UP Strategy (Business Safe)
+  const roundUpToNearest1000 = (price: number) => {
+    return Math.ceil(price / 1000) * 1000;
+  };
+
+  // 🎯 Enhanced discount logic for better consistency
+  const calculateProductPrice = (product: EmployeeBookingProduct) => {
+    const basePrice = parseFloat(product.price);
+    // Check category for combo (EmployeeBookingProduct doesn't have type field)
+    const isCombo = product.category?.toLowerCase() === "combo";
+    const hasDiscount = isCombo && product.discount && product.discount > 0;
+
+    if (hasDiscount) {
+      const discountAmount = (basePrice * product.discount!) / 100;
+      const finalPrice = basePrice - discountAmount;
+      const roundedPrice = roundUpToNearest1000(finalPrice);
+      
+      return roundedPrice;
+    }
+
+    return basePrice;
+  };
+
   const addProductToCart = (product: EmployeeBookingProduct) => {
     const existingItem = cart.find(
       (item) => item.type === "product" && item.id === product.id
@@ -53,20 +76,7 @@ export function useCart() {
         )
       );
     } else {
-      const price = (() => {
-        const basePrice = parseFloat(product.price);
-        const isCombo = product.category?.toLowerCase() === "combo";
-        const discountRate = (product.discount || 0) * 0.01;
-        const hasDiscount = discountRate > 0;
-
-        if (isCombo && hasDiscount) {
-          const discountAmount = basePrice * discountRate;
-          const finalPrice = basePrice - discountAmount;
-          return Math.ceil(finalPrice / 1000) * 1000; // Round up to nearest 1000
-        }
-
-        return basePrice;
-      })();
+      const price = calculateProductPrice(product);
 
       setCart([
         ...cart,
@@ -76,6 +86,12 @@ export function useCart() {
           name: product.name,
           quantity: 1,
           price,
+          // Note: Additional properties like originalPrice, hasDiscount, discountPercent 
+          // can be stored but aren't part of the base EmployeeBookingCartItem interface
+        } as EmployeeBookingCartItem & {
+          originalPrice?: number;
+          hasDiscount?: boolean;
+          discountPercent?: number;
         },
       ]);
     }
@@ -135,10 +151,15 @@ export function useCart() {
     return Math.max(0, subtotal - discountAmount);
   };
 
+  // Get subtotal (before promotion discount)
+  const getSubtotal = () => {
+    return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+  };
+
   const getDiscountAmount = (selectedPromotion?: Promotion | null) => {
     if (!selectedPromotion) return 0;
     
-    const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    const subtotal = getSubtotal();
     
     let discountAmount = 0;
     
@@ -182,6 +203,7 @@ export function useCart() {
     removeFromCart,
     clearCart,
     getTotalPrice,
+    getSubtotal,
     getDiscountAmount,
     getTicketItems,
     getProductItems,

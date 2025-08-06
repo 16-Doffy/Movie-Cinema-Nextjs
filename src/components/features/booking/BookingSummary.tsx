@@ -138,10 +138,24 @@ export const BookingSummary = ({
                 {cart.map((item, index) => (
                   <div key={index} className="flex justify-between items-start gap-2 p-1.5 sm:p-2 rounded-lg bg-gray-700/30 border border-gray-600/30">
                     <div className="flex-1 min-w-0">
-                      <p className="text-white text-xs sm:text-sm break-words">{item.name}</p>
-                      <p className="text-gray-400 text-xs">
-                        Quantity: {item.quantity}
-                      </p>
+                      <div className="flex items-center gap-2 mb-1">
+                        <p className="text-white text-xs sm:text-sm break-words">{item.name}</p>
+                        {/* 🏷️ Show discount badge in cart */}
+                        {(item as any).hasDiscount && (
+                          <span className="bg-green-600 text-white text-xs px-1 py-0.5 rounded">
+                            -{(item as any).discountPercent}%
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-gray-400">
+                        <span>Qty: {item.quantity}</span>
+                        {/* 💰 Show original price if discounted */}
+                        {(item as any).hasDiscount && (item as any).originalPrice && (
+                          <span className="line-through">
+                            {((item as any).originalPrice * item.quantity).toLocaleString()} VND
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <p className="text-blue-400 font-medium text-xs sm:text-sm flex-shrink-0 whitespace-nowrap">
                       {(item.price * item.quantity).toLocaleString()} VND

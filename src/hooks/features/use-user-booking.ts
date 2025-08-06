@@ -623,6 +623,7 @@ export function useUserBooking(
     updateProductQuantity,
     updateCartQuantity: cart.updateCartQuantity,
     getTotalPrice: () => cart.getTotalPrice(selectedPromotion),
+    getSubtotal: cart.getSubtotal,
     getDiscountAmount: () => cart.getDiscountAmount(selectedPromotion),
     handlePayment,
     resetBooking,
