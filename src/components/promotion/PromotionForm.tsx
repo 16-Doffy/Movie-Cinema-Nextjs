@@ -4,6 +4,7 @@ import {
   validatePromotion,
   hasValidationErrors,
   ValidationErrors,
+  getDiscountValidationRules,
 } from "../../utils/promotionValidation";
 
 type PromotionSubmitData = Omit<Promotion, "promotionType">;
@@ -15,6 +16,13 @@ interface PromotionFormProps {
   maxHeight?: string;
   loading?: boolean;
 }
+
+// Helper function to format date for datetime-local input
+const formatDateTimeLocal = (dateString: string | null): string => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  return date.toISOString().slice(0, 16);
+};
 
 const PromotionForm = ({
   initialData,
@@ -34,11 +42,11 @@ const PromotionForm = ({
     code: initialData?.code ?? "",
     discount: initialData?.discount?.toString() ?? "0",
     start_time: initialData?.start_time
-      ? new Date(initialData.start_time).toISOString()
-      : defaultStart.toISOString(),
+      ? formatDateTimeLocal(initialData.start_time)
+      : formatDateTimeLocal(defaultStart.toISOString()),
     end_time: initialData?.end_time
-      ? new Date(initialData.end_time).toISOString()
-      : defaultEnd.toISOString(),
+      ? formatDateTimeLocal(initialData.end_time)
+      : formatDateTimeLocal(defaultEnd.toISOString()),
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
     promotion_type_id: initialData?.promotion_type_id ?? 1,
@@ -79,6 +87,13 @@ const PromotionForm = ({
           ? formData.discount.replace(/^0+(\d)/, "$1")
           : formData.discount,
       promotionType: formData.promotionType ?? null,
+      // Convert datetime-local format back to ISO for API submission
+      start_time: formData.start_time
+        ? new Date(formData.start_time).toISOString()
+        : null,
+      end_time: formData.end_time
+        ? new Date(formData.end_time).toISOString()
+        : null,
     };
 
     const validationErrors = validatePromotion(safeFormData);
@@ -226,22 +241,41 @@ const PromotionForm = ({
                 htmlFor="discount"
                 className="block text-sm font-medium text-foreground mb-2"
               >
-                Discount*
+                Discount* {formData.promotion_type_id === 1 ? "(%)" : "(VND)"}
               </label>
-              <input
-                id="discount"
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                value={formData.discount}
-                onChange={(e) => handleFieldChange("discount", e.target.value)}
-                className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
-                  errors.discount ? "border-red-500" : "border-border"
-                }`}
-              />
+              <div className="relative">
+                <input
+                  id="discount"
+                  type="number"
+                  min="0"
+                  max={formData.promotion_type_id === 1 ? "100" : "200000"}
+                  step="1"
+                  value={formData.discount}
+                  onChange={(e) =>
+                    handleFieldChange("discount", e.target.value)
+                  }
+                  className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
+                    errors.discount ? "border-red-500" : "border-border"
+                  } ${formData.promotion_type_id === 2 ? "pr-8" : ""}`}
+                  placeholder={
+                    formData.promotion_type_id === 1
+                      ? "e.g., 20"
+                      : "e.g., 50000"
+                  }
+                />
+                {formData.promotion_type_id === 2 && (
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                    <span className="text-muted-foreground text-sm">VND</span>
+                  </div>
+                )}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {formData.promotion_type_id === 1
+                  ? "Enter percentage value (0-100)"
+                  : "Enter amount in VND (maximum 200,000)"}
+              </div>
               {errors.discount && (
-                <p className="mt-1 text-sm text-white-600">{errors.discount}</p>
+                <p className="mt-1 text-sm text-red-600">{errors.discount}</p>
               )}
             </div>
             <div>

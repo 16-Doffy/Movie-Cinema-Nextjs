@@ -43,6 +43,29 @@ const PromotionCard = ({
     return { status: "active", color: "text-green-600", icon: CheckCircle };
   };
 
+  // Helper function to format discount value
+  const formatDiscountValue = (discount: string | number): string => {
+    const numValue = Number(discount);
+    if (isNaN(numValue)) return String(discount);
+
+    // Remove decimals if it's a whole number
+    if (numValue % 1 === 0) {
+      return Math.floor(numValue).toString();
+    }
+
+    // Keep decimals if they're not .00
+    return numValue.toString();
+  };
+
+  // Helper function to format VND amounts with thousands separator
+  const formatVNDAmount = (amount: string | number): string => {
+    const numValue = Number(amount);
+    if (isNaN(numValue)) return String(amount);
+
+    const wholeNumber = Math.floor(numValue);
+    return wholeNumber.toLocaleString("vi-VN");
+  };
+
   const startTime =
     typeof promotion.start_time === "string"
       ? new Date(promotion.start_time).getTime()
@@ -128,13 +151,13 @@ const PromotionCard = ({
         <div className="flex items-center gap-2">
           <span className="font-semibold text-primary text-lg">
             {promotionType?.type === "percentage"
-              ? `Discount: ${promotion.discount}%`
-              : `Amount: ${promotion.discount} VND`}
+              ? `Discount: ${formatDiscountValue(promotion.discount)}%`
+              : `Amount: ${formatVNDAmount(promotion.discount)} VND`}
           </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="font-semibold text-primary text-lg">
-            Exchange: {promotion.exchange} {"points"}
+            Exchange: {formatDiscountValue(promotion.exchange)} points
           </span>
         </div>
         {promotion.start_time && (
