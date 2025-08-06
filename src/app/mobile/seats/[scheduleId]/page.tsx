@@ -13,6 +13,13 @@ import { SeatIcon } from "@/components/admin/employee-booking/SeatIcon";
 import { socketService } from "@/lib/socket";
 import Cookies from "js-cookie";
 
+// Add TypeScript declaration for window.isNavigatingToCombo
+declare global {
+  interface Window {
+    isNavigatingToCombo?: boolean;
+  }
+}
+
 export default function MobileSeatsPage() {
   const params = useParams();
   const router = useRouter();
@@ -39,6 +46,8 @@ export default function MobileSeatsPage() {
       return;
     }
   }, [router]);
+
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -92,6 +101,20 @@ export default function MobileSeatsPage() {
           .filter(Boolean);
         
         setSeats(transformedSeats);
+        // Khôi phục selectedSeats nếu có trong localStorage và đúng scheduleId
+        const storedSeats = localStorage.getItem("selectedSeats");
+        const storedSchedule = localStorage.getItem("selectedSchedule");
+        if (storedSeats && storedSchedule) {
+          try {
+            const parsedSeats = JSON.parse(storedSeats);
+            const parsedSchedule = JSON.parse(storedSchedule);
+            if (parsedSchedule?.id === Number(scheduleId)) {
+              setSelectedSeats(parsedSeats);
+            }
+          } catch (e) {
+            // Nếu lỗi thì bỏ qua
+          }
+        }
         
       } catch (error) {
         console.error("❌ Error fetching data:", error);
@@ -234,6 +257,9 @@ export default function MobileSeatsPage() {
       localStorage.setItem("selectedSeats", JSON.stringify(selectedSeats));
       localStorage.setItem("selectedSchedule", JSON.stringify(schedule));
       
+      // Set flag to allow navigation to combo page
+      window.isNavigatingToCombo = true;
+      
       // Navigate to combo selection
       const comboUrl = `/mobile/combo/${scheduleId}`;
       
@@ -375,8 +401,10 @@ export default function MobileSeatsPage() {
 
   const renderSeat = (seat: any) => {
     const isSelected = selectedSeats.some(s => s.id === seat.id);
+    const isHolding = holdingSeats.includes(seat.id);
     const seatStatus = seat.status;
-    const isDisabled = seatStatus === "occupied" || seatStatus === "reserved";
+    // Nếu ghế đang bị hold thì disable và đổi màu vàng
+    const isDisabled = seatStatus === "occupied" || seatStatus === "reserved" || isHolding;
 
     const seatTypeStyle = getSeatTypeStyle(seat.seat_type);
 
@@ -391,6 +419,9 @@ export default function MobileSeatsPage() {
     } else if (seatStatus === "reserved") {
       iconColor = "text-amber-600"; // Amber for reserved
       fillColor = "#D97706";
+    } else if (isHolding) {
+      iconColor = "text-yellow-400";
+      fillColor = "#FACC15";
     } else if (isSelected) {
       iconColor = "text-blue-500"; // Blue for selected
       fillColor = "#3B82F6";
@@ -404,7 +435,7 @@ export default function MobileSeatsPage() {
         className={`w-8 h-8 rounded-lg transition-all duration-200 relative ${
           isDisabled ? 'cursor-not-allowed opacity-75' : 'hover:scale-105'
         }`}
-        title={`${seat.row}${seat.column} - ${seatTypeStyle.typeName} - ${seatTypeStyle.price} VND`}
+        title={isHolding ? 'Đang được giữ' : `${seat.row}${seat.column} - ${seatTypeStyle.typeName} - ${seatTypeStyle.price} VND`}
       >
         <SeatIcon
           className={`w-8 h-8 ${iconColor} drop-shadow-sm transition-all duration-300`}
@@ -419,20 +450,6 @@ export default function MobileSeatsPage() {
       </button>
     );
   };
-
-  // Group seats by rows for 3D layout
-  const seatsByRows = seats.reduce((acc: Record<string, any[]>, seat: any) => {
-    const row = seat.row;
-    if (!acc[row]) acc[row] = [];
-    acc[row].push(seat);
-    return acc;
-  }, {});
-
-  // Sort rows and seats within rows
-  const sortedRows = Object.keys(seatsByRows).sort();
-  sortedRows.forEach(row => {
-    seatsByRows[row].sort((a, b) => parseInt(a.column) - parseInt(b.column));
-  });
 
   return (
     <div className="min-h-screen bg-black text-white overflow-x-hidden mobile-container">
@@ -517,7 +534,7 @@ export default function MobileSeatsPage() {
             </div>
           </div>
 
-          {/* Seat Grid - Updated with SeatIcon */}
+          {/* Seat Grid */}
           <div className="flex justify-center">
             <div className="grid grid-cols-2 gap-8">
               {/* Left Block */}
@@ -667,4 +684,4 @@ export default function MobileSeatsPage() {
       </div>
     </div>
   );
-} 
+}

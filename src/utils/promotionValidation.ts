@@ -42,10 +42,7 @@ const validateCode = (code?: string): string | undefined => {
   return undefined;
 };
 
-const validateDiscount = (
-  discount: any,
-  promotionTypeId?: number
-): string | undefined => {
+const validateDiscount = (discount: any, promotion_type_id?: number): string | undefined => {
   const discountNum = Number(discount);
   if (isNaN(discountNum)) {
     return "Discount must be a valid number";
@@ -57,29 +54,24 @@ const validateDiscount = (
     return "Discount must be greater than 0";
   }
 
-  // Type-specific validation
-  const isPercentage = promotionTypeId === 1;
-  const isAmount = promotionTypeId === 2;
-
+  // Validate based on promotion type
+  const isPercentage = promotion_type_id === 1;
+  
   if (isPercentage) {
+    // Percentage validation
     if (discountNum > 100) {
-      return "Percentage discount cannot exceed 100%";
-    }
-  } else if (isAmount) {
-    // For amount discounts, we might want to set a reasonable upper limit
-    // Adjust this value based on your business requirements
-    if (discountNum > 200000) {
-      return "Amount discount cannot exceed 200,000 VND";
-    }
-    // You might also want to check for whole numbers for VND
-    if (discountNum % 1 !== 0) {
-      return "Amount discount must be a whole number (no decimals)";
+      return "Discount percentage cannot exceed 100%";
     }
   } else {
-    // Fallback for unknown promotion types
-    return "Invalid promotion type";
+    // Amount validation (in VND)
+    if (discountNum > 1000000) {
+      return "Discount amount cannot exceed 1,000,000 VND";
+    }
+    if (discountNum < 1000) {
+      return "Discount amount must be at least 1,000 VND";
+    }
   }
-
+  
   return undefined;
 };
 
@@ -159,12 +151,6 @@ export const validatePromotion = (formData: Promotion): ValidationErrors => {
   const codeError = validateCode(formData.code);
   if (codeError) errors.code = codeError;
 
-  // Pass the promotion_type_id to discount validation
-  const discountError = validateDiscount(
-    formData.discount,
-    formData.promotion_type_id
-  );
-  if (discountError) errors.discount = discountError;
 
   const exchangeError = validateExchange(formData.exchange);
   if (exchangeError) errors.exchange = exchangeError;

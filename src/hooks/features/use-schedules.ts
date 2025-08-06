@@ -31,7 +31,13 @@ export function useSchedules(movieId: number | null) {
           // Only include active schedules (not deleted)
           const isActive = !schedule.is_deleted;
           const movieMatch = schedule.movie && schedule.movie.id === movieId;
-          return isActive && movieMatch;
+          
+          // Filter out schedules that have already started
+          const now = new Date();
+          const startTime = new Date(schedule.start_movie_time);
+          const hasNotStarted = now < startTime;
+          
+          return isActive && movieMatch && hasNotStarted;
         });
 
       setAllSchedules(movieSchedules);
