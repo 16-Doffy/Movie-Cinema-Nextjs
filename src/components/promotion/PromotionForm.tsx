@@ -16,6 +16,13 @@ interface PromotionFormProps {
   loading?: boolean;
 }
 
+// Helper function to format date for datetime-local input
+const formatDateTimeLocal = (dateString: string | null): string => {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  return date.toISOString().slice(0, 16);
+};
+
 const PromotionForm = ({
   initialData,
   onSubmit,
@@ -34,11 +41,11 @@ const PromotionForm = ({
     code: initialData?.code ?? "",
     discount: initialData?.discount?.toString() ?? "0",
     start_time: initialData?.start_time
-      ? new Date(initialData.start_time).toISOString()
-      : defaultStart.toISOString(),
+      ? formatDateTimeLocal(initialData.start_time)
+      : formatDateTimeLocal(defaultStart.toISOString()),
     end_time: initialData?.end_time
-      ? new Date(initialData.end_time).toISOString()
-      : defaultEnd.toISOString(),
+      ? formatDateTimeLocal(initialData.end_time)
+      : formatDateTimeLocal(defaultEnd.toISOString()),
     exchange: Number(initialData?.exchange ?? 0),
     is_active: initialData?.is_active ?? true,
     promotion_type_id: initialData?.promotion_type_id ?? 1,
@@ -79,6 +86,13 @@ const PromotionForm = ({
           ? formData.discount.replace(/^0+(\d)/, "$1")
           : formData.discount,
       promotionType: formData.promotionType ?? null,
+      // Convert datetime-local format back to ISO for API submission
+      start_time: formData.start_time
+        ? new Date(formData.start_time).toISOString()
+        : null,
+      end_time: formData.end_time
+        ? new Date(formData.end_time).toISOString()
+        : null,
     };
 
     const validationErrors = validatePromotion(safeFormData);
