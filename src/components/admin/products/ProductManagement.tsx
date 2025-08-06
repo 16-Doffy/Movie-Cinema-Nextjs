@@ -289,7 +289,7 @@ export function ProductManagement() {
                   onChange={(e) => setCategoryFilter(e.target.value)}
                   className="px-4 py-3 border border-red-950 rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20   min-w-[180px]"
                 >
-                  <option value="">All Categories</option>
+                  <option className="text-black">All Categories</option>
                   {uniqueCategories.map((category) => (
                     <option
                       className="text-black"

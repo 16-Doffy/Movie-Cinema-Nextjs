@@ -5,7 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Product, CreateProductDto } from "@/api/modules/products";
-import { Save, X, Package, DollarSign, Tag, Layers } from "lucide-react";
+import {
+  Save,
+  X,
+  Package,
+  DollarSign,
+  Tag,
+  Layers,
+  Percent,
+} from "lucide-react";
 
 interface ProductFormProps {
   product?: Product;
@@ -24,7 +32,7 @@ export function ProductForm({
     name: "",
     price: "",
     category: "food",
-    discount: 0,
+    discount: undefined,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -35,19 +43,20 @@ export function ProductForm({
         name: product.name || "",
         price: product.price || "",
         category: product.category || "food",
-        discount: product.discount || 0,
+        discount: product.discount,
       });
     }
   }, [product]);
 
-  // ...existing validation and handlers...
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
+    // Name validation
     if (!formData.name.trim()) {
       newErrors.name = "Product name is required";
     }
 
+    // Price validation
     if (!formData.price.trim()) {
       newErrors.price = "Price is required";
     } else {
@@ -57,18 +66,21 @@ export function ProductForm({
       }
     }
 
+    // Category validation
     if (!formData.category) {
       newErrors.category = "Category is required";
     }
 
-    if (
-      formData.category === "combo" &&
-      formData.discount &&
-      (formData.discount < 0 || formData.discount > 100)
-    ) {
-      newErrors.discount = "Discount must be between 0 and 100";
+    // Discount validation for combo products
+    if (formData.category === "combo") {
+      if (formData.discount === undefined || formData.discount === null) {
+        newErrors.discount = "Combo products must have a discount";
+      } else if (formData.discount < 0 || formData.discount > 100) {
+        newErrors.discount = "Discount must be between 0 and 100%";
+      }
     }
 
+    // Clear discount for non-combo products
     if (
       formData.category !== "combo" &&
       formData.discount &&
@@ -89,7 +101,15 @@ export function ProductForm({
     }
 
     try {
-      await onSubmit(formData);
+      // Prepare data for submission
+      const submitData: CreateProductDto = {
+        name: formData.name.trim(),
+        price: formData.price,
+        category: formData.category,
+        discount: formData.category === "combo" ? formData.discount : undefined,
+      };
+
+      await onSubmit(submitData);
     } catch (error) {
       console.error("Form submission error:", error);
     }
@@ -99,29 +119,32 @@ export function ProductForm({
     setFormData((prev) => {
       const updated = { ...prev, [field]: value };
 
-      if (field === "category" && (value === "food" || value === "drink")) {
-        updated.discount = 0;
+      // Reset discount when category changes to non-combo
+      if (field === "category" && value !== "combo") {
+        updated.discount = undefined;
       }
 
       return updated;
     });
 
+    // Clear field error when user starts typing
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: "" }));
     }
   };
 
-  const commonCategories = [
-    "Snacks",
-    "Beverages",
-    "Main Course",
-    "Desserts",
-    "Combo Deals",
-    "Popcorn",
-    "Soft Drinks",
-    "Hot Drinks",
-    "Candy",
-    "Ice Cream",
+  const categoryOptions = [
+    { value: "food", label: "Food", description: "Snacks, meals, desserts" },
+    {
+      value: "drink",
+      label: "Beverages",
+      description: "Soft drinks, hot drinks",
+    },
+    {
+      value: "combo",
+      label: "Combo Deals",
+      description: "Special package deals",
+    },
   ];
 
   return (
@@ -136,7 +159,7 @@ export function ProductForm({
           <Input
             value={formData.name}
             onChange={(e) => handleInputChange("name", e.target.value)}
-            placeholder="Enter product name"
+            placeholder="Enter product name (e.g., Coca Cola, Popcorn Large)"
             className={`border-2 transition-all duration-200 ${
               errors.name
                 ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
@@ -157,6 +180,7 @@ export function ProductForm({
           <Input
             type="number"
             step="0.01"
+            min="0"
             value={formData.price}
             onChange={(e) => handleInputChange("price", e.target.value)}
             placeholder="0.00"
@@ -171,42 +195,30 @@ export function ProductForm({
           )}
         </div>
 
-        {/* Category */}
+        {/* Category Selection */}
         <div className="space-y-3">
           <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
             <Tag className="h-4 w-4 text-orange-400" />
-            <span>Category *</span>
+            <span>Product Category *</span>
           </label>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <select
-              id="categorySelect"
-              value={formData.category}
-              onChange={(e) => handleInputChange("category", e.target.value)}
-              className="w-full px-4 py-3 border-2 border-border rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20 transition-all duration-200 bg-background text-foreground"
-            >
-              <option value="" className="bg-background text-foreground">
-                Select Category
-              </option>
-              {commonCategories.map((category) => (
-                <option
-                  key={category}
-                  value={category}
-                  className="bg-background text-foreground"
-                >
-                  {category}
-                </option>
-              ))}
-            </select>
-            <Input
-              value={formData.category}
-              onChange={(e) => handleInputChange("category", e.target.value)}
-              placeholder="Or enter custom category"
-              className={`border-2 transition-all duration-200 ${
-                errors.category
-                  ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
-                  : "border-border focus:border-amber-500 focus:ring-amber-200/20"
-              } rounded-xl px-4 py-3 bg-background text-foreground placeholder-muted-foreground`}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {categoryOptions.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => handleInputChange("category", option.value)}
+                className={`p-4 rounded-xl border-2 transition-all duration-200 text-left ${
+                  formData.category === option.value
+                    ? "border-amber-500 bg-amber-500/10 text-amber-400"
+                    : "border-border hover:border-muted-foreground bg-muted/30 text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <div className="font-medium capitalize">{option.label}</div>
+                <div className="text-xs opacity-75 mt-1">
+                  {option.description}
+                </div>
+              </button>
+            ))}
           </div>
           {errors.category && (
             <p className="text-sm text-rose-400 font-medium">
@@ -215,38 +227,12 @@ export function ProductForm({
           )}
         </div>
 
-        {/* Product Type */}
-        <div className="space-y-3">
-          <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
-            <Layers className="h-4 w-4 text-purple-400" />
-            <span>Product Type *</span>
-          </label>
-          <div className="grid grid-cols-3 gap-3">
-            {["food", "drink", "combo"].map((type) => (
-              <button
-                key={type}
-                type="button"
-                onClick={() => handleInputChange("category", type)}
-                className={`p-4 rounded-xl border-2 transition-all duration-200 text-center font-medium capitalize ${
-                  formData.category === type
-                    ? "border-amber-500 bg-amber-500/10 text-amber-400"
-                    : "border-border hover:border-muted-foreground bg-muted/30 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {type}
-              </button>
-            ))}
-          </div>
-          {errors.category && (
-            <p className="text-sm text-rose-400 font-medium">{errors.category}</p>
-          )}
-        </div>
-
         {/* Discount - Only for combo products */}
         {formData.category === "combo" && (
           <div className="space-y-3 p-4 bg-purple-500/10 rounded-xl border border-purple-500/30">
             <label className="flex items-center space-x-2 text-sm font-semibold text-purple-400">
-              <span>Discount (%)</span>
+              <Percent className="h-4 w-4" />
+              <span>Discount (%) *</span>
             </label>
             <Input
               type="number"
@@ -256,13 +242,16 @@ export function ProductForm({
               onChange={(e) =>
                 handleInputChange("discount", parseFloat(e.target.value) || 0)
               }
-              placeholder="0"
+              placeholder="Enter discount percentage (0-100)"
               className={`border-2 transition-all duration-200 ${
                 errors.discount
                   ? "border-rose-500 focus:border-rose-400 focus:ring-rose-200/20"
                   : "border-purple-500/50 focus:border-purple-400 focus:ring-purple-200/20"
               } rounded-xl px-4 py-3 bg-background text-foreground placeholder-muted-foreground`}
             />
+            <p className="text-xs text-purple-300">
+              Combo products must have a discount percentage between 0-100%
+            </p>
             {errors.discount && (
               <p className="text-sm text-rose-400 font-medium">
                 {errors.discount}
