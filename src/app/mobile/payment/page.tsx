@@ -13,25 +13,9 @@ import Image from "next/image";
 import Cookies from "js-cookie";
 import { toast } from "react-hot-toast";
 
-// 🎯 Smart Rounding Strategy (consistent with Desktop and Mobile Combo)
-const smartRounding = (price: number) => {
-  const remainder = price % 1000;
-  
-  if (remainder <= 200) {
-    // Small remainder: Round down (customer friendly)
-    return Math.floor(price / 1000) * 1000;
-  } else if (remainder >= 800) {
-    // Large remainder: Round up (clean numbers)
-    return Math.ceil(price / 1000) * 1000;
-  } else {
-    // Medium remainder: Round to nearest 500 (balanced)
-    return Math.round(price / 500) * 500;
-  }
-};
-
-// Legacy function kept for backwards compatibility
+// Round up to nearest step (e.g., 1000)
 const roundUpToNearest = (value: number, step: number = 1000): number => {
-  return smartRounding(value); // Use smart rounding instead
+  return Math.ceil(value / step) * step;
 };
 
 // Helper function to calculate final price with discount
@@ -44,11 +28,12 @@ const calculateFinalPrice = (product: any) => {
   return originalPrice;
 };
 
-// Helper function for display price (smart rounded for UI)
+// Helper function for display price (rounded for UI)
 const getDisplayPrice = (product: any) => {
   const finalPrice = calculateFinalPrice(product);
   if (product.category === "combo" && product.discount && product.discount > 0) {
-    return smartRounding(finalPrice);
+    // Round UP to nearest 1000 for display only
+    return Math.ceil(finalPrice / 1000) * 1000;
   }
   return finalPrice;
 };
