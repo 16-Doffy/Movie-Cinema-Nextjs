@@ -21,58 +21,35 @@ export default function AuthHandler() {
   // Tạo global logout function
   useEffect(() => {
     window.logoutUser = async () => {
+      lastCheckRef.current = 0;
+      // Clear storage
       sessionStorage.clear();
-      localStorage.removeItem("userProfile");
-      await authApi.logout();
-
+      localStorage.clear();
+      // Call backend logout
+      try {
+        await authApi.logout();
+      } catch (apiError) {
+        console.warn("Backend logout failed:", apiError);
+      }
+      // Clear OIDC session
+      try {
+        await auth.removeUser();
+      } catch (oidcError) {
+        console.warn("OIDC user removal failed:", oidcError);
+      }
+      // Manual Cognito logout
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-      const logoutUri = "https://tixcine.vercel.app";
+      const logoutUri = "http://localhost:3000";
       const cognitoDomain =
         "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
-
       window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
         logoutUri
       )}`;
     };
   }, []);
 
-  // Function để check banned status từ JWT token (không gọi API)
-  const checkBannedStatus = useCallback(async () => {
-    if (!auth.isAuthenticated || !auth.user?.profile) return;
-
-    const now = Date.now();
-    // Tránh check quá thường xuyên (tối thiểu 30 giây)
-    if (now - lastCheckRef.current < 300000) return;
-
-    lastCheckRef.current = now;
-
-    try {
-      const role = getRoleFromToken();
-
-      // Check nếu role_id không phải 1, 2, 3 (user, employee, admin)
-      // role = 1: user, 2: employee, 3: admin
-      // role = 0 hoặc undefined: banned/inactive
-      const isBanned = role === 0 || role === undefined || role === null;
-
-      if (isBanned) {
-        console.warn("Account is banned during active session. Logging out...");
-
-        // Hiện dialog ngay lập tức
-        setShowBannedDialog(true);
-
-        // Logout sau 3 giây
-        setTimeout(async () => {
-          if (window.logoutUser) {
-            await window.logoutUser();
-          }
-        }, 3000);
-      }
-    } catch (error: any) {
-      console.error("Token check failed:", error);
-      // Nếu không decode được token, có thể token đã expired
-      // Không cần làm gì vì user sẽ tự logout khi token hết hạn
-    }
-  }, [auth.isAuthenticated, auth.user]);
+  // Bỏ check banned phía client (decode token)
+  // useEffect checkBannedStatus đã được loại bỏ
 
   useEffect(() => {
     if (auth.isLoading || !auth.isAuthenticated) {
@@ -84,88 +61,52 @@ export default function AuthHandler() {
     }
   }, [auth.isLoading, auth.isAuthenticated]);
 
-  useEffect(() => {
-    if (auth.isAuthenticated && auth.user?.profile) {
-      intervalRef.current = setInterval(checkBannedStatus, 300000);
-
-      const handleUserActivity = () => {
-        checkBannedStatus();
-      };
-
-      window.addEventListener("click", handleUserActivity);
-      window.addEventListener("keydown", handleUserActivity);
-      window.addEventListener("scroll", handleUserActivity);
-      window.addEventListener("focus", handleUserActivity);
-
-      return () => {
-        if (intervalRef.current) {
-          clearInterval(intervalRef.current);
-        }
-        window.removeEventListener("click", handleUserActivity);
-        window.removeEventListener("keydown", handleUserActivity);
-        window.removeEventListener("scroll", handleUserActivity);
-        window.removeEventListener("focus", handleUserActivity);
-      };
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
-      }
-    }
-  }, [auth.isAuthenticated, auth.user, checkBannedStatus]);
+  // Không cần check lại khi user activity nữa
 
   useEffect(() => {
     const syncWithBackend = async () => {
       if (!auth.isAuthenticated || !auth.user?.profile) return;
-
       const hasSynced = sessionStorage.getItem("hasSynced");
-
       if (hasSynced) return;
-
       try {
         await authApi.loginWithOidc(auth.user.profile);
         sessionStorage.setItem("hasSynced", "true");
-
         // Clear banned dialog flag khi đăng nhập thành công
         sessionStorage.removeItem("showBannedDialog");
         setShowBannedDialog(false);
       } catch (error: any) {
         console.error("Login sync failed:", error);
-        console.log("Error details:", {
-          status: error?.status,
-          responseStatus: error?.response?.status,
-          message: error?.message,
-          fullError: error,
-        });
-
+        // Nếu backend trả về lỗi xác thực (token hết hạn, authenticated failed), chỉ logout, không show dialog banned
+        const isAuthFailed =
+          error?.message?.toLowerCase().includes("authenticated failed") ||
+          error?.message?.toLowerCase().includes("token expired") ||
+          error?.status === 401 ||
+          error?.response?.status === 401;
+        // Nếu backend trả về lỗi banned (403, forbidden, hoặc message rõ ràng), show dialog banned
         const isBanned =
           error?.status === 403 ||
           error?.response?.status === 403 ||
-          error?.message?.includes("403") ||
-          error?.message?.includes("Forbidden") ||
-          error?.message?.includes("Invalid response: No token received");
-
+          error?.message?.toLowerCase().includes("banned") ||
+          error?.message?.toLowerCase().includes("forbidden");
         if (isBanned) {
           console.warn(
             "Account is banned or inactive. Logging out and showing dialog..."
           );
-
-          // Lưu vào sessionStorage
           sessionStorage.setItem("showBannedDialog", "true");
-
-          // Hiện dialog trước
           setShowBannedDialog(true);
-
-          // Gọi logout sau khi dialog đã hiện
           setTimeout(async () => {
             if (window.logoutUser) {
               await window.logoutUser();
             }
           }, 3000);
+        } else if (isAuthFailed) {
+          // Nếu chỉ là lỗi xác thực, logout luôn, không show dialog
+          if (window.logoutUser) {
+            await window.logoutUser();
+          }
         }
       }
     };
-
     syncWithBackend();
   }, [auth.isAuthenticated, auth.user]);
 
