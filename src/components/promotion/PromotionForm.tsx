@@ -4,6 +4,7 @@ import {
   validatePromotion,
   hasValidationErrors,
   ValidationErrors,
+  getDiscountValidationRules,
 } from "../../utils/promotionValidation";
 
 type PromotionSubmitData = Omit<Promotion, "promotionType">;
@@ -240,22 +241,41 @@ const PromotionForm = ({
                 htmlFor="discount"
                 className="block text-sm font-medium text-foreground mb-2"
               >
-                Discount*
+                Discount* {formData.promotion_type_id === 1 ? "(%)" : "(VND)"}
               </label>
-              <input
-                id="discount"
-                type="number"
-                min="0"
-                max="100"
-                step="0.01"
-                value={formData.discount}
-                onChange={(e) => handleFieldChange("discount", e.target.value)}
-                className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
-                  errors.discount ? "border-red-500" : "border-border"
-                }`}
-              />
+              <div className="relative">
+                <input
+                  id="discount"
+                  type="number"
+                  min="0"
+                  max={formData.promotion_type_id === 1 ? "100" : "200000"}
+                  step={formData.promotion_type_id === 1 ? "1" : "0.01"}
+                  value={formData.discount}
+                  onChange={(e) =>
+                    handleFieldChange("discount", e.target.value)
+                  }
+                  className={`w-full px-4 py-3 bg-input border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring text-foreground transition-colors ${
+                    errors.discount ? "border-red-500" : "border-border"
+                  } ${formData.promotion_type_id === 2 ? "pr-8" : ""}`}
+                  placeholder={
+                    formData.promotion_type_id === 1
+                      ? "e.g., 20"
+                      : "e.g., 50000"
+                  }
+                />
+                {formData.promotion_type_id === 2 && (
+                  <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+                    <span className="text-muted-foreground text-sm">VND</span>
+                  </div>
+                )}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">
+                {formData.promotion_type_id === 1
+                  ? "Enter percentage value (0-100)"
+                  : "Enter amount in VND (maximum 200,000)"}
+              </div>
               {errors.discount && (
-                <p className="mt-1 text-sm text-white-600">{errors.discount}</p>
+                <p className="mt-1 text-sm text-red-600">{errors.discount}</p>
               )}
             </div>
             <div>

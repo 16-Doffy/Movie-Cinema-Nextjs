@@ -27,7 +27,7 @@ export interface Promotion {
   end_time: string | null;
   exchange: number;
   is_active: boolean;
-  promotion_type_id: number | null;
+  promotion_type_id: number;
   promotionType: PromotionType | null;
 }
 

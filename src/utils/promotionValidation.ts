@@ -42,7 +42,10 @@ const validateCode = (code?: string): string | undefined => {
   return undefined;
 };
 
-const validateDiscount = (discount: any): string | undefined => {
+const validateDiscount = (
+  discount: any,
+  promotionTypeId?: number
+): string | undefined => {
   const discountNum = Number(discount);
   if (isNaN(discountNum)) {
     return "Discount must be a valid number";
@@ -50,12 +53,33 @@ const validateDiscount = (discount: any): string | undefined => {
   if (discountNum < 0) {
     return "Discount cannot be negative";
   }
-  if (discountNum > 100) {
-    return "Discount cannot exceed 100%";
-  }
   if (discountNum === 0) {
     return "Discount must be greater than 0";
   }
+
+  // Type-specific validation
+  const isPercentage = promotionTypeId === 1;
+  const isAmount = promotionTypeId === 2;
+
+  if (isPercentage) {
+    if (discountNum > 100) {
+      return "Percentage discount cannot exceed 100%";
+    }
+  } else if (isAmount) {
+    // For amount discounts, we might want to set a reasonable upper limit
+    // Adjust this value based on your business requirements
+    if (discountNum > 200000) {
+      return "Amount discount cannot exceed 200,000 VND";
+    }
+    // You might also want to check for decimal places for currency
+    if (discountNum % 0.01 !== 0) {
+      return "Amount discount can only have up to 2 decimal places";
+    }
+  } else {
+    // Fallback for unknown promotion types
+    return "Invalid promotion type";
+  }
+
   return undefined;
 };
 
@@ -135,7 +159,11 @@ export const validatePromotion = (formData: Promotion): ValidationErrors => {
   const codeError = validateCode(formData.code);
   if (codeError) errors.code = codeError;
 
-  const discountError = validateDiscount(formData.discount);
+  // Pass the promotion_type_id to discount validation
+  const discountError = validateDiscount(
+    formData.discount,
+    formData.promotion_type_id
+  );
   if (discountError) errors.discount = discountError;
 
   const exchangeError = validateExchange(formData.exchange);
@@ -170,4 +198,18 @@ export const formatErrorMessage = (
   error: string
 ): string => {
   return `${fieldName}: ${error}`;
+};
+
+// Helper function to get discount validation rules based on promotion type
+export const getDiscountValidationRules = (promotionTypeId?: number) => {
+  const isPercentage = promotionTypeId === 1;
+
+  return {
+    min: 0,
+    max: isPercentage ? 100 : 200000, // 200k VND max for amount
+    step: isPercentage ? 1 : 0.01,
+    placeholder: isPercentage ? "e.g., 20" : "e.g., 50000",
+    suffix: isPercentage ? "%" : "VND",
+    label: isPercentage ? "Percentage Discount" : "Amount Discount",
+  };
 };
