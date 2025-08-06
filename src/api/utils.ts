@@ -1,6 +1,5 @@
 // src/api/utils.ts
 import Cookies from "js-cookie";
-import { toast } from "react-hot-toast";
 export const buildUrl = (endpoint: string) =>
   `${process.env.NEXT_PUBLIC_API_BASE_URL}${endpoint}`;
 
@@ -144,14 +143,6 @@ export const handleApiError = (error: unknown) => {
     error instanceof Error ? error.message : "Unknown error"
   );
   //==========================================
-  const errorMessage =
-    error instanceof Error ? error.message : "An unknown error occurred";
-
-  // Show user-friendly toast notification
-  toast.error(errorMessage, {
-    duration: 4000,
-    position: "top-right",
-  });
 
   // Re-throw the error to preserve the message
   if (error instanceof Error) {

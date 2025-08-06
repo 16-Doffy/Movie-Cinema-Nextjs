@@ -4,8 +4,7 @@ export interface Product {
   id: number;
   name: string;
   price: string;
-  category: string;
-  type: "food" | "drink" | "combo";
+  category: "food" | "drink" | "combo";
   discount?: number;
   is_deleted: boolean;
   created_at: string;
@@ -19,26 +18,22 @@ export interface ProductFilters {
   sortBy?: string;
   sortOrder?: "ASC" | "DESC";
   category?: string;
-  type?: "food" | "drink" | "combo";
+  type?: string; // Keep for backward compatibility but it's not used in backend
   is_deleted?: boolean;
 }
 
 export interface CreateProductDto {
   name: string;
   price: string;
-  category: string;
-  type: "food" | "drink" | "combo";
+  category: "food" | "drink" | "combo";
   discount?: number; // Only applicable for combo products
-  is_deleted?: boolean;
 }
 
 export interface UpdateProductDto {
   name?: string;
   price?: string;
-  category?: string;
-  type?: "food" | "drink" | "combo";
+  category?: "food" | "drink" | "combo";
   discount?: number; // Only applicable for combo products
-  is_deleted?: boolean;
 }
 
 export interface ProductsResponse {

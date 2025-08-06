@@ -73,14 +73,8 @@ export function ProductDeleteModal({
               <span className="text-sm font-medium text-slate-400">
                 Category:
               </span>
-              <span className="text-sm font-semibold text-slate-200">
-                {product.category}
-              </span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-sm font-medium text-slate-400">Type:</span>
               <span className="text-sm font-semibold text-slate-200 capitalize">
-                {product.type}
+                {product.category}
               </span>
             </div>
             <div className="flex justify-between items-center">
@@ -92,6 +86,16 @@ export function ProductDeleteModal({
                 }).format(parseFloat(product.price))}
               </span>
             </div>
+            {product.category === "combo" && product.discount && (
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium text-slate-400">
+                  Discount:
+                </span>
+                <span className="text-sm font-bold text-emerald-400">
+                  {product.discount}%
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

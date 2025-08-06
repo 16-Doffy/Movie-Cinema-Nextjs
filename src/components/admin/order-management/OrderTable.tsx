@@ -120,11 +120,12 @@ const OrderTableRow = memo(
               {order.user.role === 2 || order.user.role === 3 ? (
                 <>
                   <div className="font-bold text-white group-hover:text-emerald-300 transition-colors">
+                    <p className="text-primary/50 text-xs">Staff</p>{" "}
                     {order.user?.username || "Unknown User"}
                   </div>
-                  <div className="flex items-center gap-1 text-xs text-blue-400 group-hover:text-blue-300 transition-colors">
+                  <div className="flex items-center gap-1 text-xs text-emerald-500 group-hover:text-emerald-300 transition-colors">
                     <span className="text-gray-400">for</span>{" "}
-                    {order.customer_id || "Walk-in Customer"}
+                    {order.customer_username || "Walk-in Customer"}
                   </div>
                 </>
               ) : (

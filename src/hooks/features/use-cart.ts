@@ -55,7 +55,7 @@ export function useCart() {
     } else {
       const price = (() => {
         const basePrice = parseFloat(product.price);
-        const isCombo = product.type?.toLowerCase() === "combo";
+        const isCombo = product.category?.toLowerCase() === "combo";
         const discountRate = (product.discount || 0) * 0.01;
         const hasDiscount = discountRate > 0;
 

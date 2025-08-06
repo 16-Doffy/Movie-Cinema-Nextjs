@@ -635,6 +635,14 @@ export function useEmployeeBooking(
     cart.addProductToCart(product);
   };
 
+  const updateProductQuantity = (productId: number, quantity: number) => {
+    if (quantity <= 0) {
+      cart.removeFromCart(productId);
+    } else {
+      cart.updateCartQuantity(productId, quantity);
+    }
+  };
+
   // Handle payment
   const handlePayment = async (
     customerId: string | null,
@@ -655,16 +663,14 @@ export function useEmployeeBooking(
           seats.updateUserHeldSeats(seats.heldSeats, "remove");
           setLocallyHeldSeats(new Set()); // Clear locally held seats after booking
         }
-        // const paymentMethodName = paymentMethodId === "1" ? "Cash" : "Online";
-        // const message = customerId
-        //   ? `Booking successful! ${paymentMethodName} payment completed and member score awarded.`
-        //   : `Booking successful! ${paymentMethodName} payment completed.`;
 
-        // toast.success(message);
-        // resetBooking();
-        // Set order data and show confirmation modal
-        setOrderData(orderData);
-        setShowConfirmationModal(true);
+        const isCashPayment = paymentMethodId === "1";
+
+        if (isCashPayment) {
+          setOrderData(orderData);
+          setShowConfirmationModal(true);
+        } else {
+        }
       },
       (error) => {
         // Error callback
@@ -757,12 +763,10 @@ export function useEmployeeBooking(
   };
 
   return {
-    // Movie data
     movies: movies.movies,
     selectedMovie: movies.selectedMovie,
     setSelectedMovie: movies.setSelectedMovie,
 
-    // Schedule data
     schedules: schedules.schedules,
     selectedSchedule: schedules.selectedSchedule,
     setSelectedSchedule: schedules.setSelectedSchedule,
@@ -771,7 +775,6 @@ export function useEmployeeBooking(
     availableDates: schedules.availableDates,
     handleDateSelection: schedules.handleDateSelection,
 
-    // Seat data
     seats: seats.seats,
     seatTypes: seats.seatTypes,
     selectedSeats: seats.selectedSeats,
@@ -779,42 +782,34 @@ export function useEmployeeBooking(
     heldSeats: seats.heldSeats,
     userHeldSeats: seats.userHeldSeats,
 
-    // Product data
     products: products.products,
 
-    // Cart data
     cart: cart.cart,
     setCart: cart.setCart,
 
-    // Flow state
     step: flow.step,
     setStep: flow.setStep,
     orphanWarning: flow.orphanWarning,
     // coupleSeatWarning: flow.coupleSeatWarning,
     closeOrphanWarning: flow.closeOrphanWarning,
 
-    // Socket state
     socketConnected: socket.socketConnected,
 
-    // Loading states
     loading: payment.loading,
 
-    // Confirmation modal state
     showConfirmationModal,
     orderData,
     setShowConfirmationModal,
 
-    // Cash payment modal state
     showCashSuccessModal,
     setShowCashSuccessModal,
     cashOrderData,
     setCashOrderData,
-
-    // Actions
     handleSeatClick,
     handleSeatTypeChange: seats.handleSeatTypeChange,
     addToCart,
     addProductToCart,
+    updateProductQuantity,
     updateCartQuantity: cart.updateCartQuantity,
     getTotalPrice: cart.getTotalPrice,
     handlePayment,

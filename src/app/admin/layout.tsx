@@ -17,7 +17,7 @@ import {
 import { useState, useEffect, useCallback } from "react";
 import { ADMIN_NAV_ITEMS } from "@/constants/admin";
 import ReactQueryProvider from "@/app/providers/ReactQueryProvider";
-// import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { AdminProvider, useAdminContext } from "@/contexts/AdminContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import { QRScanner } from "@/components/admin/QRScanner";
@@ -558,7 +558,7 @@ export default function AdminLayout({
     <AdminProvider>
       <ReactQueryProvider>
         <AdminLayoutContent>{children}</AdminLayoutContent>
-        {/* <ReactQueryDevtools initialIsOpen={false} /> */}
+        <ReactQueryDevtools initialIsOpen={false} />
       </ReactQueryProvider>
     </AdminProvider>
   );

@@ -82,7 +82,6 @@ export function ProductManagement() {
     error,
     searchTerm,
     categoryFilter,
-    typeFilter,
     statusFilter,
     currentPage,
     itemsPerPage,
@@ -98,7 +97,6 @@ export function ProductManagement() {
     actions: {
       setSearchTerm,
       setCategoryFilter,
-      setTypeFilter,
       setStatusFilter,
       setCurrentPage,
       setItemsPerPage,
@@ -186,8 +184,8 @@ export function ProductManagement() {
     }).format(parseFloat(price));
   };
 
-  const getTypeColor = (type: string) => {
-    switch (type) {
+  const getCategoryColor = (category: string) => {
+    switch (category) {
       case "food":
         return "bg-gradient-to-r from-orange-900/80 to-orange-800/80 text-orange-300 border border-orange-700";
       case "drink":
@@ -228,7 +226,7 @@ export function ProductManagement() {
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div className="space-y-4">
                   <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold bg-gradient-to-r from-foreground via-primary to-foreground bg-clip-text text-transparent tracking-tight animate-fade-in-up animation-delay-200 leading-tight pb-2 group-hover:scale-105 transition-transform duration-500">
-                    Product Managemnet{" "}
+                    Product Management{" "}
                   </h1>
                   <p className="text-muted-foreground text-xl max-w-3xl leading-relaxed animate-fade-in-up animation-delay-400 group-hover:text-foreground/80 transition-colors duration-300">
                     Manage your food and beverage products
@@ -301,30 +299,6 @@ export function ProductManagement() {
                       {category}
                     </option>
                   ))}
-                </select>
-
-                {/* Type Filter */}
-                <label htmlFor="typeFilter" className="sr-only">
-                  Type Filter
-                </label>
-                <select
-                  id="typeFilter"
-                  value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value as any)}
-                  className="px-4 py-3 border border-red-950  rounded-xl focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200/20   min-w-[120px]"
-                >
-                  <option className="text-black" value="all">
-                    All Types
-                  </option>
-                  <option className="text-black" value="food">
-                    Food
-                  </option>
-                  <option className="text-black" value="drink">
-                    Drink
-                  </option>
-                  <option className="text-black" value="combo">
-                    Combo
-                  </option>
                 </select>
 
                 {/* Status Filter */}
@@ -417,13 +391,6 @@ export function ProductManagement() {
                     onSort={setSorting}
                   />
                   <TableHeader
-                    label="Type"
-                    sortKey="product.type"
-                    currentSort={sortBy}
-                    currentOrder={sortOrder}
-                    onSort={setSorting}
-                  />
-                  <TableHeader
                     label="Price"
                     sortKey="product.price"
                     currentSort={sortBy}
@@ -444,7 +411,7 @@ export function ProductManagement() {
               <tbody className="bg-background divide-y divide-border">
                 {loading && products.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-16 text-center">
+                    <td colSpan={7} className="px-6 py-16 text-center">
                       <Spinner className="mx-auto" />
                       <p className="mt-4 text-sm text-muted-foreground">
                         Loading products...
@@ -453,7 +420,7 @@ export function ProductManagement() {
                   </tr>
                 ) : products.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="px-6 py-16 text-center">
+                    <td colSpan={7} className="px-6 py-16 text-center">
                       <p className="text-sm text-muted-foreground">
                         No products found
                       </p>
@@ -474,24 +441,19 @@ export function ProductManagement() {
                         </div>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="text-sm text-muted-foreground font-medium">
-                          {product.category}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
                         <Badge
-                          className={`${getTypeColor(
-                            product.type
+                          className={`${getCategoryColor(
+                            product.category
                           )} px-3 py-1 rounded-full font-medium`}
                         >
-                          {product.type}
+                          {product.category}
                         </Badge>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-emerald-400">
                         {formatPrice(product.price)}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        {product.type?.toLowerCase() === "combo" ? (
+                        {product.category === "combo" ? (
                           product.discount !== null &&
                           product.discount !== undefined &&
                           product.discount > 0 ? (

@@ -31,9 +31,9 @@ export const ProductSelection = ({
     return amount.toLocaleString("vi-VN") + " đ";
   };
 
-  const getProductEmoji = (category: string, type: string, name: string) => {
-    if (type?.toLowerCase() === "combo") return "🎁";
-    if (category?.toLowerCase() === "beverage") {
+  const getProductEmoji = (category: string, name: string) => {
+    if (category?.toLowerCase() === "combo") return "🎁";
+    if (category?.toLowerCase() === "drink") {
       if (name.toLowerCase().includes("coffee")) return "☕";
       if (name.toLowerCase().includes("soda")) return "🥤";
       if (name.toLowerCase().includes("juice")) return "🧃";
@@ -45,8 +45,8 @@ export const ProductSelection = ({
   };
 
   // Enhanced color scheme for different product types
-  const getProductColorScheme = (category: string, type: string) => {
-    if (type?.toLowerCase() === "combo")
+  const getProductColorScheme = (category: string) => {
+    if (category?.toLowerCase() === "combo")
       return {
         bg: "from-purple-500/15 to-indigo-600/15",
         border: "border-purple-500/30",
@@ -57,7 +57,7 @@ export const ProductSelection = ({
           "from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 shadow-purple-500/25",
       };
 
-    if (category?.toLowerCase() === "beverage")
+    if (category?.toLowerCase() === "drink")
       return {
         bg: "from-blue-500/15 to-cyan-600/15",
         border: "border-blue-500/30",
@@ -151,11 +151,8 @@ export const ProductSelection = ({
         ) : (
           <div className="space-y-12">
             {/* Enhanced Beverages Section */}
-            {products.filter(
-              (p) =>
-                p.category?.toLowerCase() === "beverage" &&
-                p.type?.toLowerCase() !== "combo"
-            ).length > 0 && (
+            {products.filter((p) => p.category?.toLowerCase() === "drink")
+              .length > 0 && (
               <div className="animate-slide-up">
                 <div className="flex items-center justify-between mb-8">
                   <div className="flex items-center gap-4">
@@ -173,9 +170,7 @@ export const ProductSelection = ({
                         >
                           {
                             products.filter(
-                              (p) =>
-                                p.category?.toLowerCase() === "beverage" &&
-                                p.type?.toLowerCase() !== "combo"
+                              (p) => p.category?.toLowerCase() === "drink"
                             ).length
                           }{" "}
                           items
@@ -188,22 +183,17 @@ export const ProductSelection = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {products
-                    .filter(
-                      (p) =>
-                        p.category?.toLowerCase() === "beverage" &&
-                        p.type?.toLowerCase() !== "combo"
-                    )
+                    .filter((p) => p.category?.toLowerCase() === "drink")
                     .map((product, index) => {
                       const colors = getProductColorScheme(
-                        product.category || "",
-                        product.type || ""
+                        product.category || ""
                       );
                       const discount = calculateDiscount(product);
 
                       return (
                         <Card
                           key={product.id}
-                          className={`group p-6 glass-effect border backdrop-blur-xl ${colors.border} ${colors.hover} transition-all duration-500 rounded-2xl hover:-translate-y-2 hover:scale-105 animate-slide-up shadow-xl hover:shadow-2xl`}
+                          className={`group relative overflow-hidden p-6 glass-effect border backdrop-blur-xl ${colors.border} ${colors.hover} transition-all duration-500 rounded-2xl hover:-translate-y-2 hover:scale-105 animate-slide-up shadow-xl hover:shadow-2xl`}
                           style={{
                             animationDelay: `${index * 150}ms`,
                             background: `linear-gradient(135deg, ${colors.bg
@@ -212,7 +202,13 @@ export const ProductSelection = ({
                               .replace("/15", ", 0.15)")})`,
                           }}
                         >
-                          <div className="space-y-4">
+                          {/* Background gradient overlay */}
+                          <div
+                            className={`absolute inset-0 bg-gradient-to-br ${colors.bg} opacity-50`}
+                          />
+
+                          {/* Content */}
+                          <div className="relative z-10 space-y-4">
                             {/* Product Header */}
                             <div className="flex items-start justify-between">
                               <div
@@ -221,7 +217,6 @@ export const ProductSelection = ({
                                 <span className="text-3xl">
                                   {getProductEmoji(
                                     product.category || "",
-                                    product.type || "",
                                     product.name
                                   )}
                                 </span>
@@ -248,12 +243,12 @@ export const ProductSelection = ({
                                 {product.name}
                               </h4>
                               <div className="flex flex-wrap gap-2">
-                                {product.type && (
+                                {product.category && (
                                   <Badge
                                     variant="outline"
                                     className="bg-purple-500/15 text-purple-300 border-purple-500/30 text-xs"
                                   >
-                                    {product.type}
+                                    {product.category}
                                   </Badge>
                                 )}
                               </div>
@@ -268,14 +263,14 @@ export const ProductSelection = ({
                                       {formatVND(discount.originalPrice)}
                                     </p>
                                     <p
-                                      className={`font-bold text-2xl ${colors.text}`}
+                                      className={`font-bold text-2xl ${colors.text} drop-shadow-sm`}
                                     >
                                       {formatVND(discount.finalPrice)}
                                     </p>
                                   </div>
                                 ) : (
                                   <p
-                                    className={`font-bold text-2xl ${colors.text}`}
+                                    className={`font-bold text-2xl ${colors.text} drop-shadow-sm`}
                                   >
                                     {formatVND(parseFloat(product.price))}
                                   </p>
@@ -298,11 +293,8 @@ export const ProductSelection = ({
             )}
 
             {/* Enhanced Food & Snacks Section */}
-            {products.filter(
-              (p) =>
-                p.category?.toLowerCase() !== "beverage" &&
-                p.type?.toLowerCase() !== "combo"
-            ).length > 0 && (
+            {products.filter((p) => p.category?.toLowerCase() === "food")
+              .length > 0 && (
               <div className="animate-slide-up animation-delay-200">
                 <div className="flex items-center justify-between mb-8">
                   <div className="flex items-center gap-4">
@@ -320,9 +312,7 @@ export const ProductSelection = ({
                         >
                           {
                             products.filter(
-                              (p) =>
-                                p.category?.toLowerCase() !== "beverage" &&
-                                p.type?.toLowerCase() !== "combo"
+                              (p) => p.category?.toLowerCase() === "food"
                             ).length
                           }{" "}
                           items
@@ -335,29 +325,22 @@ export const ProductSelection = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {products
-                    .filter(
-                      (p) =>
-                        p.category?.toLowerCase() !== "beverage" &&
-                        p.type?.toLowerCase() !== "combo"
-                    )
+                    .filter((p) => p.category?.toLowerCase() === "food")
                     .map((product, index) => {
                       const colors = getProductColorScheme(
-                        product.category || "",
-                        product.type || ""
+                        product.category || ""
                       );
                       const discount = calculateDiscount(product);
 
                       return (
                         <Card
                           key={product.id}
-                          className={`group p-6 glass-effect border backdrop-blur-xl ${colors.border} ${colors.hover} transition-all duration-500 rounded-2xl hover:-translate-y-2 hover:scale-105 animate-slide-up shadow-xl hover:shadow-2xl`}
+                          className={`group relative overflow-hidden p-6 glass-effect border backdrop-blur-xl ${colors.border} ${colors.hover} transition-all duration-500 rounded-2xl hover:-translate-y-2 hover:scale-105 animate-slide-up shadow-xl hover:shadow-2xl`}
                           style={{
                             animationDelay: `${
                               (index +
                                 products.filter(
-                                  (p) =>
-                                    p.category?.toLowerCase() === "beverage" &&
-                                    p.type?.toLowerCase() !== "combo"
+                                  (p) => p.category?.toLowerCase() === "drink"
                                 ).length) *
                               150
                             }ms`,
@@ -367,7 +350,13 @@ export const ProductSelection = ({
                               .replace("/15", ", 0.15)")})`,
                           }}
                         >
-                          <div className="space-y-4">
+                          {/* Background gradient overlay */}
+                          <div
+                            className={`absolute inset-0 bg-gradient-to-br ${colors.bg} opacity-50`}
+                          />
+
+                          {/* Content */}
+                          <div className="relative z-10 space-y-4">
                             {/* Product Header */}
                             <div className="flex items-start justify-between">
                               <div
@@ -376,7 +365,6 @@ export const ProductSelection = ({
                                 <span className="text-3xl">
                                   {getProductEmoji(
                                     product.category || "",
-                                    product.type || "",
                                     product.name
                                   )}
                                 </span>
@@ -409,14 +397,6 @@ export const ProductSelection = ({
                                 >
                                   {product.category}
                                 </Badge>
-                                {product.type && (
-                                  <Badge
-                                    variant="outline"
-                                    className="bg-purple-500/15 text-purple-300 border-purple-500/30 text-xs"
-                                  >
-                                    {product.type}
-                                  </Badge>
-                                )}
                               </div>
                             </div>
 
@@ -429,14 +409,14 @@ export const ProductSelection = ({
                                       {formatVND(discount.originalPrice)}
                                     </p>
                                     <p
-                                      className={`font-bold text-2xl ${colors.text}`}
+                                      className={`font-bold text-2xl ${colors.text} drop-shadow-sm`}
                                     >
                                       {formatVND(discount.finalPrice)}
                                     </p>
                                   </div>
                                 ) : (
                                   <p
-                                    className={`font-bold text-2xl ${colors.text}`}
+                                    className={`font-bold text-2xl ${colors.text} drop-shadow-sm`}
                                   >
                                     {formatVND(parseFloat(product.price))}
                                   </p>
@@ -459,8 +439,8 @@ export const ProductSelection = ({
             )}
 
             {/* Enhanced Combos Section */}
-            {products.filter((p) => p.type?.toLowerCase() === "combo").length >
-              0 && (
+            {products.filter((p) => p.category?.toLowerCase() === "combo")
+              .length > 0 && (
               <div className="animate-slide-up animation-delay-400">
                 <div className="flex items-center justify-between mb-8">
                   <div className="flex items-center gap-4">
@@ -478,7 +458,7 @@ export const ProductSelection = ({
                         >
                           {
                             products.filter(
-                              (p) => p.type?.toLowerCase() === "combo"
+                              (p) => p.category?.toLowerCase() === "combo"
                             ).length
                           }{" "}
                           special offers
@@ -491,23 +471,22 @@ export const ProductSelection = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {products
-                    .filter((p) => p.type?.toLowerCase() === "combo")
+                    .filter((p) => p.category?.toLowerCase() === "combo")
                     .map((product, index) => {
                       const colors = getProductColorScheme(
-                        product.category || "",
-                        product.type || ""
+                        product.category || ""
                       );
                       const discount = calculateDiscount(product);
 
                       return (
                         <Card
                           key={product.id}
-                          className={`group p-6 glass-effect border backdrop-blur-xl ${colors.border} ${colors.hover} transition-all duration-500 rounded-2xl hover:-translate-y-2 hover:scale-105 animate-slide-up shadow-xl hover:shadow-2xl relative overflow-hidden`}
+                          className={`group relative overflow-hidden p-6 glass-effect border backdrop-blur-xl ${colors.border} ${colors.hover} transition-all duration-500 rounded-2xl hover:-translate-y-2 hover:scale-105 animate-slide-up shadow-xl hover:shadow-2xl`}
                           style={{
                             animationDelay: `${
                               (index +
                                 products.filter(
-                                  (p) => p.type?.toLowerCase() !== "combo"
+                                  (p) => p.category?.toLowerCase() !== "combo"
                                 ).length) *
                               150
                             }ms`,
@@ -517,7 +496,13 @@ export const ProductSelection = ({
                               .replace("/15", ", 0.15)")})`,
                           }}
                         >
-                          <div className="space-y-4">
+                          {/* Background gradient overlay */}
+                          <div
+                            className={`absolute inset-0 bg-gradient-to-br ${colors.bg} opacity-50`}
+                          />
+
+                          {/* Content */}
+                          <div className="relative z-10 space-y-4">
                             {/* Product Header */}
                             <div className="flex items-start justify-between">
                               <div
@@ -572,14 +557,14 @@ export const ProductSelection = ({
                                       {formatVND(discount.originalPrice)}
                                     </p>
                                     <p
-                                      className={`font-bold text-2xl ${colors.text}`}
+                                      className={`font-bold text-2xl ${colors.text} drop-shadow-sm`}
                                     >
                                       {formatVND(discount.finalPrice)}
                                     </p>
                                   </div>
                                 ) : (
                                   <p
-                                    className={`font-bold text-2xl ${colors.text}`}
+                                    className={`font-bold text-2xl ${colors.text} drop-shadow-sm`}
                                   >
                                     {formatVND(parseFloat(product.price))}
                                   </p>

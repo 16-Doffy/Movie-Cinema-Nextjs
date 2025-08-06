@@ -14,7 +14,6 @@ export interface ProductManagementState {
   error: string | null;
   searchTerm: string;
   categoryFilter: string;
-  typeFilter: "all" | "food" | "drink" | "combo";
   statusFilter: "all" | "active" | "deleted";
   currentPage: number;
   itemsPerPage: number;
@@ -37,7 +36,6 @@ export function useProductManagement() {
     error: null,
     searchTerm: "",
     categoryFilter: "",
-    typeFilter: "all",
     statusFilter: "all",
     currentPage: 1,
     itemsPerPage: 10,
@@ -68,10 +66,6 @@ export function useProductManagement() {
       baseFilters.category = state.categoryFilter;
     }
 
-    if (state.typeFilter !== "all") {
-      baseFilters.type = state.typeFilter as "food" | "drink" | "combo";
-    }
-
     if (state.statusFilter !== "all") {
       baseFilters.is_deleted = state.statusFilter === "deleted";
     }
@@ -82,7 +76,6 @@ export function useProductManagement() {
     state.itemsPerPage,
     state.searchTerm,
     state.categoryFilter,
-    state.typeFilter,
     state.statusFilter,
     state.sortBy,
     state.sortOrder,
@@ -151,13 +144,6 @@ export function useProductManagement() {
     setState((prev) => ({ ...prev, categoryFilter, currentPage: 1 }));
   }, []);
 
-  const setTypeFilter = useCallback(
-    (typeFilter: "all" | "food" | "drink" | "combo") => {
-      setState((prev) => ({ ...prev, typeFilter, currentPage: 1 }));
-    },
-    []
-  );
-
   const setStatusFilter = useCallback(
     (statusFilter: "all" | "active" | "deleted") => {
       setState((prev) => ({ ...prev, statusFilter, currentPage: 1 }));
@@ -185,7 +171,6 @@ export function useProductManagement() {
       ...prev,
       searchTerm: "",
       categoryFilter: "",
-      typeFilter: "all",
       statusFilter: "all",
       currentPage: 1,
       sortBy: "product.id",
@@ -247,7 +232,6 @@ export function useProductManagement() {
     actions: {
       setSearchTerm,
       setCategoryFilter,
-      setTypeFilter,
       setStatusFilter,
       setCurrentPage,
       setItemsPerPage,

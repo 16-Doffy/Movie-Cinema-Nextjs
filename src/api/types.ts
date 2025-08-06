@@ -358,7 +358,6 @@ export interface EmployeeBookingProduct {
   name: string;
   price: string;
   category: string;
-  type: string;
   discount?: number | null;
 }
 

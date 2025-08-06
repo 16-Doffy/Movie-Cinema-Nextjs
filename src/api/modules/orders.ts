@@ -13,27 +13,32 @@ export interface ProductOrderItem {
 }
 
 export interface CreateOrderDto {
-  payment_method_id: number; // Backend expects number, not string
+  payment_method_id: number;
   total_prices: string;
-  promotion_id: number; // Required number - use 1 as default promotion
+  promotion_id: number;
   schedule_id: number;
-  seats: SeatInfo[]; // Simplified structure matching backend
-  products?: ProductOrderItem[]; // Optional in backend
-  customer_id?: string; // Optional - for member score functionality
+  seats: SeatInfo[];
+  products?: ProductOrderItem[];
+  customer_id?: string;
+}
+
+export interface RepayOrderDto extends CreateOrderDto {
+  original_tickets: string;
 }
 
 export interface Order {
   id: number;
-  customer_id: string;
+  customer_id?: string;
+  customer_username?: string;
   total_prices: string;
-  payment_method_id: number; // Backend uses number
+  payment_method_id: number;
   promotion_id?: number;
   schedule_id: number;
   user_id: string;
   is_deleted: boolean;
   created_at: string;
   updated_at: string;
-  payUrl?: string; // For third-party payment redirects
+  payUrl?: string;
 }
 
 export interface PaymentMethod {
@@ -164,9 +169,11 @@ export interface EnhancedOrder {
   id: number;
   order_date: string;
   total_prices: string;
+  original_tickets: string;
   status: OrderStatus;
   qr_code?: string;
   customer_id?: string;
+  customer_username?: string;
 
   user: {
     id: string;
@@ -190,6 +197,7 @@ export interface EnhancedOrder {
   movie: {
     id: number;
     name: string;
+    duration: number;
   };
   orderDetails: BackendOrderDetail[];
   orderExtras: BackendOrderExtra[];
@@ -267,7 +275,6 @@ export const ordersApi = {
           page: data?.meta?.page || data?.page || 1,
           pageSize: data?.meta?.pageSize || data?.pageSize || 10,
           totalPages: data?.meta?.totalPages || data?.totalPages || 0,
-          // Real totals from backend
           totalSuccess: data?.meta?.totalSuccess || data?.totalSuccess || 0,
           totalFailed: data?.meta?.totalFailed || data?.totalFailed || 0,
           totalPending: data?.meta?.totalPending || data?.totalPending || 0,
@@ -337,6 +344,24 @@ export const ordersApi = {
 
   // Admin update order for repayment - POST /order/admin/update-order/:orderId
   async adminUpdateOrder(
+    orderId: number,
+    orderData: CreateOrderDto
+  ): Promise<{ payUrl: string }> {
+    try {
+      return await fetcher(buildUrl(`/order/admin/${orderId}`), {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(orderData),
+      });
+    } catch (error) {
+      handleApiError(error);
+      throw error;
+    }
+  },
+
+  async adminRepayOrder(
     orderId: number,
     orderData: CreateOrderDto
   ): Promise<{ payUrl: string }> {

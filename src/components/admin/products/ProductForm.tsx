@@ -23,10 +23,8 @@ export function ProductForm({
   const [formData, setFormData] = useState<CreateProductDto>({
     name: "",
     price: "",
-    category: "",
-    type: "food",
+    category: "food",
     discount: 0,
-    is_deleted: false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -36,10 +34,8 @@ export function ProductForm({
       setFormData({
         name: product.name || "",
         price: product.price || "",
-        category: product.category || "",
-        type: product.type || "food",
+        category: product.category || "food",
         discount: product.discount || 0,
-        is_deleted: product.is_deleted || false,
       });
     }
   }, [product]);
@@ -61,16 +57,12 @@ export function ProductForm({
       }
     }
 
-    if (!formData.category.trim()) {
+    if (!formData.category) {
       newErrors.category = "Category is required";
     }
 
-    if (!formData.type) {
-      newErrors.type = "Type is required";
-    }
-
     if (
-      formData.type?.toLowerCase() === "combo" &&
+      formData.category === "combo" &&
       formData.discount &&
       (formData.discount < 0 || formData.discount > 100)
     ) {
@@ -78,7 +70,7 @@ export function ProductForm({
     }
 
     if (
-      formData.type?.toLowerCase() !== "combo" &&
+      formData.category !== "combo" &&
       formData.discount &&
       formData.discount > 0
     ) {
@@ -107,7 +99,7 @@ export function ProductForm({
     setFormData((prev) => {
       const updated = { ...prev, [field]: value };
 
-      if (field === "type" && (value === "food" || value === "drink")) {
+      if (field === "category" && (value === "food" || value === "drink")) {
         updated.discount = 0;
       }
 
@@ -223,20 +215,20 @@ export function ProductForm({
           )}
         </div>
 
-        {/* Type */}
+        {/* Product Type */}
         <div className="space-y-3">
           <label className="flex items-center space-x-2 text-sm font-semibold text-foreground">
             <Layers className="h-4 w-4 text-purple-400" />
-            <span>Type *</span>
+            <span>Product Type *</span>
           </label>
           <div className="grid grid-cols-3 gap-3">
             {["food", "drink", "combo"].map((type) => (
               <button
                 key={type}
                 type="button"
-                onClick={() => handleInputChange("type", type)}
+                onClick={() => handleInputChange("category", type)}
                 className={`p-4 rounded-xl border-2 transition-all duration-200 text-center font-medium capitalize ${
-                  formData.type === type
+                  formData.category === type
                     ? "border-amber-500 bg-amber-500/10 text-amber-400"
                     : "border-border hover:border-muted-foreground bg-muted/30 text-muted-foreground hover:text-foreground"
                 }`}
@@ -245,13 +237,13 @@ export function ProductForm({
               </button>
             ))}
           </div>
-          {errors.type && (
-            <p className="text-sm text-rose-400 font-medium">{errors.type}</p>
+          {errors.category && (
+            <p className="text-sm text-rose-400 font-medium">{errors.category}</p>
           )}
         </div>
 
         {/* Discount - Only for combo products */}
-        {formData.type?.toLowerCase() === "combo" && (
+        {formData.category === "combo" && (
           <div className="space-y-3 p-4 bg-purple-500/10 rounded-xl border border-purple-500/30">
             <label className="flex items-center space-x-2 text-sm font-semibold text-purple-400">
               <span>Discount (%)</span>
@@ -276,39 +268,6 @@ export function ProductForm({
                 {errors.discount}
               </p>
             )}
-          </div>
-        )}
-
-        {/* Status - Only show for edit mode */}
-        {product && (
-          <div className="space-y-3">
-            <label className="block text-sm font-semibold text-foreground">
-              Status
-            </label>
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                { value: "active", label: "Active", color: "emerald" },
-                { value: "deleted", label: "Deleted", color: "rose" },
-              ].map((status) => (
-                <button
-                  key={status.value}
-                  type="button"
-                  onClick={() =>
-                    handleInputChange("is_deleted", status.value === "deleted")
-                  }
-                  className={`p-4 rounded-xl border-2 transition-all duration-200 text-center font-medium ${
-                    (formData.is_deleted ? "deleted" : "active") ===
-                    status.value
-                      ? status.color === "emerald"
-                        ? "border-emerald-500 bg-emerald-500/10 text-emerald-400"
-                        : "border-rose-500 bg-rose-500/10 text-rose-400"
-                      : "border-border hover:border-muted-foreground bg-muted/30 text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {status.label}
-                </button>
-              ))}
-            </div>
           </div>
         )}
 
