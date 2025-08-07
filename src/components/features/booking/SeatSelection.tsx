@@ -135,6 +135,7 @@ const getSeatTypeStyle = (seatType?: any) => {
 function getSeatColor(status: string) {
   switch (status) {
     case "selected": return "#2563eb"; // Blue for selected seats
+    case "user-held": return "#3b82f6"; // Blue for user-held seats (pending orders)
     case "held": return "#d97706"; // Orange for held by others (including reserved/pending)
     case "occupied": return "#ef4444"; // Red for sold seats
     default: return "#22c55e"; // Green for available
@@ -177,7 +178,19 @@ export function SeatSelection({
       return 'selected';
     }
     
-    // Kiểm tra held - ghế người khác đang giữ
+    // Kiểm tra pending orders (reserved status) - logic giống admin
+    if (seat.status === 'reserved') {
+      const isHeldByUser = userHeldSeats?.includes(seat.id);
+      if (isHeldByUser) {
+        console.log('Seat', seat.id, 'is pending order held by user');
+        return 'user-held';
+      } else {
+        console.log('Seat', seat.id, 'is pending order held by others');
+        return 'held';
+      }
+    }
+    
+    // Kiểm tra held - ghế người khác đang giữ (Redis holds)
     if (heldSeats.includes(seat.id) && !userHeldSeats?.includes(seat.id)) {
       console.log('Seat', seat.id, 'is held by others');
       return 'held';

@@ -68,6 +68,10 @@ export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
             <span className="text-gray-200">Your Selection</span>
           </div>
           <div className="flex items-center gap-2">
+            <SeatIcon color="#3b82f6" />
+            <span className="text-gray-200">Your Pending Order</span>
+          </div>
+          <div className="flex items-center gap-2">
             <SeatIcon color="#d97706" />
             <span className="text-gray-200">Held by Others</span>
           </div>
