@@ -215,9 +215,9 @@ export function SeatSelection({
   const cols = Array.from(colSet).sort((a, b) => a - b);
 
   return (
-    <div className="flex flex-col lg:flex-row w-full h-full max-h-screen overflow-hidden bg-background">
-      {/* Left Side - Seat Selection */}
-      <div className="flex-1 flex flex-col items-center lg:pr-4 min-h-0 overflow-hidden lg:max-h-screen">
+         <div className="flex flex-col lg:flex-row w-full h-full max-h-screen overflow-hidden bg-background">
+       {/* Left Side - Seat Selection */}
+       <div className="flex-1 flex flex-col items-center lg:pr-4 min-h-0 overflow-hidden lg:max-h-screen lg:overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between w-full max-w-3xl mb-3 sm:mb-4 md:mb-6 px-2 sm:px-4">
           <h2 className="text-base sm:text-lg md:text-2xl font-bold text-foreground">Choose Seats</h2>
@@ -255,16 +255,21 @@ export function SeatSelection({
           <div className="text-gray-400 text-xs sm:text-sm font-bold tracking-widest">SCREEN</div>
         </div>
 
-        {/* Seat Grid Container */}
-        <div className="flex flex-col items-center w-full max-w-4xl px-2 sm:px-4 flex-1 overflow-hidden min-h-0">
-          {/* Scroll indicator for mobile only */}
-          <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
-            ← Scroll horizontally/vertically to see more seats →
-          </div>
+                 {/* Seat Grid Container */}
+         <div className="flex flex-col items-center w-full max-w-4xl px-2 sm:px-4 flex-1 overflow-hidden min-h-0" style={{ minHeight: 'fit-content' }}>
+           {/* Scroll indicator for mobile only */}
+           <div className="text-xs text-muted-foreground mb-2 sm:hidden text-center">
+             ← Scroll horizontally/vertically to see more seats →
+           </div>
+           
+           {/* Enhanced scroll indicator for desktop */}
+           <div className="hidden sm:block text-xs text-muted-foreground mb-2 text-center">
+             All seats are visible - scroll if needed
+           </div>
           
-          {/* Main seat grid with scroll - Mobile only */}
-          <div className="w-full h-64 sm:h-auto max-h-64 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
-          <div className="flex flex-col items-center gap-0.5 sm:gap-1 md:gap-2 min-w-max py-2 sm:py-4 px-1 sm:px-2">
+                     {/* Main seat grid with improved scroll handling */}
+           <div className="w-full h-64 sm:h-auto max-h-64 sm:max-h-none sm:overflow-visible overflow-auto scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent">
+             <div className="flex flex-col items-center gap-0.5 sm:gap-1 md:gap-2 min-w-max py-2 sm:py-4 px-1 sm:px-2" style={{ minHeight: 'fit-content', maxWidth: '100%', paddingBottom: '2rem' }}>
             {/* Row legends */}
             <div className="flex items-center gap-1 sm:gap-4 w-full justify-center">
               {/* Left row legend */}
