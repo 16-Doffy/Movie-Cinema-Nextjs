@@ -131,13 +131,6 @@ export default function ActorDetailPage() {
                   value={actor.nationality}
                   color="green"
                 />
-                <DetailCard
-                  icon={<Award className="text-orange-400" size={20} />}
-                  title="Status"
-                  value="Active Actor"
-                  subtitle="Professional"
-                  color="orange"
-                />
               </div>
             </div>
           </div>
