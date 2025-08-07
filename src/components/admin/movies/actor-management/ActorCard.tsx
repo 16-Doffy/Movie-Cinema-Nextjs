@@ -193,15 +193,7 @@ export function ActorCard({
                     <RotateCcw className="h-4 w-4" />
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => onDelete(actor, "hard")}
-                  className="glass-effect border-red-600/50 text-red-400 hover:bg-red-600/20 hover:text-red-300 hover:border-red-400/70 transition-all duration-300 font-semibold"
-                  title="Delete Permanently"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+             
               </div>
             ) : (
               <Button

@@ -293,15 +293,7 @@ export const VersionCard = React.memo(
                     <RotateCcw className="h-4 w-4" />
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  onClick={handleHardDelete}
-                  variant="outline"
-                  className="bg-gradient-to-r from-red-600/20 to-red-700/20 border-red-500/40 text-red-400 hover:bg-gradient-to-r hover:from-red-600/30 hover:to-red-700/30 hover:border-red-400/60 hover:text-red-300 transition-all duration-300 px-4 shadow-lg shadow-red-500/10 hover:shadow-red-500/20"
-                  title="Delete Permanently"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+              
               </div>
             )}
           </div>
