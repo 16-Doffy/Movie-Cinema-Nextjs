@@ -54,9 +54,8 @@ export function useCart() {
     if (hasDiscount) {
       const discountAmount = (basePrice * product.discount!) / 100;
       const finalPrice = basePrice - discountAmount;
-      const roundedPrice = roundUpToNearest1000(finalPrice);
-      
-      return roundedPrice;
+      // KHÔNG làm tròn ở đây, chỉ trả về giá đã trừ discount
+      return finalPrice;
     }
 
     return basePrice;
