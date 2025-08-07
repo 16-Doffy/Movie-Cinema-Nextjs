@@ -7,6 +7,7 @@ import { useCart } from "./use-cart";
 import { useSocket } from "./use-socket";
 import { useUserBookingFlow } from "./use-user-booking-flow";
 import { usePayment } from "./use-payment";
+import { useUserId } from "@/hooks/use-user-id";
 import {
   EmployeeBookingSeat,
   EmployeeBookingMovie,
@@ -15,6 +16,7 @@ import {
 } from "@/constants/employee-booking";
 import { Promotion } from "@/api/types";
 import { USER_BOOKING_STEPS } from "@/constants/user-booking";
+import toast from "react-hot-toast";
 
 /**
  * Main hook that orchestrates the user booking flow
@@ -33,6 +35,7 @@ export function useUserBooking(
   const socket = useSocket();
   const flow = useUserBookingFlow();
   const payment = usePayment();
+  const userId = useUserId();
 
   // Promotion state
   const [selectedPromotion, setSelectedPromotion] = useState<Promotion | null>(
@@ -275,14 +278,30 @@ export function useUserBooking(
     }
 
     const isSelected = seats.selectedSeats.find((s) => s.id === seat.id);
+    const isHeldByUser = seats.userHeldSeats.includes(seat.id);
+    const isHeldByOther = seats.heldSeats.includes(seat.id) && !isHeldByUser;
 
-    // Kiểm tra ghế người khác đang giữ - không cho phép chọn
-    const isHeldByOthers =
-      seats.heldSeats.includes(seat.id) &&
-      !seats.userHeldSeats.includes(seat.id);
+    // Kiểm tra ghế pending orders - áp dụng logic giống admin
+    const isPendingOrder = seat.status === "reserved";
+    const canInteractWithPending = isPendingOrder && isHeldByUser;
 
-    if (isHeldByOthers) {
+    console.log("=== PENDING ORDER CHECK ===");
+    console.log("Seat status:", seat.status);
+    console.log("Is pending order:", isPendingOrder);
+    console.log("Is held by user:", isHeldByUser);
+    console.log("Can interact with pending:", canInteractWithPending);
+
+    // Ngăn chặn tương tác với ghế pending của người khác
+    if (isPendingOrder && !isHeldByUser) {
+      console.log("Cannot select seat with pending order held by others:", seat.id);
+      toast.error("Ghế này đang có đơn hàng chờ xử lý và không thể chọn.");
+      return;
+    }
+
+    // Ngăn chặn tương tác với ghế người khác đang giữ
+    if (isHeldByOther) {
       console.log("Cannot select seat held by others:", seat.id);
+      toast.error("Ghế này đang được người khác giữ và không thể chọn.");
       return;
     }
 
@@ -427,12 +446,45 @@ export function useUserBooking(
   // Add seats to cart and proceed to next step
   const addToCart = () => {
     if (!schedules.selectedSchedule || seats.selectedSeats.length === 0) {
-      alert("Please select seats first");
+      toast.error("Vui lòng chọn ghế trước");
       return;
     }
 
-    // Seats are already held when user clicks them, so no need to hold again
-    // Just add to cart and proceed
+    // Build payload of all seats user wants to hold (logic giống admin)
+    const selectedSeatIds = seats.selectedSeats.map((seat) => seat.id);
+    const previouslyHeldSeats = seats.userHeldSeats;
+
+    console.log("=== SEAT PAYLOAD CREATION (USER) ===");
+    console.log("Previously held seats:", previouslyHeldSeats);
+    console.log("Current selected seats:", selectedSeatIds);
+
+    // Release ALL previously held seats first (logic giống admin)
+    if (previouslyHeldSeats.length > 0) {
+      console.log("Releasing ALL previously held seats:", previouslyHeldSeats);
+      socket.releaseSeats(schedules.selectedSchedule.id, previouslyHeldSeats);
+      seats.updateUserHeldSeats(previouslyHeldSeats, "remove");
+    }
+
+    // Hold ALL current selected seats as new payload (logic giống admin)
+    console.log(
+      "Holding ALL current selected seats as new payload:",
+      selectedSeatIds
+    );
+    socket.holdSeats(schedules.selectedSchedule.id, selectedSeatIds);
+    seats.updateUserHeldSeats(selectedSeatIds, "add");
+
+    // Console log for Redis key check
+    if (userId && schedules.selectedSchedule) {
+      const redisKey = `seat-hold-${schedules.selectedSchedule.id}-${userId}`;
+      console.log(
+        "[DEBUG] Redis seat hold key:",
+        redisKey,
+        "Final payload:",
+        selectedSeatIds
+      );
+    }
+
+    // Add to cart and proceed
     cart.addTicketsToCart(seats.selectedSeats, seats.seatTypes);
     seats.setSelectedSeats([]);
     flow.nextStep();
@@ -623,6 +675,7 @@ export function useUserBooking(
     updateProductQuantity,
     updateCartQuantity: cart.updateCartQuantity,
     getTotalPrice: () => cart.getTotalPrice(selectedPromotion),
+    getSubtotal: cart.getSubtotal,
     getDiscountAmount: () => cart.getDiscountAmount(selectedPromotion),
     handlePayment,
     resetBooking,

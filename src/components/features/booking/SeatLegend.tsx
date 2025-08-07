@@ -47,10 +47,13 @@ export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
     if (name.includes("vip") || name.includes("premium")) {
       return "#8b5cf6"; // purple-500
     }
+    if (name.includes("couple") || name.includes("đôi") || name.includes("double")) {
+      return "#f59e0b"; // orange-500 for couple seats
+    }
     if (name.includes("child") || name.includes("kid") || name.includes("trẻ em")) {
       return "#ec4899"; // pink-500
     }
-    return "#14b8a6"; // teal-500 (standard)
+    return "#22c55e"; // green-500 (standard)
   };
 
   return (
@@ -66,6 +69,10 @@ export function SeatLegend({ seatTypes = [] }: SeatLegendProps) {
           <div className="flex items-center gap-2">
             <SeatIcon color="#2563eb" />
             <span className="text-gray-200">Your Selection</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <SeatIcon color="#3b82f6" />
+            <span className="text-gray-200">Your Pending Order</span>
           </div>
           <div className="flex items-center gap-2">
             <SeatIcon color="#d97706" />

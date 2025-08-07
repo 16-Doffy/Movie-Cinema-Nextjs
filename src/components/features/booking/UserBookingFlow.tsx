@@ -124,7 +124,7 @@ export function UserBookingFlow({
                 onNext={booking.handlePromotionNext}
                 onPromotionSelect={booking.setSelectedPromotion}
                 selectedPromotion={booking.selectedPromotion}
-                totalPrice={booking.getTotalPrice()}
+                totalPrice={booking.getSubtotal()}
                 discountAmount={booking.getDiscountAmount()}
               />
             )}

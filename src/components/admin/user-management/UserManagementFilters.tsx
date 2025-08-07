@@ -4,7 +4,7 @@ import { Search, Filter, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserFilters, Role } from "@/api/types";
 import { useDebounce } from "@/hooks";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 interface UserManagementFiltersProps {
   filters: UserFilters;
@@ -21,11 +21,17 @@ export default function UserManagementFilters({
 }: UserManagementFiltersProps) {
   // Separate search input state from filter state for debouncing
   const [searchInput, setSearchInput] = useState(filters.search || "");
+  const lastSearchRef = useRef<string>("");
+
   const debouncedSearch = useDebounce(searchInput, 500); // 500ms delay
 
   // Memoize the filter change callback to prevent infinite loops
   const handleDebouncedSearchChange = useCallback((search: string) => {
-    onFilterChange({ search, page: 1 });
+    // Only update if search actually changed
+    if (lastSearchRef.current !== search) {
+      lastSearchRef.current = search;
+      onFilterChange({ search, page: 1 });
+    }
   }, [onFilterChange]);
 
   // Update filters when debounced search changes
@@ -125,7 +131,7 @@ export default function UserManagementFilters({
             </div>
 
             {/* Role Filter */}
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">
                 Role
               </label>
@@ -142,7 +148,7 @@ export default function UserManagementFilters({
                   </option>
                 ))}
               </select>
-            </div>
+            </div> */}
 
             {/* Status Filter */}
             <div className="space-y-2">

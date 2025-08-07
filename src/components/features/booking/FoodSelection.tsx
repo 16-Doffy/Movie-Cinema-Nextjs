@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, ArrowRight, Plus} from "lucide-react";
+import { ArrowLeft, ArrowRight, Plus, Minus, Coffee, Utensils, Package, ShoppingCart} from "lucide-react";
 
 interface FoodSelectionProps {
   products: any[];
@@ -54,14 +54,83 @@ export const FoodSelection = ({
     return cartItem ? cartItem.quantity : 0;
   };
 
+  // 🎯 Discount Logic Functions (from ProductSelection)
+  const hasDiscount = (product: any) => {
+    const isCombo = product.category === "combo" || product.type === "combo";
+    return isCombo && product.discount && product.discount > 0;
+  };
+
+  const calculateFinalPrice = (product: any) => {
+    const originalPrice = parseFloat(product.price || "0");
+    const isCombo = product.category === "combo" || product.type === "combo";
+    if (isCombo && product.discount && product.discount > 0) {
+      const discountAmount = (originalPrice * product.discount) / 100;
+      return originalPrice - discountAmount;
+    }
+    return originalPrice;
+  };
+
+  // 💰 Round UP Strategy
+  const roundUpToNearest1000 = (price: number) => {
+    return Math.ceil(price / 1000) * 1000;
+  };
+
+  const getDisplayPrice = (product: any) => {
+    const finalPrice = calculateFinalPrice(product);
+    const isCombo = product.category === "combo" || product.type === "combo";
+    if (isCombo && product.discount && product.discount > 0) {
+      return roundUpToNearest1000(finalPrice);
+    }
+    return finalPrice;
+  };
+
+  // Get category icon
+  const getCategoryIcon = (category: string, size: 'sm' | 'lg' = 'sm') => {
+    const sizeClass = size === 'lg' ? 'w-12 h-12' : 'w-4 h-4';
+    switch (category?.toLowerCase()) {
+      case 'combo': return <Package className={sizeClass} />;
+      case 'food': case 'đồ ăn': return <Utensils className={sizeClass} />;
+      case 'drink': case 'đồ uống': return <Coffee className={sizeClass} />;
+      default: return <ShoppingCart className={sizeClass} />;
+    }
+  };
+
+  const getCategoryName = (category: string) => {
+    switch (category?.toLowerCase()) {
+      case 'combo': return 'Combo';
+      case 'food': case 'đồ ăn': return 'Food';
+      case 'drink': case 'đồ uống': return 'Drinks';
+      default: return category || 'Other';
+    }
+  };
+
   return (
-    <div className="p-4 sm:p-8 bg-card border border-border backdrop-blur-sm rounded-2xl shadow-2xl w-full max-w-none">
-      <h2 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6 flex items-center gap-2 sm:gap-3 text-foreground">
-        <div className="p-1.5 sm:p-2 bg-gradient-to-br from-blue-600 to-blue-800 rounded-xl">
-          <span className="h-4 w-4 sm:h-5 sm:w-5 text-white">🍿</span>
+    <div className="space-y-8">
+      {/* Header Section */}
+      <div className="bg-gradient-to-r from-gray-900/50 to-gray-800/50 rounded-2xl p-6 border border-gray-700/50">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-3xl font-bold text-white mb-2">Select Food & Drinks</h2>
+            <p className="text-gray-400">Enjoy your movie with delicious treats</p>
+          </div>
+          <div className="flex gap-3">
+            <button
+              onClick={onBack}
+              className="flex items-center gap-2 px-4 py-2 border border-gray-600 hover:border-gray-500 text-white rounded-xl transition-all duration-200"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </button>
+            <button
+              onClick={onNext}
+              className="flex items-center gap-2 px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-all duration-200"
+            >
+              Continue
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-        Food & Beverages
-      </h2>
+      </div>
 
       {/* Mobile Cart Summary */}
       <div className="lg:hidden mb-4 space-y-2">
@@ -187,11 +256,15 @@ export const FoodSelection = ({
         </div>
       </div>
 
-      {/* Desktop Product Grid - Original Layout */}
-      <div className="hidden lg:grid lg:grid-cols-3 gap-4">
+      {/* Products Grid - Modern Design */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         {products.length === 0 ? (
-          <div className="col-span-full text-center text-muted-foreground py-8">
-            No products available to select.
+          <div className="col-span-full text-center py-16">
+            <div className="bg-gray-800/50 rounded-2xl p-8 max-w-md mx-auto border border-gray-700/50">
+              <ShoppingCart className="w-16 h-16 text-gray-500 mx-auto mb-6" />
+              <h3 className="text-xl font-bold text-white mb-2">No Products</h3>
+              <p className="text-gray-400 mb-6">Currently no products available to select.</p>
+            </div>
           </div>
         ) : (
           products.map((product) => {
@@ -199,80 +272,146 @@ export const FoodSelection = ({
             return (
               <div
                 key={product.id}
-                className="p-4 bg-muted border border-border rounded-lg hover:border-primary transition-all duration-300"
+                className="group bg-gradient-to-br from-gray-900/70 to-gray-800/70 hover:from-gray-800/70 hover:to-gray-700/70 transition-all duration-300 border border-gray-700/50 hover:border-gray-600/50 hover:shadow-xl hover:shadow-black/20 rounded-2xl overflow-hidden"
               >
-                {/* Only render image if product.image exists */}
-                {product.image && (
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-full h-32 object-cover rounded-lg mb-4"
-                  />
-                )}
-                <h3 className="font-semibold text-lg mb-2 text-foreground">{product.name}</h3>
-                <p className="text-muted-foreground text-sm mb-2">{product.description || ''}</p>
-                <p className="text-blue-400 font-bold text-lg mb-4">{product.price?.toLocaleString()} VND</p>
-                
-                {/* Quantity Controls */}
-                <div className="flex items-center justify-center gap-3 mb-3">
-                  {quantity > 0 ? (
-                    <>
-                      <button
-                        onClick={() => handleQuantityChange(product.id, quantity - 1)}
-                        className="w-8 h-8 bg-red-500 text-white rounded-full flex items-center justify-center hover:bg-red-600 transition-colors"
-                      >
-                        -
-                      </button>
-                      <span className="text-foreground font-medium text-lg px-4">{quantity}</span>
-                      <button
-                        onClick={() => handleQuantityChange(product.id, quantity + 1)}
-                        className="w-8 h-8 bg-green-500 text-white rounded-full flex items-center justify-center hover:bg-green-600 transition-colors"
-                      >
-                        +
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      onClick={() => handleProductAdd(product)}
-                      className="w-full bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-semibold py-2 rounded-lg transition-all duration-300 flex items-center justify-center gap-2"
-                    >
-                      <Plus className="h-4 w-4" />
-                      Add to cart
-                    </button>
+                {/* Product Image Placeholder */}
+                <div className="relative aspect-square overflow-hidden">
+                  {/* Beautiful gradient placeholder with category-based colors */}
+                  <div className={`absolute inset-0 ${
+                    product.category === 'combo' 
+                      ? 'bg-gradient-to-br from-purple-600/80 to-pink-600/80' 
+                      : product.category === 'food' || product.category === 'đồ ăn'
+                      ? 'bg-gradient-to-br from-orange-600/80 to-red-600/80'
+                      : product.category === 'drink' || product.category === 'đồ uống'
+                      ? 'bg-gradient-to-br from-blue-600/80 to-cyan-600/80'
+                      : 'bg-gradient-to-br from-gray-600/80 to-gray-800/80'
+                  }`}>
+                    {/* Pattern overlay */}
+                    <div className="absolute inset-0 opacity-20">
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
+                      <div className="absolute top-2 left-2 w-8 h-8 bg-white/5 rounded-full"></div>
+                      <div className="absolute bottom-4 right-4 w-12 h-12 bg-white/5 rounded-full"></div>
+                      <div className="absolute top-1/2 right-2 w-6 h-6 bg-white/5 rounded-full"></div>
+                    </div>
+                    
+                    {/* Large center icon */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="bg-white/20 backdrop-blur-sm rounded-2xl p-4">
+                        <div className="text-white">
+                          {getCategoryIcon(product.category, 'lg')}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Product name overlay at bottom */}
+                    <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4">
+                      <p className="text-white font-semibold text-sm text-center truncate">
+                        {product.name}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* Discount badge */}
+                  {hasDiscount(product) && (
+                    <div className="absolute top-3 left-3 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full shadow-lg">
+                      -{product.discount}%
+                    </div>
                   )}
+                  
+                  {/* Hover overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 </div>
                 
-                {/* Remove button when quantity > 0 */}
-                {quantity > 0 && (
-                  <button
-                    onClick={() => onProductRemove(product.id)}
-                    className="w-full bg-gradient-to-r from-red-600 to-red-800 hover:from-red-700 hover:to-red-900 text-white font-semibold py-2 rounded-lg transition-all duration-300 flex items-center justify-center gap-2"
-                  >
-                    Remove from cart
-                  </button>
-                )}
+                {/* Product Info */}
+                <div className="p-5 space-y-4">
+                  {/* Name & Category */}
+                  <div>
+                    {product.category && (
+                      <div className="flex items-center gap-2 mb-2">
+                        <div className="bg-gray-700/50 text-gray-300 text-xs px-2 py-1 rounded-md">
+                          {getCategoryName(product.category)}
+                        </div>
+                      </div>
+                    )}
+                    <h3 className="font-bold text-white text-lg leading-tight mb-2 group-hover:text-red-300 transition-colors">
+                      {product.name}
+                    </h3>
+                    {product.description && (
+                      <p className="text-gray-400 text-sm line-clamp-2">
+                        {product.description}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Price Section */}
+                  <div className="space-y-2">
+                    {hasDiscount(product) ? (
+                      <div className="space-y-1">
+                        <p className="text-gray-500 text-sm line-through">
+                          {parseFloat(product.price).toLocaleString()} VNĐ
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <p className="text-green-400 font-bold text-xl">
+                            {getDisplayPrice(product).toLocaleString()} VNĐ
+                          </p>
+                          <div className="bg-green-600 hover:bg-green-700 text-white text-xs px-2 py-1 rounded-md">
+                            Save {(parseFloat(product.price) - getDisplayPrice(product)).toLocaleString()} VND
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-white font-bold text-xl">
+                        {parseFloat(product.price || 0).toLocaleString()} VNĐ
+                      </p>
+                    )}
+                  </div>
+                  
+                  {/* Action Buttons */}
+                  <div className="pt-2">
+                    {quantity === 0 ? (
+                      <button
+                        onClick={() => handleProductAdd(product)}
+                        className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-3 rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-red-600/30 flex items-center justify-center gap-2"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Add to Cart
+                      </button>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          <button
+                            onClick={() => handleQuantityChange(product.id, quantity - 1)}
+                            className="flex-shrink-0 border border-gray-600 hover:border-red-500 hover:text-red-400 w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <div className="flex-1 text-center">
+                            <span className="text-white font-bold text-lg">{quantity}</span>
+                            <p className="text-gray-400 text-xs">in cart</p>
+                          </div>
+                          <button
+                            onClick={() => handleQuantityChange(product.id, quantity + 1)}
+                            className="flex-shrink-0 border border-gray-600 hover:border-green-500 hover:text-green-400 w-8 h-8 rounded-lg flex items-center justify-center transition-colors"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <button
+                          onClick={() => onProductRemove(product.id)}
+                          className="w-full bg-gray-700 hover:bg-red-600 text-white font-medium py-2 rounded-lg transition-all duration-200 text-sm"
+                        >
+                          Remove from Cart
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             );
           })
         )}
       </div>
 
-      <div className="mt-4 sm:mt-6 flex gap-2 sm:gap-3">
-        <button
-          onClick={onBack}
-          className="flex-1 bg-gradient-to-r from-gray-600/20 to-gray-700/20 border border-gray-500/50 hover:bg-gradient-to-r hover:from-gray-600/30 hover:to-gray-700/30 text-white font-semibold py-3 sm:py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 flex items-center justify-center gap-2 text-sm sm:text-base"
-        >
-          <ArrowLeft className="h-4 w-4 sm:h-5 sm:w-5" />
-          Back
-        </button>
-        <button
-          onClick={onNext}
-          className="flex-1 bg-gradient-to-r from-blue-600 to-blue-800 hover:from-blue-700 hover:to-blue-900 text-white font-semibold py-3 sm:py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] flex items-center justify-center gap-2 text-sm sm:text-base"
-        >
-          Next: Payment
-          <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
-        </button>
-      </div>
     </div>
   );
 }; 

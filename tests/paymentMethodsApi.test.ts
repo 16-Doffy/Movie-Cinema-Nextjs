@@ -205,9 +205,9 @@ describe("paymentMethodsApi", () => {
     };
     (fetcher as jest.Mock).mockResolvedValue(mockResponse);
 
-    const params = { reportDate: "2025-01-15" };
+    const reportDate = "2025-01-15";
 
-    const result = await paymentMethodsApi.getDailyOrderReports(params);
+    const result = await paymentMethodsApi.getDailyOrderReports(reportDate);
 
     expect(result).toEqual(mockResponse);
     expect(fetcher).toHaveBeenCalledWith(
