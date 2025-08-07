@@ -16,6 +16,7 @@ export function BookingPageClient({
 }: BookingPageClientProps) {
   const auth = useAuth();
 
+  
   useEffect(() => {
     if (!auth.isLoading && !auth.isAuthenticated) {
       auth.signinRedirect();

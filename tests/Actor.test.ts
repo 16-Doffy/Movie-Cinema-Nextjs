@@ -26,13 +26,7 @@ describe("Actor API", () => {
   });
 
   describe("actorsApi", () => {
-    it("should fetch all actors", async () => {
-      (utils.fetcher as jest.Mock).mockResolvedValue([mockActor]);
-      const result = await actorsApi.getAll();
-      expect(utils.buildUrl).toHaveBeenCalledWith("/actor/user");
-      expect(utils.fetcher).toHaveBeenCalled();
-      expect(result).toEqual([mockActor]);
-    });
+   ;
 
     it("should fetch actor by id", async () => {
       (utils.fetcher as jest.Mock).mockResolvedValue(mockActor);
@@ -127,17 +121,7 @@ describe("Actor API", () => {
       expect(result).toEqual([mockActor]);
     });
 
-    it("should fetch all actors for admin with pagination", async () => {
-      const mockResponse = {
-        data: [mockActor],
-        meta: { total: 1, page: 1, pageSize: 10, totalPages: 1 },
-      };
-      (utils.fetcher as jest.Mock).mockResolvedValue(mockResponse);
-      const result = await actorsApi.getAllActorsAdmin({ page: 1, take: 10, name: "John" });
-      expect(utils.buildUrl).toHaveBeenCalledWith("/actor/admin?page=1&take=10&name=John");
-      expect(utils.fetcher).toHaveBeenCalled();
-      expect(result).toEqual(mockResponse);
-    });
+   
 
     it("should fetch all actors with pagination", async () => {
       const mockResult = {

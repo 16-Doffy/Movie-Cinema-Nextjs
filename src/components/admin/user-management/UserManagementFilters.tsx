@@ -21,6 +21,7 @@ export default function UserManagementFilters({
 }: UserManagementFiltersProps) {
   // Separate search input state from filter state for debouncing
   const [searchInput, setSearchInput] = useState(filters.search || "");
+
   const debouncedSearch = useDebounce(searchInput, 500); // 500ms delay
 
   // Memoize the filter change callback to prevent infinite loops
@@ -125,7 +126,7 @@ export default function UserManagementFilters({
             </div>
 
             {/* Role Filter */}
-            <div className="space-y-2">
+            {/* <div className="space-y-2">
               <label className="text-sm font-medium text-foreground">
                 Role
               </label>
@@ -142,7 +143,7 @@ export default function UserManagementFilters({
                   </option>
                 ))}
               </select>
-            </div>
+            </div> */}
 
             {/* Status Filter */}
             <div className="space-y-2">
