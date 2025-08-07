@@ -29,6 +29,7 @@ import type {
   EmployeeBookingCartItem,
   Promotion,
 } from "@/api/types";
+import { useState } from "react";
 
 interface PaymentConfirmationProps {
   selectedMovie: EmployeeBookingMovie | null;
@@ -104,6 +105,14 @@ export const PaymentConfirmation = ({
     if (name.includes("2d"))
       return "bg-green-600/80 text-green-100 border-green-500/50";
     return "bg-amber-600/80 text-amber-100 border-amber-500/50";
+  };
+
+  const [internalLoading, setInternalLoading] = useState(false);
+
+  const handlePaymentClick = () => {
+    if (internalLoading || loading || !selectedPaymentMethod) return;
+    setInternalLoading(true);
+    onPayment(customerId || null, selectedPaymentMethod, selectedPromotion);
   };
 
   return (
@@ -418,23 +427,18 @@ export const PaymentConfirmation = ({
             onClick={onBack}
             variant="outline"
             className="flex-1 bg-gray-800/50 border-gray-600 text-gray-300 hover:bg-gray-700/50 hover:border-gray-500 hover:text-white transition-all duration-200 py-3"
+            disabled={internalLoading || loading}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Products
           </Button>
 
           <Button
-            onClick={() => {
-              console.log("Payment button clicked"); // Debug log
-              console.log("Customer ID:", customerId);
-              console.log("Payment Method:", selectedPaymentMethod);
-              console.log("Selected Promotion:", selectedPromotion);
-              onPayment(customerId || null, selectedPaymentMethod, selectedPromotion);
-            }}
-            disabled={loading || !selectedPaymentMethod}
+            onClick={handlePaymentClick}
+            disabled={internalLoading || loading || !selectedPaymentMethod}
             className="flex-1 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 disabled:from-gray-600 disabled:to-gray-700 text-white font-semibold py-3 transition-all duration-200 transform hover:scale-[1.02] disabled:scale-100 shadow-lg hover:shadow-xl disabled:shadow-none"
           >
-            {loading ? (
+            {(internalLoading || loading) ? (
               <>
                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
                 Processing...
