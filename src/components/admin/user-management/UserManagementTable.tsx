@@ -285,13 +285,7 @@ export default function UserManagementTable({
                         onClose={() => setActiveDropdown(null)}
                       >
                         <div className="py-1">
-                          <button
-                            onClick={() => handleEditUser(user)}
-                            className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
-                          >
-                            <Edit2 className="w-4 h-4 mr-3" />
-                            Edit Role
-                          </button>
+                        
                           <button
                             onClick={() => handleToggleStatus(user.id)}
                             className="w-full px-4 py-2 text-left text-sm text-foreground hover:bg-primary/10 hover:text-primary flex items-center transition-colors"
