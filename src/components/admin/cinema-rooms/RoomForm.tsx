@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import Spinner from "@/components/ui/Spinner";
 import {
   Building2,
@@ -64,12 +63,13 @@ export default function RoomForm({
         if (!value.trim()) {
           return "Room name is required";
         }
-        if (value.trim().length < 2) {
-          return "Room name must be at least 2 characters";
+        if (value.trim().length < 1) {
+          return "Room name must be at least 1 character";
         }
         if (value.trim().length > 50) {
           return "Room name must be less than 50 characters";
         }
+
         return "";
       default:
         return "";
@@ -77,10 +77,18 @@ export default function RoomForm({
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-  const { name, value } = e.target;
-  setFormData((prev) => ({ ...prev, [name]: value }));
-  setErrors((prev) => ({ ...prev, [name]: "" }));
-  setGlobalError(""); // clear backend error on input
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+
+    // Clear errors and validate if field has been touched
+    if (touched[name]) {
+      const error = validateField(name, value);
+      setErrors((prev) => ({ ...prev, [name]: error }));
+    } else {
+      setErrors((prev) => ({ ...prev, [name]: "" }));
+    }
+
+    setGlobalError(""); // clear backend error on input
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -107,13 +115,22 @@ export default function RoomForm({
     if (Object.keys(newErrors).length === 0) {
       try {
         await onSubmit(formData);
-        setGlobalError(""); // Clear error if successful
+        setGlobalError("");
       } catch (err: any) {
-        setGlobalError(err.message || "Something went wrong");
+        if (
+          (err.message && err.message.includes("duplicate")) ||
+          err.message.includes("already exists")
+        ) {
+          setErrors({
+            cinema_room_name:
+              "Room name already exists. Please choose a different name.",
+          });
+        } else {
+          setGlobalError(err.message || "Something went wrong");
+        }
       }
     }
   };
-
 
   const handleClose = () => {
     setFormData({ cinema_room_name: "" });
@@ -124,7 +141,10 @@ export default function RoomForm({
 
   if (!isOpen) return null;
 
-  const isValid = !errors.cinema_room_name && formData.cinema_room_name.trim() && !globalError;
+  const isValid =
+    !errors.cinema_room_name &&
+    formData.cinema_room_name.trim() &&
+    !globalError;
 
   return (
     <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -186,7 +206,8 @@ export default function RoomForm({
                 onBlur={handleBlur}
                 placeholder="Enter room name (e.g., Room A, Hall 1, IMAX Theater)"
                 className={`transition-all ${
-                  (errors.cinema_room_name && touched.cinema_room_name) || globalError
+                  (errors.cinema_room_name && touched.cinema_room_name) ||
+                  globalError
                     ? "border-red-500 focus:border-red-500 focus:ring-red-500/20"
                     : isValid
                     ? "border-green-500 focus:border-green-500 focus:ring-green-500/20"
@@ -226,31 +247,7 @@ export default function RoomForm({
                   </>
                 ) : null}
               </div>
-
             </div>
-
-            {/* Preview */}
-            {formData.cinema_room_name.trim() && (
-              <div className="p-4 rounded-lg bg-gradient-to-r from-red-50 to-rose-50 border border-red-100">
-                <h4 className="text-sm font-medium text-red-800 mb-2">
-                  Preview
-                </h4>
-                <div className="flex items-center gap-3">
-                  <div className="p-2 rounded-lg bg-red-100">
-                    <Building2 className="h-4 w-4 text-red-600" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-red-900">
-                      {formData.cinema_room_name}
-                    </p>
-                    <p className="text-xs text-red-600">Cinema Room</p>
-                  </div>
-                  <Badge className="ml-auto bg-green-100 text-green-800 border-green-200">
-                    {editingRoom ? "Updated" : "New"}
-                  </Badge>
-                </div>
-              </div>
-            )}
           </CardContent>
 
           {/* Actions */}
@@ -258,7 +255,9 @@ export default function RoomForm({
             <Button
               type="submit"
               disabled={loading || !isValid}
-              aria-label={editingRoom ? "Update cinema room" : "Create cinema room"}
+              aria-label={
+                editingRoom ? "Update cinema room" : "Create cinema room"
+              }
               className="flex-1 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 disabled:opacity-50"
             >
               {loading ? (

@@ -175,9 +175,9 @@ export function useAdminCinemaRooms(
       try {
         await updateMutation.mutateAsync({ id, data });
         return true;
-      } catch (error) {
+      } catch (error: any) {
         console.error("Update cinema room failed:", error);
-        return false;
+        throw new Error(error.message || "Failed to update cinema room");
       }
     },
     [updateMutation]

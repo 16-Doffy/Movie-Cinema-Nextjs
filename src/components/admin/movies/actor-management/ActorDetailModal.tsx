@@ -43,10 +43,18 @@ export function ActorDetailModal({ actor, onClose }: ActorDetailModalProps) {
                 <p className="text-blue-200/80">
                   Detailed information and biography
                 </p>
-                
               </div>
             </div>
-            
+
+            {/* Close Button */}
+            <Button
+              onClick={onClose}
+              variant="ghost"
+              size="sm"
+              className="p-2 rounded-xl glass-effect border border-blue-500/30 text-blue-300 hover:bg-blue-500/20 hover:text-white transition-all duration-300"
+            >
+              <XMarkIcon className="h-5 w-5" />
+            </Button>
           </div>
 
           <div className="space-y-6">

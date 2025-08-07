@@ -167,13 +167,17 @@ export default function RoomManagement({
   // Handle form submission
   const handleFormSubmit = useCallback(
     async (data: CreateCinemaRoomDto | UpdateCinemaRoomDto) => {
-      const success = editingRoom
-        ? await updateCinemaRoom(editingRoom.id, data as UpdateCinemaRoomDto)
-        : await createCinemaRoom(data as CreateCinemaRoomDto);
-
-      if (success) {
+      try {
+        if (editingRoom) {
+          await updateCinemaRoom(editingRoom.id, data as UpdateCinemaRoomDto);
+        } else {
+          await createCinemaRoom(data as CreateCinemaRoomDto);
+        }
         setShowForm(false);
         setEditingRoom(null);
+      } catch (error: any) {
+        // Re-throw the error so the form can handle it
+        throw error;
       }
     },
     [editingRoom, updateCinemaRoom, createCinemaRoom]
