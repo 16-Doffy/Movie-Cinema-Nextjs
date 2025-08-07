@@ -1,6 +1,4 @@
 "use client";
-
-import { useState } from "react";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { Ticket, TicketFilter } from "@/api/types";
@@ -13,8 +11,6 @@ import { useTicketManagement } from "@/hooks/features/use-tickets";
 import {
   Download,
   RefreshCw,
-  Grid,
-  List,
   X,
   BarChart3,
   Users,
@@ -40,7 +36,6 @@ export default function TicketManagementClient() {
     statusFilter,
     startDate,
     endDate,
-    selectedTicket,
     statistics,
     actions: {
       setSearchTerm,
@@ -278,7 +273,7 @@ export default function TicketManagementClient() {
   }
 
   return (
-    <main className="space-y-8" role="main">
+    <main className="space-y-8 p-10" role="main">
       <h1 className="sr-only">Ticket Management Dashboard</h1>
       <div className="relative overflow-hidden rounded-3xl glass-effect-ultra border border-primary/30 shadow-2xl shadow-primary/10 backdrop-blur-2xl animate-fade-in-up">
         <div className="absolute inset-0 bg-cinema-pattern opacity-[0.05] animate-bubble-shift transform group-hover:scale-110 transition-transform duration-700" />

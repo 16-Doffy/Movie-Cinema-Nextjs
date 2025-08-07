@@ -34,8 +34,9 @@ export function ProductDeleteModal({
       isOpen={isOpen}
       onClose={onClose}
       title={`${isHardDelete ? "Permanently Delete" : "Delete"} Product`}
+      className="bg-gradient-to-br from-slate-800 to-slate-700"
     >
-      <div className="p-6 bg-gradient-to-br from-slate-800 to-slate-700">
+      <div className="p-6 ">
         <div className="flex items-center space-x-4 mb-6">
           <div
             className={`p-4 rounded-full ${
@@ -51,10 +52,10 @@ export function ProductDeleteModal({
             )}
           </div>
           <div className="flex-1">
-            <h3 className="text-xl font-semibold text-slate-100">
+            <h3 className="text-xl font-semibold text-primary/50">
               {isHardDelete ? "Permanently Delete Product" : "Delete Product"}
             </h3>
-            <p className="text-sm text-slate-300 mt-1">
+            <p className="text-sm text-slate-100 mt-1">
               Are you sure you want to {actionText} this product?
             </p>
           </div>
@@ -122,7 +123,7 @@ export function ProductDeleteModal({
             variant="outline"
             onClick={onClose}
             disabled={isDeleting}
-            className="px-6 py-2 border-slate-600 text-slate-300 hover:bg-slate-700 bg-slate-800/50"
+            className="px-6 py-2 border-primary/60 text-primary/60   hover:bg-muted/50 bg-muted/50"
           >
             Cancel
           </Button>

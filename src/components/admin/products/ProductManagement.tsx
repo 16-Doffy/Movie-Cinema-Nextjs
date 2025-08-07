@@ -261,7 +261,7 @@ export function ProductManagement() {
         <ProductStatsCards statistics={statistics} />
 
         {/* Filters */}
-        <Card className="shadow-xl bg-slate-800/80 backdrop-blur-sm border border-slate-700">
+        <Card className="shadow-xl bg-muted/80 backdrop-blur-sm ">
           <div className="p-6">
             <div className="flex flex-col space-y-4 md:flex-row md:space-y-0 md:space-x-4">
               {/* Search */}
@@ -278,7 +278,7 @@ export function ProductManagement() {
               </div>
 
               {/* Filters */}
-              <div className="flex space-x-3">
+              <div className="flex space-x-3 ">
                 {/* Category Filter */}
                 <label htmlFor="categoryFilter" className="sr-only">
                   Category Filter
@@ -350,7 +350,7 @@ export function ProductManagement() {
                 <Button
                   variant="outline"
                   onClick={clearFilters}
-                  className="flex items-center space-x-2 border-slate-600 hover:bg-slate-700 bg-slate-800/50 rounded-xl px-4 py-3 text-white"
+                  className="flex items-center space-x-2 border-primary/20 hover:bg-muted/50 bg-muted/50 rounded-xl px-4 py-3 text-white"
                 >
                   <Filter className="h-4 w-4" />
                   <span>Clear</span>
@@ -536,7 +536,7 @@ export function ProductManagement() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="px-6 py-4 border-t border-slate-700 bg-gradient-to-r from-slate-800 to-slate-700">
+            <div className="px-6 py-4 border-t border-primary/20">
               <div className="flex items-center justify-between">
                 <div className="text-sm text-slate-300 font-medium">
                   Showing {(currentPage - 1) * itemsPerPage + 1} to{" "}

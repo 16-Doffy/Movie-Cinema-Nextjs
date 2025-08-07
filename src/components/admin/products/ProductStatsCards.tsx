@@ -50,7 +50,7 @@ export function ProductStatsCards({ statistics }: ProductStatsCardsProps) {
         return (
           <Card
             key={stat.title}
-            className={`p-6 ${stat.bgColor} shadow-xl hover:shadow-2xl transition-all duration-300`}
+            className={`glass-effect-strong shadow-2xl p-6 ${stat.bgColor} shadow-primary/5 backdrop-blur-xl overflow-hidden animate-fade-in animation-delay-200 transition-all duration-300`}
           >
             <div className="flex items-center justify-between">
               <div className="space-y-2">
