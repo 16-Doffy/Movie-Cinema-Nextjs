@@ -39,7 +39,8 @@ export default function AuthHandler() {
       }
       // Manual Cognito logout
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
-      const logoutUri = "https://tixcine.vercel.app";
+      // const logoutUri = "http://localhost:3000";
+      const logoutUri = "https://tixcine.vercel.app";  
       const cognitoDomain =
         "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
       window.location.href = `${cognitoDomain}/logout?client_id=${clientId}&logout_uri=${encodeURIComponent(
@@ -82,14 +83,22 @@ export default function AuthHandler() {
           error?.message?.toLowerCase().includes("token expired") ||
           error?.status === 401 ||
           error?.response?.status === 401;
-        // Nếu backend trả về lỗi banned (403, forbidden, hoặc message rõ ràng), show dialog banned
+        // Nếu backend trả về lỗi banned (403, các message liên quan đến banned/disabled), show dialog banned
         const isBanned =
           error?.message === "banned" ||
+          error?.message === "Account is disabled" ||
           error?.status === 403 ||
-          error?.response?.status === 401 ||
+          error?.response?.status === 403 ||
           error?.message?.toLowerCase().includes("invalid") ||
-          error?.message?.toLowerCase().includes("forbidden");
-        if (isBanned) {
+          error?.message?.toLowerCase().includes("disabled");
+
+        // Kiểm tra nếu là lỗi từ fallback login (user bị banned)
+        const isFallbackLoginFailed =
+        error?.response?.status === 401 ||
+          error?.message?.toLowerCase().includes("fallback login failed") ||
+          error?.message?.toLowerCase().includes("user might be banned");
+
+        if (isBanned || isFallbackLoginFailed) {
           console.warn(
             "Account is banned or inactive. Logging out and showing dialog..."
           );
