@@ -371,7 +371,7 @@ export default function ActorWikiPage() {
         )}
 
         {/* Enhanced Loading Overlay */}
-        {isPageChanging && (
+        {isTransitioning && (
           <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
             <div className="bg-black/80 backdrop-blur-xl rounded-xl p-6 sm:p-8 border border-red-500/30 max-w-sm w-full mx-auto">
               <LoadingSpinner />
