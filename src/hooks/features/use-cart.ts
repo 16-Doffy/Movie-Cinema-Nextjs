@@ -121,7 +121,7 @@ export function useCart() {
     const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
     
     if (!selectedPromotion) {
-      return subtotal;
+      return Math.ceil(subtotal / 1000) * 1000;
     }
 
     // Calculate discount based on promotion type
@@ -148,7 +148,8 @@ export function useCart() {
     // Ensure discount doesn't exceed subtotal
     discountAmount = Math.min(discountAmount, subtotal);
     
-    return Math.max(0, subtotal - discountAmount);
+    // Làm tròn lên 1000 sau khi trừ discount
+    return Math.ceil(Math.max(0, subtotal - discountAmount) / 1000) * 1000;
   };
 
   // Get subtotal (before promotion discount)
