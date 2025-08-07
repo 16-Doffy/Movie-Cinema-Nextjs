@@ -85,34 +85,58 @@ export function useSeatss(scheduleId: number | null) {
     gcTime: 20 * 60 * 1000,
   });
 
-  // Check orphan seat rule
-  const checkOrphanSeatRule = (targetSeat: EmployeeBookingSeat) => {
+  // Check orphan seat rule with advanced validation logic
+  const checkOrphanSeatRule = (
+    targetSeat: EmployeeBookingSeat,
+    options: {
+      mode?: "strict" | "lenient";
+      ignoreCategories?: boolean;
+      highlight?: boolean;
+    } = {}
+  ) => {
+    const {
+      mode = "strict",
+      ignoreCategories = false,
+      highlight = true,
+    } = options;
+
     const sameRowSeats = seats.filter((s) => s.row === targetSeat.row);
     const sortedRowSeats = sameRowSeats.sort(
       (a, b) => parseInt(a.column) - parseInt(b.column)
     );
 
-    const totalSeats = seats.length;
-    const availableSeats = seats.filter(
+    // Calculate occupancy rate for this specific row only
+    const rowTotalSeats = sameRowSeats.length;
+    const rowAvailableSeats = sameRowSeats.filter(
       (s) =>
         s.status === "available" &&
         !selectedSeats.find((sel) => sel.id === s.id)
     ).length;
-    const occupancyRate = ((totalSeats - availableSeats) / totalSeats) * 10;
-    // Tăng ngưỡng từ85% lên 90% để ít cảnh báo hơn
-    const isNearSoldOut = occupancyRate >= 90;
+    const rowOccupancyRate =
+      ((rowTotalSeats - rowAvailableSeats) / rowTotalSeats) * 100;
+    const isRowNearSoldOut = rowOccupancyRate >= 70;
+
+    // Get couple seat type ID (assuming it's ID 2 based on the codebase)
+    const coupleSeatTypeId = 2;
 
     const seatStatusMap = new Map<
       string,
-      "available" | "selected" | "occupied" | "reserved"
+      "available" | "selected" | "occupied" | "reserved" | "couple"
     >();
 
+    // Build seat status map
     sortedRowSeats.forEach((seat) => {
       if (
         selectedSeats.find((s) => s.id === seat.id) ||
         seat.id === targetSeat.id
       ) {
-        seatStatusMap.set(seat.id, "selected");
+        // Check if this is a couple seat selection
+        const selectedSeat = selectedSeats.find((s) => s.id === seat.id);
+        const isCoupleSeat =
+          selectedSeat?.seat_type_id === coupleSeatTypeId ||
+          seat.seat_type?.id === coupleSeatTypeId;
+
+        seatStatusMap.set(seat.id, isCoupleSeat ? "couple" : "selected");
       } else if (seat.status === "occupied" || seat.status === "reserved") {
         seatStatusMap.set(seat.id, seat.status);
       } else {
@@ -123,6 +147,53 @@ export function useSeatss(scheduleId: number | null) {
     let orphanSeats: string[] = [];
     let alternatives: string[] = [];
 
+    // Find selectable blocks (consecutive available seats)
+    const findSelectableBlocks = () => {
+      const blocks: Array<{
+        start: number;
+        end: number;
+        seats: EmployeeBookingSeat[];
+      }> = [];
+      let currentBlock: EmployeeBookingSeat[] = [];
+      let currentStart = -1;
+
+      for (let i = 0; i < sortedRowSeats.length; i++) {
+        const seat = sortedRowSeats[i];
+        const status = seatStatusMap.get(seat.id);
+
+        if (status === "available") {
+          if (currentBlock.length === 0) {
+            currentStart = i;
+          }
+          currentBlock.push(seat);
+        } else {
+          if (currentBlock.length > 0) {
+            blocks.push({
+              start: currentStart,
+              end: i - 1,
+              seats: [...currentBlock],
+            });
+            currentBlock = [];
+            currentStart = -1;
+          }
+        }
+      }
+
+      // Add the last block if it exists
+      if (currentBlock.length > 0) {
+        blocks.push({
+          start: currentStart,
+          end: sortedRowSeats.length - 1,
+          seats: [...currentBlock],
+        });
+      }
+
+      return blocks;
+    };
+
+    const selectableBlocks = findSelectableBlocks();
+
+    // Check for orphan seats
     for (let i = 0; i < sortedRowSeats.length; i++) {
       const currentSeat = sortedRowSeats[i];
       const currentStatus = seatStatusMap.get(currentSeat.id);
@@ -138,14 +209,55 @@ export function useSeatss(scheduleId: number | null) {
         ? seatStatusMap.get(rightSeat.id)
         : "occupied";
 
+      // Don't consider a seat orphaned if it's adjacent to a couple seat
+      const isAdjacentToCouple =
+        leftStatus === "couple" || rightStatus === "couple";
+
+      if (isAdjacentToCouple) continue;
+
+      // Check if this seat would be orphaned
       const isOrphaned =
         leftStatus !== "available" && rightStatus !== "available";
 
       if (isOrphaned) {
+        // In lenient mode, check if there's an alternative way to select the same number of seats
+        if (mode === "lenient") {
+          const currentBlock = selectableBlocks.find(
+            (block) => block.start <= i && block.end >= i
+          );
+
+          if (currentBlock) {
+            const blockSize = currentBlock.seats.length;
+            const selectedCount = selectedSeats.length;
+
+            // If the block is smaller than or equal to the number of seats needed,
+            // it's acceptable to leave orphan seats
+            if (blockSize <= selectedCount) {
+              continue;
+            }
+          }
+        }
+
+        // Check category boundaries (unless ignoreCategories is true)
+        if (!ignoreCategories) {
+          const currentCategory = currentSeat.seat_type?.id;
+          const leftCategory = leftSeat?.seat_type?.id;
+          const rightCategory = rightSeat?.seat_type?.id;
+
+          // If adjacent seats have different categories, it's not an orphan
+          if (
+            leftCategory !== currentCategory ||
+            rightCategory !== currentCategory
+          ) {
+            continue;
+          }
+        }
+
         orphanSeats.push(`${currentSeat.row}${currentSeat.column}`);
       }
     }
 
+    // Find alternatives for the target seat
     const targetIndex = sortedRowSeats.findIndex((s) => s.id === targetSeat.id);
     if (targetIndex !== -1) {
       const leftSeat = targetIndex > 0 ? sortedRowSeats[targetIndex - 1] : null;
@@ -164,13 +276,35 @@ export function useSeatss(scheduleId: number | null) {
 
     const hasOrphan = orphanSeats.length > 0;
 
+    // Determine severity
+    let severity: "none" | "warning" | "high" = "none";
+    if (hasOrphan) {
+      if (mode === "strict") {
+        severity = "high";
+      } else {
+        severity = "warning";
+      }
+    }
+
+    // Don't show orphan warning if this row is near sold out (allow more flexible seating)
+    const shouldShowWarning = hasOrphan && !isRowNearSoldOut;
+
     return {
-      hasOrphan,
+      hasOrphan: shouldShowWarning,
       orphanSeat: orphanSeats[0],
-      isNearSoldOut,
+      isNearSoldOut: isRowNearSoldOut,
       alternatives: [...new Set(alternatives)],
-      // Luôn cảnh báo khi có ghế lẻ, không phụ thuộc vào occupancy rate
-      severity: hasOrphan ? "warning" : "none",
+      severity: shouldShowWarning ? severity : "none",
+      orphanSeats: orphanSeats,
+      mode,
+      ignoreCategories,
+      highlight,
+      selectableBlocks: selectableBlocks.map((block) => ({
+        start: block.start,
+        end: block.end,
+        size: block.seats.length,
+        seats: block.seats.map((s) => `${s.row}${s.column}`),
+      })),
     };
   };
 
@@ -239,6 +373,159 @@ export function useSeatss(scheduleId: number | null) {
       heldSeats.includes(seatId) && !userHeldSeats.includes(seatId);
 
     return isHeldInRedis;
+  };
+
+  // Helper function to check if a seat is a couple seat type
+  const isCoupleSeatType = (seat: EmployeeBookingSeat): boolean => {
+    return seat.seat_type?.id === 2; // Assuming couple seat type ID is 2
+  };
+
+  // Comprehensive selection validation system
+  const validateSelection = (
+    validators: Array<{
+      type:
+        | "noOrphanSeats"
+        | "consecutiveSeats"
+        | "minimumSelectedPlaces"
+        | "companionSeats";
+      mode?: "strict" | "lenient";
+      ignoreCategories?: boolean;
+      highlight?: boolean;
+      minimum?: number;
+      enabled?: boolean;
+    }> = []
+  ) => {
+    const results = {
+      isValid: true,
+      errors: [] as string[],
+      warnings: [] as string[],
+      orphanSeats: [] as string[],
+      nonConsecutiveSeats: [] as string[],
+      missingCompanionSeats: [] as string[],
+    };
+
+    // No orphan seats validator
+    const noOrphanValidator = validators.find(
+      (v) => v.type === "noOrphanSeats"
+    );
+    if (noOrphanValidator) {
+      // Find the corresponding seat from the seats array for the first selected seat
+      const firstSelectedSeat = selectedSeats[0];
+      const targetSeat = firstSelectedSeat
+        ? seats.find((s) => s.id === firstSelectedSeat.id)
+        : seats[0];
+
+      if (targetSeat) {
+        const orphanResult = checkOrphanSeatRule(targetSeat, {
+          mode: noOrphanValidator.mode || "strict",
+          ignoreCategories: noOrphanValidator.ignoreCategories || false,
+          highlight: noOrphanValidator.highlight !== false,
+        });
+
+        if (orphanResult.hasOrphan) {
+          results.isValid = false;
+          results.orphanSeats = orphanResult.orphanSeats;
+          results.errors.push(
+            `Orphan seats detected: ${orphanResult.orphanSeats.join(", ")}`
+          );
+        }
+      }
+    }
+
+    // Consecutive seats validator
+    const consecutiveValidator = validators.find(
+      (v) => v.type === "consecutiveSeats"
+    );
+    if (consecutiveValidator && selectedSeats.length > 1) {
+      const sortedSelected = selectedSeats.sort((a, b) => {
+        if (a.row !== b.row) return a.row.localeCompare(b.row);
+        return parseInt(a.column) - parseInt(b.column);
+      });
+
+      let isConsecutive = true;
+      const nonConsecutive: string[] = [];
+
+      for (let i = 1; i < sortedSelected.length; i++) {
+        const prev = sortedSelected[i - 1];
+        const curr = sortedSelected[i];
+
+        // Check if seats are in the same row and adjacent
+        const sameRow = prev.row === curr.row;
+        const adjacent =
+          Math.abs(parseInt(curr.column) - parseInt(prev.column)) === 1;
+        const sameCategory = prev.seat_type_id === curr.seat_type_id;
+
+        if (!sameRow || !adjacent || !sameCategory) {
+          isConsecutive = false;
+          nonConsecutive.push(`${curr.row}${curr.column}`);
+        }
+      }
+
+      if (!isConsecutive) {
+        results.isValid = false;
+        results.nonConsecutiveSeats = nonConsecutive;
+        results.errors.push(
+          `Non-consecutive seats detected: ${nonConsecutive.join(", ")}`
+        );
+      }
+    }
+
+    // Minimum selected places validator
+    const minimumValidator = validators.find(
+      (v) => v.type === "minimumSelectedPlaces"
+    );
+    if (minimumValidator && minimumValidator.minimum) {
+      if (selectedSeats.length < minimumValidator.minimum) {
+        results.isValid = false;
+        results.errors.push(
+          `Minimum ${minimumValidator.minimum} seats required, but only ${selectedSeats.length} selected`
+        );
+      }
+    }
+
+    // Companion seats validator
+    const companionValidator = validators.find(
+      (v) => v.type === "companionSeats"
+    );
+    if (companionValidator && companionValidator.enabled !== false) {
+      const companionSeatTypeId = 2; // Assuming companion seats have type ID 2
+      const accessibleSeatTypeIds = [3, 4]; // Assuming accessible seats have type IDs 3 and 4
+
+      const companionSeats = selectedSeats.filter(
+        (s) => s.seat_type_id === companionSeatTypeId
+      );
+      const accessibleSeats = selectedSeats.filter((s) =>
+        accessibleSeatTypeIds.includes(s.seat_type_id || 0)
+      );
+
+      for (const companionSeat of companionSeats) {
+        const hasAdjacentAccessible = accessibleSeats.some((accessibleSeat) => {
+          const sameRow = companionSeat.row === accessibleSeat.row;
+          const adjacent =
+            Math.abs(
+              parseInt(companionSeat.column) - parseInt(accessibleSeat.column)
+            ) === 1;
+          return sameRow && adjacent;
+        });
+
+        if (!hasAdjacentAccessible) {
+          results.isValid = false;
+          results.missingCompanionSeats.push(
+            `${companionSeat.row}${companionSeat.column}`
+          );
+        }
+      }
+
+      if (results.missingCompanionSeats.length > 0) {
+        results.errors.push(
+          `Companion seats must be adjacent to accessible seats: ${results.missingCompanionSeats.join(
+            ", "
+          )}`
+        );
+      }
+    }
+
+    return results;
   };
 
   // Get comprehensive seat status considering both Redis holds and database status
@@ -348,8 +635,10 @@ export function useSeatss(scheduleId: number | null) {
     updateUserHeldSeats,
     isSeatOwnedByUser,
     isSeatHeldByOther,
+    isCoupleSeatType,
     getComprehensiveSeatStatus,
     checkOrphanSeatRule,
+    validateSelection,
     handleSeatTypeChange,
     resetSeats,
     handleSeatSelect,
