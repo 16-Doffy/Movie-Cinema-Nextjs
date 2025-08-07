@@ -250,83 +250,54 @@ export default function ActorWikiPage() {
   );
 
   return (
-    <div className="min-h-screen bg-black text-white">
-      {/* Custom CSS cho animations */}
-      <style jsx>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-black to-gray-900 text-white">
+      {/* Enhanced Header with Gradient and Glass Effect */}
+      <div className="relative bg-gradient-to-r from-red-900/20 via-black/80 to-red-900/20 backdrop-blur-xl border-b border-red-500/20">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.05)_1px,transparent_0)] bg-[length:20px_20px]"></div>
         
-        @keyframes shimmer {
-          0% { background-position: -200% 0; }
-          100% { background-position: 200% 0; }
-        }
-        
-        @keyframes skeletonFloat {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-3px); }
-        }
-        
-        @keyframes gradientShift {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-        
-        .animate-fadeIn {
-          animation: fadeIn 0.4s ease-out forwards;
-          opacity: 0;
-        }
-        
-        .skeleton-shimmer {
-          background-size: 200% 100%;
-          animation: shimmer 2s infinite ease-in-out;
-        }
-        
-        .skeleton-card {
-          animation: skeletonFloat 3s ease-in-out infinite;
-          border: 1px solid rgba(63, 63, 70, 0.3);
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-        
-        .skeleton-card:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-          transition: all 0.3s ease;
-        }
-      `}</style>
-
-      <div className="bg-zinc-900 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
-            <div>
-              <h1 className="text-3xl font-bold text-white">WikiActor</h1>
-              <p className="text-gray-300 mt-1">Explore the world of actors</p>
+        <div className="relative max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 py-6 sm:py-8 lg:py-12">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-6 lg:space-y-0 gap-4">
+            <div className="text-center lg:text-left">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-bold bg-gradient-to-r from-red-400 via-white to-red-400 bg-clip-text text-transparent leading-tight">
+                WikiActor
+              </h1>
+              <p className="text-gray-300 mt-2 text-base sm:text-lg lg:text-xl max-w-md mx-auto lg:mx-0">
+                Discover the stars behind your favorite movies
+              </p>
+              <div className="flex items-center justify-center lg:justify-start gap-2 mt-3 flex-wrap">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span className="text-xs sm:text-sm text-gray-400">Explore • Discover • Connect</span>
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+              </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4">
-              <SearchBar />
-              <div className="flex items-center space-x-2">
+            <div className="flex flex-col sm:flex-row items-center space-y-4 sm:space-y-0 sm:space-x-4 w-full lg:w-auto">
+              <div className="w-full sm:w-auto">
+                <SearchBar />
+              </div>
+              <div className="flex items-center space-x-1 sm:space-x-2 bg-black/30 backdrop-blur-sm rounded-xl p-1 border border-red-500/20 shrink-0">
                 <button
                   onClick={() => setViewMode("grid")}
                   title="Grid View"
-                  className={`p-2 rounded transition-all duration-200 ${viewMode === "grid"
-                    ? "bg-blue-600 text-white shadow-lg"
-                    : "bg-zinc-800 text-gray-300 hover:bg-zinc-700"
-                    }`}
+                  className={`p-2 sm:p-3 rounded-lg transition-all duration-300 ${
+                    viewMode === "grid" 
+                      ? "bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg shadow-red-500/25" 
+                      : "text-gray-300 hover:bg-white/10 hover:text-white"
+                  }`}
                 >
-                  <Grid size={24} />
+                  <Grid size={16} className="sm:w-5 sm:h-5" />
                 </button>
                 <button
                   onClick={() => setViewMode("list")}
                   title="List View"
-                  className={`p-2 rounded transition-all duration-200 ${viewMode === "list"
-                    ? "bg-blue-600 text-white shadow-lg"
-                    : "bg-zinc-800 text-gray-300 hover:bg-zinc-700"
-                    }`}
+                  className={`p-2 sm:p-3 rounded-lg transition-all duration-300 ${
+                    viewMode === "list" 
+                      ? "bg-gradient-to-r from-red-600 to-red-700 text-white shadow-lg shadow-red-500/25" 
+                      : "text-gray-300 hover:bg-white/10 hover:text-white"
+                  }`}
                 >
-                  <List size={24} />
+                  <List size={16} className="sm:w-5 sm:h-5" />
                 </button>
               </div>
             </div>
@@ -334,33 +305,79 @@ export default function ActorWikiPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {error ? (
+      {/* Enhanced Content Area */}
+      <div className="relative max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 py-8 sm:py-12 lg:py-16">
+        {loading ? (
+          renderSkeletonGrid()
+        ) : error ? (
           <ErrorMessage message={error} onRetry={refreshActors} />
-        ) : (loading && displayActors.length === 0) ? (
-          // Show skeleton chỉ khi loading lần đầu
-          viewMode === "grid" ? renderSkeletonGrid() : renderSkeletonList()
-        ) : displayActors.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-gray-400 text-xl">No actors found.</p>
-            <p className="text-gray-500">Try different keywords or refresh the page.</p>
+        ) : actors.length === 0 ? (
+          <div className="text-center py-12 sm:py-16 lg:py-20">
+            <div className="max-w-sm sm:max-w-md mx-auto px-4">
+              <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-red-500/20 to-red-600/20 rounded-full flex items-center justify-center border border-red-500/30">
+                <Grid className="w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12 text-red-400" />
+              </div>
+              <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold text-white mb-2 sm:mb-3">No actors found</h3>
+              <p className="text-gray-400 mb-4 sm:mb-6 text-sm sm:text-base">Try different keywords or refresh the page to discover amazing actors.</p>
+              <button 
+                onClick={refreshActors}
+                className="px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-lg hover:from-red-700 hover:to-red-800 transition-all duration-300 shadow-lg shadow-red-500/25 text-sm sm:text-base"
+              >
+                Refresh Page
+              </button>
+            </div>
           </div>
         ) : (
           <>
-            <div className="mb-4 text-sm text-gray-300 flex items-center justify-between">
-              <span>Showing {displayActors.length} actors (Page {currentPage} / {totalPages})</span>
-              {(isTransitioning || loading) && (
-                <div className="flex items-center space-x-2 text-blue-400">
-                  <LoadingSpinner />
-                  <span className="text-xs">Loading...</span>
+            {/* Enhanced Stats Bar */}
+            <div className="mb-6 sm:mb-8 p-3 sm:p-4 lg:p-6 bg-gradient-to-r from-black/40 via-red-900/10 to-black/40 backdrop-blur-sm rounded-xl border border-red-500/20">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 sm:w-3 sm:h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-xs sm:text-sm text-gray-300">
+                      Showing <span className="text-white font-semibold">{actors.length}</span> actors
+                    </span>
+                  </div>
+                  <div className="hidden sm:block w-px h-4 bg-gray-600"></div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs sm:text-sm text-gray-400">
+                      Page <span className="text-red-400 font-semibold">{currentPage}</span> of <span className="text-red-400 font-semibold">{totalPages}</span>
+                    </span>
+                  </div>
                 </div>
-              )}
+                <div className="text-xs text-gray-500 bg-black/30 px-2 sm:px-3 py-1 rounded-full w-fit">
+                  {viewMode === "grid" ? "Grid View" : "List View"}
+                </div>
+              </div>
             </div>
-            
-            {viewMode === "grid" ? renderActorGrid() : renderActorList()}
-            
-            {totalPages > 1 && renderPagination()}
+
+            {/* Actor Content */}
+            <div className="relative">
+              {viewMode === "grid" ? renderActorGrid() : renderActorList()}
+            </div>
+
+            {/* Enhanced Pagination */}
+            {totalPages > 1 && (
+              <div className="mt-8 sm:mt-12 flex justify-center px-4">
+                <div className="bg-black/40 backdrop-blur-sm rounded-xl p-2 sm:p-3 border border-red-500/20 max-w-full overflow-x-auto">
+                  <div className="min-w-fit">
+                    {renderPagination()}
+                  </div>
+                </div>
+              </div>
+            )}
           </>
+        )}
+
+        {/* Enhanced Loading Overlay */}
+        {isPageChanging && (
+          <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+            <div className="bg-black/80 backdrop-blur-xl rounded-xl p-6 sm:p-8 border border-red-500/30 max-w-sm w-full mx-auto">
+              <LoadingSpinner />
+              <p className="text-white mt-4 text-center text-sm sm:text-base">Loading actors...</p>
+            </div>
+          </div>
         )}
       </div>
     </div>
