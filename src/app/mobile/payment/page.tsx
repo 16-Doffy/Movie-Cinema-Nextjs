@@ -77,8 +77,8 @@ function MobilePaymentPageContent() {
       if (processingPayment && !window.isNavigatingToPaymentGateway) {
         e.preventDefault();
         e.returnValue = '';
-      } else if (!window.isNavigatingToPaymentGateway) {
-        // Clear localStorage when user exits payment page without completing
+      } else if (!window.isNavigatingToPaymentGateway && !window.isNavigatingToSeats && !window.isNavigatingToCombo) {
+        // Only clear localStorage when user exits payment page without completing AND not navigating back to booking flow
         localStorage.removeItem("selectedSeats");
         localStorage.removeItem("selectedSchedule");
         localStorage.removeItem("selectedCombos");
@@ -90,8 +90,8 @@ function MobilePaymentPageContent() {
       if (processingPayment && !window.isNavigatingToPaymentGateway) {
         e.preventDefault();
         window.history.pushState(null, '', window.location.pathname);
-      } else if (!window.isNavigatingToPaymentGateway) {
-        // Clear localStorage when user navigates back without completing payment
+      } else if (!window.isNavigatingToPaymentGateway && !window.isNavigatingToSeats && !window.isNavigatingToCombo) {
+        // Only clear localStorage when user navigates back without completing payment AND not navigating back to booking flow
         localStorage.removeItem("selectedSeats");
         localStorage.removeItem("selectedSchedule");
         localStorage.removeItem("selectedCombos");
@@ -106,8 +106,8 @@ function MobilePaymentPageContent() {
       window.removeEventListener('beforeunload', handleBeforeUnload);
       window.removeEventListener('popstate', handlePopState);
       
-      // Cleanup localStorage when component unmounts (user navigates away)
-      if (!window.isNavigatingToPaymentGateway) {
+      // Only cleanup localStorage when component unmounts AND not navigating to payment gateway or back to booking flow
+      if (!window.isNavigatingToPaymentGateway && !window.isNavigatingToSeats && !window.isNavigatingToCombo) {
         localStorage.removeItem("selectedSeats");
         localStorage.removeItem("selectedSchedule");
         localStorage.removeItem("selectedCombos");
@@ -115,6 +115,14 @@ function MobilePaymentPageContent() {
       }
     };
   }, [processingPayment]);
+
+  // Cleanup navigation flags on component mount
+  useEffect(() => {
+    // Clear navigation flags when component mounts
+    window.isNavigatingToSeats = false;
+    window.isNavigatingToCombo = false;
+    window.isNavigatingToPayment = false;
+  }, []);
 
   useEffect(() => {
     // Load data from localStorage
@@ -373,6 +381,23 @@ function MobilePaymentPageContent() {
     });
   };
 
+  const handleBack = () => {
+    try {
+      // Set flag to allow navigation back to combo
+      window.isNavigatingToCombo = true;
+      
+      // Navigate back to combo page
+      const comboUrl = `/mobile/combo/${scheduleId}`;
+      
+      // Force navigation with window.location
+      window.location.href = comboUrl;
+    } catch (error) {
+      console.error("❌ Navigation error:", error);
+      alert("Navigation failed. Please try again.");
+      window.isNavigatingToCombo = false;
+    }
+  };
+
   const handleSelectPaymentMethod = (id: string) => {
     setSelectedPaymentMethod(id);
     setShowPaymentMethods(false);
@@ -463,18 +488,6 @@ function MobilePaymentPageContent() {
         return;
       }
       
-      // If user has enough points, show confirmation for point exchange
-      const confirmExchange = window.confirm(
-        `This promotion requires ${pointsToExchange} points to exchange.\n\n` +
-        `Your current points: ${userPoints}\n` +
-        `Points after exchange: ${userPoints - pointsToExchange}\n\n` +
-        `Do you want to exchange ${pointsToExchange} points for this promotion?`
-      );
-      
-      if (!confirmExchange) {
-        toast("Promotion selection cancelled.", { icon: "ℹ️" });
-        return;
-      }
     }
     
     // Check if order amount meets minimum requirement
@@ -493,16 +506,13 @@ function MobilePaymentPageContent() {
     setShowPromotions(false);
     setError(null); // Clear any previous errors
     
-    // Show success toast with point exchange info if applicable
+    // Show single consolidated success toast
+    let toastMessage = `Promotion "${promotion.title}" applied successfully!`;
     if (pointsToExchange > 0) {
-      toast.success(
-        `Promotion "${promotion.title}" applied successfully!\n` +
-        `${pointsToExchange} points will be exchanged.`,
-        { duration: 4000 }
-      );
-    } else {
-      toast.success(`Promotion "${promotion.title}" applied successfully!`);
+      toastMessage += `\n${pointsToExchange} points exchanged. Points remaining: ${userPoints - pointsToExchange}`;
     }
+    
+    toast.success(toastMessage, { duration: 4000 });
   };
 
   const handlePayment = async () => {
@@ -735,7 +745,7 @@ function MobilePaymentPageContent() {
       {/* Header with Back Button */}
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-between">
         <button
-          onClick={() => router.back()}
+          onClick={handleBack}
           className="text-white hover:text-red-400 flex items-center gap-2"
         >
           <ArrowLeft className="h-5 w-5" />
