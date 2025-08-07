@@ -179,6 +179,7 @@ export default function UserMenu() {
       // Manual Cognito logout - this is more reliable
       const clientId = "7q6v2g032v96m0ft5tt3sdpjb2";
       const logoutUri = "https://tixcine.vercel.app";
+      // const logoutUri = "http://localhost:3000";
       const cognitoDomain =
         "https://ap-southeast-2oknp9gl6g.auth.ap-southeast-2.amazoncognito.com";
 

@@ -237,10 +237,33 @@ export const actorsApi = {
   },
 };
 export const actorApi = {
-  getAllActors: actorsApi.getAllWithPagination, // Gọi /actor/user
+  getAllActors: async (page: number = 1, take: number = 12): Promise<{
+    data: Actor[];
+    meta: {
+      total: number;
+      page: number;
+      pageSize: number;
+      totalPages: number;
+    };
+  }> => {
+    // Gọi user endpoint và tự handle pagination ở frontend
+    const allActors = await actorsApi.getAllForUser();
+    const startIndex = (page - 1) * take;
+    const endIndex = startIndex + take;
+    const paginatedActors = allActors.slice(startIndex, endIndex);
+    
+    return {
+      data: paginatedActors,
+      meta: {
+        total: allActors.length,
+        page: page,
+        pageSize: take,
+        totalPages: Math.ceil(allActors.length / take),
+      },
+    };
+  },
   searchActorByName: async (name: string): Promise<Actor[]> => {
-    const result = await actorsApi.getAllWithPagination(1, 10, name);
-    return result.data;
+    return actorsApi.search(name);
   },
   // Gọi /actor/search
   getActorById: actorsApi.getById, // Gọi /actor/:id

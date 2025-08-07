@@ -300,13 +300,13 @@ export function MemberBenefits({
                       {promotion.title} - {promotion.exchange} pts required
                       {promotion.discount &&
                         promotion.promotionType?.type === "percentage" &&
-                        ` (${promotion.discount}% off)`}
+                        ` (${parseFloat(promotion.discount.toString()).toFixed(0)}%)`}
                       {promotion.discount &&
                         promotion.promotionType?.type === "amount" &&
-                        ` (${promotion.discount} VND off)`}
+                        ` (${parseFloat(promotion.discount.toString()).toLocaleString('vi-VN')}₫)`}
                       {promotion.discount &&
                         !promotion.promotionType?.type &&
-                        ` (${promotion.discount} off)`}
+                        ` (${promotion.discount})`}
                     </option>
                   ))}
                 </select>
@@ -332,20 +332,20 @@ export function MemberBenefits({
                             selectedPromotion.promotionType?.type ===
                               "percentage" && (
                               <span className="text-green-300 font-bold">
-                                {selectedPromotion.discount}% OFF
+                                {parseFloat(selectedPromotion.discount.toString()).toFixed(0)}%
                               </span>
                             )}
                           {selectedPromotion.discount &&
                             selectedPromotion.promotionType?.type ===
                               "amount" && (
                               <span className="text-green-300 font-bold">
-                                {selectedPromotion.discount} VND OFF
+                                {parseFloat(selectedPromotion.discount.toString()).toLocaleString('vi-VN')}₫
                               </span>
                             )}
                           {selectedPromotion.discount &&
                             !selectedPromotion.promotionType?.type && (
                               <span className="text-green-300 font-bold">
-                                {selectedPromotion.discount} OFF
+                                {selectedPromotion.discount}
                               </span>
                             )}
                         </div>
