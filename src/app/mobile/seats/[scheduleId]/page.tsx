@@ -13,10 +13,12 @@ import { SeatIcon } from "@/components/admin/employee-booking/SeatIcon";
 import { socketService } from "@/lib/socket";
 import Cookies from "js-cookie";
 
-// Add TypeScript declaration for window.isNavigatingToCombo
+// Add TypeScript declaration for navigation flags
 declare global {
   interface Window {
     isNavigatingToCombo?: boolean;
+    isNavigatingToSeats?: boolean;
+    isNavigatingToPayment?: boolean;
   }
 }
 
@@ -41,7 +43,7 @@ export default function MobileSeatsPage() {
   useEffect(() => {
     const token = Cookies.get("accessToken");
     if (!token) {
-      console.log("🔐 No token found, redirecting to login");
+      // console.log("🔐 No token found, redirecting to login");
       router.push("/login-required");
       return;
     }
@@ -117,7 +119,7 @@ export default function MobileSeatsPage() {
         }
         
       } catch (error) {
-        console.error("❌ Error fetching data:", error);
+        // console.error("❌ Error fetching data:", error);
       } finally {
         setLoading(false);
       }
@@ -164,6 +166,14 @@ export default function MobileSeatsPage() {
     return () => {
     };
   }, [socketConnected, scheduleId, setupSeatListeners, bookedSeats]);
+
+  // Cleanup navigation flags on component mount
+  useEffect(() => {
+    // Clear navigation flags when component mounts
+    window.isNavigatingToSeats = false;
+    window.isNavigatingToCombo = false;
+    window.isNavigatingToPayment = false;
+  }, []);
 
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
@@ -266,7 +276,7 @@ export default function MobileSeatsPage() {
       // Force navigation
       window.location.href = comboUrl;
     } catch (error) {
-      console.error("❌ Error holding seats:", error);
+      // console.error("❌ Error holding seats:", error);
       alert("Failed to hold seats. Please try again.");
     } finally {
       setProcessingSeats(false);

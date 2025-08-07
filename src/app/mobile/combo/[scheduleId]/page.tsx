@@ -7,10 +7,12 @@ import { schedulesApi } from "@/api/modules/schedules";
 import { productsApi } from "@/api/modules/products";
 import Cookies from "js-cookie";
 
-// Add TypeScript declaration for window.isNavigatingToPayment
+// Add TypeScript declaration for navigation flags
 declare global {
   interface Window {
     isNavigatingToPayment?: boolean;
+    isNavigatingToSeats?: boolean;
+    isNavigatingToCombo?: boolean;
   }
 }
 
@@ -86,6 +88,14 @@ export default function MobileComboPage() {
     fetchData();
   }, [scheduleId]);
 
+  // Cleanup navigation flags on component mount
+  useEffect(() => {
+    // Clear navigation flags when component mounts
+    window.isNavigatingToSeats = false;
+    window.isNavigatingToCombo = false;
+    window.isNavigatingToPayment = false;
+  }, []);
+
   const formatDate = (dateString: string) => {
     if (!dateString) return "";
     const date = new Date(dateString);
@@ -129,10 +139,6 @@ export default function MobileComboPage() {
   // Helper function to check if product has discount
   const hasDiscount = (product: any) => {
     return product.category === "combo" && product.discount && product.discount > 0;
-  };
-
-  const handleBack = () => {
-    router.back();
   };
 
   const handleComboQuantityChange = (comboId: number, change: number) => {
@@ -186,6 +192,27 @@ export default function MobileComboPage() {
   // For display only - shows rounded total for better UI
   const calculateDisplayTotal = () => {
     return calculateSeatsTotal() + calculateCombosDisplayTotal();
+  };
+
+  const handleBack = () => {
+    try {
+      // Save current combo selection before going back
+      localStorage.setItem("selectedCombos", JSON.stringify(selectedCombos));
+      localStorage.setItem("selectedProducts", JSON.stringify(selectedCombos));
+      
+      // Set flag to allow navigation back to seats
+      window.isNavigatingToSeats = true;
+      
+      // Navigate back to seats page
+      const seatsUrl = `/mobile/seats/${scheduleId}`;
+      
+      // Force navigation with window.location
+      window.location.href = seatsUrl;
+    } catch (error) {
+      console.error("❌ Navigation error:", error);
+      alert("Navigation failed. Please try again.");
+      window.isNavigatingToSeats = false;
+    }
   };
 
   const handleContinueToPayment = () => {

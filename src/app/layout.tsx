@@ -456,7 +456,34 @@ export default function RootLayout({
             {/* <FrontendChatbotWidget /> */}
           </AuthProviderWrapper>
         </ReactQueryProvider>
-        <Toaster />
+        <Toaster 
+          position="top-center"
+          reverseOrder={false}
+          toastOptions={{
+            style: {
+              background: 'rgba(0, 0, 0, 0.9)',
+              color: '#fff',
+              border: '1px solid rgba(239, 68, 68, 0.3)',
+              backdropFilter: 'blur(10px)',
+              borderRadius: '12px',
+              fontSize: '14px',
+              maxWidth: '90vw',
+            },
+            success: {
+              iconTheme: {
+                primary: '#10B981',
+                secondary: '#fff',
+              },
+            },
+            error: {
+              iconTheme: {
+                primary: '#EF4444',
+                secondary: '#fff',
+              },
+            },
+            duration: 4000,
+          }}
+        />
       </body>
     </html>
   );

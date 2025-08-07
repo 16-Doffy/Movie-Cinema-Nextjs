@@ -513,7 +513,7 @@ export function ProductManagement() {
                                 <RotateCcw className="h-3 w-3" />
                                 <span>Restore</span>
                               </Button>
-                              <Button
+                              {/* <Button
                                 variant="outline"
                                 size="sm"
                                 onClick={() => showDeleteProductModal(product)}
@@ -522,7 +522,7 @@ export function ProductManagement() {
                               >
                                 <Trash2 className="h-3 w-3" />
                                 <span>Delete Forever</span>
-                              </Button>
+                              </Button> */}
                             </>
                           )}
                         </div>

@@ -39,7 +39,7 @@ function SearchMovieCard({ movie, onModalChange }: { movie: MovieSearchResult; o
   };
 
   const handleBookingClick = () => {
-    const redirectPath = `/booking?movieId=${movie.id}`;
+    const redirectPath = window.innerWidth < 768 ? `/mobile/schedules/${movie.id}` : `/booking?movieId=${movie.id}`;
     
     if (!user) {
       // Lưu thông tin vào sessionStorage

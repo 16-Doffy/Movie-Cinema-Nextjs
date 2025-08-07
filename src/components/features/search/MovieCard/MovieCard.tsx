@@ -57,11 +57,11 @@ useEffect(() => {
   };
 
   const handleBookingClick = () => {
-    const redirectPath = `/booking?movieId=${movie.id}`;
+    const redirectPath = window.innerWidth < 768 ? `/mobile/schedules/${movie.id}` : `/booking?movieId=${movie.id}`;
     
     if (!user) {
       sessionStorage.setItem('login_redirect', redirectPath);
-      sessionStorage.setItem('login_message', 'Bạn cần đăng nhập để đặt vé');
+      sessionStorage.setItem('login_message', 'You need to login to book a ticket');
     }
     router.push(redirectPath);
   };
