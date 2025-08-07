@@ -23,6 +23,7 @@ interface RepayProductSelectionProps {
     quantity: number;
     price: number;
   }>;
+  getProductDisplayPrice: (product: Product) => number;
 }
 
 export const RepayProductSelection = ({
@@ -30,6 +31,7 @@ export const RepayProductSelection = ({
   loading,
   onProductQuantityChange,
   currentCart,
+  getProductDisplayPrice,
 }: RepayProductSelectionProps) => {
   const formatVND = (amount: number) => {
     return amount.toLocaleString("vi-VN") + " đ";
@@ -42,20 +44,7 @@ export const RepayProductSelection = ({
     return cartItem?.quantity || 0;
   };
 
-  const getProductPrice = (product: Product) => {
-    const basePrice = parseFloat(product.price);
-    if (
-      product.category?.toLowerCase() === "combo" &&
-      product.discount &&
-      product.discount > 0
-    ) {
-      const discountRate = product.discount / 100;
-      const discountedPrice = basePrice * (1 - discountRate);
-      return roundUpToNearest(discountedPrice, 1000);
-    }
-
-    return basePrice;
-  };
+  // Remove the local getProductPrice function - use the one from props
 
   // Get color scheme
   const getProductColorScheme = (category: string) => {
@@ -113,7 +102,7 @@ export const RepayProductSelection = ({
                 .filter((p) => p.category?.toLowerCase() === "drink")
                 .map((product) => {
                   const colors = getProductColorScheme(product.category || "");
-                  const originalPrice = getProductPrice(product);
+                  const originalPrice = getProductDisplayPrice(product);
                   const currentQuantity = getCurrentQuantity(product.id);
 
                   return (
@@ -222,7 +211,7 @@ export const RepayProductSelection = ({
                 .filter((p) => p.category?.toLowerCase() === "food")
                 .map((product) => {
                   const colors = getProductColorScheme(product.category || "");
-                  const originalPrice = getProductPrice(product);
+                  const originalPrice = getProductDisplayPrice(product);
                   const currentQuantity = getCurrentQuantity(product.id);
 
                   return (
@@ -316,7 +305,7 @@ export const RepayProductSelection = ({
                 .filter((p) => p.category?.toLowerCase() === "combo")
                 .map((product) => {
                   const colors = getProductColorScheme(product.category || "");
-                  const originalPrice = getProductPrice(product);
+                  const originalPrice = getProductDisplayPrice(product);
                   const currentQuantity = getCurrentQuantity(product.id);
 
                   return (

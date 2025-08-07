@@ -58,6 +58,8 @@ interface OrderSummaryProps {
   updateCartQuantity?: (itemId: string | number, newQuantity: number) => void;
   // Repayment mode flag
   isRepaymentMode?: boolean;
+  // Original ticket total for repayment mode
+  originalTicketTotal?: string;
 }
 
 export const OrderSummary = ({
@@ -81,6 +83,7 @@ export const OrderSummary = ({
 
   updateCartQuantity,
   isRepaymentMode = false,
+  originalTicketTotal,
 }: OrderSummaryProps) => {
   // Helper function to group couple seats together
   const groupCoupleSeats = (tickets: any[]) => {
@@ -217,22 +220,49 @@ export const OrderSummary = ({
   };
 
   const orderItems = getOrderSummaryItems();
+
   // Calculate totals and promotion
-  const totalTickets = orderItems.tickets.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-  const totalProducts = orderItems.products.reduce(
-    (sum, item) => sum + item.price * item.quantity,
-    0
-  );
-  const totalBeforePromotion = totalTickets + totalProducts;
+  let totalTickets: number;
+  let totalProducts: number;
+  let totalBeforePromotion: number;
+
+  if (isRepaymentMode && originalTicketTotal) {
+    // In repayment mode, use the original ticket total from the order
+    totalTickets = parseFloat(originalTicketTotal);
+    totalProducts = orderItems.products.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    totalBeforePromotion = totalTickets + totalProducts;
+
+    // Debug logging for repayment mode
+    console.log("=== REPAYMENT MODE DEBUG ===");
+    console.log("isRepaymentMode:", isRepaymentMode);
+    console.log("originalTicketTotal:", originalTicketTotal);
+    console.log("totalTickets (from original):", totalTickets);
+    console.log("totalProducts:", totalProducts);
+    console.log("totalBeforePromotion:", totalBeforePromotion);
+    console.log("==========================");
+  } else {
+    // Normal booking mode - calculate from cart and selectedSeats
+    totalTickets = orderItems.tickets.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    totalProducts = orderItems.products.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+    totalBeforePromotion = totalTickets + totalProducts;
+  }
 
   // Promotion calculation
   let promotionAmount = 0;
   let finalTotal = totalBeforePromotion;
   if (selectedPromotion && selectedPromotion.discount) {
-    const promotionDiscount = parseFloat(String(selectedPromotion.discount ?? "0"));
+    const promotionDiscount = parseFloat(
+      String(selectedPromotion.discount ?? "0")
+    );
     const isPercentage = selectedPromotion.promotionType?.type === "percentage";
     promotionAmount = isPercentage
       ? Math.round(totalBeforePromotion * (promotionDiscount / 100))
@@ -333,57 +363,92 @@ export const OrderSummary = ({
                 </span>
               </div>
               <div className="space-y-2">
-                {orderItems.tickets.map((item, index) => (
-                  <div
-                    key={index}
-                    className={`flex items-center justify-between p-3 rounded-lg border ${
-                      item.isTemporary
-                        ? "bg-yellow-500/10 border-yellow-500/20" // Temporary selection styling
-                        : item.isCoupleSeat
-                        ? "bg-purple-500/10 border-purple-500/20" // Couple seat styling
-                        : "bg-amber-500/10 border-amber-500/20" // In cart styling
-                    }`}
-                  >
+                {(() => {
+                  console.log("=== TICKET DISPLAY DEBUG ===");
+                  console.log("isRepaymentMode:", isRepaymentMode);
+                  console.log("originalTicketTotal:", originalTicketTotal);
+                  console.log("orderItems.tickets:", orderItems.tickets);
+                  console.log("==========================");
+                  return null;
+                })()}
+                {isRepaymentMode && originalTicketTotal ? (
+                  // In repayment mode, show a single line item for all tickets
+                  <div className="flex items-center justify-between p-3 rounded-lg border bg-amber-500/10 border-amber-500/20">
                     <div className="flex items-center gap-2">
-                      <div
-                        className={`min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap ${
-                          item.isTemporary
-                            ? "bg-yellow-500/20 text-yellow-300"
-                            : item.isCoupleSeat
-                            ? "bg-purple-500/20 text-purple-300"
-                            : "bg-amber-500/20 text-amber-300"
-                        }`}
-                      >
-                        {item.name}
+                      <div className="min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap bg-amber-500/20 text-amber-300">
+                        {orderItems.tickets.reduce(
+                          (sum, item) => sum + item.quantity,
+                          0
+                        )}{" "}
+                        Seats
                       </div>
-                      {item.isTemporary && (
-                        <span className="px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full border border-yellow-500/30">
-                          Selected
-                        </span>
-                      )}
-                      {item.isCoupleSeat && (
-                        <span className="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30">
-                          Couple Seat
-                        </span>
-                      )}
+                      <span className="px-2 py-1 bg-amber-500/20 text-amber-300 text-xs rounded-full border border-amber-500/30">
+                        Original Price
+                      </span>
                     </div>
-
                     <div className="text-right">
-                      <p
-                        className={`font-bold text-sm ${
-                          item.isTemporary
-                            ? "text-yellow-400"
-                            : item.isCoupleSeat
-                            ? "text-purple-400"
-                            : "text-amber-400"
-                        }`}
-                      >
-                        {(item.price * item.quantity).toLocaleString("vi-VN")}
+                      <p className="font-bold text-sm text-amber-400">
+                        {parseFloat(originalTicketTotal).toLocaleString(
+                          "vi-VN"
+                        )}
                       </p>
                       <span className="text-orange-200 text-sm">VND</span>
                     </div>
                   </div>
-                ))}
+                ) : (
+                  // Normal mode - show individual tickets
+                  orderItems.tickets.map((item, index) => (
+                    <div
+                      key={index}
+                      className={`flex items-center justify-between p-3 rounded-lg border ${
+                        item.isTemporary
+                          ? "bg-yellow-500/10 border-yellow-500/20" // Temporary selection styling
+                          : item.isCoupleSeat
+                          ? "bg-purple-500/10 border-purple-500/20" // Couple seat styling
+                          : "bg-amber-500/10 border-amber-500/20" // In cart styling
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div
+                          className={`min-w-8 h-8 px-2 text-sm rounded-lg flex items-center justify-center font-bold whitespace-nowrap ${
+                            item.isTemporary
+                              ? "bg-yellow-500/20 text-yellow-300"
+                              : item.isCoupleSeat
+                              ? "bg-purple-500/20 text-purple-300"
+                              : "bg-amber-500/20 text-amber-300"
+                          }`}
+                        >
+                          {item.name}
+                        </div>
+                        {item.isTemporary && (
+                          <span className="px-2 py-1 bg-yellow-500/20 text-yellow-300 text-xs rounded-full border border-yellow-500/30">
+                            Selected
+                          </span>
+                        )}
+                        {item.isCoupleSeat && (
+                          <span className="px-2 py-1 bg-purple-500/20 text-purple-300 text-xs rounded-full border border-purple-500/30">
+                            Couple Seat
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="text-right">
+                        <p
+                          className={`font-bold text-sm ${
+                            item.isTemporary
+                              ? "text-yellow-400"
+                              : item.isCoupleSeat
+                              ? "text-purple-400"
+                              : "text-amber-400"
+                          }`}
+                        >
+                          {(item.price * item.quantity).toLocaleString("vi-VN")}
+                        </p>
+                        <span className="text-orange-200 text-sm">VND</span>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -515,10 +580,12 @@ export const OrderSummary = ({
                     </div>
                     <span className="text-amber-400 font-bold">
                       {formatVND(
-                        orderItems.tickets.reduce(
-                          (sum, item) => sum + item.price * item.quantity,
-                          0
-                        )
+                        isRepaymentMode && originalTicketTotal
+                          ? parseFloat(originalTicketTotal)
+                          : orderItems.tickets.reduce(
+                              (sum, item) => sum + item.price * item.quantity,
+                              0
+                            )
                       )}
                     </span>
                   </div>

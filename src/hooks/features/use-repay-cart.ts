@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { productsApi, Product } from "@/api/modules/products";
 import { roundUpToNearest } from "@/utils/roundUtils";
 
@@ -15,13 +15,33 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
   const [cart, setCart] = useState<RepayCartItem[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cartInitialized, setCartInitialized] = useState(false);
+  const previousOrderExtrasRef = useRef<string>("");
 
-  // Fetch current products
+  // Reset cart initialization when order extras change
+  useEffect(() => {
+    // Create a hash of the current order extras
+    const currentOrderExtrasHash = JSON.stringify(
+      originalOrderExtras.map((extra) => ({
+        productId: extra.product.id,
+        quantity: extra.quantity,
+      }))
+    );
+
+    // Only reset if the order extras have actually changed
+    if (previousOrderExtrasRef.current !== currentOrderExtrasHash) {
+      setCartInitialized(false);
+      setCart([]);
+      previousOrderExtrasRef.current = currentOrderExtrasHash;
+    }
+  }, [originalOrderExtras]);
+
+  // Fetch current products - use the same API as Employee booking
   useEffect(() => {
     const fetchProducts = async () => {
       try {
         setLoading(true);
-        const productsData = await productsApi.getAllProducts();
+        const productsData = await productsApi.getAllProductsForUser();
         setProducts(productsData);
       } catch (error) {
         console.error("Failed to fetch products:", error);
@@ -33,8 +53,8 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
     fetchProducts();
   }, []);
 
-  // Calculate price for a product (discounted for combos)
-  const getProductPrice = (product: Product) => {
+  // Calculate real price for a product (for calculations) - no rounding
+  const getProductRealPrice = (product: Product) => {
     const basePrice = parseFloat(product.price);
 
     // If it's a combo with discount, calculate the discounted price
@@ -45,34 +65,54 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
     ) {
       const discountRate = product.discount / 100;
       const discountedPrice = basePrice * (1 - discountRate);
-      return roundUpToNearest(discountedPrice, 1000); // Round up to nearest 1000
+      return discountedPrice; // No rounding for calculations
     }
 
     return basePrice;
   };
 
-  // Initialize cart with original order extras
-  useEffect(() => {
-    if (originalOrderExtras.length > 0 && products.length > 0) {
-      const cartItems: RepayCartItem[] = [];
+  // Calculate display price for a product (for UI) - with rounding
+  const getProductDisplayPrice = (product: Product) => {
+    const realPrice = getProductRealPrice(product);
+    return roundUpToNearest(realPrice, 1000); // Round up to nearest 1000 for display
+  };
 
-      originalOrderExtras.forEach((extra) => {
-        const product = products.find((p) => p.id === extra.product.id);
-        if (product) {
-          const price = getProductPrice(product);
-          cartItems.push({
-            type: "product",
-            id: product.id,
-            name: product.name,
-            quantity: extra.quantity,
-            price: price,
-          });
-        }
-      });
+  // Initialize cart with original order extras (if any) after fresh products are loaded
+  useEffect(() => {
+    // Prevent infinite loop by only initializing once
+    if (cartInitialized) {
+      return;
+    }
+
+    // Always initialize cart, even if no original extras
+    if (products.length > 0) {
+      let cartItems: RepayCartItem[] = [];
+
+      // If there are original order extras, try to pre-populate the cart
+      if (originalOrderExtras.length > 0) {
+        originalOrderExtras.forEach((extra) => {
+          // Fix the comparison by converting both to numbers
+          const product = products.find(
+            (p) => Number(p.id) === Number(extra.product.id)
+          );
+
+          if (product) {
+            const price = getProductDisplayPrice(product); // Use display price for cart items
+            cartItems.push({
+              type: "product",
+              id: product.id,
+              name: product.name,
+              quantity: extra.quantity,
+              price: price,
+            });
+          }
+        });
+      }
 
       setCart(cartItems);
+      setCartInitialized(true); // Mark as initialized
     }
-  }, [originalOrderExtras, products]);
+  }, [originalOrderExtras, products, cartInitialized]);
 
   // Update product quantity
   const updateProductQuantity = (productId: number, newQuantity: number) => {
@@ -101,7 +141,7 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
         );
       } else if (product) {
         // Add new product to cart
-        const price = getProductPrice(product);
+        const price = getProductDisplayPrice(product); // Use display price for cart items
         const newProduct: RepayCartItem = {
           type: "product",
           id: product.id,
@@ -122,19 +162,9 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
     for (const cartItem of cart) {
       const product = products.find((p) => p.id === cartItem.id);
       if (product) {
-        const productPrice = parseFloat(product.price);
-        let finalPrice = productPrice;
-
-        // Apply combo discount exactly like backend
-        if (
-          product.category?.toLowerCase() === "combo" &&
-          product.discount &&
-          product.discount > 0
-        ) {
-          finalPrice = productPrice * (1 - product.discount / 100);
-        }
-
-        totalProducts += finalPrice * cartItem.quantity;
+        // Use real price for calculations (no rounding)
+        const realPrice = getProductRealPrice(product);
+        totalProducts += realPrice * cartItem.quantity;
       }
     }
 
@@ -143,16 +173,6 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
 
     // Total before promotion
     const subtotal = totalProducts + totalTickets;
-
-    // Debug logging
-    console.log("=== TOTAL PRICE DEBUG ===");
-    console.log("cart items:", cart);
-    console.log("products from API:", products);
-    console.log("totalProducts:", totalProducts);
-    console.log("originalTicketTotal:", originalTicketTotal);
-    console.log("totalTickets:", totalTickets);
-    console.log("subtotal before promotion:", subtotal);
-    console.log("selectedPromotion:", promotion);
 
     if (promotion && promotion.discount) {
       const promotionDiscount = parseFloat(promotion.discount);
@@ -165,19 +185,11 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
         discountAmount = promotionDiscount; // Fixed amount discount
       }
 
-      const finalTotal = Math.round(subtotal - discountAmount);
-      console.log("promotion discount:", promotion.discount);
-      console.log("promotion type:", promotion.promotionType?.type);
-      console.log("isPercentage:", isPercentage);
-      console.log("discountAmount:", discountAmount);
-      console.log("finalTotal after promotion:", finalTotal);
-      console.log("==========================");
+      const finalTotal = roundUpToNearest(subtotal - discountAmount, 1000);
       return finalTotal;
     }
 
-    console.log("finalTotal (no promotion):", subtotal);
-    console.log("==========================");
-    return subtotal;
+    return roundUpToNearest(subtotal, 1000);
   };
 
   return {
@@ -187,6 +199,7 @@ export const useRepayCart = (originalOrderExtras: any[]) => {
     loading,
     updateProductQuantity,
     getTotalPrice,
-    getProductPrice,
+    getProductRealPrice,
+    getProductDisplayPrice,
   };
 };

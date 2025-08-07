@@ -65,16 +65,11 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
     products,
     updateProductQuantity,
     loading,
+    getProductDisplayPrice,
   } = useRepayCart(order?.orderExtras || []);
 
   // Pre-populate data when order changes
   useEffect(() => {
-    console.log("Pre-populate effect:", {
-      hasOrder: !!order,
-      isOpen,
-      cartCount: cart.length,
-    });
-
     if (order && isOpen) {
       setCustomerId(order.customer_id || "");
       setErrorMessage("");
@@ -108,51 +103,19 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
       setPreviousPaymentMethod(defaultPaymentMethod);
 
       // Pre-populate promotion if the order had one
+      // The MemberBenefits component will automatically fetch promotions when customerId is set
+      // and find the correct promotion by ID, so we just need to set the customerId
       if (order.promotion) {
-        setSelectedPromotion({
-          id: parseInt(order.promotion.id),
-          title: order.promotion.title,
-          detail: "",
-          code: "",
-          discount: "0",
-          start_time: null,
-          end_time: null,
-          exchange: 0,
-          is_active: true,
-          promotion_type_id: 1,
-          promotionType: { id: 1, type: "fixed" },
-        });
+        // Don't set selectedPromotion here - let MemberBenefits handle it
+        setSelectedPromotion(null);
       } else {
         setSelectedPromotion(null);
       }
 
-      // Add existing tickets to cart for display purposes only
-      if (order.orderDetails && order.orderDetails.length > 0) {
-        console.log("Pre-populating tickets for order:", order.id);
-        const existingSeats = order.orderDetails.map((detail) => ({
-          id: detail.seat.id,
-          row: detail.seat.seat_row,
-          column: detail.seat.seat_column,
-          audience_type: "adult" as const,
-          price: parseInt(detail.total_each_ticket, 10),
-          seat_type_id: 1,
-        }));
-
-        // Add ticket items to cart for display purposes only
-        const ticketItems = existingSeats.map((seat) => ({
-          type: "ticket" as const,
-          id: seat.id,
-          name: `${seat.row}${seat.column} - Standard`,
-          quantity: 1,
-          price: seat.price,
-          audience_type: seat.audience_type,
-        }));
-
-        // Add tickets to existing cart (products are already handled by useRepayCart)
-        setCart((prevCart) => [...prevCart, ...ticketItems]);
-      }
+      // Note: Tickets are now handled by the OrderSummary component directly
+      // No need to add tickets to cart in repayment mode
     }
-  }, [order, isOpen, setCart]); // Removed selectedPaymentMethod from dependencies
+  }, [order, isOpen]); // Removed setCart from dependencies to prevent infinite loop
 
   // Handle cash payment confirmation when payment method changes
   useEffect(() => {
@@ -243,8 +206,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
 
             // Check if audience_type exists, if not use a default
             const audienceTypeFromBackend = detail.ticketType.audience_type;
-            console.log("Audience type from backend:", audienceTypeFromBackend);
-            console.log("Full ticketType object:", detail.ticketType);
 
             // Map audience type to backend enum values
             let audienceType: "adult" | "children" | "student";
@@ -355,9 +316,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
         } else {
           // If no payUrl, let backend handle the redirect
           // This should not happen in normal flow, but just in case
-          console.log(
-            "Online payment completed without payUrl, letting backend handle redirect"
-          );
+
           window.location.reload();
         }
       }
@@ -581,6 +540,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                   originalOrderExtras={order.orderExtras || []}
                   onProductQuantityChange={handleProductQuantityChange}
                   currentCart={cart}
+                  getProductDisplayPrice={getProductDisplayPrice}
                 />
               </div>
             )}
@@ -602,6 +562,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                   onCustomerIdChange={handleCustomerIdChange}
                   onPromotionSelect={handlePromotionSelect}
                   selectedPromotion={selectedPromotion}
+                  originalPromotionId={order.promotion?.id}
                 />
 
                 <PaymentMethodSelect
@@ -633,26 +594,6 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                       );
 
                       // Debug logging to understand the calculation
-                      console.log("=== TICKET PRICE DEBUG ===");
-                      console.log(
-                        "detail.total_each_ticket:",
-                        detail.total_each_ticket,
-                        "(promoted price)"
-                      );
-                      console.log(
-                        "order.original_tickets:",
-                        order.original_tickets,
-                        "(real original price)"
-                      );
-                      console.log(
-                        "originalPricePerTicket:",
-                        originalPricePerTicket,
-                        "(calculated original price per ticket)"
-                      );
-                      console.log("detail.ticketType:", detail.ticketType);
-                      console.log("detail.seat:", detail.seat);
-                      console.log("order.orderDetails:", order.orderDetails);
-                      console.log("==========================");
 
                       return {
                         id: detail.seat.id,

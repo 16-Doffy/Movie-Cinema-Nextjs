@@ -29,6 +29,7 @@ interface MemberBenefitsProps {
   onCustomerIdChange: (customerId: string) => void;
   onPromotionSelect: (promotion: Promotion | null) => void;
   selectedPromotion: Promotion | null;
+  originalPromotionId?: string; // For repayment mode - auto-select the original promotion
 }
 
 interface UserScore {
@@ -42,6 +43,7 @@ export function MemberBenefits({
   onCustomerIdChange,
   onPromotionSelect,
   selectedPromotion,
+  originalPromotionId,
 }: MemberBenefitsProps) {
   const [userScore, setUserScore] = useState<UserScore | null>(null);
   const [availablePromotions, setAvailablePromotions] = useState<Promotion[]>(
@@ -117,6 +119,20 @@ export function MemberBenefits({
       // Filter out promotions that are not currently available
       const availablePromotions = filterAvailablePromotions(response.data);
       setAvailablePromotions(availablePromotions);
+      
+      // Auto-select original promotion if provided and not already selected
+      if (originalPromotionId && !selectedPromotion) {
+        const originalPromotion = availablePromotions.find(
+          (p) => p.id.toString() === originalPromotionId
+        );
+        if (originalPromotion) {
+          console.log("=== AUTO-SELECTING ORIGINAL PROMOTION ===");
+          console.log("Original promotion ID:", originalPromotionId);
+          console.log("Found promotion:", originalPromotion);
+          console.log("==========================");
+          onPromotionSelect(originalPromotion);
+        }
+      }
     } catch (error) {
       console.error("Error fetching promotions:", error);
       setAvailablePromotions([]);
