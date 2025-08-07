@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import {
   useUserManagement,
   useRoles,
@@ -13,14 +14,81 @@ import UserManagementFilters from "@/components/admin/user-management/UserManage
 import UserManagementSkeleton from "@/components/admin/user-management/UserManagementSkeleton";
 
 export default function UserManagementClient() {
-  const [filters, setFilters] = useState<UserFilters>({
-    page: 1,
-    limit: 10,
-    search: "",
-    roleId: undefined,
-    isActive: undefined,
-    sortOrder: "desc",
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const isInitialized = useRef(false);
+  const lastFiltersRef = useRef<UserFilters | undefined>(undefined);
+
+  // Initialize filters from URL parameters
+  const [filters, setFilters] = useState<UserFilters>(() => {
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "10");
+    const search = searchParams.get("search") || "";
+    const roleId = searchParams.get("roleId") ? parseInt(searchParams.get("roleId")!) : undefined;
+    const isActive = searchParams.get("isActive") ? searchParams.get("isActive") === "true" : undefined;
+    const sortOrder = (searchParams.get("sortOrder") || "desc") as "desc" | "asc";
+
+    const initialFilters = {
+      page,
+      limit,
+      search,
+      roleId,
+      isActive,
+      sortOrder,
+    };
+
+    console.log("Initializing filters from URL:", initialFilters);
+    return initialFilters;
   });
+
+  // Update URL when filters change
+  const updateURL = useCallback((newFilters: UserFilters) => {
+    // Prevent infinite loop by checking if filters actually changed
+    if (JSON.stringify(lastFiltersRef.current) === JSON.stringify(newFilters)) {
+      return;
+    }
+    
+    lastFiltersRef.current = newFilters;
+    console.log("Updating URL with filters:", newFilters);
+    
+    const params = new URLSearchParams();
+    
+    if (newFilters.page && newFilters.page > 1) {
+      params.set("page", newFilters.page.toString());
+    }
+    if (newFilters.limit && newFilters.limit !== 10) {
+      params.set("limit", newFilters.limit.toString());
+    }
+    if (newFilters.search) {
+      params.set("search", newFilters.search);
+    }
+    if (newFilters.roleId) {
+      params.set("roleId", newFilters.roleId.toString());
+    }
+    if (newFilters.isActive !== undefined) {
+      params.set("isActive", newFilters.isActive.toString());
+    }
+    if (newFilters.sortOrder && newFilters.sortOrder !== "desc") {
+      params.set("sortOrder", newFilters.sortOrder);
+    }
+
+    const newURL = params.toString() ? `${pathname}?${params.toString()}` : pathname;
+    router.replace(newURL, { scroll: false });
+  }, [pathname, router]);
+
+  // Update URL whenever filters change (but not during initialization)
+  useEffect(() => {
+    if (isInitialized.current) {
+      updateURL(filters);
+    } else {
+      isInitialized.current = true;
+    }
+  }, [filters, updateURL]);
+
+  // Debug: Log current filters
+  console.log("Current filters:", filters);
+
   const {
     data: usersData,
     isLoading: isLoadingUsers,
@@ -81,26 +149,41 @@ export default function UserManagementClient() {
 
   // Handler functions - memoized to prevent infinite loops
   const handleFilterChange = useCallback((newFilters: Partial<UserFilters>) => {
-    setFilters((prev) => ({
-      ...prev,
-      ...newFilters,
-      page: newFilters.page || 1,
-    }));
+    console.log("handleFilterChange called with:", newFilters);
+    setFilters((prev) => {
+      const updated = {
+        ...prev,
+        ...newFilters,
+        page: newFilters.page || 1,
+      };
+      console.log("Updated filters:", updated);
+      return updated;
+    });
   }, []);
 
   const handlePageChange = useCallback((page: number) => {
-    setFilters((prev) => ({
-      ...prev,
-      page,
-    }));
+    console.log("Page change to:", page);
+    setFilters((prev) => {
+      const updated = {
+        ...prev,
+        page,
+      };
+      console.log("Updated filters after page change:", updated);
+      return updated;
+    });
   }, []);
 
   const handleClearSearch = useCallback(() => {
-    setFilters((prev) => ({
-      ...prev,
-      search: "",
-      page: 1,
-    }));
+    console.log("Clearing search");
+    setFilters((prev) => {
+      const updated = {
+        ...prev,
+        search: "",
+        page: 1,
+      };
+      console.log("Updated filters after clear search:", updated);
+      return updated;
+    });
   }, []);
 
   if (isLoadingUsers && !usersData) {
