@@ -58,6 +58,19 @@ interface EmployeeBookingConfirmationModalProps {
   } | null;
   formatCurrency: (amount: string | number) => string;
   formatDate: (dateString: string) => string;
+  isRepaymentMode?: boolean;
+  originalTicketTotal?: string;
+  orderDetails?: Array<{
+    seat: {
+      id: string;
+      seat_row: string;
+      seat_column: string;
+    };
+    ticketType: {
+      audience_type: string;
+      ticket_name: string;
+    };
+  }>;
 }
 
 export function EmployeeBookingConfirmationModal({
@@ -72,30 +85,48 @@ export function EmployeeBookingConfirmationModal({
   selectedPromotion,
   formatCurrency,
   formatDate,
+  isRepaymentMode = false,
+  originalTicketTotal,
+  orderDetails,
 }: EmployeeBookingConfirmationModalProps) {
   const printRef = useRef<HTMLDivElement>(null);
 
   // Auto-print 2 versions of the bill when modal opens
   useEffect(() => {
     if (isOpen && cart && selectedSchedule && selectedMovie) {
-      // Extract tickets and products from cart
-      const tickets = cart.filter((item) => item.type === "ticket");
+      // Extract products from cart
       const products = cart.filter((item) => item.type === "product");
 
-      // Parse seat information
-      const seats = tickets.map((ticket) => {
-        const seatPart = ticket.name.split(" - ")[0];
-        const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/);
-        const seatRow = seatMatch ? seatMatch[1] : "N/A";
-        const seatColumn = seatMatch ? seatMatch[2] : "N/A";
+      let seats;
+      if (isRepaymentMode && orderDetails && originalTicketTotal) {
+        const originalTicketTotalNum = parseFloat(originalTicketTotal);
+        const numberOfTickets = orderDetails.length;
+        const pricePerTicket = Math.round(
+          originalTicketTotalNum / numberOfTickets
+        );
 
-        return {
-          seatRow,
-          seatColumn,
-          audienceType: ticket.audience_type || "Standard",
-          price: ticket.price,
-        };
-      });
+        seats = orderDetails.map((detail) => ({
+          seatRow: detail.seat.seat_row,
+          seatColumn: detail.seat.seat_column,
+          audienceType: detail.ticketType.audience_type || "Standard",
+          price: pricePerTicket,
+        }));
+      } else {
+        const tickets = cart.filter((item) => item.type === "ticket");
+        seats = tickets.map((ticket) => {
+          const seatPart = ticket.name.split(" - ")[0];
+          const seatMatch = seatPart.match(/^([A-Z]+)(\d+)$/);
+          const seatRow = seatMatch ? seatMatch[1] : "N/A";
+          const seatColumn = seatMatch ? seatMatch[2] : "N/A";
+
+          return {
+            seatRow,
+            seatColumn,
+            audienceType: ticket.audience_type || "Standard",
+            price: ticket.price,
+          };
+        });
+      }
 
       const billData: BillPrintData = {
         orderId: `ORDER_${Date.now()}`,
@@ -140,6 +171,9 @@ export function EmployeeBookingConfirmationModal({
     selectedPaymentMethod,
     selectedPromotion,
     formatCurrency,
+    isRepaymentMode,
+    originalTicketTotal,
+    orderDetails,
   ]);
 
   const handlePrint = () => {

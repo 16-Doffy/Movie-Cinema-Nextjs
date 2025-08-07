@@ -21,6 +21,7 @@ import {
 import { RepayProductSelection } from "./RepayProductSelection";
 import { Promotion } from "@/api/types";
 import { CreateOrderDto } from "@/api/modules/orders";
+import { roundUpToNearest } from "@/utils/roundUtils";
 
 interface RepayOrderModalProps {
   isOpen: boolean;
@@ -581,29 +582,19 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                     to_date: new Date(),
                   }}
                   selectedSeats={
-                    order.orderDetails?.map((detail) => {
-                      // In repayment mode, calculate original ticket price per seat
-                      // by dividing the total original tickets by the number of tickets
-                      // order.original_tickets contains the REAL original price (before promotion)
-                      const originalTicketTotal = parseFloat(
-                        order.original_tickets || "0"
-                      );
-                      const numberOfTickets = order.orderDetails?.length || 1;
-                      const originalPricePerTicket = Math.round(
-                        originalTicketTotal / numberOfTickets
-                      );
-
-                      // Debug logging to understand the calculation
-
-                      return {
-                        id: detail.seat.id,
-                        row: detail.seat.seat_row,
-                        column: detail.seat.seat_column,
-                        audience_type: detail.ticketType.audience_type as any,
-                        price: originalPricePerTicket, // Use REAL original price (before promotion)
-                        seat_type_id: 1,
-                      };
-                    }) || []
+                    order.orderDetails && order.orderDetails.length > 0
+                      ? order.orderDetails.map((detail) => {
+                          return {
+                            id: detail.seat.id,
+                            row: detail.seat.seat_row,
+                            column: detail.seat.seat_column,
+                            audience_type: detail.ticketType
+                              .audience_type as any,
+                            price: 0,
+                            seat_type_id: 1,
+                          };
+                        })
+                      : []
                   }
                   cart={cart}
                   selectedSchedule={{
@@ -624,6 +615,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                   updateCartQuantity={handleUpdateCartQuantity}
                   isRepaymentMode={true}
                   selectedPromotion={selectedPromotion}
+                  originalTicketTotal={order.original_tickets}
                 />
               </div>
             )}
@@ -680,9 +672,12 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                     <>
                       <CheckCircle className="w-4 h-4" />
                       Update Order -{" "}
-                      {getTotalPrice(
-                        selectedPromotion,
-                        order?.original_tickets
+                      {roundUpToNearest(
+                        getTotalPrice(
+                          selectedPromotion,
+                          order?.original_tickets
+                        ),
+                        1000
                       ).toLocaleString("vi-VN")}{" "}
                       VND
                     </>
@@ -735,10 +730,11 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                     Total Amount:
                   </span>
                   <span className="text-lg font-bold text-primary">
-                    {new Intl.NumberFormat("vi-VN", {
-                      style: "currency",
-                      currency: "VND",
-                    }).format(getTotalPrice(selectedPromotion))}
+                    {roundUpToNearest(
+                      getTotalPrice(selectedPromotion, order?.original_tickets),
+                      1000
+                    ).toLocaleString("vi-VN")}
+                    VND
                   </span>
                 </div>
               </div>
@@ -808,10 +804,11 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
                     Total Amount:
                   </span>
                   <span className="text-lg font-bold text-primary">
-                    {new Intl.NumberFormat("vi-VN", {
-                      style: "currency",
-                      currency: "VND",
-                    }).format(getTotalPrice(selectedPromotion))}
+                    {roundUpToNearest(
+                      getTotalPrice(selectedPromotion, order?.original_tickets),
+                      1000
+                    ).toLocaleString("vi-VN")}{" "}
+                    VND
                   </span>
                 </div>
               </div>
@@ -858,7 +855,7 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
             name: order.movie.name,
             duration: 120,
           }}
-          totalPrice={getTotalPrice(selectedPromotion)}
+          totalPrice={getTotalPrice(selectedPromotion, order.original_tickets)}
           customerId={customerId}
           selectedPaymentMethod={selectedPaymentMethod}
           selectedPromotion={
@@ -878,6 +875,9 @@ export const RepayOrderModal: React.FC<RepayOrderModalProps> = ({
           formatDate={(dateString) =>
             new Date(dateString).toLocaleString("vi-VN")
           }
+          isRepaymentMode={true}
+          originalTicketTotal={order.original_tickets}
+          orderDetails={order.orderDetails}
         />
       )}
     </>
