@@ -11,7 +11,7 @@ import { getAllMovies } from "@/api/modules/search";
 export default function SearchPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const query = searchParams.get("q") || "";
+  const query = searchParams.get("q") || ""; //// Lấy giá trị tham số `q` từ URL (ví dụ: `/search?q=Avengers`)
   const [allMovies, setAllMovies] = useState<MovieSearchResult[]>([]);
   const [filtered, setFiltered] = useState<MovieSearchResult[]>([]);
   const [loading, setLoading] = useState<boolean>(false);

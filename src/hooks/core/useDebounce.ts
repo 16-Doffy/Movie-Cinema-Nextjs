@@ -1,4 +1,4 @@
-// src/lib/hooks/useDebounce.ts
+
 import { useEffect, useState } from "react";
 
 export default function useDebounce<T>(value: T, delay = 500): T {

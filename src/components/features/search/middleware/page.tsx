@@ -20,7 +20,7 @@ export function middleware(request: NextRequest) {
     
     response.cookies.set({
       name: 'login_message',
-      value: 'Bạn cần đăng nhập để đặt vé',
+      value: 'you should login to access this page',
       path: '/',
       maxAge: 60 * 5,
     });
